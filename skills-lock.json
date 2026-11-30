@@ -1,0 +1,285 @@
+{
+  "version": 2,
+  "skills": {
+    "accessibility-audit": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/accessibility-audit/SKILL.md",
+      "computedHash": "b386188ce68e0c9b5cfaf748f6a6c29c426474b944ec612de6bde05e019402d5",
+      "installMode": "copy"
+    },
+    "angular-developer": {
+      "source": "angular/skills",
+      "commit": "8be7db32d66e643c5e8e2a871dedd44435df6b7a",
+      "sourceType": "github",
+      "skillPath": "angular-developer/SKILL.md",
+      "computedHash": "05d5488f770874f6f12e6d365611a6eae449f29481a52cd8a89929e448426c54",
+      "installMode": "copy"
+    },
+    "angular-new-app": {
+      "source": "angular/skills",
+      "commit": "8be7db32d66e643c5e8e2a871dedd44435df6b7a",
+      "sourceType": "github",
+      "skillPath": "angular-new-app/SKILL.md",
+      "computedHash": "0be79572cc707eaf995feb4f3d767594765656edc5deda33b9afa5c7bb177d00",
+      "installMode": "copy"
+    },
+    "caveman": {
+      "source": "JuliusBrussee/caveman",
+      "commit": "41d4d9afb04a62a4ced3285326998b44895493b1",
+      "sourceType": "github",
+      "skillPath": "skills/caveman/SKILL.md",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "installMode": "copy"
+    },
+    "code-testing": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet-test/skills/code-testing/SKILL.md",
+      "computedHash": "81d5ca3112a3c549c88d7d30cb914ab8a3d5f6cf3b9470f1a5b061eb3510ff5f",
+      "installMode": "copy"
+    },
+    "convert-to-cpm": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet-nuget/skills/convert-to-cpm/SKILL.md",
+      "computedHash": "f75105f59ee04ead8b81f8e5fb6e2439ca97bc21006b26ec5a1cb345d897c859",
+      "installMode": "copy"
+    },
+    "csharp-expert": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet/skills/csharp-expert/SKILL.md",
+      "computedHash": "81c33ee4d5d24c6a32c312deb434027e488512ba93162d9278c69f7b863c5a4d",
+      "installMode": "copy"
+    },
+    "design-system": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/design-system/SKILL.md",
+      "computedHash": "4e6a71796e100560a3de6d7e3b6df210a00207a0f2e9182779d263345f75de65",
+      "installMode": "copy"
+    },
+    "directory-build-organization": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet-msbuild/skills/directory-build-organization/SKILL.md",
+      "computedHash": "90842094b650914091bc8f7dec41894819e9bac54a9dc3d9479eeb5813425c32",
+      "installMode": "copy"
+    },
+    "dotnet-webapi": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet-aspnetcore/skills/dotnet-webapi/SKILL.md",
+      "computedHash": "2aedc615b14b3027800a556a4bf0c28f28f21b09ffc7a546c3865f08a26b79b0",
+      "installMode": "copy"
+    },
+    "form-strategy": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/form-strategy/SKILL.md",
+      "computedHash": "a1375ef9e13a253abc80854e0cd2f980abb9eebda0ac50f409728188a9a969d0",
+      "installMode": "copy"
+    },
+    "humanizer": {
+      "source": "blader/humanizer",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "6da5d71e32eb66770b4c1ebe38b7e5c271bfca6290c9248aeb8449a84dbfe914",
+      "installMode": "copy"
+    },
+    "information-architecture": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/information-architecture/SKILL.md",
+      "computedHash": "f1fd31ab1dc072a84d26ec5c5e35f349ace1fccf46cd59239fb350ddfae17ef6",
+      "installMode": "copy"
+    },
+    "journey-mapping": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/journey-mapping/SKILL.md",
+      "computedHash": "06e1d20db3dad71f12709944b626bbdd02fa5fc3e60c625d74fe53f3bcaa7510",
+      "installMode": "copy"
+    },
+    "martin-clean-code": {
+      "source": "nghorbani/clean-code-skill",
+      "commit": "7c59302a9627e407e4f81b64acc24b839ef872d7",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "ea90870fca8cac32ebaed4ca13fb199c0039057074ba34f65967118f3844c16c",
+      "installMode": "copy"
+    },
+    "multi-step-form-design": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/multi-step-form-design/SKILL.md",
+      "computedHash": "a9a09e5b689dac2846da7ad66454dd176c110f3944cf5e4ddc57a86b3279ce15",
+      "installMode": "copy"
+    },
+    "openspec": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec/SKILL.md",
+      "computedHash": "d00380b41dd4950537c32d419a7c9e28473ab89ea7efe0656769345320ad219b",
+      "installMode": "copy"
+    },
+    "openspec-apply-change": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-apply-change/SKILL.md",
+      "computedHash": "0dc7b2a88fb68e5e436f1ddfd5daff32e400e03da53b15c706a784543d2b6109",
+      "installMode": "copy"
+    },
+    "openspec-archive-change": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-archive-change/SKILL.md",
+      "computedHash": "44e9583aaf4311f6d59cfac920e43572da270ffc7e087ae7b9d17d54bf84602e",
+      "installMode": "copy"
+    },
+    "openspec-continue-change": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-continue-change/SKILL.md",
+      "computedHash": "1ea8f9645d6776f2dbc305d7817b4e51afaa1d63c53ac7aa55700ba1722ab042",
+      "installMode": "copy"
+    },
+    "openspec-explore": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-explore/SKILL.md",
+      "computedHash": "014563765113ea011bb819050cd68dc1d10fa5ec14417bf408bf539a3a5f2273",
+      "installMode": "copy"
+    },
+    "openspec-new-change": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-new-change/SKILL.md",
+      "computedHash": "3de3c48ce6c3e6862ccc7d88bb335112ba549da96ebfff0c00f21ceb7965b17a",
+      "installMode": "copy"
+    },
+    "openspec-onboard": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-onboard/SKILL.md",
+      "computedHash": "15f846b44efd15976b89eec5819f6f50d8a732f7628b6465a1559ceefdaa66b4",
+      "installMode": "copy"
+    },
+    "openspec-propose": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-propose/SKILL.md",
+      "computedHash": "e6b2049644a87f2b7adbd47fa36873925007843e15e99f4f6ce8d77afa78004a",
+      "installMode": "copy"
+    },
+    "openspec-sync-specs": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-sync-specs/SKILL.md",
+      "computedHash": "dcfebdd215a032c3d6fe65a6a424cedc03913bc352c4fefea3a4c66cc66aa9e3",
+      "installMode": "copy"
+    },
+    "openspec-verify-change": {
+      "source": "Fission-AI/OpenSpec",
+      "commit": "b40078897f45f21a0dbe3550dc94f7d9c3975187",
+      "sourceType": "github",
+      "skillPath": "skills/openspec-verify-change/SKILL.md",
+      "computedHash": "4765643be4b0cc283a38a23bb4eef673baa01782a01f8e693cd635119ceb952d",
+      "installMode": "copy"
+    },
+    "optimizing-ef-core-queries": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet-data/skills/optimizing-ef-core-queries/SKILL.md",
+      "computedHash": "14bd45305955f1592917ad2ef1e3791c65bf50dd5c654b03cb6342cd6ddfbaba",
+      "installMode": "copy"
+    },
+    "run-tests": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet-test/skills/run-tests/SKILL.md",
+      "computedHash": "ae1fc27bdc724c82e84871ed3dbbd2a08491a6898b1024fb67f6b463067ec058",
+      "installMode": "copy"
+    },
+    "scheduler-and-booking-design": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/scheduler-and-booking-design/SKILL.md",
+      "computedHash": "7554e19c99fc37727a4c73f6f72224700fbfcddfc5e31d8a1b2e9e712397e063",
+      "installMode": "copy"
+    },
+    "security-baseline": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/security-baseline/SKILL.md",
+      "computedHash": "07854d213c28ed651daafe3ef01ffdfcfa30c0a2a03262446cdddd1d7a493e91",
+      "installMode": "copy"
+    },
+    "setup-local-sdk": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet/skills/setup-local-sdk/SKILL.md",
+      "computedHash": "f5e8291284a307708b3fc878c125f3244db13e2b30cfa50a26439651435a4058",
+      "installMode": "copy"
+    },
+    "solid": {
+      "source": "ramziddin/solid-skills",
+      "commit": "94978c9cb06da1cb643ee4fe8a83bc8bac97c0a8",
+      "sourceType": "github",
+      "skillPath": "skills/solid/SKILL.md",
+      "computedHash": "4a67af4421f6e0b5461d1255ddd9eba68275f5b6c91fb92b826c015031a7d5cc",
+      "installMode": "copy"
+    },
+    "test-anti-patterns": {
+      "source": "dotnet/skills",
+      "commit": "9eaf7c5a06c28df63e70268ea9c9363c20a7ca04",
+      "sourceType": "github",
+      "skillPath": "plugins/dotnet-test/skills/test-anti-patterns/SKILL.md",
+      "computedHash": "5991eef6aa53253ec6fad3011438ce4f99cd94eaf26e6c5a24ebcd9ac45ceba1",
+      "installMode": "copy"
+    },
+    "usability-testing": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/usability-testing/SKILL.md",
+      "computedHash": "2def60121844fe580d783216d9456900b0b10913c75453efc3af848d04aa7e36",
+      "installMode": "copy"
+    },
+    "ux-research": {
+      "source": "rampstackco/claude-skills",
+      "commit": "9d281db6e7a5c4a0084ba89c91633a07f5f7e42b",
+      "sourceType": "github",
+      "skillPath": "skills/ux-research/SKILL.md",
+      "computedHash": "b2ebdad6f762facb85e90445089f7f3b5f1dc876c497534910696f7ce83bb327",
+      "installMode": "copy"
+    }
+  }
+}

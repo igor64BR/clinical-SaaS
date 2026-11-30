@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Language: pt-BR.
+  All artifacts must be written in pt-BR, caveman voice (skill .agents/skills/caveman):
+  terse, one idea per sentence, no filler, every technical fact kept, never drop negations.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Produto: ERP SaaS multi-tenant para clinicas. MVP foca odontologia.
+  Fonte de requisitos: docs/requisitos/requisitos-mvp.md (IDs RF-*, RNF-*, RN-*).
+  Decisoes fechadas: docs/decisoes/*.md. Nao contradizer sem nova decisao.
+  Stack: Angular + Ionic + Capacitor (front-end/), .NET 10 monolito modular + AutoMapper
+  (back-end/), PostgreSQL + Redis, Docker Compose com hot-reload.
+  Tenant = organizacao com 1..N unidades. Isolamento por tenant_id + RLS.
+  Papeis: paciente < secretario < clinico < admin de unidade(s) < super admin.
+  Secretario, admin e super admin nunca leem dado clinico identificado.
+
+rules:
+  proposal:
+    - Citar IDs RF/RNF/RN cobertos.
+    - Declarar fora de escopo.
+    - Uma change = uma fatia vertical entregavel = 1 branch = 1 PR.
+  specs:
+    - Cada requirement com ao menos um scenario GIVEN/WHEN/THEN.
+    - Cenario de autorizacao por papel e de isolamento de tenant quando houver dado.
+  design:
+    - Respeitar fronteiras de modulo do monolito modular; comunicacao entre modulos por contrato publico ou evento.
+    - UI segue skills mobile-first-ui e ux-design-implementation.
+  tasks:
+    - Teste antes do codigo (TDD, skill solid).
+    - Tarefa de no maximo 2 horas.
+    - Ultima tarefa sempre - rodar grill-me com o usuario sobre a entrega.
+
+operations:
+  apply:
+    guidance:
+      - Dependencias instaladas no host e no container (RNF-DEV-02).
+      - Nao concluir change sem grill-me de validacao com o usuario.

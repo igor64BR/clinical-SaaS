@@ -1,0 +1,11 @@
+node_modules/
+bin/
+obj/
+.env
+.env.*
+!.env.example
+.angular/
+dist/
+*.user
+.vs/
+.idea/

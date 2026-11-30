@@ -1,0 +1,16 @@
+{
+  "name": "clinical-application",
+  "private": true,
+  "description": "Ferramentas de repositorio: SDD (OpenSpec) e formatacao (Prettier). Apps ficam em front-end/ e back-end/.",
+  "scripts": {
+    "spec": "cd docs && openspec",
+    "spec:validate": "cd docs && openspec validate --all --strict",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.2.0",
+    "prettier": "3.6.2"
+  }
+}

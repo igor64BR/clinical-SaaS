@@ -1,0 +1,68 @@
+# AGENTS.md
+
+Guia unico para agentes de IA neste repositorio. Padrao `.agents/` + `AGENTS.md`.
+Proibido criar `CLAUDE.md`, `.claude/`, `.cursor/rules` ou equivalentes. Ferramenta que exige arquivo proprio aponta para este.
+
+## Produto
+
+ERP SaaS multi-tenant para clinicas. MVP: odontologia, nucleo generico com modulos de especialidade plugaveis.
+Requisitos: `docs/requisitos/requisitos-mvp.md`. Decisoes: `docs/decisoes/`. Specs vivas: `docs/openspec/specs/`.
+
+## Estrutura (so pastas essenciais)
+
+```
+.agents/skills/     skills do projeto (versionadas, lock em skills-lock.json)
+docs/               requisitos, decisoes, ux e OpenSpec (docs/openspec: specs + changes)
+front-end/          Angular + Ionic + Capacitor (web, Android, iOS)
+back-end/           .NET 10, monolito modular
+compose.yaml        front, back, banco, cache e demais servicos (etapa 3)
+```
+
+Proibido: prototipo HTML/CSS/JS vanilla, pastas `playground/`, `poc/`, `temp/`, scripts soltos na raiz.
+
+## Stack fixa
+
+- Front: Angular (standalone, signals) + Ionic + Capacitor. Mobile-first.
+- Back: .NET 10, ASP.NET Core, EF Core + Npgsql, AutoMapper (licenca Community; comercial antes da producao), ASP.NET Core Identity + JWT/refresh.
+- Dados: PostgreSQL (RLS por tenant) + Redis. Extensoes Postgres instaladas sob demanda, via migration.
+- Infra alvo: Azure Container Apps + Azure Database for PostgreSQL, regiao Brasil.
+
+## Regras de trabalho (obrigatorias)
+
+1. **SDD sempre.** Seguir skill `sdd-workflow` (OpenSpec em `docs/`). Sem change aprovada, sem codigo.
+2. **grill-me em toda implementacao.** Gate 1 antes de codar (proposta). Gate 2 antes de fechar (entrega com evidencia real). Usar skill `grill-me`/`grilling`.
+3. **Specs em voz caveman** (skill `caveman`): requisitos, specs, proposals, designs, tasks. Conversa com usuario em linguagem natural.
+4. **Codigo:** TDD + SOLID (`solid`), clean code (`martin-clean-code`). Back-end: `dotnet-webapi`, `csharp-expert`, `optimizing-ef-core-queries`. Front: `angular-developer`.
+5. **UI/UX:** `mobile-first-ui` (360 px primeiro) + `ux-design-implementation` (Nielsen, vieses, UX writing) + `no-ai-slop` + `accessibility-audit`.
+6. **Texto para humano** (UI, e-mail, README, PR): revisar com `humanizer`.
+7. **Docker com hot-reload** para todo servico com codigo (front: `ng serve`/Ionic; back: `dotnet watch`). Tudo definido em `compose.yaml`.
+8. **Dependencias no host tambem.** NuGet e npm restaurados no host (`dotnet restore`, `npm ci`) e no container. IDE nao pode mostrar pacote faltando. Nunca volume anonimo escondendo `node_modules`. Lockfiles commitados (`package-lock.json`, `packages.lock.json`). Versoes fixas: `global.json`, `.nvmrc`.
+9. **Seguranca e LGPD:** dado clinico so para papel clinico da unidade. Secretario, admin e super admin nunca leem dado clinico identificado. Todo acesso a dado clinico auditado. Nada sensivel em log, push ou previa de WhatsApp.
+10. **Multi-tenant:** toda tabela de negocio tem `tenant_id`; RLS ativa; teste de isolamento obrigatorio em todo endpoint com dado.
+
+## Git
+
+- Trunk-based em `main`. Branch curta por change: `feat/<change>`, `fix/<change>`.
+- 1 change OpenSpec = 1 branch = 1 PR. PR curta.
+- Conventional Commits em pt-BR (`feat(agenda): ...`). Sem mencao a IA em commit ou PR.
+- CI obrigatoria: lint + testes + build (front e back) + `openspec validate --all --strict`.
+
+## Comandos
+
+```bash
+cd docs && npm ci && npx openspec list       # SDD
+npx skills experimental_install              # restaurar skills do skills-lock.json
+```
+
+Comandos de build/teste/compose: adicionar aqui na etapa 3 (bootstrap).
+
+## Skills disponiveis (`.agents/skills/`)
+
+| Area     | Skills                                                                                                                                                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Processo | `sdd-workflow`, `openspec*`, `grill-me`, `grilling`, `caveman`                                                                                                                                                                                                                             |
+| Codigo   | `solid`, `martin-clean-code`, `csharp-expert`, `dotnet-webapi`, `optimizing-ef-core-queries`, `convert-to-cpm`, `directory-build-organization`, `setup-local-sdk`, `run-tests`, `code-testing`, `test-anti-patterns`, `angular-developer`, `angular-new-app`, `security-baseline`          |
+| UX/UI    | `mobile-first-ui`, `ux-design-implementation`, `ux-research`, `usability-testing`, `journey-mapping`, `information-architecture`, `form-strategy`, `multi-step-form-design`, `scheduler-and-booking-design`, `design-system`, `accessibility-audit`, `no-ai-slop`, `web-design-guidelines` |
+| Texto    | `humanizer`, `writing-guidelines`                                                                                                                                                                                                                                                          |
+
+Skill nova: propor via grill-me, instalar com `npx skills add <repo> -s <skill> -a codex --copy -y` (vai para `.agents/skills/`), commitar `skills-lock.json`.

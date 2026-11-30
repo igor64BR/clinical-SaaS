@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+# Pre-push: prettier --write nos arquivos alterados pelos commits do push.
+# Se houver correcao, cria commit "style: aplica prettier" e interrompe o push.
+# Motivo: o git ja fixou os SHAs deste push; o commit novo so sobe no proximo `git push`.
+set -eu
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+prettier="$root/node_modules/.bin/prettier"
+if [ ! -x "$prettier" ]; then
+  echo "pre-push: prettier ausente. Rode 'npm ci' na raiz." >&2
+  exit 1
+fi
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "pre-push: ha mudancas nao commitadas. Commit ou stash antes do push." >&2
+  exit 1
+fi
+zero=0000000000000000000000000000000000000000
+files=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  if [ "$remote_sha" = "$zero" ]; then
+    # Branch nova: compara com origin/main; sem origin/main, com a arvore vazia (primeiro push).
+    base=$(git merge-base "$local_sha" origin/main 2>/dev/null || git hash-object -t tree /dev/null)
+  else
+    base=$remote_sha
+  fi
+  files="$files
+$(git diff --name-only --diff-filter=ACMR "$base" "$local_sha")"
+done
+files=$(printf '%s\n' "$files" | sed '/^$/d' | sort -u)
+[ -z "$files" ] && exit 0
+printf '%s\n' "$files" | xargs "$prettier" --write --ignore-unknown --log-level warn
+if git diff --quiet; then
+  exit 0
+fi
+git add -u
+git commit --no-verify -m "style: aplica prettier" >/dev/null
+echo "pre-push: prettier corrigiu arquivos e criou o commit 'style: aplica prettier'." >&2
+echo "pre-push: push interrompido. Rode 'git push' de novo para enviar tudo." >&2
+exit 1

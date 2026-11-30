@@ -1,6 +1,6 @@
 # Requisitos do MVP - ERP de clinicas (SaaS)
 
-Status: **pronto para validacao**. Versao 1.1 (2026-11-30). v1.1 incorpora revisao independente; decisoes novas D-41..D-49 estao como `proposta`.
+Status: **pronto para validacao**. Versao 1.2 (2026-11-30). v1.1 incorpora revisao independente; v1.2 fecha D-41..D-49 com o dono do produto. Restam `proposta`: D-37, D-39, D-40.
 Dono do produto: Igor Baiocco. Decisoes de origem: `docs/decisoes/registro-decisoes-mvp.md` (D-xx).
 Voz: caveman (curta, sem enfeite, todo fato mantido).
 
@@ -47,7 +47,7 @@ Fora do MVP (resumo): billing do SaaS, segunda especialidade implementada, pacie
 | Consulta             | Agendamento de um servico para paciente, clinico, unidade, data e hora.                                                                                                                          |
 | Prontuario           | Conjunto de registros clinicos do paciente na organizacao: anamnese, evolucoes, odontograma, plano de tratamento, documentos. Unico por organizacao; leitura limitada por unidade (RN-23, D-41). |
 | Responsavel legal    | Adulto que representa paciente menor ou incapaz (D-45).                                                                                                                                          |
-| Conta de acesso      | Login (e-mail + senha) dentro de uma organizacao. Mesmo e-mail em duas organizacoes = duas contas (D-42).                                                                                        |
+| Conta de acesso      | Login global (e-mail + senha). Uma conta acessa varias organizacoes; cadastro e dados seguem por organizacao (D-42).                                                                             |
 | Anamnese             | Questionario de saude preenchido pelo clinico (D-10).                                                                                                                                            |
 | Evolucao             | Registro do atendimento. Append-only (D-12).                                                                                                                                                     |
 | Adendo               | Complemento ou correcao de evolucao. Nunca altera o original.                                                                                                                                    |
@@ -115,7 +115,7 @@ Regra: modulo de especialidade (ODO) depende do nucleo; nucleo nunca depende de 
 
 | ID        | Requisito                                                                                                                                                                       | Prioridade |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| RF-IAM-01 | Cadastro de conta com e-mail e senha, por organizacao (D-42). Confirmacao de e-mail obrigatoria antes do autoagendamento. Agendamento pelo secretario nao exige conta.          | Deve       |
+| RF-IAM-01 | Cadastro de conta global com e-mail e senha (D-42). Confirmacao de e-mail obrigatoria antes do autoagendamento. Agendamento pelo secretario nao exige conta.                    | Deve       |
 | RF-IAM-02 | Login com e-mail e senha. Emite access token JWT curto (15 min) e refresh token rotativo.                                                                                       | Deve       |
 | RF-IAM-03 | Login social Google e Microsoft, opcional por usuario. Vincula a conta existente pelo e-mail verificado.                                                                        | Pode       |
 | RF-IAM-04 | Recuperacao de senha por link de uso unico no e-mail, validade 30 min.                                                                                                          | Deve       |
@@ -128,6 +128,7 @@ Regra: modulo de especialidade (ODO) depende do nucleo; nucleo nunca depende de 
 | RF-IAM-10 | Bloqueio temporario apos 5 tentativas de login falhas em 15 min.                                                                                                                | Deve       |
 | RF-IAM-11 | Login biometrico no app (Face ID / digital) apos primeiro login, via Capacitor.                                                                                                 | Pode       |
 | RF-IAM-12 | Usuario com acesso a mais de uma unidade troca a unidade ativa sem novo login.                                                                                                  | Deve       |
+| RF-IAM-15 | Apos login, usuario escolhe a organizacao (entra direto se so tiver uma). Link/QR de clinica entra direto nela. Troca de organizacao emite novo token com o tenant escolhido.   | Deve       |
 | RF-IAM-14 | Admin valida registro profissional (CRO) do clinico antes de liberar escrita clinica. Admin inativa o registro; inativo bloqueia escrita e mantem leitura do historico proprio. | Deve       |
 
 ### 5.2 ORG - Organizacoes e unidades
@@ -162,7 +163,8 @@ Regra: modulo de especialidade (ODO) depende do nucleo; nucleo nunca depende de 
 | RF-PAC-13 | Paciente ve historico de consultas (datas, servicos, clinicos, status, pagamentos).                                                                                                                                                                      | Deve       |
 | RF-PAC-14 | Paciente ve o proprio historico clinico resumido, receitas e atestados (D-13).                                                                                                                                                                           | Pode       |
 | RF-PAC-15 | Paciente ve quem acessou seu prontuario (log de acesso).                                                                                                                                                                                                 | Poderia    |
-| RF-PAC-16 | Paciente global entre organizacoes.                                                                                                                                                                                                                      | Fora       |
+| RF-PAC-16 | Paciente global entre organizacoes (cadastro e prontuario unicos).                                                                                                                                                                                       | Fora       |
+| RF-PAC-17 | Primeira entrada da conta numa organizacao nova: nome, e-mail e celular pre-preenchidos com consentimento; CPF e demais campos confirmados pelo paciente.                                                                                                | Deve       |
 
 ### 5.4 CAT - Catalogo de servicos
 
@@ -207,23 +209,23 @@ Estados da consulta: `aguardando_confirmacao`, `aguardando_pagamento`, `confirma
 
 ### 5.6 PAG - Pagamentos
 
-| ID        | Requisito                                                                                                                                                                                                      | Prioridade |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| RF-PAG-01 | Cobranca via gateway por adaptador (porta). Asaas primeiro adaptador (D-15).                                                                                                                                   | Deve       |
-| RF-PAG-02 | Meios: Pix (QR + copia e cola), cartao de credito e cartao de debito.                                                                                                                                          | Deve       |
-| RF-PAG-03 | Momento da cobranca por unidade: no agendamento, no dia da consulta (link enviado), ou no balcao (D-16).                                                                                                       | Deve       |
-| RF-PAG-04 | Pagamento no balcao registrado manualmente por secretario+ (dinheiro, maquininha, Pix fora do sistema), com comprovante opcional.                                                                              | Deve       |
-| RF-PAG-05 | Confirmacao de pagamento por webhook do gateway, idempotente. Status visivel em tempo real ao paciente.                                                                                                        | Deve       |
-| RF-PAG-06 | Estorno automatico conforme politica da unidade (RN-10 a RN-13) no cancelamento.                                                                                                                               | Deve       |
-| RF-PAG-15 | Na falta, retencao de R% do pagamento antecipado e estorno automatico do restante (RN-14).                                                                                                                     | Deve       |
-| RF-PAG-07 | Estorno manual por secretario+, total ou parcial, com motivo obrigatorio e auditoria. Acima do limite por papel configurado pelo admin (padrao R$ 500,00 para secretario e clinico), exige aprovacao do admin. | Deve       |
-| RF-PAG-08 | Split: valor cai na subconta da unidade/organizacao. Taxa de plataforma configuravel (0 no MVP).                                                                                                               | Deve       |
-| RF-PAG-09 | Recibo por e-mail a cada pagamento e estorno.                                                                                                                                                                  | Deve       |
-| RF-PAG-10 | Pagamento do orcamento do plano de tratamento, a vista ou parcelado no cartao.                                                                                                                                 | Pode       |
-| RF-PAG-11 | Conciliacao diaria: divergencia entre sistema e gateway vira alerta para admin.                                                                                                                                | Pode       |
-| RF-PAG-12 | Emissao de nota fiscal de servico (NFS-e).                                                                                                                                                                     | Poderia    |
-| RF-PAG-13 | Boleto.                                                                                                                                                                                                        | Poderia    |
-| RF-PAG-14 | Faturamento de convenio (TISS).                                                                                                                                                                                | Poderia    |
+| ID        | Requisito                                                                                                                         | Prioridade |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| RF-PAG-01 | Cobranca via gateway por adaptador (porta). Asaas primeiro adaptador (D-15).                                                      | Deve       |
+| RF-PAG-02 | Meios: Pix (QR + copia e cola), cartao de credito e cartao de debito.                                                             | Deve       |
+| RF-PAG-03 | Momento da cobranca por unidade: no agendamento, no dia da consulta (link enviado), ou no balcao (D-16).                          | Deve       |
+| RF-PAG-04 | Pagamento no balcao registrado manualmente por secretario+ (dinheiro, maquininha, Pix fora do sistema), com comprovante opcional. | Deve       |
+| RF-PAG-05 | Confirmacao de pagamento por webhook do gateway, idempotente. Status visivel em tempo real ao paciente.                           | Deve       |
+| RF-PAG-06 | Estorno automatico conforme politica da unidade (RN-10 a RN-13) no cancelamento.                                                  | Deve       |
+| RF-PAG-15 | Na falta, retencao de R% do pagamento antecipado e estorno automatico do restante (RN-14).                                        | Deve       |
+| RF-PAG-07 | Estorno manual por secretario+, total ou parcial, com motivo obrigatorio e auditoria. Sem limite de valor (D-49).                 | Deve       |
+| RF-PAG-08 | Split: valor cai na subconta da unidade/organizacao. Taxa de plataforma configuravel (0 no MVP).                                  | Deve       |
+| RF-PAG-09 | Recibo por e-mail a cada pagamento e estorno.                                                                                     | Deve       |
+| RF-PAG-10 | Pagamento do orcamento do plano de tratamento, a vista ou parcelado no cartao.                                                    | Pode       |
+| RF-PAG-11 | Conciliacao diaria: divergencia entre sistema e gateway vira alerta para admin.                                                   | Pode       |
+| RF-PAG-12 | Emissao de nota fiscal de servico (NFS-e).                                                                                        | Poderia    |
+| RF-PAG-13 | Boleto.                                                                                                                           | Poderia    |
+| RF-PAG-14 | Faturamento de convenio (TISS).                                                                                                   | Poderia    |
 
 ### 5.7 NOT - Notificacoes
 
@@ -232,6 +234,7 @@ Estados da consulta: `aguardando_confirmacao`, `aguardando_pagamento`, `confirma
 | RF-NOT-01 | Canais: e-mail, WhatsApp e push (app e web) (D-23).                                                                                                                                                                                           | Deve       |
 | RF-NOT-02 | E-mail transacional sempre enviado; usuario nao desativa.                                                                                                                                                                                     | Deve       |
 | RF-NOT-03 | Usuario liga/desliga WhatsApp e push por tipo de notificacao nas configuracoes. WhatsApp exige opt-in explicito registrado (padrao desligado) e aceita opt-out por resposta. Push exige permissao do sistema operacional.                     | Deve       |
+| RF-NOT-12 | Transporte de push (D-38): app aberto por WebSocket (SignalR); web por Web Push (VAPID); iOS por APNs direto; Android com app fechado por FCM apenas como transporte.                                                                         | Deve       |
 | RF-NOT-04 | Eventos: conta criada, convite, consulta criada/confirmada/remarcada/cancelada/expirada, lembrete 24 h e 2 h antes, falta registrada, pagamento confirmado/recusado/estornado, plano de tratamento para aprovar, conflito de agenda (equipe). | Deve       |
 | RF-NOT-11 | Evento "documento disponivel" (receita, atestado, anexo), junto com RF-PRO-10.                                                                                                                                                                | Pode       |
 | RF-NOT-05 | Push, previa e corpo de WhatsApp e assunto de e-mail nunca contem dado clinico nem nome de servico ou procedimento (RN-31).                                                                                                                   | Deve       |
@@ -416,7 +419,7 @@ Paciente pede exportacao (RF-PAC-11) ou exclusao (RF-PAC-12). Exclusao anonimiza
 | ID         | Requisito                                                                                                                                                                                                                                 | Prioridade |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | RNF-TEN-01 | Toda tabela de negocio tem `tenant_id`. Row Level Security do PostgreSQL ativa por tenant.                                                                                                                                                | Deve       |
-| RNF-TEN-02 | Tenant da requisicao vem do token; nunca de parametro livre do cliente.                                                                                                                                                                   | Deve       |
+| RNF-TEN-02 | Tenant da requisicao vem do token emitido apos escolha da organizacao (RF-IAM-15); nunca de parametro livre do cliente. Identidade e global; papeis e dados sao por tenant.                                                               | Deve       |
 | RNF-TEN-03 | Teste automatizado de isolamento entre tenants em todo endpoint com dado.                                                                                                                                                                 | Deve       |
 | RNF-TEN-04 | Cache Redis com chave prefixada por tenant.                                                                                                                                                                                               | Deve       |
 | RNF-TEN-05 | Contexto de tenant sem token de usuario: pagina publica resolve tenant pelo slug; webhook deriva tenant do registro referenciado (pagamento, assinatura de calendario); job carrega tenant do item da fila. Nunca do corpo da requisicao. | Deve       |
@@ -504,21 +507,21 @@ Paciente pede exportacao (RF-PAC-11) ou exclusao (RF-PAC-12). Exclusao anonimiza
 
 ## 9. Fora do MVP (registro)
 
-Billing do SaaS (RF-ORG-08). Paciente global (RF-PAC-16). Conta de acesso global entre organizacoes (D-42). Segunda especialidade implementada (so o ponto de extensao RF-ODO-10). Telemedicina. Estoque e compras. Folha e comissao de clinicos. Financeiro completo (contas a pagar/receber, DRE). Integracao com laboratorio de protese. Chat paciente-clinica.
+Billing do SaaS (RF-ORG-08). Paciente global (RF-PAC-16). Segunda especialidade implementada (so o ponto de extensao RF-ODO-10). Telemedicina. Estoque e compras. Folha e comissao de clinicos. Financeiro completo (contas a pagar/receber, DRE). Integracao com laboratorio de protese. Chat paciente-clinica.
 
 ## 10. Pendencias para validacao com o time
 
-| ID   | Pendencia                                                                                              | Sugestao                                                             |
-| ---- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| P-01 | Provedor de WhatsApp (D-37), push (D-38), e-mail (D-39), arquivos (D-40)                               | Validar custo; propostas registradas                                 |
-| P-02 | Validacao juridica: prazo de retencao, base legal, termos, RIPD, contrato de operador com organizacoes | Consultar advogado de saude/LGPD antes do lancamento                 |
-| P-03 | Asaas: modelo de subconta (por organizacao ou por unidade) e taxa de plataforma                        | Comecar por organizacao; unidade opcional                            |
-| P-04 | Limites padrao das politicas (X horas, P%, R%, N faltas em M meses)                                    | Padrao 24 h, 50%, 100%, 3 faltas em 6 meses; editavel                |
-| P-05 | Formulario padrao de anamnese odontologica                                                             | Validar com dentista parceiro na etapa de UX research                |
-| P-06 | Licenca comercial AutoMapper antes da producao                                                         | Orcar; alternativa Mapperly registrada                               |
-| P-07 | Validar decisoes propostas D-41 a D-49                                                                 | Aplicadas como padrao seguro; ajustar se o dono do produto discordar |
-| P-09 | Confirmar com Asaas tokenizacao de debito e limites de estorno                                         | Documentacao do gateway                                              |
-| P-08 | Volume esperado (organizacoes, unidades, consultas/mes) para dimensionar RNF-DES-01                    | Levantar com primeiros clientes                                      |
+| ID   | Pendencia                                                                                              | Sugestao                                              |
+| ---- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| P-01 | Provedor de WhatsApp (D-37), e-mail (D-39), arquivos (D-40)                                            | Validar custo; propostas registradas                  |
+| P-02 | Validacao juridica: prazo de retencao, base legal, termos, RIPD, contrato de operador com organizacoes | Consultar advogado de saude/LGPD antes do lancamento  |
+| P-03 | Asaas: modelo de subconta (por organizacao ou por unidade) e taxa de plataforma                        | Comecar por organizacao; unidade opcional             |
+| P-04 | Limites padrao das politicas (X horas, P%, R%, N faltas em M meses)                                    | Padrao 24 h, 50%, 100%, 3 faltas em 6 meses; editavel |
+| P-05 | Formulario padrao de anamnese odontologica                                                             | Validar com dentista parceiro na etapa de UX research |
+| P-06 | Licenca comercial AutoMapper antes da producao                                                         | Orcar; alternativa Mapperly registrada                |
+| P-07 | Validar decisoes propostas D-37, D-39, D-40                                                            | Fechar no bootstrap                                   |
+| P-09 | Confirmar com Asaas tokenizacao de debito e limites de estorno                                         | Documentacao do gateway                               |
+| P-08 | Volume esperado (organizacoes, unidades, consultas/mes) para dimensionar RNF-DES-01                    | Levantar com primeiros clientes                       |
 
 ## 11. Rastreabilidade
 

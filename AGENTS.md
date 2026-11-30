@@ -16,6 +16,8 @@ docs/               requisitos, decisoes, ux e OpenSpec (docs/openspec: specs + 
 front-end/          Angular + Ionic + Capacitor (web, Android, iOS)
 back-end/           .NET 10, monolito modular
 compose.yaml        front, back, banco, cache e demais servicos (etapa 3)
+package.json        so ferramentas de repo (OpenSpec, Prettier)
+.githooks/          hooks git (pre-push com Prettier)
 ```
 
 Proibido: prototipo HTML/CSS/JS vanilla, pastas `playground/`, `poc/`, `temp/`, scripts soltos na raiz.
@@ -50,9 +52,16 @@ Proibido: prototipo HTML/CSS/JS vanilla, pastas `playground/`, `poc/`, `temp/`, 
 ## Comandos
 
 ```bash
-cd docs && npm ci && npx openspec list       # SDD
-npx skills experimental_install              # restaurar skills do skills-lock.json
+npm ci                          # raiz: OpenSpec + Prettier; ativa hooks (.githooks)
+npm run spec -- list            # OpenSpec (roda dentro de docs/)
+npm run spec:validate           # valida specs e changes
+npm run format                  # prettier --write
+npx skills experimental_install # restaurar skills do skills-lock.json
 ```
+
+Hook `pre-push` (`.githooks/pre-push`): roda `prettier --write` nos arquivos alterados pelos commits do push.
+Se corrigir algo, cria commit `style: aplica prettier` e interrompe o push. Rodar `git push` de novo.
+Limite do git: commit criado no pre-push nao entra no push em andamento.
 
 Comandos de build/teste/compose: adicionar aqui na etapa 3 (bootstrap).
 

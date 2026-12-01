@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Indicators;
 
-/// <summary>Modulo IND.</summary>
+/// <summary>IND module.</summary>
 public static class IndicatorsModule
 {
     public static IServiceCollection AddIndicatorsModule(this IServiceCollection services)

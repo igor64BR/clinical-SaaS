@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Notifications;
 
-/// <summary>Modulo NOT.</summary>
+/// <summary>NOT module.</summary>
 public static class NotificationsModule
 {
     public static IServiceCollection AddNotificationsModule(this IServiceCollection services)

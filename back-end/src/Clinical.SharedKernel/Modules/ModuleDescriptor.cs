@@ -1,4 +1,4 @@
 namespace Clinical.SharedKernel.Modules;
 
-/// <summary>Identifica um modulo do monolito registrado no host.</summary>
+/// <summary>Identifies a monolith module registered in the host.</summary>
 public sealed record ModuleDescriptor(string Code, bool IsSpecialty);

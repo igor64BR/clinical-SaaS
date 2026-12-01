@@ -33,14 +33,15 @@ Proibido: prototipo HTML/CSS/JS vanilla, pastas `playground/`, `poc/`, `temp/`, 
 
 1. **SDD sempre.** Seguir skill `sdd-workflow` (OpenSpec em `docs/`). Sem change aprovada, sem codigo.
 2. **grill-me em toda implementacao.** Gate 1 antes de codar (proposta). Gate 2 antes de fechar (entrega com evidencia real). Usar skill `grill-me`/`grilling`.
-3. **Specs em voz caveman** (skill `caveman`): requisitos, specs, proposals, designs, tasks. Conversa com usuario em linguagem natural.
-4. **Codigo:** TDD + SOLID (`solid`), clean code (`martin-clean-code`). Back-end: `dotnet-webapi`, `csharp-expert`, `optimizing-ef-core-queries`. Front: `angular-developer`.
-5. **UI/UX:** `mobile-first-ui` (360 px primeiro) + `ux-design-implementation` (Nielsen, vieses, UX writing) + `no-ai-slop` + `accessibility-audit`.
-6. **Texto para humano** (UI, e-mail, README, PR): revisar com `humanizer`.
-7. **Docker com hot-reload** para todo servico com codigo (front: `ng serve`/Ionic; back: `dotnet watch`). Tudo definido em `compose.yaml`.
-8. **Dependencias no host tambem.** NuGet e npm restaurados no host (`dotnet restore`, `npm ci`) e no container. IDE nao pode mostrar pacote faltando. Nunca volume anonimo escondendo `node_modules`. Lockfiles commitados (`package-lock.json`, `packages.lock.json`). Versoes fixas: `global.json`, `.nvmrc`.
-9. **Seguranca e LGPD:** dado clinico so para papel clinico da unidade. Secretario, admin e super admin nunca leem dado clinico identificado. Todo acesso a dado clinico auditado. Nada sensivel em log, push ou previa de WhatsApp.
-10. **Multi-tenant:** toda tabela de negocio tem `tenant_id`; RLS ativa; teste de isolamento obrigatorio em todo endpoint com dado.
+3. **Idioma.** Codigo, comentarios, nomes, mensagens de log/excecao e testes em en-US. Texto de UI para usuario final em pt-BR via i18n. Docs, specs, commits e PRs em pt-BR.
+4. **Specs em voz caveman** (skill `caveman`): requisitos, specs, proposals, designs, tasks. Conversa com usuario em linguagem natural.
+5. **Codigo:** TDD + SOLID (`solid`), clean code (`martin-clean-code`). Back-end: `dotnet-webapi`, `csharp-expert`, `optimizing-ef-core-queries`. Front: `angular-developer`.
+6. **UI/UX:** `mobile-first-ui` (360 px primeiro) + `ux-design-implementation` (Nielsen, vieses, UX writing) + `no-ai-slop` + `accessibility-audit`.
+7. **Texto para humano** (UI, e-mail, README, PR): revisar com `humanizer`.
+8. **Docker com hot-reload** para todo servico com codigo (front: `ng serve`/Ionic; back: `dotnet watch`). Tudo definido em `compose.yaml`.
+9. **Dependencias no host tambem.** NuGet e npm restaurados no host (`dotnet restore`, `npm ci`) e no container. IDE nao pode mostrar pacote faltando. Nunca volume anonimo escondendo `node_modules`. Lockfiles commitados (`package-lock.json`, `packages.lock.json`). Versoes fixas: `global.json`, `.nvmrc`.
+10. **Seguranca e LGPD:** dado clinico so para papel clinico da unidade. Secretario, admin e super admin nunca leem dado clinico identificado. Todo acesso a dado clinico auditado. Nada sensivel em log, push ou previa de WhatsApp.
+11. **Multi-tenant:** toda tabela de negocio tem `tenant_id`; RLS ativa; teste de isolamento obrigatorio em todo endpoint com dado.
 
 ## Git
 

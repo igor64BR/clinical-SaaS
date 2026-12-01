@@ -1,4 +1,4 @@
 namespace Clinical.Audit.Contracts;
 
-/// <summary>Contrato publico do modulo AUD.</summary>
+/// <summary>Public contract of the AUD module.</summary>
 public static class AssemblyMarker;

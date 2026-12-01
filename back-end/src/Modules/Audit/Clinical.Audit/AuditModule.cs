@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Audit;
 
-/// <summary>Modulo AUD.</summary>
+/// <summary>AUD module.</summary>
 public static class AuditModule
 {
     public static IServiceCollection AddAuditModule(this IServiceCollection services)

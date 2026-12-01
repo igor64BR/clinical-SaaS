@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Patients;
 
-/// <summary>Modulo PAC.</summary>
+/// <summary>PAC module.</summary>
 public static class PatientsModule
 {
     public static IServiceCollection AddPatientsModule(this IServiceCollection services)

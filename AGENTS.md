@@ -77,7 +77,21 @@ dotnet watch --project src/Clinical.Api              # http://localhost:5080
 
 Modulos em `back-end/src/Modules/<Nome>/Clinical.<Nome>` + `.Contracts`. Modulo so referencia `.Contracts` de outro; nucleo nunca referencia `Dentistry` (ODO). Testes de arquitetura garantem.
 
-Comandos de front-end e compose: adicionar nas changes seguintes da etapa 3.
+Front-end (`front-end/`, Node do `.nvmrc` da raiz):
+
+```bash
+npm ci                 # install scripts liberados so pelos `allowScripts` do package.json
+npm start              # ng serve em http://localhost:4200, proxy /api -> :5080
+npm run lint
+npm test               # Vitest
+npm run build
+npm run cap:sync       # build + copia para android/ e ios/
+npx @ionic/cli cap run android -l --external   # live reload no aparelho
+```
+
+Texto de UI so em `front-end/public/i18n/pt-BR.json` (Transloco). Ionic 9: providers de `@ionic/angular`, componente de `@ionic/angular/ion-<nome>`.
+
+Comandos de compose: adicionar na change `add-docker-compose-dev`.
 
 ## Skills disponiveis (`.agents/skills/`)
 

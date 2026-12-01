@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="AspNetCore.HealthChecks.NpgSql" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
+    <ProjectReference Include="../Modules/Identity/Clinical.Identity/Clinical.Identity.csproj" />
+    <ProjectReference Include="../Modules/Organizations/Clinical.Organizations/Clinical.Organizations.csproj" />
+    <ProjectReference Include="../Modules/Patients/Clinical.Patients/Clinical.Patients.csproj" />
+    <ProjectReference Include="../Modules/Catalog/Clinical.Catalog/Clinical.Catalog.csproj" />
+    <ProjectReference Include="../Modules/Scheduling/Clinical.Scheduling/Clinical.Scheduling.csproj" />
+    <ProjectReference Include="../Modules/Payments/Clinical.Payments/Clinical.Payments.csproj" />
+    <ProjectReference Include="../Modules/Notifications/Clinical.Notifications/Clinical.Notifications.csproj" />
+    <ProjectReference Include="../Modules/MedicalRecords/Clinical.MedicalRecords/Clinical.MedicalRecords.csproj" />
+    <ProjectReference Include="../Modules/Dentistry/Clinical.Dentistry/Clinical.Dentistry.csproj" />
+    <ProjectReference Include="../Modules/Indicators/Clinical.Indicators/Clinical.Indicators.csproj" />
+    <ProjectReference Include="../Modules/Audit/Clinical.Audit/Clinical.Audit.csproj" />
+    <ProjectReference Include="../Modules/PublicSearch/Clinical.PublicSearch/Clinical.PublicSearch.csproj" />
+  </ItemGroup>
+</Project>

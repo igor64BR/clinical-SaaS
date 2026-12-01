@@ -1,0 +1,36 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Clinical.Api/Clinical.Api.csproj" />
+    <Project Path="src/Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Identity/Clinical.Identity/Clinical.Identity.csproj" />
+    <Project Path="src/Modules/Identity/Clinical.Identity.Contracts/Clinical.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Organizations/Clinical.Organizations/Clinical.Organizations.csproj" />
+    <Project Path="src/Modules/Organizations/Clinical.Organizations.Contracts/Clinical.Organizations.Contracts.csproj" />
+    <Project Path="src/Modules/Patients/Clinical.Patients/Clinical.Patients.csproj" />
+    <Project Path="src/Modules/Patients/Clinical.Patients.Contracts/Clinical.Patients.Contracts.csproj" />
+    <Project Path="src/Modules/Catalog/Clinical.Catalog/Clinical.Catalog.csproj" />
+    <Project Path="src/Modules/Catalog/Clinical.Catalog.Contracts/Clinical.Catalog.Contracts.csproj" />
+    <Project Path="src/Modules/Scheduling/Clinical.Scheduling/Clinical.Scheduling.csproj" />
+    <Project Path="src/Modules/Scheduling/Clinical.Scheduling.Contracts/Clinical.Scheduling.Contracts.csproj" />
+    <Project Path="src/Modules/Payments/Clinical.Payments/Clinical.Payments.csproj" />
+    <Project Path="src/Modules/Payments/Clinical.Payments.Contracts/Clinical.Payments.Contracts.csproj" />
+    <Project Path="src/Modules/Notifications/Clinical.Notifications/Clinical.Notifications.csproj" />
+    <Project Path="src/Modules/Notifications/Clinical.Notifications.Contracts/Clinical.Notifications.Contracts.csproj" />
+    <Project Path="src/Modules/MedicalRecords/Clinical.MedicalRecords/Clinical.MedicalRecords.csproj" />
+    <Project Path="src/Modules/MedicalRecords/Clinical.MedicalRecords.Contracts/Clinical.MedicalRecords.Contracts.csproj" />
+    <Project Path="src/Modules/Dentistry/Clinical.Dentistry/Clinical.Dentistry.csproj" />
+    <Project Path="src/Modules/Dentistry/Clinical.Dentistry.Contracts/Clinical.Dentistry.Contracts.csproj" />
+    <Project Path="src/Modules/Indicators/Clinical.Indicators/Clinical.Indicators.csproj" />
+    <Project Path="src/Modules/Indicators/Clinical.Indicators.Contracts/Clinical.Indicators.Contracts.csproj" />
+    <Project Path="src/Modules/Audit/Clinical.Audit/Clinical.Audit.csproj" />
+    <Project Path="src/Modules/Audit/Clinical.Audit.Contracts/Clinical.Audit.Contracts.csproj" />
+    <Project Path="src/Modules/PublicSearch/Clinical.PublicSearch/Clinical.PublicSearch.csproj" />
+    <Project Path="src/Modules/PublicSearch/Clinical.PublicSearch.Contracts/Clinical.PublicSearch.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Clinical.ArchitectureTests/Clinical.ArchitectureTests.csproj" />
+    <Project Path="tests/Clinical.IntegrationTests/Clinical.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

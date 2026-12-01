@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  openspec:
+    name: openspec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run spec:validate
+      - run: npm run format:check
+
+  back-end:
+    name: back-end
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: back-end
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: back-end/global.json
+      - run: dotnet restore Clinical.slnx --locked-mode
+      - run: dotnet format Clinical.slnx --verify-no-changes --no-restore
+      - run: dotnet build Clinical.slnx --no-restore -c Release
+      - run: dotnet test --solution Clinical.slnx --no-build -c Release

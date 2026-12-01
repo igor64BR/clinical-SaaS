@@ -63,7 +63,20 @@ Hook `pre-push` (`.githooks/pre-push`): roda `prettier --write` nos arquivos alt
 Se corrigir algo, cria commit `style: aplica prettier` e interrompe o push. Rodar `git push` de novo.
 Limite do git: commit criado no pre-push nao entra no push em andamento.
 
-Comandos de build/teste/compose: adicionar aqui na etapa 3 (bootstrap).
+Back-end (`back-end/`, SDK fixado em `global.json`, testes via Microsoft Testing Platform):
+
+```bash
+dotnet restore Clinical.slnx                         # gera/atualiza packages.lock.json (commitar)
+dotnet format Clinical.slnx --verify-no-changes      # lint
+dotnet build Clinical.slnx
+dotnet test --solution Clinical.slnx                 # Testcontainers: exige Docker
+dotnet test --project tests/Clinical.ArchitectureTests
+dotnet watch --project src/Clinical.Api              # http://localhost:5080
+```
+
+Modulos em `back-end/src/Modules/<Nome>/Clinical.<Nome>` + `.Contracts`. Modulo so referencia `.Contracts` de outro; nucleo nunca referencia `Dentistry` (ODO). Testes de arquitetura garantem.
+
+Comandos de front-end e compose: adicionar nas changes seguintes da etapa 3.
 
 ## Skills disponiveis (`.agents/skills/`)
 

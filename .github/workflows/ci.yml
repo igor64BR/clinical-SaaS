@@ -76,7 +76,7 @@ jobs:
           (cd front-end && npm ci)
           (cd back-end && dotnet restore Clinical.slnx --locked-mode)
       - name: Start default profile
-        run: UID=$(id -u) GID=$(id -g) docker compose up -d --wait --wait-timeout 600
+        run: HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d --wait --wait-timeout 600
       - name: Smoke
         run: |
           curl -fsS http://localhost:5080/health/ready

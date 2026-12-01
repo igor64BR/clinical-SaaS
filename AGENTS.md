@@ -100,7 +100,7 @@ docker compose logs -f back
 docker compose down                       # -v apaga dados do postgres/redis
 ```
 
-Codigo e `node_modules` entram por bind mount, sem volume por cima. Container roda com UID/GID do host (`UID`/`GID`, padrao 1000). Build do back no container vai para `back-end/.container/artifacts`, separado do `bin/obj` do host. Hot-reload por polling.
+Codigo e `node_modules` entram por bind mount, sem volume por cima. Container roda com UID/GID do host (`HOST_UID`/`HOST_GID`, padrao 1000). Build do back no container vai para `back-end/.container/artifacts`, separado do `bin/obj` do host. Hot-reload por polling.
 
 ## Skills disponiveis (`.agents/skills/`)
 

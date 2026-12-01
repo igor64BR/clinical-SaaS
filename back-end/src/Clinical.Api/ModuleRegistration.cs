@@ -1,0 +1,32 @@
+using Clinical.Audit;
+using Clinical.Catalog;
+using Clinical.Dentistry;
+using Clinical.Identity;
+using Clinical.Indicators;
+using Clinical.MedicalRecords;
+using Clinical.Notifications;
+using Clinical.Organizations;
+using Clinical.Patients;
+using Clinical.Payments;
+using Clinical.PublicSearch;
+using Clinical.Scheduling;
+
+namespace Clinical.Api;
+
+internal static class ModuleRegistration
+{
+    public static IServiceCollection AddModules(this IServiceCollection services) =>
+        services
+            .AddIdentityModule()
+            .AddOrganizationsModule()
+            .AddPatientsModule()
+            .AddCatalogModule()
+            .AddSchedulingModule()
+            .AddPaymentsModule()
+            .AddNotificationsModule()
+            .AddMedicalRecordsModule()
+            .AddDentistryModule()
+            .AddIndicatorsModule()
+            .AddAuditModule()
+            .AddPublicSearchModule();
+}

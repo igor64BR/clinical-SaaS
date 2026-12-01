@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Modules/Identity/Clinical.Identity/Clinical.Identity.csproj" />
+    <ProjectReference Include="../../src/Modules/Organizations/Clinical.Organizations/Clinical.Organizations.csproj" />
+    <ProjectReference Include="../../src/Modules/Patients/Clinical.Patients/Clinical.Patients.csproj" />
+    <ProjectReference Include="../../src/Modules/Catalog/Clinical.Catalog/Clinical.Catalog.csproj" />
+    <ProjectReference Include="../../src/Modules/Scheduling/Clinical.Scheduling/Clinical.Scheduling.csproj" />
+    <ProjectReference Include="../../src/Modules/Payments/Clinical.Payments/Clinical.Payments.csproj" />
+    <ProjectReference Include="../../src/Modules/Notifications/Clinical.Notifications/Clinical.Notifications.csproj" />
+    <ProjectReference Include="../../src/Modules/MedicalRecords/Clinical.MedicalRecords/Clinical.MedicalRecords.csproj" />
+    <ProjectReference Include="../../src/Modules/Dentistry/Clinical.Dentistry/Clinical.Dentistry.csproj" />
+    <ProjectReference Include="../../src/Modules/Indicators/Clinical.Indicators/Clinical.Indicators.csproj" />
+    <ProjectReference Include="../../src/Modules/Audit/Clinical.Audit/Clinical.Audit.csproj" />
+    <ProjectReference Include="../../src/Modules/PublicSearch/Clinical.PublicSearch/Clinical.PublicSearch.csproj" />
+  </ItemGroup>
+</Project>

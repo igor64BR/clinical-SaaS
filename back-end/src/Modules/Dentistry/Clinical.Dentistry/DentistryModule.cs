@@ -1,0 +1,14 @@
+using Clinical.SharedKernel.Modules;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Clinical.Dentistry;
+
+/// <summary>Modulo ODO.</summary>
+public static class DentistryModule
+{
+    public static IServiceCollection AddDentistryModule(this IServiceCollection services)
+    {
+        services.AddSingleton(new ModuleDescriptor("ODO", IsSpecialty: true));
+        return services;
+    }
+}

@@ -7,3 +7,4 @@ obj/
 dist/
 .angular/
 docs/openspec/changes/archive/
+packages.lock.json

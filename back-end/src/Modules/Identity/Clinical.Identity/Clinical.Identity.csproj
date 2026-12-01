@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
+    <ProjectReference Include="../Clinical.Identity.Contracts/Clinical.Identity.Contracts.csproj" />
+  </ItemGroup>
+</Project>

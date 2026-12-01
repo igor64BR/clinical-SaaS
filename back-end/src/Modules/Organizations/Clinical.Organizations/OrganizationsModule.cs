@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Organizations;
 
-/// <summary>Modulo ORG.</summary>
+/// <summary>ORG module.</summary>
 public static class OrganizationsModule
 {
     public static IServiceCollection AddOrganizationsModule(this IServiceCollection services)

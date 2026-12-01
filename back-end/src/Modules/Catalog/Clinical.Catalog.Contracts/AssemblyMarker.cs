@@ -1,4 +1,4 @@
 namespace Clinical.Catalog.Contracts;
 
-/// <summary>Contrato publico do modulo CAT.</summary>
+/// <summary>Public contract of the CAT module.</summary>
 public static class AssemblyMarker;

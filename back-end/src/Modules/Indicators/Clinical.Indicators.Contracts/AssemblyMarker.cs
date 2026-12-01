@@ -1,4 +1,4 @@
 namespace Clinical.Indicators.Contracts;
 
-/// <summary>Contrato publico do modulo IND.</summary>
+/// <summary>Public contract of the IND module.</summary>
 public static class AssemblyMarker;

@@ -1,4 +1,4 @@
 namespace Clinical.Notifications.Contracts;
 
-/// <summary>Contrato publico do modulo NOT.</summary>
+/// <summary>Public contract of the NOT module.</summary>
 public static class AssemblyMarker;

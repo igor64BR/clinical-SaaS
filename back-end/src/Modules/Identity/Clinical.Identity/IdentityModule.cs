@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Identity;
 
-/// <summary>Modulo IAM.</summary>
+/// <summary>IAM module.</summary>
 public static class IdentityModule
 {
     public static IServiceCollection AddIdentityModule(this IServiceCollection services)

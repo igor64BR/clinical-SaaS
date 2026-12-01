@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Payments;
 
-/// <summary>Modulo PAG.</summary>
+/// <summary>PAG module.</summary>
 public static class PaymentsModule
 {
     public static IServiceCollection AddPaymentsModule(this IServiceCollection services)

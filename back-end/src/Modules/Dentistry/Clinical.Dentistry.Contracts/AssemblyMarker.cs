@@ -1,4 +1,4 @@
 namespace Clinical.Dentistry.Contracts;
 
-/// <summary>Contrato publico do modulo ODO.</summary>
+/// <summary>Public contract of the ODO module.</summary>
 public static class AssemblyMarker;

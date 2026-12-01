@@ -1,4 +1,4 @@
 namespace Clinical.MedicalRecords.Contracts;
 
-/// <summary>Contrato publico do modulo PRO.</summary>
+/// <summary>Public contract of the PRO module.</summary>
 public static class AssemblyMarker;

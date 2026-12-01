@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.MedicalRecords;
 
-/// <summary>Modulo PRO.</summary>
+/// <summary>PRO module.</summary>
 public static class MedicalRecordsModule
 {
     public static IServiceCollection AddMedicalRecordsModule(this IServiceCollection services)

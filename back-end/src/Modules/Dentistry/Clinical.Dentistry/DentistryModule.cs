@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Dentistry;
 
-/// <summary>Modulo ODO.</summary>
+/// <summary>ODO module.</summary>
 public static class DentistryModule
 {
     public static IServiceCollection AddDentistryModule(this IServiceCollection services)

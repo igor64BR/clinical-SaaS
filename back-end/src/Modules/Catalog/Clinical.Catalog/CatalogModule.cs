@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.Catalog;
 
-/// <summary>Modulo CAT.</summary>
+/// <summary>CAT module.</summary>
 public static class CatalogModule
 {
     public static IServiceCollection AddCatalogModule(this IServiceCollection services)

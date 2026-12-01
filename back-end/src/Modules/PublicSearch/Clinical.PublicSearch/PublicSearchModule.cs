@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.PublicSearch;
 
-/// <summary>Modulo BUS.</summary>
+/// <summary>BUS module.</summary>
 public static class PublicSearchModule
 {
     public static IServiceCollection AddPublicSearchModule(this IServiceCollection services)

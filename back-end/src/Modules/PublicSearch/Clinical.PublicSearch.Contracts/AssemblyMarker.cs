@@ -1,4 +1,4 @@
 namespace Clinical.PublicSearch.Contracts;
 
-/// <summary>Contrato publico do modulo BUS.</summary>
+/// <summary>Public contract of the BUS module.</summary>
 public static class AssemblyMarker;

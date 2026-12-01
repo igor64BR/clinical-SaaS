@@ -1,4 +1,4 @@
 namespace Clinical.Identity.Contracts;
 
-/// <summary>Contrato publico do modulo IAM.</summary>
+/// <summary>Public contract of the IAM module.</summary>
 public static class AssemblyMarker;

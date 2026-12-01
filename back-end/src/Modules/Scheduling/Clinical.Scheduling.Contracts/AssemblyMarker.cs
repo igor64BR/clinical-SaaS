@@ -1,4 +1,4 @@
 namespace Clinical.Scheduling.Contracts;
 
-/// <summary>Contrato publico do modulo AGE.</summary>
+/// <summary>Public contract of the AGE module.</summary>
 public static class AssemblyMarker;

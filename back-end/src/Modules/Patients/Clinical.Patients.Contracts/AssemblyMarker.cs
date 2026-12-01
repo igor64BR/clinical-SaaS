@@ -1,4 +1,4 @@
 namespace Clinical.Patients.Contracts;
 
-/// <summary>Contrato publico do modulo PAC.</summary>
+/// <summary>Public contract of the PAC module.</summary>
 public static class AssemblyMarker;

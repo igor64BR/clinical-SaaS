@@ -24,6 +24,6 @@ internal static class Modules
             dir = dir.Parent;
         }
 
-        return dir?.FullName ?? throw new InvalidOperationException("Clinical.slnx nao encontrado.");
+        return dir?.FullName ?? throw new InvalidOperationException("Clinical.slnx not found.");
     }
 }

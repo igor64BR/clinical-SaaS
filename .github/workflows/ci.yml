@@ -57,3 +57,33 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  compose:
+    name: compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: front-end/package-lock.json
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: back-end/global.json
+      - name: Prepare host
+        run: |
+          (cd front-end && npm ci)
+          (cd back-end && dotnet restore Clinical.slnx --locked-mode)
+      - name: Start default profile
+        run: UID=$(id -u) GID=$(id -g) docker compose up -d --wait --wait-timeout 600
+      - name: Smoke
+        run: |
+          curl -fsS http://localhost:5080/health/ready
+          curl -fsS -o /dev/null http://localhost:4200/
+          curl -fsS http://localhost:4200/health/live
+          test -z "$(find back-end front-end -user root -print -quit)"
+          git diff --exit-code
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 200

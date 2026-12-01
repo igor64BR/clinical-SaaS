@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-bootstrap-back-end. Update Purpose after archive.
+Base do back-end. Monolito modular .NET 10. Fronteira entre modulos, nucleo livre de especialidade, health checks, API versionada e build reproduzivel.
 
 ## Requirements
 

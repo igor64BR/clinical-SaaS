@@ -8,3 +8,5 @@ dist/
 .angular/
 docs/openspec/changes/archive/
 packages.lock.json
+front-end/android/
+front-end/ios/

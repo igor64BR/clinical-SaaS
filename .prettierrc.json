@@ -1,1 +1,6 @@
-{ "printWidth": 100, "singleQuote": true, "proseWrap": "preserve" }
+{
+  "printWidth": 100,
+  "singleQuote": true,
+  "proseWrap": "preserve",
+  "overrides": [{ "files": "front-end/**/*.html", "options": { "parser": "angular" } }]
+}

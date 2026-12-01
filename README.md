@@ -6,9 +6,9 @@ O MVP começa pela odontologia. O núcleo (cadastro, agenda, pagamentos, notific
 
 ## Em que pé está
 
-Ainda não tem código de aplicação. Por enquanto o repositório guarda a estrutura de desenvolvimento com agentes de IA, o documento de requisitos do MVP (pronto para o time validar) e o registro das decisões tomadas até agora.
+O bootstrap está pronto: um back-end .NET com os 12 módulos ainda vazios, um front-end Angular + Ionic com uma página só e um Docker Compose que sobe tudo com hot-reload. Ainda não há regra de negócio.
 
-A próxima etapa é o bootstrap: projetos Angular e .NET crus, Docker Compose com hot-reload e banco de dados. Depois vêm a pesquisa de UX com as telas do front-end e, por último, o back-end completo.
+A próxima etapa é a pesquisa de UX com as telas do front-end. Depois vem o back-end completo.
 
 ## Quem usa
 
@@ -58,16 +58,26 @@ No código, a regra é TDD, SOLID e clean code. Nas telas, valem duas skills do 
 
 ## Preparar a máquina
 
-Por enquanto basta Node e npm. O .NET 10 SDK e o Docker entram no bootstrap.
+Você precisa de Node 26 (versão no `.nvmrc`), .NET 10 SDK (`back-end/global.json`) e Docker com Compose.
 
 ```bash
-npm ci                   # OpenSpec, Prettier e hooks do git
+npm ci                                       # raiz: OpenSpec, Prettier e hooks do git
+(cd front-end && npm ci)
+(cd back-end && dotnet restore Clinical.slnx)
+docker compose up -d --wait                  # front em :4200, API em :5080
+```
+
+As dependências ficam instaladas na sua máquina também, não só dentro dos containers. Assim a IDE encontra todos os pacotes. O código entra nos containers por bind mount, e salvar um arquivo recompila sozinho. Para subir também o Mailpit (e-mail, :8025) e o Azurite (arquivos, :10000), use `docker compose --profile full up -d --wait`.
+
+Outros comandos úteis:
+
+```bash
 npm run spec -- list     # mudanças abertas
 npm run spec:validate    # valida specs e mudanças
 npm run format           # Prettier no repositório
 ```
 
-As dependências do front-end e do back-end vão ficar instaladas na sua máquina também, não só dentro dos containers. Assim a IDE encontra todos os pacotes quando você trabalha fora do Docker.
+Os comandos de teste e lint de cada lado estão no [`AGENTS.md`](AGENTS.md).
 
 O `git push` tem um hook. Antes de enviar, ele roda o Prettier nos arquivos dos seus commits. Se corrigir alguma coisa, cria um commit `style: aplica prettier` e interrompe o push. Rode `git push` de novo e vai tudo junto; o git não aceita commit novo num push que já começou.
 

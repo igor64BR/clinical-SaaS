@@ -1,0 +1,124 @@
+name: clinical
+
+x-host-user: &host-user
+  user: '${HOST_UID:-1000}:${HOST_GID:-1000}'
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: clinical
+      POSTGRES_USER: clinical
+      POSTGRES_PASSWORD: clinical
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U clinical -d clinical']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+
+  back:
+    <<: *host-user
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src
+    command: dotnet watch --project src/Clinical.Api --non-interactive run --urls http://0.0.0.0:5080
+    environment:
+      HOME: /src/.container/home
+      NUGET_PACKAGES: /src/.container/nuget
+      DOTNET_CLI_HOME: /src/.container/home
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_USE_POLLING_FILE_WATCHER: '1'
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=clinical;Username=clinical;Password=clinical
+    ports:
+      - '5080:5080'
+    volumes:
+      - ./back-end:/src
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://localhost:5080/health/ready || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+    mem_limit: 2g
+
+  front:
+    <<: *host-user
+    image: node:26-bookworm-slim
+    working_dir: /app
+    command: sh -c 'npm install --no-audit --no-fund --prefer-offline && npm run start:container'
+    environment:
+      HOME: /app/.container/home
+      npm_config_cache: /app/.container/npm
+      API_PROXY_TARGET: http://back:5080
+      NG_CLI_ANALYTICS: 'false'
+    ports:
+      - '4200:4200'
+    volumes:
+      - ./front-end:/app
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:4200/').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s
+    mem_limit: 1536m
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    profiles: [full]
+    ports:
+      - '8025:8025'
+      - '1025:1025'
+    mem_limit: 128m
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+    profiles: [full]
+    command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck
+    ports:
+      - '10000:10000'
+    volumes:
+      - azurite-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('net').connect(10000, '127.0.0.1').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+
+volumes:
+  postgres-data:
+  redis-data:
+  azurite-data:

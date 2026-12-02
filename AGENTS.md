@@ -58,6 +58,8 @@ dotnet ef migrations bundle --force --project src/Modules/<Mod>/Clinical.<Mod> -
 
 - Compose roda os bundles no servico `migrate`, antes do `back`. Porta do Postgres no host: `POSTGRES_PORT` (padrao 5432).
 - Seed de dev (so Development/Test; recusa Production): `docker compose --profile seed run --rm seed` ou `dotnet run --project src/Clinical.DevSeed`. Todo modulo novo registra o seu `IDevSeeder`.
+- Usuarios do seed (senha unica de dev no `back-end/src/Clinical.DevSeed/README.md`; nunca em log): `paciente@`, `secretaria@`, `clinico@`, `admin@` (2 unidades), `admin2@` (org 2), `superadmin@`, `multipapel@` (clinico + admin em 2 unidades), `multiorg@` (2 orgs), todos `@clinical.test`.
+- Autorizacao: todo endpoint nao anonimo usa `.RequirePermission(Permissions.X)` (catalogo em `Clinical.Identity.Contracts`; mapa papel -> permissao em `RolePermissionMap`). Token so leva `sub`/`tid`/`uid`/`sid`/`jti`. Cada 403 grava em `audit.access_denied_events`. Teste `PolicyCoverageTests` barra endpoint sem policy.
 - Todo endpoint com dado exige teste de isolamento tenant A x B: `TenantDatabaseFixture` e `TenantIsolationAssertions` em `tests/Clinical.IntegrationTests/Support`.
 - Telemetria: `AddClinicalTelemetry()` e `UseCorrelationId()`. OTLP se `OTEL_EXPORTER_OTLP_ENDPOINT` definido; senao traces no console em Development.
 
@@ -121,6 +123,14 @@ docker compose down                       # -v apaga dados do postgres/redis
 ```
 
 Codigo e `node_modules` entram por bind mount, sem volume por cima. Container roda com UID/GID do host (`HOST_UID`/`HOST_GID`, padrao 1000). Build do back no container vai para `back-end/.container/artifacts`, separado do `bin/obj` do host. Hot-reload por polling.
+
+Contrato da API (OpenAPI e a fonte, D-85): `dotnet build` em `back-end/` exporta `back-end/openapi/clinical.json` (commitar). Cliente TS gerado e commitado, nunca editado a mao:
+
+```bash
+cd front-end && npm run api:generate   # @hey-api/openapi-ts -> src/app/api/generated
+```
+
+Mudou endpoint: `dotnet build` no back, `npm run api:generate` no front, commitar os dois. A CI regenera e falha com `git diff --exit-code`.
 
 ## Skills disponiveis (`.agents/skills/`)
 

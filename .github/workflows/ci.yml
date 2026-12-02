@@ -38,6 +38,8 @@ jobs:
       - run: dotnet restore Clinical.slnx --locked-mode
       - run: dotnet format Clinical.slnx --verify-no-changes --no-restore
       - run: dotnet build Clinical.slnx --no-restore -c Release
+      - name: OpenAPI exportado esta commitado
+        run: git add -N openapi && git diff --exit-code -- openapi
       - run: dotnet test --solution Clinical.slnx --no-build -c Release
 
   front-end:
@@ -54,6 +56,8 @@ jobs:
           cache: npm
           cache-dependency-path: front-end/package-lock.json
       - run: npm ci
+      - name: Cliente gerado esta commitado
+        run: npm run api:generate && git add -N src/app/api/generated && git diff --exit-code -- src/app/api/generated
       - run: npm run lint
       - run: npm test
       - run: npm run build

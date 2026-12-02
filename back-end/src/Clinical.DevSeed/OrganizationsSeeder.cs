@@ -14,6 +14,11 @@ public sealed class OrganizationsSeeder : IDevSeeder
     private const int TenantCount = 2;
     private const int UnitsPerTenant = 2;
 
+    public static Guid TenantId(int tenantIndex) => DeterministicGuid.Create($"organizations:tenant:{tenantIndex}");
+
+    public static Guid UnitId(int tenantIndex, int unitIndex) =>
+        DeterministicGuid.Create($"organizations:tenant:{tenantIndex}:unit:{unitIndex}");
+
     public string Name => "organizations";
 
     public int Order => 100;
@@ -25,12 +30,13 @@ public sealed class OrganizationsSeeder : IDevSeeder
 
         var plan = Enumerable.Range(1, TenantCount)
             .Select(tenantIndex => (
-                Id: DeterministicGuid.Create($"organizations:tenant:{tenantIndex}"),
+                Id: TenantId(tenantIndex),
                 Name: faker.Company.CompanyName(),
                 Units: Enumerable.Range(1, UnitsPerTenant)
                     .Select(unitIndex => (
-                        Id: DeterministicGuid.Create($"organizations:tenant:{tenantIndex}:unit:{unitIndex}"),
-                        Name: $"Unidade {faker.Address.City()}"))
+                        Id: UnitId(tenantIndex, unitIndex),
+                        Name: $"Unidade {faker.Address.City()}",
+                        Address: (Street: faker.Address.StreetName(), Number: faker.Random.Number(10, 999).ToString(System.Globalization.CultureInfo.InvariantCulture), District: faker.Address.County(), City: faker.Address.City())))
                     .ToList()))
             .ToList();
 
@@ -64,12 +70,21 @@ public sealed class OrganizationsSeeder : IDevSeeder
                 var row = await context.Units.FirstOrDefaultAsync(u => u.Id == unit.Id, cancellationToken);
                 if (row is null)
                 {
-                    context.Units.Add(new Unit { Id = unit.Id, TenantId = tenant.Id, Name = unit.Name, CreatedAt = now });
+                    row = new Unit { Id = unit.Id, TenantId = tenant.Id, CreatedAt = now };
+                    context.Units.Add(row);
                 }
-                else
-                {
-                    row.Name = unit.Name;
-                }
+
+                row.Name = unit.Name;
+                row.Cep = "01310100";
+                row.Street = unit.Address.Street;
+                row.Number = unit.Address.Number;
+                row.District = unit.Address.District;
+                row.City = unit.Address.City;
+                row.State = "SP";
+                row.Phone = "+551133334444";
+                row.WhatsApp = "+5511987654321";
+                row.TimeZone = "America/Sao_Paulo";
+                row.Specialty = "dentistry";
             }
 
             await context.SaveChangesAsync(cancellationToken);

@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
     <ProjectReference Include="../Modules/Organizations/Clinical.Organizations/Clinical.Organizations.csproj" />
+    <ProjectReference Include="../Modules/Identity/Clinical.Identity/Clinical.Identity.csproj" />
   </ItemGroup>
 </Project>

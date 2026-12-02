@@ -26,6 +26,41 @@ public static class TenantRlsMigrationExtensions
         return migrationBuilder;
     }
 
+    /// <summary>
+    /// Extra permissive SELECT policy <c>self_memberships</c>: a row is visible to the user it belongs to,
+    /// in any tenant. Policies are OR-ed with <c>tenant_isolation</c>; writes stay tenant-scoped.
+    /// </summary>
+    public static MigrationBuilder EnableSelfReadPolicy(
+        this MigrationBuilder migrationBuilder,
+        string schema,
+        string table,
+        string userColumn)
+    {
+        migrationBuilder.Sql(
+            $"CREATE POLICY self_memberships ON \"{schema}\".\"{table}\" FOR SELECT USING (\"{userColumn}\" = nullif(current_setting('app.user_id', true), '')::uuid);");
+        return migrationBuilder;
+    }
+
+    public static MigrationBuilder DisableSelfReadPolicy(this MigrationBuilder migrationBuilder, string schema, string table)
+    {
+        migrationBuilder.Sql($"DROP POLICY self_memberships ON \"{schema}\".\"{table}\";");
+        return migrationBuilder;
+    }
+
+    /// <summary>INSERT-only policy for rows without tenant (<c>tenant_id IS NULL</c>); such rows are readable by the platform role only.</summary>
+    public static MigrationBuilder EnableUnscopedInsertPolicy(this MigrationBuilder migrationBuilder, string schema, string table)
+    {
+        migrationBuilder.Sql(
+            $"CREATE POLICY unscoped_insert ON \"{schema}\".\"{table}\" FOR INSERT WITH CHECK (tenant_id IS NULL OR tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);");
+        return migrationBuilder;
+    }
+
+    public static MigrationBuilder DisableUnscopedInsertPolicy(this MigrationBuilder migrationBuilder, string schema, string table)
+    {
+        migrationBuilder.Sql($"DROP POLICY unscoped_insert ON \"{schema}\".\"{table}\";");
+        return migrationBuilder;
+    }
+
     /// <summary>Grants the module schema to runtime roles. Tables are granted one by one.</summary>
     public static MigrationBuilder GrantSchemaUsage(this MigrationBuilder migrationBuilder, string schema)
     {

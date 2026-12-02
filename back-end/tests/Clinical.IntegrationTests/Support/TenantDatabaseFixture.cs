@@ -1,3 +1,5 @@
+using Clinical.Audit.Persistence;
+using Clinical.Identity.Persistence;
 using Clinical.Organizations;
 using Clinical.Organizations.Persistence;
 using Clinical.SharedKernel.Persistence;
@@ -52,6 +54,9 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
     /// <summary>Pool limited to one physical connection so pool reuse is deterministic.</summary>
     public string AppConnectionString => Connection("clinical_app", AppPassword) + ";Maximum Pool Size=1";
 
+    /// <summary>App role without the single-connection pool limit, for the API under test.</summary>
+    public string ApiConnectionString => Connection("clinical_app", AppPassword);
+
     public string PlatformConnectionString => Connection("clinical_platform", PlatformPassword);
 
     public string SuperuserConnectionString => _postgres.GetConnectionString();
@@ -63,6 +68,7 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
         await using (var migrator = CreateContext(MigratorConnectionString, tenantId: null))
         {
             await migrator.Database.MigrateAsync();
+            await MigrateModulesAsync();
             if (!_withSampleTenants)
             {
                 return;
@@ -99,6 +105,23 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
         var builder = new DbContextOptionsBuilder<OrganizationsDbContext>();
         builder.ConfigureModuleDb(connectionString, OrganizationsDbContext.SchemaName, new TenantConnectionInterceptor(tenantContext));
         return new OrganizationsDbContext(builder.Options, tenantContext);
+    }
+
+    /// <summary>Applies the Identity and Audit migrations with the same <c>MigrateAsync</c> path as Organizations.</summary>
+    private async Task MigrateModulesAsync()
+    {
+        var tenantContext = new TenantContext();
+        var identity = new DbContextOptionsBuilder<IdentityDbContext>();
+        identity.ConfigureModuleDb(MigratorConnectionString, IdentityDbContext.SchemaName);
+        await using (var context = new IdentityDbContext(identity.Options, tenantContext))
+        {
+            await context.Database.MigrateAsync();
+        }
+
+        var audit = new DbContextOptionsBuilder<AuditDbContext>();
+        audit.ConfigureModuleDb(MigratorConnectionString, AuditDbContext.SchemaName);
+        await using var auditContext = new AuditDbContext(audit.Options, tenantContext);
+        await auditContext.Database.MigrateAsync();
     }
 
     private async Task SeedUnitsAsync(Guid tenantId, IReadOnlyList<Guid> unitIds)

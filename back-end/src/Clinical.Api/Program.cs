@@ -1,12 +1,32 @@
+using System.Threading.RateLimiting;
 using Clinical.Api;
+using Clinical.Api.OpenApi;
+using Clinical.Identity;
+using Clinical.Identity.Endpoints;
+using Clinical.Organizations.Units;
 using Clinical.SharedKernel.Observability;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddClinicalTelemetry();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddBearerSecurity());
+builder.Services.AddProblemDetails();
 builder.Services.AddModules();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        var problem = new ProblemDetails { Status = StatusCodes.Status429TooManyRequests, Title = "Too many requests" };
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(problem, cancellationToken);
+    };
+    options.AddPolicy(AuthEndpointNames.LoginLimit, http => PerIp(http, builder.Configuration, "RateLimiting:LoginPerMinute", 10));
+    options.AddPolicy(AuthEndpointNames.RefreshLimit, http => PerIp(http, builder.Configuration, "RateLimiting:RefreshPerMinute", 30));
+});
 builder.Services
     .AddHealthChecks()
     .AddNpgSql(
@@ -17,6 +37,10 @@ builder.Services
 var app = builder.Build();
 
 app.UseCorrelationId();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseTenantContext();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -26,8 +50,19 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
-app.MapGroup("/api/v1");
+app.MapIdentityEndpoints();
+app.MapUnitEndpoints();
 
 await app.RunAsync();
+
+static RateLimitPartition<string> PerIp(HttpContext http, IConfiguration configuration, string key, int fallback) =>
+    RateLimitPartition.GetFixedWindowLimiter(
+        $"{key}:{http.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = configuration.GetValue(key, fallback),
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        });
 
 public partial class Program;

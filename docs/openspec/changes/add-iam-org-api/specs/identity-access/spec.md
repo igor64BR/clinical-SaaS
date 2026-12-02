@@ -1,0 +1,160 @@
+## ADDED Requirements
+
+### Requirement: Conta global e vinculo por unidade
+
+Usuario SHALL ser global, sem `tenant_id`. Papel de equipe SHALL vir de vinculo usuario x unidade x papel, com `tenant_id` e RLS (RF-IAM-06, RNF-TEN-02). Super admin SHALL ser flag global da conta. Paciente MUST NOT ter vinculo de equipe.
+
+#### Scenario: Papeis diferentes por unidade
+
+- **GIVEN** usuario clinico na unidade U1 e admin na U2, mesma org
+- **WHEN** ativa U1 e pede `GET /me/context`
+- **THEN** papeis = clinico; permissoes = so as de clinico
+
+#### Scenario: Vinculos proprios entre tenants
+
+- **GIVEN** usuario com vinculo no tenant A e no B
+- **WHEN** conexao `clinical_app` com `app.user_id` = usuario e sem `app.tenant_id` le `identity.unit_memberships`
+- **THEN** so vinculos do proprio usuario voltam, de A e de B
+
+#### Scenario: Vinculo de outro usuario
+
+- **GIVEN** conexao `clinical_app` com `app.user_id` = X e `app.tenant_id` vazio
+- **WHEN** le vinculos
+- **THEN** nenhum vinculo de outro usuario volta
+
+#### Scenario: Escrita de vinculo fora do tenant
+
+- **GIVEN** conexao com `app.tenant_id` = A
+- **WHEN** insere vinculo com `tenant_id` = B
+- **THEN** banco rejeita por policy
+
+### Requirement: Login com senha
+
+Sistema SHALL autenticar por e-mail e senha com Identity (RF-IAM-02). Senha MUST ter no minimo 10 caracteres (RNF-SEG-03). 5 falhas em 15 min SHALL bloquear a conta por 15 min (RF-IAM-10). Resposta de falha MUST NOT dizer se o e-mail existe. Login e refresh SHALL ter rate limit por IP (RNF-SEG-09).
+
+#### Scenario: Login com uma org
+
+- **GIVEN** secretario com vinculo so na org A, unidade U1
+- **WHEN** `POST /api/auth/login` com credencial valida
+- **THEN** 200 com access JWT contendo `sub`, `tid` = A, `uid` = U1, validade 15 min, e refresh
+
+#### Scenario: Login com varias orgs
+
+- **GIVEN** usuario com vinculo nas orgs A e B
+- **WHEN** faz login
+- **THEN** access sem `tid` e lista de orgs; outro endpoint de dado responde 403
+
+#### Scenario: Bloqueio
+
+- **GIVEN** 5 senhas erradas em 15 min
+- **WHEN** sexta tentativa com senha certa
+- **THEN** 401 generico e conta bloqueada ate fim da janela
+
+#### Scenario: E-mail inexistente
+
+- **WHEN** login com e-mail nao cadastrado
+- **THEN** mesma resposta 401 de senha errada
+
+### Requirement: Refresh rotativo com deteccao de reuso
+
+Refresh SHALL ser opaco, aleatorio (256 bits), uso unico, guardado so como hash SHA-256 (D-91). Cada uso SHALL emitir novo par. Reuso de refresh ja usado SHALL revogar a familia (sessao) inteira. Web SHALL receber refresh em cookie httpOnly, `Secure`, `SameSite=Strict`, path `/api/auth`. Cliente nativo (`X-Client: native`) SHALL receber no corpo.
+
+#### Scenario: Rotacao
+
+- **WHEN** cliente usa refresh R1
+- **THEN** recebe R2 e novo access; R1 marcado usado
+
+#### Scenario: Reuso
+
+- **GIVEN** R1 ja trocado por R2
+- **WHEN** alguem apresenta R1
+- **THEN** 401; R2 e toda a familia revogados
+
+#### Scenario: Cookie no web
+
+- **WHEN** login sem `X-Client: native`
+- **THEN** refresh so no `Set-Cookie` httpOnly; corpo sem refresh
+
+### Requirement: Escolha de organizacao e troca de unidade
+
+Tenant SHALL vir so do token (RNF-TEN-02). Token sem `tid` SHALL acessar so `GET /api/me/organizations` e `POST /api/auth/select-organization`. Selecionar org ou trocar unidade (`POST /api/auth/switch-unit`) SHALL reemitir access e refresh na mesma familia (RF-IAM-12, RF-IAM-15, D-92). Org ou unidade sem vinculo MUST ser recusada.
+
+#### Scenario: Selecionar org com vinculo
+
+- **GIVEN** token sem `tid`, usuario com vinculo em B
+- **WHEN** seleciona B
+- **THEN** novo access com `tid` = B e `uid` = primeira unidade ativa do vinculo
+
+#### Scenario: Selecionar org sem vinculo
+
+- **WHEN** usuario seleciona org onde nao tem vinculo
+- **THEN** 403 auditado; token nao muda
+
+#### Scenario: Trocar unidade
+
+- **GIVEN** usuario em U1 com vinculo tambem em U2 da mesma org
+- **WHEN** `switch-unit` para U2
+- **THEN** novo access com `uid` = U2; sem novo login
+
+#### Scenario: Trocar para unidade de outro tenant
+
+- **GIVEN** token com `tid` = A
+- **WHEN** `switch-unit` para unidade do tenant B
+- **THEN** 403; nada vaza da unidade de B
+
+### Requirement: Logout
+
+Logout SHALL revogar a familia do aparelho atual e limpar cookie. "Sair de todos" SHALL revogar todas as familias do usuario (RF-IAM-05). Access emitido continua valido ate expirar (max 15 min).
+
+#### Scenario: Sair de todos
+
+- **GIVEN** sessoes em dois aparelhos
+- **WHEN** `POST /api/auth/logout-all`
+- **THEN** refresh dos dois aparelhos responde 401
+
+### Requirement: Contexto do usuario
+
+`GET /api/me/context` SHALL devolver usuario (id, nome, e-mail), org ativa, unidade ativa, unidades com vinculo na org, papeis na unidade ativa e permissoes efetivas (uniao dos papeis). Paciente e super admin SHALL receber contexto sem permissao de equipe.
+
+#### Scenario: Admin
+
+- **GIVEN** admin da U1
+- **WHEN** pede contexto
+- **THEN** permissoes incluem `units.manage`; nenhuma permissao clinica
+
+#### Scenario: Paciente
+
+- **GIVEN** paciente logado
+- **WHEN** pede contexto
+- **THEN** 200, sem org ativa, lista de permissoes vazia
+
+### Requirement: Autorizacao por permissao
+
+Todo endpoint com dado SHALL exigir policy por permissao, checada no servidor contra vinculo na unidade ativa do token, lido do banco por requisicao (RNF-SEG-04). Mapa papel -> permissao SHALL ser estatico em codigo. Admin, secretario e super admin MUST NOT receber permissao de dado clinico (regra 10 do repo).
+
+#### Scenario: Vinculo removido
+
+- **GIVEN** access valido de admin da U1
+- **WHEN** vinculo e removido e ele chama endpoint de admin antes do token expirar
+- **THEN** 403
+
+#### Scenario: Endpoint sem policy
+
+- **WHEN** teste de arquitetura varre endpoints mapeados
+- **THEN** todo endpoint fora da lista anonima tem policy de permissao
+
+### Requirement: 403 auditado
+
+Toda negativa de autorizacao com usuario autenticado SHALL gravar evento em `audit.access_denied_events`: tenant, usuario, unidade, permissao, metodo, rota template, trace id, instante. Evento MUST NOT ter corpo, query nem dado pessoal (RNF-SEG-08). Tabela com `tenant_id` e RLS; negativa sem tenant grava `tenant_id` nulo visivel so a `clinical_platform`.
+
+#### Scenario: Secretario tenta gerir unidade
+
+- **GIVEN** secretario da U1
+- **WHEN** `POST /api/units`
+- **THEN** 403 e um evento com permissao `units.manage` e rota `/api/units`
+
+#### Scenario: Evento isolado
+
+- **GIVEN** eventos 403 nos tenants A e B
+- **WHEN** conexao com tenant A le a tabela
+- **THEN** so eventos de A voltam

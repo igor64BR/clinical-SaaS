@@ -1,3 +1,4 @@
+using Clinical.Organizations.Contracts;
 using Clinical.Organizations.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
@@ -12,6 +13,7 @@ public static class OrganizationsModule
     {
         services.AddSingleton(new ModuleDescriptor("ORG", IsSpecialty: false));
         services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName);
+        services.AddScoped<IUnitDirectory, UnitDirectory>();
         return services;
     }
 }

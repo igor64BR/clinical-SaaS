@@ -5,5 +5,8 @@ public interface ITenantContext
 {
     Guid? TenantId { get; }
 
+    /// <summary>Authenticated user of the scope. Feeds <c>app.user_id</c> for self-read RLS policies.</summary>
+    Guid? UserId { get; }
+
     bool IsPlatform { get; }
 }

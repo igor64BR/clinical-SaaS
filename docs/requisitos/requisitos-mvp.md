@@ -527,6 +527,6 @@ Billing do SaaS (RF-ORG-08). Paciente global (RF-PAC-16). Segunda especialidade 
 
 Matriz RF -> change OpenSpec -> PR mantida aqui conforme changes forem criadas.
 
-| Requisito | Change | Status                                                         |
-| --------- | ------ | -------------------------------------------------------------- |
-| -         | -      | Nenhuma change criada (etapa 2 concluida; bootstrap e etapa 3) |
+| Requisito                  | Change              | Status                                                       |
+| -------------------------- | ------------------- | ------------------------------------------------------------ |
+| RNF-USA-01..04, RNF-USA-07 | add-ux-research-mvp | Base documental (docs/ux); prova em tela nas changes de tela |

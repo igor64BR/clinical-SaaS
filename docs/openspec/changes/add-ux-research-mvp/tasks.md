@@ -1,0 +1,21 @@
+## 1. Decisoes e limpeza
+
+- [x] 1.1 D-60 a D-71 no registro de decisoes
+- [x] 1.2 `docs/handoffs/` movido para fora do repo
+
+## 2. Pesquisa
+
+- [x] 2.1 `docs/ux/personas.md`: 5 proto-personas, hipoteses `[H]`
+- [x] 2.2 `docs/ux/jornadas.md`: UC-01, UC-02, UC-03, UC-05, UC-08
+
+## 3. Estrutura e prototipo
+
+- [x] 3.1 `docs/ux/arquitetura-informacao.md`: destinos por papel, tabs x split-pane
+- [x] 3.2 `docs/ux/wireframes.md`: telas das 5 jornadas em 360 px + variante desktop do shell
+- [x] 3.3 `docs/ux/design-system.md`: tokens, tema, tabela de contraste
+
+## 4. Entrega
+
+- [x] 4.1 Teste do doc: todo ID `W-*` citado em jornada existe em wireframe; contraste recalculado por script
+- [x] 4.2 `npm run spec:validate` e `npm run format:check` ok
+- [ ] 4.3 Gate 2 com Igor (aprovar wireframe e paleta); PR; CI verde; merge; arquivar

@@ -3,10 +3,11 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Clinical.SharedKernel.Persistence;
 
-/// <summary>Sets <c>app.tenant_id</c> on every opened connection so Postgres RLS sees the current tenant.</summary>
+/// <summary>Sets <c>app.tenant_id</c> and <c>app.user_id</c> on every opened connection so Postgres RLS sees the current scope.</summary>
 public sealed class TenantConnectionInterceptor(ITenantContext tenantContext) : DbConnectionInterceptor
 {
-    internal const string Sql = "SELECT set_config('app.tenant_id', @tenant_id, false)";
+    internal const string Sql =
+        "SELECT set_config('app.tenant_id', @tenant_id, false), set_config('app.user_id', @user_id, false)";
 
     public override void ConnectionOpened(DbConnection connection, ConnectionEndEventData eventData)
     {
@@ -27,10 +28,16 @@ public sealed class TenantConnectionInterceptor(ITenantContext tenantContext) : 
     {
         var command = connection.CreateCommand();
         command.CommandText = Sql;
-        var parameter = command.CreateParameter();
-        parameter.ParameterName = "tenant_id";
-        parameter.Value = tenantContext.TenantId?.ToString() ?? string.Empty;
-        command.Parameters.Add(parameter);
+        AddParameter(command, "tenant_id", tenantContext.TenantId?.ToString() ?? string.Empty);
+        AddParameter(command, "user_id", tenantContext.UserId?.ToString() ?? string.Empty);
         return command;
+    }
+
+    private static void AddParameter(DbCommand command, string name, string value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
     }
 }

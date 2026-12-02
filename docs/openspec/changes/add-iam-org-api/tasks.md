@@ -40,4 +40,4 @@
 
 - [x] 7.1 AGENTS.md: comandos de geracao do cliente e usuarios do seed
 - [x] 7.2 format, build, testes no host e no container; compose `migrate` + `seed`; `openspec validate --all --strict`
-- [ ] 7.3 Gate 2 - grill-me da entrega com o Igor; PR; CI verde; merge
+- [x] 7.3 Gate 2 - grill-me da entrega com o Igor; PR; CI verde; merge

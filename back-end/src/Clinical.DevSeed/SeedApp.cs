@@ -1,3 +1,5 @@
+using Clinical.Identity;
+using Clinical.Identity.Persistence;
 using Clinical.Organizations.Persistence;
 using Clinical.SharedKernel.Persistence;
 using Microsoft.Extensions.Configuration;
@@ -31,7 +33,10 @@ public static class SeedApp
         }
 
         builder.Services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName, "Migrator");
+        builder.Services.AddModuleDbContext<IdentityDbContext>(IdentityDbContext.SchemaName, "Migrator");
+        builder.Services.AddIdentityAccounts();
         builder.Services.AddSingleton<IDevSeeder, OrganizationsSeeder>();
+        builder.Services.AddSingleton<IDevSeeder, IdentitySeeder>();
 
         using var host = builder.Build();
         foreach (var seeder in host.Services.GetServices<IDevSeeder>().OrderBy(s => s.Order))

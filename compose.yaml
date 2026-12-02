@@ -50,7 +50,19 @@ services:
       --project src/Modules/Organizations/Clinical.Organizations
       --startup-project src/Modules/Organizations/Clinical.Organizations
       --output .container/bundles/organizations &&
-      .container/bundles/organizations --connection "$$MIGRATOR_CONNECTION"'
+      .container/bundles/organizations --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/Identity/Clinical.Identity --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/Identity/Clinical.Identity
+      --startup-project src/Modules/Identity/Clinical.Identity
+      --output .container/bundles/identity &&
+      .container/bundles/identity --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/Audit/Clinical.Audit --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/Audit/Clinical.Audit
+      --startup-project src/Modules/Audit/Clinical.Audit
+      --output .container/bundles/audit &&
+      .container/bundles/audit --connection "$$MIGRATOR_CONNECTION"'
     environment:
       HOME: /src/.container/home
       NUGET_PACKAGES: /src/.container/nuget

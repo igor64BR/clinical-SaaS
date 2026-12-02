@@ -1,0 +1,74 @@
+using Clinical.DevSeed;
+using Clinical.Identity.Persistence;
+using Clinical.IntegrationTests.Support;
+using Microsoft.AspNetCore.Identity;
+
+namespace Clinical.IntegrationTests.Seed;
+
+public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixture<SeedDatabaseFixture>
+{
+    private static readonly string[] ExpectedMemberships =
+    [
+        "admin|admin|1|1", "admin|admin|1|2", "admin2|admin|2|1", "clinico|clinician|1|1",
+        "multiorg|secretary|1|1", "multiorg|secretary|2|1", "multipapel|admin|1|2", "multipapel|clinician|1|1",
+        "secretaria|secretary|1|1",
+    ];
+
+    private const string MembershipSql =
+        """
+        SELECT split_part(u.email, '@', 1) || '|' || m.role || '|' || (CASE WHEN m.tenant_id = @t1 THEN '1' ELSE '2' END)
+            || '|' || (CASE WHEN m.unit_id IN (@u11, @u21) THEN '1' ELSE '2' END)
+        FROM identity.unit_memberships m JOIN identity.users u ON u.id = m.user_id ORDER BY 1
+        """;
+
+    [Fact]
+    public async Task Seed_creates_one_user_per_role_and_the_multi_cases_idempotently()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        var first = (await database.QueryAsync<string>("SELECT id || '|' || email FROM identity.users")).Order(StringComparer.Ordinal).ToList();
+        var firstMemberships = await MembershipsAsync();
+
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        var second = (await database.QueryAsync<string>("SELECT id || '|' || email FROM identity.users")).Order(StringComparer.Ordinal).ToList();
+        var secondMemberships = await MembershipsAsync();
+
+        Assert.Equal(8, first.Count);
+        Assert.Equal(first, second);
+        Assert.Equal(ExpectedMemberships.Order(StringComparer.Ordinal), firstMemberships);
+        Assert.Equal(firstMemberships, secondMemberships);
+    }
+
+    [Fact]
+    public async Task Seed_marks_only_the_super_admin_and_leaves_patient_without_membership()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var platform = await database.QueryAsync<string>("SELECT email FROM identity.users WHERE is_platform_admin");
+        var withoutMembership = await database.QueryAsync<string>(
+            "SELECT email FROM identity.users u WHERE NOT EXISTS (SELECT 1 FROM identity.unit_memberships m WHERE m.user_id = u.id) ORDER BY email");
+
+        Assert.Equal([IdentitySeeder.EmailOf("superadmin")], platform);
+        Assert.Equal([IdentitySeeder.EmailOf("paciente"), IdentitySeeder.EmailOf("superadmin")], withoutMembership);
+    }
+
+    [Fact]
+    public async Task Seeded_password_verifies_against_the_stored_hash()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        var hashes = await database.QueryAsync<string>("SELECT password_hash FROM identity.users");
+
+        var hasher = new PasswordHasher<AppUser>();
+        Assert.All(hashes, hash =>
+            Assert.Equal(PasswordVerificationResult.Success, hasher.VerifyHashedPassword(new AppUser(), hash, IdentitySeeder.DefaultPassword)));
+        Assert.All(hashes, hash => Assert.DoesNotContain(IdentitySeeder.DefaultPassword, hash, StringComparison.Ordinal));
+    }
+
+    private async Task<List<string>> MembershipsAsync()
+    {
+        var sql = MembershipSql
+            .Replace("@t1", $"'{OrganizationsSeeder.TenantId(1)}'", StringComparison.Ordinal)
+            .Replace("@u11", $"'{OrganizationsSeeder.UnitId(1, 1)}'", StringComparison.Ordinal)
+            .Replace("@u21", $"'{OrganizationsSeeder.UnitId(2, 1)}'", StringComparison.Ordinal);
+        return [.. (await database.QueryAsync<string>(sql)).Order(StringComparer.Ordinal)];
+    }
+}

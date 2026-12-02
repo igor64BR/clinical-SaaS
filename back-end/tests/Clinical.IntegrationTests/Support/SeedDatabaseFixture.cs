@@ -52,5 +52,19 @@ public sealed class SeedDatabaseFixture : IAsyncLifetime
         return new SeedSnapshot(tenants, units);
     }
 
+    public async Task<List<T>> QueryAsync<T>(string sql)
+    {
+        await using var connection = await TenantDatabaseFixture.OpenAsync(_database.SuperuserConnectionString);
+        await using var command = new NpgsqlCommand(sql, connection);
+        await using var reader = await command.ExecuteReaderAsync();
+        var values = new List<T>();
+        while (await reader.ReadAsync())
+        {
+            values.Add(reader.GetFieldValue<T>(0));
+        }
+
+        return values;
+    }
+
     public async ValueTask DisposeAsync() => await _database.DisposeAsync();
 }

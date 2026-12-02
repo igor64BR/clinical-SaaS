@@ -673,7 +673,7 @@ Entradas curtas geradas com o desenho. Desenho em `docs/wireframes/mvp.excalidra
 
 ### D-PUB-01 Pagina da clinica (desktop)
 
-- Arquivo: comum.excalidraw. Requisitos: RF-BUS-01, RF-IAM-15, RF-ORG-09.
+- Arquivo: comum.excalidraw. Requisitos: RF-BUS-01, RF-IAM-15, RF-ORG-09, RF-CAT-08.
 - Cobre as telas mobile: W-PUB-01.
 - Regras: Pagina publica desktop.
 
@@ -1195,22 +1195,22 @@ Entradas curtas geradas com o desenho. Desenho em `docs/wireframes/mvp.excalidra
 ### W-CAT-08 Oculto, desabilitado ou removido
 
 - Arquivo: secretario.excalidraw. Requisitos: RF-CAT-02, RF-CAT-03, RF-CAT-08, RN-32, RN-33.
-- Regras: Comparativo: oculto (recepcao ainda agenda), desabilitado (ninguem agenda, motivo obrigatorio, reversivel) e removido (soft delete, lista de futuras).
+- Regras: Comparativo: oculto (recepcao ainda agenda), desabilitado (ninguem agenda, paciente ve Indisponivel no momento, motivo obrigatorio, reversivel) e removido (soft delete, lista de futuras).
 
 ### W-CAT-09 Desabilitar: motivo obrigatorio
 
 - Arquivo: secretario.excalidraw. Requisitos: RF-CAT-08, RN-33.
-- Regras: Desabilitar temporariamente: justificativa SEMPRE obrigatoria; sem texto o botao fica desativado e o campo mostra o erro.
+- Regras: Desabilitar temporariamente: justificativa SEMPRE obrigatoria (so a equipe a ve); paciente ve apenas Indisponivel no momento (D-80). Sem texto o botao fica desativado.
 
 ### W-CAT-10 Desabilitar: preenchido
 
 - Arquivo: secretario.excalidraw. Requisitos: RF-CAT-08, RF-AUD-01.
-- Regras: Justificativa preenchida habilita a acao. Quem, quando e motivo ficam registrados.
+- Regras: Justificativa preenchida habilita a acao e abre o passo das consultas marcadas (W-CAT-12). Quem, quando e motivo ficam registrados.
 
 ### W-CAT-11 Servico desabilitado
 
 - Arquivo: secretario.excalidraw. Requisitos: RF-CAT-08, RN-33.
-- Regras: Estado e motivo visiveis; reabilitar a qualquer momento.
+- Regras: Estado e motivo visiveis para a equipe; paciente ve so Indisponivel no momento; reabilitar a qualquer momento.
 
 ### W-AGE-27 Expediente do clinico
 
@@ -1884,6 +1884,38 @@ Entradas curtas geradas com o desenho. Desenho em `docs/wireframes/mvp.excalidra
 - Cobre as telas mobile: W-IND-09.
 - Regras: Admin: metricas restantes incl. canceladas paciente x clinica, ticket medio e novos pacientes.
 
+### W-CAT-12 Desabilitar: cancelar todos
+
+- Arquivo: secretario.excalidraw. Requisitos: RF-CAT-08, RN-12, RN-13, RN-01, RF-NOT-04, RF-PAG-06, RF-AGE-04.
+- Regras: Apos confirmar a desabilitacao: manter, cancelar todos ou cancelar a partir de uma data, com a contagem. Cancelar = cancelada_clinica, estorno integral (RN-12) e aviso ao paciente (D-80).
+
+### W-CAT-13 Desabilitar: cancelar a partir de
+
+- Arquivo: secretario.excalidraw. Requisitos: RF-CAT-08, RN-12, RN-13, RF-NOT-04, RF-NOT-05, RN-31.
+- Regras: Cancelar a partir de uma data (date picker): mostra quantas das marcadas sao afetadas. Aviso sem dado clinico (RN-31).
+
+### W-CAT-14 Desabilitacao concluida
+
+- Arquivo: secretario.excalidraw. Requisitos: RF-CAT-08, RN-12, RF-AUD-01.
+- Regras: Resumo do resultado: 8 consultas canceladas, pacientes avisados, estorno integral. Toast de confirmacao.
+
+### D-CAT-04 Desabilitar: consultas marcadas (desktop)
+
+- Arquivo: secretario.excalidraw. Requisitos: RF-CAT-08, RN-12, RN-13, RF-NOT-04.
+- Cobre as telas mobile: W-CAT-12, W-CAT-13, W-CAT-14.
+- Regras: Tres paineis: cancelar todos, a partir de uma data e resumo do resultado.
+
+### W-AGE-35 Escolher servico
+
+- Arquivo: paciente.excalidraw. Requisitos: RF-CAT-08, RF-AGE-08, RN-05, UC-01.
+- Regras: Lista de servicos do agendamento: servico desabilitado aparece indisponivel (sem motivo), nao selecionavel. Nunca mostra a justificativa interna (D-80).
+
+### D-AGE-21 Agendar: escolher servico (desktop)
+
+- Arquivo: paciente.excalidraw. Requisitos: RF-CAT-08, RF-AGE-08, RF-ORG-09, UC-01.
+- Cobre as telas mobile: W-AGE-35.
+- Regras: Lista de servicos com item indisponivel e orientacao ao paciente, sem expor motivo.
+
 ## Mudancas da rodada D-74 a D-79
 
 - `W-IAM-03`, `W-IAM-01`, `W-CFG-02` e desktops: login social = Google, Microsoft e Facebook (D-74, RF-IAM-03).
@@ -1891,6 +1923,7 @@ Entradas curtas geradas com o desenho. Desenho em `docs/wireframes/mvp.excalidra
 - `W-PAG-04`: recusa oferece outro cartao, Pix e pagar na clinica; reserva mantida (D-79).
 - `W-ORG-02`: telefone e WhatsApp da unidade (RF-ORG-09). `W-HOME-01`, `W-AGE-06`, `W-AGE-33`, `W-PUB-01`: botoes Ligar e WhatsApp (wa.me) para o paciente. `W-IAM-24`, `W-IAM-25`: clinico divulga o proprio numero, padrao desligado (RF-IAM-16). `W-REC-01`, `W-CLI-01`, `W-PAC-01`, `W-PAC-03`, `W-AGE-19`, `W-CLI-02`: acoes rapidas da equipe (RF-PAC-18). WhatsApp aqui abre link wa.me; nao e o canal de notificacao de D-37.
 - `W-CAT-01` a `W-CAT-11`: servicos com estados distintos (visivel, oculto, desabilitado, removido), materiais, duracao tipica, preco sugerido editavel e desabilitar temporariamente com justificativa obrigatoria (D-77, RF-CAT-07, RF-CAT-08). Secretario, clinico e admin gerenciam.
+- D-80: servico desabilitado aparece ao paciente como `Indisponivel no momento`, sem motivo (`W-PUB-01`, `W-AGE-35`, `D-PUB-01`, `D-AGE-21`). `W-CAT-12` a `W-CAT-14`, `D-CAT-04`: ao desabilitar, decidir sobre as consultas marcadas (manter, cancelar todos, cancelar a partir de), com contagem, estorno integral (RN-12), aviso aos pacientes e resumo.
 - Desenho dividido em 6 arquivos por perfil (D-78).
 
 ### Variantes de tema escuro

@@ -26,4 +26,4 @@
 - [x] 4.1 Teste do doc: todo ID `W-*` citado em jornada existe em wireframe; contraste recalculado por script
 - [x] 4.1b `python3 docs/wireframes/check_coverage.py`: todo RF Deve/Pode na matriz, todo ID citado e frame, todo mobile com desktop
 - [x] 4.2 `npm run spec:validate` e `npm run format:check` ok
-- [ ] 4.3 Gate 2 com Igor (aprovar wireframe e paleta); PR; CI verde; merge; arquivar
+- [x] 4.3 Gate 2 com Igor (aprovar wireframe e paleta); PR; CI verde; merge; arquivar

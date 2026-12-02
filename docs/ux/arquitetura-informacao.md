@@ -166,6 +166,10 @@ flowchart LR
   subgraph G19["Clinico: numero divulgado ao paciente (D-76)"]
     WIAM24["W-IAM-24 Meu perfil: contato (desligado)"] --> WIAM25["W-IAM-25 Meu perfil: contato (ligado)"]
   end
+  subgraph G20["Secretario: desabilitar servico e consultas marcadas (D-80)"]
+    WCAT12["W-CAT-12 Desabilitar: cancelar todos"] --> WCAT13["W-CAT-13 Desabilitar: cancelar a partir de"]
+    WCAT13["W-CAT-13 Desabilitar: cancelar a partir de"] --> WCAT14["W-CAT-14 Desabilitacao concluida"]
+  end
 ```
 
 <!-- gen:mapa:fim -->

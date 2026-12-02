@@ -4,11 +4,11 @@ Roles ficam fora das migrations EF (D-86, D-87). No dev, `docker/postgres/init/0
 
 ## Roles
 
-| Role                | Uso                       | Atributos                                                  |
-| ------------------- | ------------------------- | ---------------------------------------------------------- |
-| `clinical_migrator` | bundle EF (dono do schema) | `LOGIN`, `NOBYPASSRLS`, `CREATE` no banco                  |
-| `clinical_app`      | API em runtime            | `LOGIN`, `NOBYPASSRLS`; GRANTs vem das migrations          |
-| `clinical_platform` | super admin (so leitura)  | `LOGIN`, `BYPASSRLS`; `SELECT` via migrations; auditar E5.8 |
+| Role                | Uso                        | Atributos                                                   |
+| ------------------- | -------------------------- | ----------------------------------------------------------- |
+| `clinical_migrator` | bundle EF (dono do schema) | `LOGIN`, `NOBYPASSRLS`, `CREATE` no banco                   |
+| `clinical_app`      | API em runtime             | `LOGIN`, `NOBYPASSRLS`; GRANTs vem das migrations           |
+| `clinical_platform` | super admin (so leitura)   | `LOGIN`, `BYPASSRLS`; `SELECT` via migrations; auditar E5.8 |
 
 ## Passos
 

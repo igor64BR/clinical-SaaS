@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
+    <ProjectReference Include="../Modules/Organizations/Clinical.Organizations/Clinical.Organizations.csproj" />
+  </ItemGroup>
+</Project>

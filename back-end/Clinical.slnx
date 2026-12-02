@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Clinical.Api/Clinical.Api.csproj" />
+    <Project Path="src/Clinical.DevSeed/Clinical.DevSeed.csproj" />
     <Project Path="src/Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Modules/">

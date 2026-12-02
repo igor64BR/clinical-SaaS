@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Clinical.Api/Clinical.Api.csproj" />
+    <ProjectReference Include="../../src/Clinical.DevSeed/Clinical.DevSeed.csproj" />
   </ItemGroup>
 </Project>

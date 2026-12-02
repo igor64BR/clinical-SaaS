@@ -74,9 +74,23 @@ internal sealed class RefreshTokenStore(IdentityDbContext db, IOptions<JwtOption
         return new RefreshRotation(RefreshOutcome.Rotated, current);
     }
 
-    /// <summary>New token in the family of a claimed one. Keeps the absolute limit of the session.</summary>
-    public Task<string> IssueNextAsync(RefreshToken previous, Guid? tenantId, Guid? unitId, CancellationToken cancellationToken) =>
-        InsertAsync(previous.FamilyId, previous.UserId, tenantId, unitId, previous.FamilyExpiresAt, cancellationToken);
+    /// <summary>
+    /// New token in the family of a claimed one. Keeps the absolute limit of the session.
+    /// A concurrent loser may revoke the family before this insert lands; re-checking after the insert
+    /// guarantees the new token never outlives a revoked family (a revoke after the check already covers it).
+    /// </summary>
+    public async Task<string> IssueNextAsync(RefreshToken previous, Guid? tenantId, Guid? unitId, CancellationToken cancellationToken)
+    {
+        var next = await InsertAsync(previous.FamilyId, previous.UserId, tenantId, unitId, previous.FamilyExpiresAt, cancellationToken);
+        var familyRevoked = await db.RefreshTokens.AsNoTracking()
+            .AnyAsync(t => t.FamilyId == previous.FamilyId && t.RevokedAt != null, cancellationToken);
+        if (familyRevoked)
+        {
+            await RevokeFamilyAsync(previous.FamilyId, cancellationToken);
+        }
+
+        return next;
+    }
 
     /// <summary>Reissues the refresh token of a live session (org or unit switch) in the same family.</summary>
     public async Task<string?> ReissueInFamilyAsync(
@@ -102,6 +116,12 @@ internal sealed class RefreshTokenStore(IdentityDbContext db, IOptions<JwtOption
             .ExecuteUpdateAsync(set => set.SetProperty(t => t.UsedAt, now), cancellationToken);
         var next = await InsertAsync(familyId, userId, tenantId, unitId, latest.FamilyExpiresAt, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        if (await db.RefreshTokens.AsNoTracking().AnyAsync(t => t.FamilyId == familyId && t.RevokedAt != null, cancellationToken))
+        {
+            await RevokeFamilyAsync(familyId, cancellationToken);
+            return null;
+        }
+
         return next;
     }
 

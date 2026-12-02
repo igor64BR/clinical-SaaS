@@ -47,6 +47,8 @@ Proibido: prototipo HTML/CSS/JS vanilla, pastas `playground/`, `poc/`, `temp/`, 
 
 - Trunk-based em `main`. Branch curta por change: `feat/<change>`, `fix/<change>`.
 - 1 change OpenSpec = 1 branch = 1 PR. PR curta.
+- Merge sempre com merge commit (`gh pr merge --merge --delete-branch`). Proibido squash e rebase: historico do git 100% preservado.
+- Apos o merge, remover a branch da implementacao no remoto e no local (`git branch -d <branch>`).
 - Conventional Commits em pt-BR (`feat(agenda): ...`). Sem mencao a IA em commit ou PR.
 - CI obrigatoria: lint + testes + build (front e back) + `openspec validate --all --strict`.
 

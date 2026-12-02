@@ -1,0 +1,125 @@
+using Clinical.Organizations;
+using Clinical.Organizations.Persistence;
+using Clinical.SharedKernel.Persistence;
+using DotNet.Testcontainers.Configurations;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Testcontainers.PostgreSql;
+
+namespace Clinical.IntegrationTests.Support;
+
+/// <summary>
+/// Reusable isolation harness: Postgres with the real role init script, migrations applied by EF
+/// (<c>Database.MigrateAsync()</c>) and two tenants (A and B) with two units each.
+/// Future endpoint tests reuse it to prove tenant A never reads or writes tenant B data.
+/// </summary>
+public sealed class TenantDatabaseFixture : IAsyncLifetime
+{
+    private const string Database = "clinical";
+    private const string MigratorPassword = "migrator-test";
+    private const string AppPassword = "app-test";
+    private const string PlatformPassword = "platform-test";
+
+    private readonly bool _withSampleTenants;
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18-alpine")
+        .WithDatabase(Database)
+        .WithEnvironment("CLINICAL_MIGRATOR_PASSWORD", MigratorPassword)
+        .WithEnvironment("CLINICAL_APP_PASSWORD", AppPassword)
+        .WithEnvironment("CLINICAL_PLATFORM_PASSWORD", PlatformPassword)
+        .WithBindMount(RepositoryPaths.RolesInitScript, "/docker-entrypoint-initdb.d/01-roles.sh", AccessMode.ReadOnly)
+        .Build();
+
+    public TenantDatabaseFixture()
+        : this(withSampleTenants: true)
+    {
+    }
+
+    private TenantDatabaseFixture(bool withSampleTenants) => _withSampleTenants = withSampleTenants;
+
+    /// <summary>Migrated database without any tenant rows.</summary>
+    public static TenantDatabaseFixture Empty() => new(withSampleTenants: false);
+
+    public static Guid TenantA { get; } = Guid.Parse("a0000000-0000-0000-0000-00000000000a");
+
+    public static Guid TenantB { get; } = Guid.Parse("b0000000-0000-0000-0000-00000000000b");
+
+    public IReadOnlyList<Guid> UnitsOfA { get; } = [Guid.NewGuid(), Guid.NewGuid()];
+
+    public IReadOnlyList<Guid> UnitsOfB { get; } = [Guid.NewGuid(), Guid.NewGuid()];
+
+    public string MigratorConnectionString => Connection("clinical_migrator", MigratorPassword);
+
+    /// <summary>Pool limited to one physical connection so pool reuse is deterministic.</summary>
+    public string AppConnectionString => Connection("clinical_app", AppPassword) + ";Maximum Pool Size=1";
+
+    public string PlatformConnectionString => Connection("clinical_platform", PlatformPassword);
+
+    public string SuperuserConnectionString => _postgres.GetConnectionString();
+
+    public async ValueTask InitializeAsync()
+    {
+        await _postgres.StartAsync();
+
+        await using (var migrator = CreateContext(MigratorConnectionString, tenantId: null))
+        {
+            await migrator.Database.MigrateAsync();
+            if (!_withSampleTenants)
+            {
+                return;
+            }
+
+            migrator.Tenants.AddRange(
+                new Tenant { Id = TenantA, Name = "Tenant A", CreatedAt = DateTimeOffset.UtcNow },
+                new Tenant { Id = TenantB, Name = "Tenant B", CreatedAt = DateTimeOffset.UtcNow });
+            await migrator.SaveChangesAsync();
+        }
+
+        if (_withSampleTenants)
+        {
+            await SeedUnitsAsync(TenantA, UnitsOfA);
+            await SeedUnitsAsync(TenantB, UnitsOfB);
+        }
+    }
+
+    public async ValueTask DisposeAsync() => await _postgres.DisposeAsync();
+
+    /// <summary>Context as <c>clinical_app</c> for the given tenant (null = no tenant).</summary>
+    public OrganizationsDbContext CreateAppContext(Guid? tenantId) => CreateContext(AppConnectionString, tenantId);
+
+    public static async Task<NpgsqlConnection> OpenAsync(string connectionString)
+    {
+        var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync();
+        return connection;
+    }
+
+    public static OrganizationsDbContext CreateContext(string connectionString, Guid? tenantId)
+    {
+        var tenantContext = new TenantContext { TenantId = tenantId };
+        var builder = new DbContextOptionsBuilder<OrganizationsDbContext>();
+        builder.ConfigureModuleDb(connectionString, OrganizationsDbContext.SchemaName, new TenantConnectionInterceptor(tenantContext));
+        return new OrganizationsDbContext(builder.Options, tenantContext);
+    }
+
+    private async Task SeedUnitsAsync(Guid tenantId, IReadOnlyList<Guid> unitIds)
+    {
+        // The owner role is also subject to FORCE RLS, so it must act inside a tenant.
+        await using var context = CreateContext(MigratorConnectionString, tenantId);
+        foreach (var unitId in unitIds)
+        {
+            context.Units.Add(new Unit { Id = unitId, TenantId = tenantId, Name = $"Unit {unitId}", CreatedAt = DateTimeOffset.UtcNow });
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    private string Connection(string user, string password)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString())
+        {
+            Username = user,
+            Password = password,
+        };
+        return builder.ConnectionString;
+    }
+}

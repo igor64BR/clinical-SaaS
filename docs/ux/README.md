@@ -1,15 +1,16 @@
 # UX do MVP
 
-Base de UX da etapa 4 (D-60 a D-71). Sem entrevista com usuario real: tudo aqui e hipotese ate validacao pos-MVP (D-61).
+Base de UX da etapa 4 (D-60 a D-79). Sem entrevista com usuario real: tudo aqui e hipotese ate validacao pos-MVP (D-61).
 
-| Arquivo                                                | Conteudo                                        |
-| ------------------------------------------------------ | ----------------------------------------------- |
-| [personas.md](personas.md)                             | Proto-personas dos 5 papeis                     |
-| [jornadas.md](jornadas.md)                             | Jornadas de UC-01, UC-02, UC-03, UC-05, UC-08   |
-| [arquitetura-informacao.md](arquitetura-informacao.md) | Destinos e navegacao por papel                  |
-| [wireframes.md](wireframes.md)                         | Especificacao textual por tela, 360 px primeiro |
-| [cobertura-requisitos.md](cobertura-requisitos.md)     | Matriz RF, UC e RN para telas mobile e desktop  |
-| [design-system.md](design-system.md)                   | Tokens, tema claro/escuro, contraste            |
+| Arquivo                                                | Conteudo                                                                             |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| [personas.md](personas.md)                             | Proto-personas dos 5 papeis                                                          |
+| [jornadas.md](jornadas.md)                             | Jornadas de UC-01, UC-02, UC-03, UC-05, UC-08                                        |
+| [arquitetura-informacao.md](arquitetura-informacao.md) | Destinos e navegacao por papel                                                       |
+| [wireframes.md](wireframes.md)                         | Especificacao textual por tela, 360 px primeiro                                      |
+| [cobertura-requisitos.md](cobertura-requisitos.md)     | Matriz RF, UC e RN para telas mobile e desktop                                       |
+| [design-system.md](design-system.md)                   | Tokens, tema claro/escuro, contraste                                                 |
+| [../wireframes/README.md](../wireframes/README.md)     | Desenhos por perfil: comum, paciente, secretario, clinico, admin, super-admin (D-78) |
 
 ## Regras de uso
 

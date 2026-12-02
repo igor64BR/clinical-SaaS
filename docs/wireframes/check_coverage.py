@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Coverage check: requirements (Deve/Pode) -> coverage matrix -> frames in mvp.excalidraw.
+"""Coverage check: requirements (Deve/Pode) -> coverage matrix -> frames in the per-profile drawings.
 
 Usage (from the repository root): python3 docs/wireframes/check_coverage.py
 Exit code 0 when every assertion holds, 1 otherwise. Standard library only.
@@ -12,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REQUIREMENTS = ROOT / "docs/requisitos/requisitos-mvp.md"
 MATRIX = ROOT / "docs/ux/cobertura-requisitos.md"
-DRAWING = ROOT / "docs/wireframes/mvp.excalidraw"
+DRAWINGS_DIR = ROOT / "docs/wireframes"
+EXPECTED_FILES = ("comum", "paciente", "secretario", "clinico", "admin", "super-admin")
 
 FRAME_NAME = re.compile(r"^((?:W|D)-[A-Z]+-\d+[a-z]?(?:-DARK)?) ")
 SCREEN_ID = re.compile(r"\b((?:W|D)-[A-Z]+-\d+[a-z]?(?:-DARK)?)\b")
@@ -39,20 +40,28 @@ def read_requirements():
 
 
 def read_frames():
-    """Frame id -> kind ('mobile' | 'desktop') from the Excalidraw frame elements."""
-    document = json.loads(DRAWING.read_text(encoding="utf-8"))
+    """Frame id -> (kind, file) from the Excalidraw frame elements of every drawing; each id must live in one file."""
     frames = {}
-    for element in document["elements"]:
-        if element.get("type") != "frame" or element.get("isDeleted"):
+    for name in EXPECTED_FILES:
+        path = DRAWINGS_DIR / f"{name}.excalidraw"
+        if not path.exists():
+            fail(f"missing drawing {path.name}")
             continue
-        match = FRAME_NAME.match(element["name"])
-        if not match:
-            fail(f"frame name without a screen id: {element['name']!r}")
-            continue
-        frame_id = match.group(1)
-        if frame_id in frames:
-            fail(f"duplicate frame id {frame_id}")
-        frames[frame_id] = "desktop" if element["width"] >= DESKTOP_MIN_WIDTH else "mobile"
+        document = json.loads(path.read_text(encoding="utf-8"))
+        for element in document["elements"]:
+            if element.get("type") != "frame" or element.get("isDeleted"):
+                continue
+            match = FRAME_NAME.match(element["name"])
+            if not match:
+                fail(f"{name}: frame name without a screen id: {element['name']!r}")
+                continue
+            frame_id = match.group(1)
+            if frame_id in frames:
+                fail(f"duplicate frame id {frame_id} (in {frames[frame_id][1]} and {name})")
+            kind = "desktop" if element["width"] >= DESKTOP_MIN_WIDTH else "mobile"
+            frames[frame_id] = (kind, name)
+    if (DRAWINGS_DIR / "mvp.excalidraw").exists():
+        fail("docs/wireframes/mvp.excalidraw must not exist (D-78)")
     return frames
 
 
@@ -76,15 +85,15 @@ def main():
     requirements = read_requirements()
     in_scope = {rf for rf, priority in requirements.items() if priority in IN_SCOPE}
     frames = read_frames()
-    mobile = {f for f, kind in frames.items() if kind == "mobile"}
-    desktop = {f for f, kind in frames.items() if kind == "desktop"}
+    mobile = {f for f, (kind, _) in frames.items() if kind == "mobile"}
+    desktop = {f for f, (kind, _) in frames.items() if kind == "desktop"}
     matrix_text = MATRIX.read_text(encoding="utf-8")
     sections = split_sections(matrix_text)
 
     # 1. every Deve/Pode RF is in the matrix, nothing stale, each row has screens or a backend mark
     rf_rows = {}
     for row in sections.get("Matriz de requisitos (RF Deve e Pode)", []):
-        if row[0] == "ID" or len(row) != 5:
+        if row[0] == "ID" or len(row) != 6:
             continue
         rf_rows[row[0]] = row
     for rf in sorted(in_scope - set(rf_rows)):
@@ -95,7 +104,7 @@ def main():
         mobile_ids, desktop_ids = ids_in(row[2]), ids_in(row[3])
         if BACKEND_MARK not in row[2] and not mobile_ids:
             fail(f"{rf} has no mobile screen and is not marked '{BACKEND_MARK}'")
-        if BACKEND_MARK in row[2] and not row[4]:
+        if BACKEND_MARK in row[2] and not row[5]:
             fail(f"{rf} is backend-only but has no reason in Obs")
         for screen in mobile_ids:
             if screen not in mobile:
@@ -105,6 +114,10 @@ def main():
                 fail(f"{rf}: {screen} is not a desktop frame")
         if mobile_ids and not desktop_ids:
             fail(f"{rf} cites mobile screens but no desktop screen")
+        listed = sorted(x.strip() for x in row[4].split(",") if x.strip() and x.strip() != "-")
+        actual = sorted({frames[s][1] for s in mobile_ids + desktop_ids if s in frames})
+        if listed != actual:
+            fail(f"{rf}: Arquivo column {listed} does not match the files of its screens {actual}")
 
     # 2. every screen id cited anywhere in the matrix exists as a frame
     cited = set(ids_in(matrix_text))
@@ -118,7 +131,7 @@ def main():
     # 4. every mobile screen has a desktop counterpart listed (dark variants point to their light screen)
     mapping = {}
     for row in sections.get("Mapa mobile para desktop", []):
-        if row[0] in ("Mobile",) or len(row) != 3:
+        if row[0] in ("Mobile",) or len(row) != 4:
             continue
         mapping[row[0]] = row
     for screen in sorted(mobile):
@@ -128,7 +141,9 @@ def main():
             continue
         if screen.endswith("-DARK"):
             continue
-        counterparts = ids_in(row[2])
+        if row[2] != frames[screen][1]:
+            fail(f"{screen}: map says file {row[2]!r} but the frame is in {frames[screen][1]!r}")
+        counterparts = ids_in(row[3])
         if not counterparts:
             fail(f"mobile screen {screen} has no desktop counterpart")
         for counterpart in counterparts:
@@ -155,6 +170,9 @@ def main():
 
     print(f"requirements in scope (Deve+Pode): {len(in_scope)}; matrix rows: {len(rf_rows)}")
     print(f"frames: {len(mobile)} mobile (incl. {len(dark)} dark), {len(desktop)} desktop; cited ids: {len(cited)}")
+    for name in EXPECTED_FILES:
+        in_file = [f for f, (_, fl) in frames.items() if fl == name]
+        print(f"  {name}.excalidraw: {len([f for f in in_file if f in mobile])} mobile, {len([f for f in in_file if f in desktop])} desktop")
     backend = sorted(rf for rf, row in rf_rows.items() if BACKEND_MARK in row[2])
     print(f"backend-only (no screen): {len(backend)} -> {', '.join(backend)}")
     if errors:

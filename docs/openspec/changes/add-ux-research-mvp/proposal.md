@@ -1,6 +1,6 @@
 ## Why
 
-Front tem so a home. Antes de tela real, falta base de UX: quem usa, por onde anda, como navega, que cara tem. RNF-USA-01..04 e RNF-USA-07 pedem mobile-first, WCAG 2.2 AA, Nielsen e tema claro/escuro. Decisoes D-60 a D-73 (grill-me etapa 4).
+Front tem so a home. Antes de tela real, falta base de UX: quem usa, por onde anda, como navega, que cara tem. RNF-USA-01..04 e RNF-USA-07 pedem mobile-first, WCAG 2.2 AA, Nielsen e tema claro/escuro. Decisoes D-60 a D-79 (grill-me etapa 4).
 
 ## What Changes
 
@@ -10,11 +10,11 @@ Front tem so a home. Antes de tela real, falta base de UX: quem usa, por onde an
   - `arquitetura-informacao.md`: mapa de telas e navegacao por papel. Tabs no mobile, split-pane no desktop.
   - `wireframes.md`: wireframe baixa fidelidade (Markdown/Mermaid) das telas das 5 jornadas, 360 px primeiro.
   - `design-system.md`: tokens, tema Ionic claro/escuro, contraste AA calculado.
-- `docs/wireframes/mvp.excalidraw`: wireframe estrutural oficial e completo (D-72, D-73). Todo RF Deve e Pode (124), UC-01 a UC-11 e RN visiveis na UI, em mobile e desktop, mais 4 telas em tema escuro. WhatsApp desenhado como canal opcional, pendente de D-37.
+- `docs/wireframes/{comum,paciente,secretario,clinico,admin,super-admin}.excalidraw`: wireframe estrutural oficial e completo, um arquivo por perfil mais comum (D-72, D-73, D-78). Todo RF Deve e Pode (130), UC-01 a UC-11 e RN visiveis na UI, em mobile e desktop, mais 4 telas em tema escuro. WhatsApp desenhado como canal opcional, pendente de D-37.
   - `README.md`: indice e regra de uso.
   - `check_coverage.py`: confere requisitos, matriz e frames.
 - `docs/ux/cobertura-requisitos.md`: matriz de rastreio RF/UC/RN para telas mobile e desktop.
-- Registro de decisoes ganha D-60 a D-73.
+- Registro de decisoes ganha D-60 a D-79. Requisitos ganham RF-PAG-16, RF-ORG-09, RF-PAC-18, RF-IAM-16, RF-CAT-07, RF-CAT-08 (Deve) e RF-IAM-03 cita Facebook (D-74).
 - `docs/handoffs/` sai do repo (D-71).
 - Nova spec `ux-foundation`: regras que toda tela real futura cumpre.
 

@@ -28,6 +28,7 @@
 | Caixa e pagamentos                     | W-PAG-08     |    -     |     T4     |  Mais   | Mais  |      -      |
 | Indicadores operacionais (sem receita) | W-IND-07     |    -     |    Mais    |    -    |   -   |      -      |
 | Meus indicadores (clinico)             | W-IND-08     |    -     |     -      |  Mais   |   -   |      -      |
+| Meu perfil e contato (clinico)         | W-IAM-24     |    -     |     -      |  Mais   |   -   |      -      |
 | Indicadores (dashboard)                | W-IND-01     |    -     |     -      |    -    |  T4   |      -      |
 | Orcamentos (valor e status)            | W-ODO-12     |    -     |    Mais    |    -    |   -   |      -      |
 | Bloqueios por faltas                   | W-AGE-25     |    -     |    Mais    |    -    | Mais  |      -      |
@@ -52,6 +53,7 @@ Notas:
 - Mobile do clinico mostra 4 abas: Agenda (minha), Unidade, Pacientes, Mais (`W-CLI-01`). Admin e secretario: 5 abas (`W-SHL-01`). Rotulos curtos para caber em 360 px: aba de indicadores do admin = "Painel"; aba "Agenda" do clinico = Minha agenda.
 - Admin herda do secretario: o que nao cabe nas abas fica em Mais > Operacao (`W-ADM-01`).
 - Metricas por papel (RF-IND-10): secretario = unidade, sem receita nem ticket medio (`W-IND-07`); clinico = agendadas, realizadas, canceladas e faltas da unidade, ocupacao propria + unidade, receita, ticket medio e novos pacientes so proprios (`W-IND-08`, `W-IND-10`; `W-CLI-03` e a aba Mais do clinico); admin = tudo da unidade (`W-IND-01`, `W-IND-09`); super admin = plataforma (`W-SUP-06`).
+- Contatos rapidos (D-76): paciente ve Ligar e WhatsApp da unidade (e do clinico, se ele divulgar, `W-IAM-24`); equipe tem Ligar e WhatsApp na ficha, busca, consulta e agenda. WhatsApp = link wa.me, fora do canal de notificacao (D-37).
 - Admin e super admin nunca recebem destino de prontuario. Indicador clinico so agregado, com supressao k < 5 (`W-IND-05`, RN-30).
 - Uniao de papeis (admin + clinico): ordem das abas = Agenda (minha), Unidade, Pacientes, Indicadores, Mais.
 - Prontuario nao e destino de menu. Entra so pelo contexto: consulta (`W-CLI-02`) ou paciente (`W-PAC-03`, aba visivel so para clinico). Orcamento aprovado e agendamento de sessoes: secretario ve so valor e status (`W-ODO-13`).
@@ -59,7 +61,7 @@ Notas:
 
 ## Mapa de telas
 
-Fluxos desenhados com setas em `docs/wireframes/mvp.excalidraw`, por area. Lista completa de telas, mobile e desktop, em [cobertura-requisitos.md](cobertura-requisitos.md).
+Fluxos desenhados com setas em `docs/wireframes/*.excalidraw` (um arquivo por perfil, D-78), por area. Lista completa de telas, mobile e desktop, em [cobertura-requisitos.md](cobertura-requisitos.md).
 
 <!-- gen:mapa:inicio -->
 
@@ -108,7 +110,10 @@ flowchart LR
     WPAG09["W-PAG-09 Registrar pagamento no balcao"] --> WPAG10["W-PAG-10 Estornar pagamento"]
   end
   subgraph G8["Secretario: servicos, expediente e calendarios"]
-    WCAT02["W-CAT-02 Servico: dados"] --> WCAT03["W-CAT-03 Servico: regras (rolagem)"]
+    WCAT09["W-CAT-09 Desabilitar: motivo obrigatorio"] --> WCAT10["W-CAT-10 Desabilitar: preenchido"]
+    WCAT10["W-CAT-10 Desabilitar: preenchido"] --> WCAT11["W-CAT-11 Servico desabilitado"]
+    WCAT02["W-CAT-02 Servico: dados"] --> WCAT07["W-CAT-07 Servico: materiais e preco"]
+    WCAT07["W-CAT-07 Servico: materiais e preco"] --> WCAT03["W-CAT-03 Servico: regras"]
     WAGE27["W-AGE-27 Expediente do clinico"] --> WAGE28["W-AGE-28 Excecoes de expediente"]
     WAGE28["W-AGE-28 Excecoes de expediente"] --> WAGE29["W-AGE-29 Nova excecao"]
     WAGE30["W-AGE-30 Calendario externo"] --> WAGE31["W-AGE-31 Conectar calendario"]
@@ -154,6 +159,12 @@ flowchart LR
   end
   subgraph G17["Publico: busca de clinicas"]
     WPUB02["W-PUB-02 Buscar clinicas"] --> WPUB03["W-PUB-03 Busca sem localizacao"]
+  end
+  subgraph G18["Paciente: pagar na clinica (D-75)"]
+    WPAG12["W-PAG-12 Reservado: pagar na clinica"] --> WAGE33["W-AGE-33 Consulta: pagamento na clinica"]
+  end
+  subgraph G19["Clinico: numero divulgado ao paciente (D-76)"]
+    WIAM24["W-IAM-24 Meu perfil: contato (desligado)"] --> WIAM25["W-IAM-25 Meu perfil: contato (ligado)"]
   end
 ```
 

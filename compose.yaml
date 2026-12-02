@@ -45,6 +45,7 @@ services:
     # Builds the EF bundle and applies it as clinical_migrator, then exits. The API never migrates.
     command: >
       sh -c 'dotnet tool restore &&
+      dotnet restore src/Modules/Organizations/Clinical.Organizations --locked-mode &&
       dotnet ef migrations bundle --force
       --project src/Modules/Organizations/Clinical.Organizations
       --startup-project src/Modules/Organizations/Clinical.Organizations

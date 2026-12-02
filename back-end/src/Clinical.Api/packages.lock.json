@@ -20,6 +20,12 @@
           "Microsoft.OpenApi": "[2.13.0, 3.0.0)"
         }
       },
+      "Microsoft.Extensions.ApiDescription.Server": {
+        "type": "Direct",
+        "requested": "[10.0.15, )",
+        "resolved": "10.0.15",
+        "contentHash": "zmUfi9Knemv2OomGJQSoh05jjuM/3UICYL93lm4Ggf8x6GpWw2V968zLVwQQWOdA+yGCc2e2Q2gG+gZWrU1usQ=="
+      },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
         "resolved": "10.0.2",
@@ -210,6 +216,7 @@
       "clinical.organizations": {
         "type": "Project",
         "dependencies": {
+          "Clinical.Identity.Contracts": "[1.0.0, )",
           "Clinical.Organizations.Contracts": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )"
         }

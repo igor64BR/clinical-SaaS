@@ -27,5 +27,5 @@ Versao fixada em `package.json` da raiz: `npm ci` uma vez, depois `npm run spec 
 - Nao escrever codigo sem change aprovada no Gate 1.
 - Nao fechar change sem Gate 2.
 - Requirement em spec sempre com cenario GIVEN/WHEN/THEN, incluindo papel e isolamento de tenant quando houver dado.
-- Change pequena: cabe em PR revisavel (< ~400 linhas liquidas, fora gerado).
+- Change pequena: cabe em PR revisavel (< ~1500 linhas liquidas, fora gerado; acima disso quebra em back e tela, D-96).
 - Divergencia entre spec e codigo: spec vence ou e atualizada via nova change. Nunca editar spec arquivada a mao.

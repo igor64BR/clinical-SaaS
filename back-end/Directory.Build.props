@@ -7,6 +7,8 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- RID-specific restores (EF migrations bundle) keep their lock file out of the repo. -->
+    <NuGetLockFilePath Condition="'$(RuntimeIdentifier)' != ''">$(MSBuildThisFileDirectory).container/locks/$(MSBuildProjectName).packages.lock.json</NuGetLockFilePath>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <!-- Container builds use their own output so host bin/obj stay valid (see compose.yaml). -->

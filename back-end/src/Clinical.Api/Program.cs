@@ -1,8 +1,10 @@
 using Clinical.Api;
+using Clinical.SharedKernel.Observability;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddClinicalTelemetry();
 builder.Services.AddOpenApi();
 builder.Services.AddModules();
 builder.Services
@@ -13,6 +15,8 @@ builder.Services
         tags: ["ready"]);
 
 var app = builder.Build();
+
+app.UseCorrelationId();
 
 if (app.Environment.IsDevelopment())
 {

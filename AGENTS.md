@@ -43,10 +43,30 @@ Proibido: prototipo HTML/CSS/JS vanilla, pastas `playground/`, `poc/`, `temp/`, 
 10. **Seguranca e LGPD:** dado clinico so para papel clinico da unidade. Secretario, admin e super admin nunca leem dado clinico identificado. Todo acesso a dado clinico auditado. Nada sensivel em log, push ou previa de WhatsApp.
 11. **Multi-tenant:** toda tabela de negocio tem `tenant_id`; RLS ativa; teste de isolamento obrigatorio em todo endpoint com dado.
 
+## Dados e migrations (back-end)
+
+- Um DbContext por modulo, um schema Postgres por modulo. Toda tabela de negocio tem `tenant_id`, RLS com ENABLE + FORCE e policy `tenant_isolation`. Usar `migrationBuilder.EnableTenantRls(schema, tabela)` e os helpers de GRANT/REVOKE em `Clinical.SharedKernel.Persistence`.
+- Todo comando no banco vai pela CLI do EF (migration + bundle). So CREATE ROLE/senhas ficam fora (`docker/postgres/init/01-roles.sh`; Azure: `docs/infra/provisionamento-postgres-azure.md`). Impossivel pelo EF: perguntar ao desenvolvedor (D-87).
+- Roles: `clinical_migrator` (owner, roda migrations), `clinical_app` (API, sem BYPASSRLS), `clinical_platform` (BYPASSRLS, so SELECT). A API nunca migra ao subir.
+- Comandos (em `back-end/`, tool local `dotnet-ef`):
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <Nome> --project src/Modules/<Mod>/Clinical.<Mod> --startup-project src/Modules/<Mod>/Clinical.<Mod> --output-dir Persistence/Migrations
+dotnet ef migrations bundle --force --project src/Modules/<Mod>/Clinical.<Mod> --startup-project src/Modules/<Mod>/Clinical.<Mod> --output .container/bundles/<mod>
+```
+
+- Compose roda os bundles no servico `migrate`, antes do `back`. Porta do Postgres no host: `POSTGRES_PORT` (padrao 5432).
+- Seed de dev (so Development/Test; recusa Production): `docker compose --profile seed run --rm seed` ou `dotnet run --project src/Clinical.DevSeed`. Todo modulo novo registra o seu `IDevSeeder`.
+- Todo endpoint com dado exige teste de isolamento tenant A x B: `TenantDatabaseFixture` e `TenantIsolationAssertions` em `tests/Clinical.IntegrationTests/Support`.
+- Telemetria: `AddClinicalTelemetry()` e `UseCorrelationId()`. OTLP se `OTEL_EXPORTER_OTLP_ENDPOINT` definido; senao traces no console em Development.
+
 ## Git
 
 - Trunk-based em `main`. Branch curta por change: `feat/<change>`, `fix/<change>`.
 - 1 change OpenSpec = 1 branch = 1 PR. PR curta.
+- Merge sempre com merge commit (`gh pr merge --merge --delete-branch`). Proibido squash e rebase: historico do git 100% preservado.
+- Apos o merge, remover a branch da implementacao no remoto e no local (`git branch -d <branch>`).
 - Conventional Commits em pt-BR (`feat(agenda): ...`). Sem mencao a IA em commit ou PR.
 - CI obrigatoria: lint + testes + build (front e back) + `openspec validate --all --strict`.
 

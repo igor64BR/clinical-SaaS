@@ -1,6 +1,6 @@
 ## Why
 
-Front tem so a home. Antes de tela real, falta base de UX: quem usa, por onde anda, como navega, que cara tem. RNF-USA-01..04 e RNF-USA-07 pedem mobile-first, WCAG 2.2 AA, Nielsen e tema claro/escuro. Decisoes D-60 a D-71 (grill-me etapa 4).
+Front tem so a home. Antes de tela real, falta base de UX: quem usa, por onde anda, como navega, que cara tem. RNF-USA-01..04 e RNF-USA-07 pedem mobile-first, WCAG 2.2 AA, Nielsen e tema claro/escuro. Decisoes D-60 a D-72 (grill-me etapa 4).
 
 ## What Changes
 
@@ -10,6 +10,7 @@ Front tem so a home. Antes de tela real, falta base de UX: quem usa, por onde an
   - `arquitetura-informacao.md`: mapa de telas e navegacao por papel. Tabs no mobile, split-pane no desktop.
   - `wireframes.md`: wireframe baixa fidelidade (Markdown/Mermaid) das telas das 5 jornadas, 360 px primeiro.
   - `design-system.md`: tokens, tema Ionic claro/escuro, contraste AA calculado.
+- `docs/wireframes/mvp.excalidraw`: wireframe estrutural oficial, mobile e desktop (D-72).
   - `README.md`: indice e regra de uso.
 - Registro de decisoes ganha D-60 a D-71.
 - `docs/handoffs/` sai do repo (D-71).

@@ -1,6 +1,6 @@
 ## 1. Decisoes e limpeza
 
-- [x] 1.1 D-60 a D-71 no registro de decisoes
+- [x] 1.1 D-60 a D-72 no registro de decisoes
 - [x] 1.2 `docs/handoffs/` movido para fora do repo
 
 ## 2. Pesquisa
@@ -13,6 +13,7 @@
 - [x] 3.1 `docs/ux/arquitetura-informacao.md`: destinos por papel, tabs x split-pane
 - [x] 3.2 `docs/ux/wireframes.md`: telas das 5 jornadas em 360 px + variante desktop do shell
 - [x] 3.3 `docs/ux/design-system.md`: tokens, tema, tabela de contraste
+- [x] 3.4 `docs/wireframes/mvp.excalidraw`: 30 telas mobile + 12 desktop (D-72)
 
 ## 4. Entrega
 

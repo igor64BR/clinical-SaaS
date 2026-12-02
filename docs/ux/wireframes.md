@@ -1,4 +1,6 @@
-# Wireframes
+# Wireframes (especificacao textual)
+
+Visual oficial: [`docs/wireframes/mvp.excalidraw`](../wireframes/mvp.excalidraw) (D-72). Este arquivo guarda IDs, regras e notas por tela.
 
 Baixa fidelidade (D-62). Caixa de 36 colunas = tela de 360 px. `[ Botao ]` = acao primaria, `( Botao )` = secundaria, `< >` = voltar/avancar, `( )` radio, `[x]` checkbox, `___` campo, `>` item navegavel, `!` alerta.
 Texto entre aspas ou dentro da caixa e texto final de UI em pt-BR.

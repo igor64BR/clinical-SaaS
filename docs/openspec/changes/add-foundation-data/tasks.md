@@ -29,6 +29,6 @@
 
 ## 6. Entrega
 
-- [ ] 6.1 AGENTS.md: comandos de migration, bundle e seed (ok do Igor)
+- [x] 6.1 AGENTS.md: comandos de migration, bundle e seed (ok do Igor)
 - [x] 6.2 format, build, testes no host e no container; `openspec validate --all --strict`
 - [ ] 6.3 Gate 2 - grill-me da entrega com o Igor; PR; CI verde; merge

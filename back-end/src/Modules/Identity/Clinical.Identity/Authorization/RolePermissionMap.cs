@@ -1,0 +1,21 @@
+using Clinical.Identity.Contracts;
+
+namespace Clinical.Identity.Authorization;
+
+/// <summary>Static role to permission map. Admin, secretary and super admin never hold clinical permissions.</summary>
+public static class RolePermissionMap
+{
+    private static readonly Dictionary<TeamRole, IReadOnlySet<string>> Map =
+        new()
+        {
+            [TeamRole.Secretary] = new HashSet<string> { Permissions.UnitsRead },
+            [TeamRole.Clinician] = new HashSet<string> { Permissions.UnitsRead, Permissions.ClinicalRecordsRead },
+            [TeamRole.Admin] = new HashSet<string> { Permissions.UnitsRead, Permissions.UnitsManage },
+        };
+
+    public static IReadOnlySet<string> For(TeamRole role) => Map[role];
+
+    /// <summary>Union of the permissions of every role the user holds in the unit.</summary>
+    public static IReadOnlySet<string> For(IEnumerable<TeamRole> roles) =>
+        roles.SelectMany(role => For(role)).ToHashSet(StringComparer.Ordinal);
+}

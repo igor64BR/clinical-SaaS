@@ -66,9 +66,10 @@ internal static class MeEndpoints
         var userDto = new UserDto(user.Id, user.FullName, user.Email ?? string.Empty);
         var tenantId = http.User.TenantId();
         var unitId = http.User.UnitId();
+        var accountKind = await AccountKindOfAsync(db, user, cancellationToken);
         if (tenantId is null)
         {
-            return Results.Ok(new MeContextResponse(userDto, null, null, [], [], [], user.IsPlatformAdmin));
+            return Results.Ok(new MeContextResponse(userDto, null, null, [], [], [], accountKind));
         }
 
         var memberships = await db.UnitMemberships.AsNoTracking()
@@ -88,6 +89,17 @@ internal static class MeEndpoints
             [.. unitSummaries.OrderBy(unit => unit.Name, StringComparer.Ordinal).Select(unit => new ContextUnitDto(unit.Id, unit.Name, unit.IsActive))],
             [.. roles.Select(role => role.ToString().ToLowerInvariant())],
             [.. RolePermissionMap.For(roles).Order(StringComparer.Ordinal)],
-            user.IsPlatformAdmin));
+            accountKind));
+    }
+
+    private static async Task<AccountKind> AccountKindOfAsync(IdentityDbContext db, AppUser user, CancellationToken cancellationToken)
+    {
+        if (user.IsPlatformAdmin)
+        {
+            return AccountKind.Platform;
+        }
+
+        var hasMembership = await db.UnitMemberships.AsNoTracking().AnyAsync(m => m.UserId == user.Id, cancellationToken);
+        return hasMembership ? AccountKind.Team : AccountKind.Patient;
     }
 }

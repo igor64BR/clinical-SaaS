@@ -4,6 +4,8 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AccountKind = 'patient' | 'team' | 'platform';
+
 export type ContextUnitDto = {
     id: string;
     name: string;
@@ -33,7 +35,7 @@ export type MeContextResponse = {
     units: Array<ContextUnitDto>;
     roles: Array<string>;
     permissions: Array<string>;
-    isPlatformAdmin: boolean;
+    accountKind: AccountKind;
 };
 
 export type OrganizationDto = {

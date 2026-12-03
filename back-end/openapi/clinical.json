@@ -667,6 +667,13 @@
   },
   "components": {
     "schemas": {
+      "AccountKind": {
+        "enum": [
+          "patient",
+          "team",
+          "platform"
+        ]
+      },
       "ContextUnitDto": {
         "required": [
           "id",
@@ -757,7 +764,7 @@
           "units",
           "roles",
           "permissions",
-          "isPlatformAdmin"
+          "accountKind"
         ],
         "type": "object",
         "properties": {
@@ -802,8 +809,8 @@
               "type": "string"
             }
           },
-          "isPlatformAdmin": {
-            "type": "boolean"
+          "accountKind": {
+            "$ref": "#/components/schemas/AccountKind"
           }
         }
       },

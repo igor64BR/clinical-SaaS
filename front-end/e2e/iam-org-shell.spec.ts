@@ -32,7 +32,11 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   await expect(page).toHaveURL(/\/app\//);
 
   await openUnits(page);
-  await page.getByRole('button', { name: 'Nova unidade' }).click();
+  await page
+    .getByRole('link', { name: 'Nova unidade' })
+    .or(page.getByRole('button', { name: 'Nova unidade' }))
+    .first()
+    .click();
   await expect(page.getByRole('heading', { name: 'Nova unidade' })).toBeVisible();
 
   await page.getByLabel('Nome').fill(name);

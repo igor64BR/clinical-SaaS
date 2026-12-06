@@ -1,6 +1,12 @@
 import type { Routes } from '@angular/router';
 import { NAV_DESTINATIONS } from './core/navigation/nav-destinations';
-import { authGuard, guestGuard, homeRedirectGuard, orgGuard, permissionGuard } from './core/session/guards';
+import {
+  authGuard,
+  guestGuard,
+  homeRedirectGuard,
+  orgGuard,
+  permissionGuard,
+} from './core/session/guards';
 
 const destinationRoutes: Routes = NAV_DESTINATIONS.filter((dest) => !dest.built).map((dest) => ({
   path: dest.path,
@@ -18,7 +24,8 @@ export const routes: Routes = [
   {
     path: 'organizacao',
     canActivate: [authGuard],
-    loadComponent: () => import('./pages/organization/organization-picker.page').then((m) => m.OrganizationPickerPage),
+    loadComponent: () =>
+      import('./pages/organization/organization-picker.page').then((m) => m.OrganizationPickerPage),
   },
   {
     path: 'app',
@@ -27,15 +34,28 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
       { path: 'mais', loadComponent: () => import('./shell/shell-pages').then((m) => m.MorePage) },
-      { path: 'sem-permissao', loadComponent: () => import('./shell/shell-pages').then((m) => m.ForbiddenPage) },
+      {
+        path: 'sem-permissao',
+        loadComponent: () => import('./shell/shell-pages').then((m) => m.ForbiddenPage),
+      },
       {
         path: 'unidades',
         canActivate: [permissionGuard],
         data: { destination: 'unidades' },
         children: [
-          { path: '', loadComponent: () => import('./pages/units/units-list.page').then((m) => m.UnitsListPage) },
-          { path: 'nova', loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage) },
-          { path: ':id', loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage) },
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/units/units-list.page').then((m) => m.UnitsListPage),
+          },
+          {
+            path: 'nova',
+            loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
         ],
       },
       ...destinationRoutes,

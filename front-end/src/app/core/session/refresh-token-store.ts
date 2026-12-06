@@ -44,5 +44,6 @@ export class InMemoryRefreshTokenStore implements RefreshTokenStore {
 
 export const REFRESH_TOKEN_STORE = new InjectionToken<RefreshTokenStore>('REFRESH_TOKEN_STORE', {
   providedIn: 'root',
-  factory: () => (Capacitor.isNativePlatform() ? new InMemoryRefreshTokenStore() : new CookieRefreshTokenStore()),
+  factory: () =>
+    Capacitor.isNativePlatform() ? new InMemoryRefreshTokenStore() : new CookieRefreshTokenStore(),
 });

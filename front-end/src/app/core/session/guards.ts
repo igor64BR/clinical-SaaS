@@ -43,5 +43,7 @@ export const homeRedirectGuard: CanActivateFn = () => {
 /** Login and organization screens are for signed-out users only. */
 export const guestGuard: CanActivateFn = () => {
   const session = inject(SessionStore);
-  return session.isAuthenticated() && session.context() ? inject(Router).createUrlTree(['/app']) : true;
+  return session.isAuthenticated() && session.context()
+    ? inject(Router).createUrlTree(['/app'])
+    : true;
 };

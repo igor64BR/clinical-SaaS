@@ -1,4 +1,8 @@
-import type { MeContextResponse, SessionResponse, UnitResponse } from '../../app/api/generated/types.gen';
+import type {
+  MeContextResponse,
+  SessionResponse,
+  UnitResponse,
+} from '../../app/api/generated/types.gen';
 
 export const API = 'http://localhost';
 

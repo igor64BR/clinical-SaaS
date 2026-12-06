@@ -45,8 +45,12 @@ const pageStyles = `
   `,
 })
 export class PlaceholderPage {
-  private readonly data = toSignal(inject(ActivatedRoute).data, { initialValue: {} as Record<string, unknown> });
-  readonly label = computed(() => findDestination(this.data()['destination'] as string)?.label ?? 'app.name');
+  private readonly data = toSignal(inject(ActivatedRoute).data, {
+    initialValue: {} as Record<string, unknown>,
+  });
+  readonly label = computed(
+    () => findDestination(this.data()['destination'] as string)?.label ?? 'app.name',
+  );
 }
 
 /** Typed route without permission. The server would answer 403 anyway (RNF-SEG-04). */

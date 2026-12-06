@@ -1,5 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal, type OnInit } from '@angular/core';
-import { type AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  type OnInit,
+} from '@angular/core';
+import {
+  type AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular/alert-controller';
 import { IonButton } from '@ionic/angular/ion-button';
@@ -9,38 +22,106 @@ import { IonSelect } from '@ionic/angular/ion-select';
 import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { getApiUnitsById, postApiUnits, postApiUnitsByIdDeactivate, putApiUnitsById } from '../../api/generated/sdk.gen';
-import type { HttpValidationProblemDetails, UnitRequest, UnitResponse } from '../../api/generated/types.gen';
+import {
+  getApiUnitsById,
+  postApiUnits,
+  postApiUnitsByIdDeactivate,
+  putApiUnitsById,
+} from '../../api/generated/sdk.gen';
+import type {
+  HttpValidationProblemDetails,
+  UnitRequest,
+  UnitResponse,
+} from '../../api/generated/types.gen';
 import { SessionStore } from '../../core/session/session.store';
 
 /** Same UF list as the back end (UnitRequestValidator). */
 export const STATES = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
-  'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+  'AC',
+  'AL',
+  'AP',
+  'AM',
+  'BA',
+  'CE',
+  'DF',
+  'ES',
+  'GO',
+  'MA',
+  'MT',
+  'MS',
+  'MG',
+  'PA',
+  'PB',
+  'PR',
+  'PE',
+  'PI',
+  'RJ',
+  'RN',
+  'RS',
+  'RO',
+  'RR',
+  'SC',
+  'SP',
+  'SE',
+  'TO',
 ] as const;
 
 const BRAZIL_TIME_ZONES = [
-  'America/Sao_Paulo', 'America/Bahia', 'America/Fortaleza', 'America/Recife', 'America/Maceio', 'America/Belem',
-  'America/Araguaina', 'America/Santarem', 'America/Manaus', 'America/Cuiaba', 'America/Campo_Grande',
-  'America/Porto_Velho', 'America/Boa_Vista', 'America/Rio_Branco', 'America/Eirunepe', 'America/Noronha',
+  'America/Sao_Paulo',
+  'America/Bahia',
+  'America/Fortaleza',
+  'America/Recife',
+  'America/Maceio',
+  'America/Belem',
+  'America/Araguaina',
+  'America/Santarem',
+  'America/Manaus',
+  'America/Cuiaba',
+  'America/Campo_Grande',
+  'America/Porto_Velho',
+  'America/Boa_Vista',
+  'America/Rio_Branco',
+  'America/Eirunepe',
+  'America/Noronha',
 ];
 
 /** Brazilian IANA zones the runtime knows (`Intl.supportedValuesOf`), São Paulo first. */
 export function timeZoneOptions(): string[] {
-  const supported = typeof Intl.supportedValuesOf === 'function' ? new Set(Intl.supportedValuesOf('timeZone')) : null;
+  const supported =
+    typeof Intl.supportedValuesOf === 'function'
+      ? new Set(Intl.supportedValuesOf('timeZone'))
+      : null;
   return BRAZIL_TIME_ZONES.filter((zone) => !supported || supported.has(zone));
 }
 
 const E164 = /^\+[1-9]\d{7,14}$/;
 const CEP = /^\d{5}-?\d{3}$/;
-const FIELDS = ['name', 'cep', 'street', 'number', 'complement', 'district', 'city', 'state', 'phone', 'whatsApp', 'timeZone'] as const;
-type Field = (typeof FIELDS)[number];
+type Field =
+  | 'name'
+  | 'cep'
+  | 'street'
+  | 'number'
+  | 'complement'
+  | 'district'
+  | 'city'
+  | 'state'
+  | 'phone'
+  | 'whatsApp'
+  | 'timeZone';
 
 /** W-ORG-02 without map: create and edit a unit; deactivate with confirmation. */
 @Component({
   selector: 'app-unit-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslocoDirective, IonContent, IonInput, IonSelect, IonSelectOption, IonButton],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    IonContent,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonButton,
+  ],
   styles: `
     .page {
       max-width: 720px;
@@ -79,29 +160,103 @@ type Field = (typeof FIELDS)[number];
             <p role="alert">{{ t('units.saveFailed') }}</p>
           }
           <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-            <ion-input formControlName="name" fill="outline" labelPlacement="stacked" [label]="t('units.fields.name')" [errorText]="t(errorKey('name'))" />
+            <ion-input
+              formControlName="name"
+              fill="outline"
+              labelPlacement="stacked"
+              [label]="t('units.fields.name')"
+              [errorText]="t(errorKey('name'))"
+            />
             <div class="row">
-              <ion-input formControlName="cep" inputmode="numeric" fill="outline" labelPlacement="stacked" [label]="t('units.fields.cep')" [helperText]="t('units.hints.cep')" [errorText]="t(errorKey('cep'))" />
-              <ion-select formControlName="state" fill="outline" labelPlacement="stacked" interface="popover" [label]="t('units.fields.state')" [errorText]="t(errorKey('state'))">
+              <ion-input
+                formControlName="cep"
+                inputmode="numeric"
+                fill="outline"
+                labelPlacement="stacked"
+                [label]="t('units.fields.cep')"
+                [helperText]="t('units.hints.cep')"
+                [errorText]="t(errorKey('cep'))"
+              />
+              <ion-select
+                formControlName="state"
+                fill="outline"
+                labelPlacement="stacked"
+                interface="popover"
+                [label]="t('units.fields.state')"
+                [errorText]="t(errorKey('state'))"
+              >
                 @for (uf of states; track uf) {
                   <ion-select-option [value]="uf">{{ uf }}</ion-select-option>
                 }
               </ion-select>
             </div>
-            <ion-input formControlName="street" fill="outline" labelPlacement="stacked" [label]="t('units.fields.street')" [errorText]="t(errorKey('street'))" />
+            <ion-input
+              formControlName="street"
+              fill="outline"
+              labelPlacement="stacked"
+              [label]="t('units.fields.street')"
+              [errorText]="t(errorKey('street'))"
+            />
             <div class="row">
-              <ion-input formControlName="number" fill="outline" labelPlacement="stacked" [label]="t('units.fields.number')" [errorText]="t(errorKey('number'))" />
-              <ion-input formControlName="complement" fill="outline" labelPlacement="stacked" [label]="t('units.fields.complement')" [errorText]="t(errorKey('complement'))" />
+              <ion-input
+                formControlName="number"
+                fill="outline"
+                labelPlacement="stacked"
+                [label]="t('units.fields.number')"
+                [errorText]="t(errorKey('number'))"
+              />
+              <ion-input
+                formControlName="complement"
+                fill="outline"
+                labelPlacement="stacked"
+                [label]="t('units.fields.complement')"
+                [errorText]="t(errorKey('complement'))"
+              />
             </div>
             <div class="row">
-              <ion-input formControlName="district" fill="outline" labelPlacement="stacked" [label]="t('units.fields.district')" [errorText]="t(errorKey('district'))" />
-              <ion-input formControlName="city" fill="outline" labelPlacement="stacked" [label]="t('units.fields.city')" [errorText]="t(errorKey('city'))" />
+              <ion-input
+                formControlName="district"
+                fill="outline"
+                labelPlacement="stacked"
+                [label]="t('units.fields.district')"
+                [errorText]="t(errorKey('district'))"
+              />
+              <ion-input
+                formControlName="city"
+                fill="outline"
+                labelPlacement="stacked"
+                [label]="t('units.fields.city')"
+                [errorText]="t(errorKey('city'))"
+              />
             </div>
             <div class="row">
-              <ion-input formControlName="phone" type="tel" fill="outline" labelPlacement="stacked" [label]="t('units.fields.phone')" [helperText]="t('units.hints.phone')" [errorText]="t(errorKey('phone'))" />
-              <ion-input formControlName="whatsApp" type="tel" fill="outline" labelPlacement="stacked" [label]="t('units.fields.whatsApp')" [helperText]="t('units.hints.phone')" [errorText]="t(errorKey('whatsApp'))" />
+              <ion-input
+                formControlName="phone"
+                type="tel"
+                fill="outline"
+                labelPlacement="stacked"
+                [label]="t('units.fields.phone')"
+                [helperText]="t('units.hints.phone')"
+                [errorText]="t(errorKey('phone'))"
+              />
+              <ion-input
+                formControlName="whatsApp"
+                type="tel"
+                fill="outline"
+                labelPlacement="stacked"
+                [label]="t('units.fields.whatsApp')"
+                [helperText]="t('units.hints.phone')"
+                [errorText]="t(errorKey('whatsApp'))"
+              />
             </div>
-            <ion-select formControlName="timeZone" fill="outline" labelPlacement="stacked" interface="popover" [label]="t('units.fields.timeZone')" [errorText]="t(errorKey('timeZone'))">
+            <ion-select
+              formControlName="timeZone"
+              fill="outline"
+              labelPlacement="stacked"
+              interface="popover"
+              [label]="t('units.fields.timeZone')"
+              [errorText]="t(errorKey('timeZone'))"
+            >
               @for (zone of timeZones; track zone) {
                 <ion-select-option [value]="zone">{{ zone }}</ion-select-option>
               }
@@ -109,7 +264,13 @@ type Field = (typeof FIELDS)[number];
             <div class="actions">
               <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
               @if (unit()?.isActive) {
-                <ion-button type="button" fill="outline" color="danger" [disabled]="busy()" (click)="deactivate()">
+                <ion-button
+                  type="button"
+                  fill="outline"
+                  color="danger"
+                  [disabled]="busy()"
+                  (click)="deactivate()"
+                >
                   {{ t('units.deactivate') }}
                 </ion-button>
               }
@@ -160,7 +321,12 @@ export class UnitFormPage implements OnInit {
       return;
     }
     this.unit.set(data);
-    this.form.patchValue({ ...data, complement: data.complement ?? '', phone: data.phone ?? '', whatsApp: data.whatsApp ?? '' });
+    this.form.patchValue({
+      ...data,
+      complement: data.complement ?? '',
+      phone: data.phone ?? '',
+      whatsApp: data.whatsApp ?? '',
+    });
   }
 
   /** i18n key for the first error of a field: server error wins, then client validators. */
@@ -182,7 +348,9 @@ export class UnitFormPage implements OnInit {
     this.failed.set(false);
     const id = this.id();
     const body = this.toRequest();
-    const result = id ? await putApiUnitsById({ path: { id }, body }) : await postApiUnits({ body });
+    const result = id
+      ? await putApiUnitsById({ path: { id }, body })
+      : await postApiUnits({ body });
     this.busy.set(false);
 
     if (result.data) {
@@ -192,7 +360,11 @@ export class UnitFormPage implements OnInit {
       return;
     }
 
-    if (result.response?.status === 400 && this.applyServerErrors(result.error as HttpValidationProblemDetails)) return;
+    if (
+      result.response?.status === 400 &&
+      this.applyServerErrors(result.error as HttpValidationProblemDetails)
+    )
+      return;
     this.failed.set(true);
   }
 
@@ -259,7 +431,11 @@ export class UnitFormPage implements OnInit {
   }
 
   private async toast(key: string): Promise<void> {
-    const toast = await this.toasts.create({ message: this.transloco.translate(key), duration: 2500, position: 'bottom' });
+    const toast = await this.toasts.create({
+      message: this.transloco.translate(key),
+      duration: 2500,
+      position: 'bottom',
+    });
     await toast.present();
   }
 }

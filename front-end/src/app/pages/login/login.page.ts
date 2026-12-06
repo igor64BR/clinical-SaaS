@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
@@ -19,7 +26,16 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslocoDirective, IonContent, IonInput, IonInputPasswordToggle, IonButton, IonNote, IonSpinner],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    IonContent,
+    IonInput,
+    IonInputPasswordToggle,
+    IonButton,
+    IonNote,
+    IonSpinner,
+  ],
   styles: `
     .page {
       max-width: 400px;

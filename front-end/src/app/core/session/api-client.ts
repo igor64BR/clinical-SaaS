@@ -1,4 +1,9 @@
-import { inject, provideAppInitializer, type EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import {
+  inject,
+  provideAppInitializer,
+  type EnvironmentProviders,
+  makeEnvironmentProviders,
+} from '@angular/core';
 import { client } from '../../api/generated/client.gen';
 import { SessionStore } from './session.store';
 
@@ -48,5 +53,11 @@ export function provideApiClient(
 
 /** Boot: silent refresh so a reload keeps the session without flashing the login screen. */
 export function provideSessionRestore(): EnvironmentProviders {
-  return makeEnvironmentProviders([provideAppInitializer(() => inject(SessionStore).restore().then(() => undefined))]);
+  return makeEnvironmentProviders([
+    provideAppInitializer(() =>
+      inject(SessionStore)
+        .restore()
+        .then(() => undefined),
+    ),
+  ]);
 }

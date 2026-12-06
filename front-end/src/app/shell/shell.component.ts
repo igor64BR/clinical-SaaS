@@ -175,7 +175,11 @@ import { SessionStore } from '../core/session/session.store';
           </ion-content>
         </ng-template>
       </ion-modal>
-      <ion-popover [isOpen]="unitsOpen() && viewport.desktop()" [event]="popoverEvent()" (didDismiss)="unitsOpen.set(false)">
+      <ion-popover
+        [isOpen]="unitsOpen() && viewport.desktop()"
+        [event]="popoverEvent()"
+        (didDismiss)="unitsOpen.set(false)"
+      >
         <ng-template>
           <ng-container *ngTemplateOutlet="unitList" />
         </ng-template>
@@ -199,7 +203,11 @@ import { SessionStore } from '../core/session/session.store';
         </ion-list>
       </ng-template>
 
-      <ion-popover [isOpen]="accountOpen()" [event]="popoverEvent()" (didDismiss)="accountOpen.set(false)">
+      <ion-popover
+        [isOpen]="accountOpen()"
+        [event]="popoverEvent()"
+        (didDismiss)="accountOpen.set(false)"
+      >
         <ng-template>
           <ion-list>
             <ion-list-header>
@@ -231,7 +239,9 @@ export class ShellComponent {
 
   readonly layout = computed(() => layoutFor(this.session.context()));
   readonly organizationName = computed(() => this.session.context()?.organization?.name ?? null);
-  readonly switchableUnits = computed(() => (this.session.context()?.units ?? []).filter((u) => u.isActive));
+  readonly switchableUnits = computed(() =>
+    (this.session.context()?.units ?? []).filter((u) => u.isActive),
+  );
   readonly rolesLabel = computed(() =>
     this.session
       .roles()

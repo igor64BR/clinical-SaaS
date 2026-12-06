@@ -20,16 +20,20 @@ function setup(native = false): SessionStore {
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      ...(native ? [{ provide: REFRESH_TOKEN_STORE, useValue: new InMemoryRefreshTokenStore() }] : []),
+      ...(native
+        ? [{ provide: REFRESH_TOKEN_STORE, useValue: new InMemoryRefreshTokenStore() }]
+        : []),
     ],
   });
   const store = TestBed.inject(SessionStore);
-  client.setConfig({ baseUrl: API, fetch: createSessionFetch(store, (...a) => globalThis.fetch(...a)) });
+  client.setConfig({
+    baseUrl: API,
+    fetch: createSessionFetch(store, (...a) => globalThis.fetch(...a)),
+  });
   return store;
 }
 
 describe('SessionStore', () => {
-
   it('signs in and loads the context', async () => {
     const store = setup();
     expect(await store.login('admin@clinical.test', 'pw')).toBe('signed-in');
@@ -96,7 +100,9 @@ describe('SessionStore', () => {
       http.get(`${API}/api/me/context`, ({ request }) => {
         const auth = request.headers.get('authorization');
         seen.push(auth);
-        return auth === 'Bearer access-2' ? HttpResponse.json(context()) : new HttpResponse(null, { status: 401 });
+        return auth === 'Bearer access-2'
+          ? HttpResponse.json(context())
+          : new HttpResponse(null, { status: 401 });
       }),
     );
     const store = setup();
@@ -127,7 +133,6 @@ describe('SessionStore', () => {
 });
 
 describe('guards', () => {
-
   const run = <T>(fn: () => T): T => TestBed.runInInjectionContext(fn);
   const url = (tree: unknown) => TestBed.inject(Router).serializeUrl(tree as UrlTree);
 
@@ -158,18 +163,35 @@ describe('guards', () => {
   });
 
   it('permissionGuard blocks a destination without the permission', async () => {
-    server.use(http.get(`${API}/api/me/context`, () => HttpResponse.json(context({ roles: ['secretary'], permissions: [] }))));
+    server.use(
+      http.get(`${API}/api/me/context`, () =>
+        HttpResponse.json(context({ roles: ['secretary'], permissions: [] })),
+      ),
+    );
     const store = setup();
     await store.login('secretaria@clinical.test', 'pw');
-    const result = run(() => permissionGuard({ data: { destination: 'unidades' } } as never, {} as never));
+    const result = run(() =>
+      permissionGuard({ data: { destination: 'unidades' } } as never, {} as never),
+    );
     expect(url(result)).toBe('/app/sem-permissao');
-    expect(run(() => permissionGuard({ data: { destination: 'agenda' } } as never, {} as never))).toBe(true);
+    expect(
+      run(() => permissionGuard({ data: { destination: 'agenda' } } as never, {} as never)),
+    ).toBe(true);
   });
 
   it('homeRedirectGuard opens the first tab of the profile', async () => {
     server.use(
       http.get(`${API}/api/me/context`, () =>
-        HttpResponse.json(context({ accountKind: 'patient', organization: null, activeUnit: null, units: [], roles: [], permissions: [] })),
+        HttpResponse.json(
+          context({
+            accountKind: 'patient',
+            organization: null,
+            activeUnit: null,
+            units: [],
+            roles: [],
+            permissions: [],
+          }),
+        ),
       ),
     );
     const store = setup();

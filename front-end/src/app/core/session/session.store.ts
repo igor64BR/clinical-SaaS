@@ -8,10 +8,19 @@ import {
   postApiAuthSelectOrganization,
   postApiAuthSwitchUnit,
 } from '../../api/generated/sdk.gen';
-import type { MeContextResponse, OrganizationDto, SessionResponse } from '../../api/generated/types.gen';
+import type {
+  MeContextResponse,
+  OrganizationDto,
+  SessionResponse,
+} from '../../api/generated/types.gen';
 import { REFRESH_TOKEN_STORE } from './refresh-token-store';
 
-export type LoginOutcome = 'signed-in' | 'choose-organization' | 'invalid-credentials' | 'too-many-attempts' | 'failed';
+export type LoginOutcome =
+  | 'signed-in'
+  | 'choose-organization'
+  | 'invalid-credentials'
+  | 'too-many-attempts'
+  | 'failed';
 
 /**
  * Session state in signals. The access token lives only here (memory); the refresh token lives
@@ -121,7 +130,9 @@ export class SessionStore {
     const refreshToken = await this.refreshStore.read();
     if (this.refreshStore.native && !refreshToken) return false;
 
-    const { data } = await postApiAuthRefresh({ body: { refreshToken } }).catch(() => ({ data: undefined }));
+    const { data } = await postApiAuthRefresh({ body: { refreshToken } }).catch(() => ({
+      data: undefined,
+    }));
     if (!data) {
       await this.clear();
       return false;

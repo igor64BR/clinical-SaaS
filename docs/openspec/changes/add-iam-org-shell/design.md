@@ -27,8 +27,14 @@ Front tem so `home`, Transloco, Ionic 9 standalone e cliente gerado (`@hey-api/o
 - [Plugin de secure storage de terceiros] -> isolado atras de `RefreshTokenStore`; troca barata. Sem teste nativo na CI (D-69).
 - [E2E lento ou fragil na CI] -> 1 jornada so, seletores por role/label, trace em falha.
 
-## Open Questions (Gate 1)
+## Decisoes do Gate 1 (Igor, 2026-12-02)
 
-1. Plugin de secure storage nativo: `@capacitor-community/secure-storage`, `capacitor-secure-storage-plugin`, ou so a interface agora e plugin quando houver build nativo (D-69)?
-2. `/me/context` informa paciente e super admin o bastante para montar as abas? Se nao: ajuste minimo no back dentro desta change ou change propria?
-3. Job E2E na CI ja nesta change (compose inteiro na CI) ou E2E so local por enquanto?
+1. Secure storage nativo: so interface `RefreshTokenStore` agora. Web = cookie httpOnly. Nativo = memoria (restart pede login). Plugin entra com 1o build nativo (D-69).
+2. Paciente x equipe: change propria no back antes desta (`add-me-account-kind`, PR #12). Front usa `/me/context.accountKind` (`patient|team|platform`).
+3. Playwright na CI ja nesta change: job E2E sobe compose + migrate + seed.
+
+## Decisoes de implementacao
+
+- Destino com permissao real no back (`units.manage` -> Unidades) = visibilidade so pela permissao. Destino de modulo ainda nao construido = placeholder visivel por perfil (`accountKind` + `roles` da unidade ativa). Back so tem 3 permissoes; front nao inventa permissao. Quando modulo chegar, destino ganha `permission`.
+- Ionic importado so por entrada granular (`@ionic/angular/<entrada>`). Raiz `@ionic/angular` puxa todos os componentes para o bundle inicial (1,09 MB -> 608 kB).
+- Gap: `/me/context` traz papel so da unidade ativa. Troca de unidade mostra unidades; papel por unidade fica para change de equipe.

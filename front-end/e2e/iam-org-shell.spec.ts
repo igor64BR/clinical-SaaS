@@ -45,7 +45,7 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   await page.getByLabel('Número').fill('100');
   await page.getByLabel('Bairro').fill('Sé');
   await page.getByLabel('Cidade').fill('São Paulo');
-  await page.getByRole('button', { name: 'UF' }).click();
+  await page.locator('ion-select[formcontrolname=state]').click();
   await page.getByRole('radio', { name: 'SP' }).click();
   await page.getByRole('button', { name: 'Salvar' }).click();
 
@@ -53,11 +53,17 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   await expect(page.getByText(name)).toBeVisible();
   await page.screenshot({ path: `e2e/.results/units-${info.project.name}.png`, fullPage: true });
 
-  await page.getByRole('button', { name: /Unidade ativa: .*Trocar unidade/ }).click();
-  await page.getByRole('button', { name }).click();
-  await expect(
-    page.getByRole('button', { name: new RegExp(`Unidade ativa: ${name}`) }),
-  ).toBeVisible();
+  // The new unit has no membership for the creator, so switch to another seeded unit.
+  const switcher = page.getByRole('button', { name: /Unidade ativa: .*Trocar unidade/ });
+  const before = await switcher.getAttribute('aria-label');
+  await switcher.click();
+  await page
+    .getByRole('listitem')
+    .filter({ hasNotText: 'Unidade atual' })
+    .getByRole('button')
+    .first()
+    .click();
+  await expect(switcher).not.toHaveAttribute('aria-label', before ?? '');
 
   await page.getByRole('button', { name: 'Conta' }).click();
   await page.getByRole('button', { name: 'Sair', exact: true }).click();

@@ -8,7 +8,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
-    "lint": "ng lint",
+    "lint": "ng lint && npm run typecheck",
+    "typecheck": "tsc -p tsconfig.spec.json --noEmit",
     "cap:sync": "ng build && cap sync",
     "api:generate": "openapi-ts"
   },

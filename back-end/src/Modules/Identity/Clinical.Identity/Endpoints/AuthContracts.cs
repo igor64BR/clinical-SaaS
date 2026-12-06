@@ -33,4 +33,17 @@ public sealed record MeContextResponse(
     IReadOnlyList<ContextUnitDto> Units,
     IReadOnlyList<string> Roles,
     IReadOnlyList<string> Permissions,
-    bool IsPlatformAdmin);
+    AccountKind AccountKind);
+
+[JsonConverter(typeof(JsonStringEnumConverter<AccountKind>))]
+public enum AccountKind
+{
+    [JsonStringEnumMemberName("patient")]
+    Patient,
+
+    [JsonStringEnumMemberName("team")]
+    Team,
+
+    [JsonStringEnumMemberName("platform")]
+    Platform,
+}

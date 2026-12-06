@@ -180,7 +180,60 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         Assert.Null(context.Organization);
         Assert.Null(context.ActiveUnit);
         Assert.Empty(context.Permissions);
-        Assert.False(context.IsPlatformAdmin);
+        Assert.Equal(AccountKind.Patient, context.AccountKind);
+    }
+
+    [Theory]
+    [InlineData(TeamRole.Secretary)]
+    [InlineData(TeamRole.Clinician)]
+    [InlineData(TeamRole.Admin)]
+    public async Task Team_member_context_is_team_kind(TeamRole role)
+    {
+        var (_, email) = await NewUserAsync(false, (TenantA, Database.UnitsOfA[0], role));
+        var session = await Client.LoginOkAsync(email);
+
+        var context = await ContextAsync(session.AccessToken);
+
+        Assert.Equal(AccountKind.Team, context.AccountKind);
+        Assert.NotNull(context.Organization);
+    }
+
+    [Fact]
+    public async Task Team_member_without_active_org_is_still_team_kind()
+    {
+        var (_, email) = await NewUserAsync(false, (TenantA, Database.UnitsOfA[0], TeamRole.Secretary), (TenantB, Database.UnitsOfB[0], TeamRole.Secretary));
+        var (_, maybeSession) = await Client.LoginAsync(email);
+
+        var context = await ContextAsync(maybeSession!.AccessToken);
+
+        Assert.Null(maybeSession.Jwt().Claim("tid"));
+        Assert.Equal(AccountKind.Team, context.AccountKind);
+        Assert.Null(context.Organization);
+        Assert.Empty(context.Permissions);
+    }
+
+    [Fact]
+    public async Task Membership_only_in_org_b_is_team_kind_without_leaking_org_a()
+    {
+        var (_, email) = await NewUserAsync(false, (TenantB, Database.UnitsOfB[0], TeamRole.Admin));
+        var session = await Client.LoginOkAsync(email);
+
+        var context = await ContextAsync(session.AccessToken);
+
+        Assert.Equal(AccountKind.Team, context.AccountKind);
+        Assert.Equal(TenantB, context.Organization!.Id);
+        Assert.DoesNotContain(context.Units, unit => Database.UnitsOfA.Contains(unit.Id));
+    }
+
+    [Fact]
+    public async Task Super_admin_with_membership_is_platform_kind()
+    {
+        var (_, email) = await NewUserAsync(true, (TenantA, Database.UnitsOfA[0], TeamRole.Admin));
+        var session = await Client.LoginOkAsync(email);
+
+        var context = await ContextAsync(session.AccessToken);
+
+        Assert.Equal(AccountKind.Platform, context.AccountKind);
     }
 
     [Fact]
@@ -191,7 +244,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
 
         var context = await ContextAsync(session.AccessToken);
 
-        Assert.True(context.IsPlatformAdmin);
+        Assert.Equal(AccountKind.Platform, context.AccountKind);
         Assert.Empty(context.Permissions);
         Assert.Equal(HttpStatusCode.Forbidden, (await Client.SendAsync(HttpMethod.Get, "/api/units", session.AccessToken)).StatusCode);
     }

@@ -1,0 +1,29 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/** E2E against the running compose stack (front :4200 proxying /api to the back) with the dev seed. */
+export default defineConfig({
+  testDir: './e2e',
+  outputDir: './e2e/.results',
+  fullyParallel: false,
+  workers: 1,
+  retries: process.env['CI'] ? 1 : 0,
+  reporter: process.env['CI']
+    ? [['list'], ['html', { open: 'never', outputFolder: 'e2e/.report' }]]
+    : 'list',
+  use: {
+    baseURL: process.env['E2E_BASE_URL'] ?? 'http://localhost:4200',
+    locale: 'pt-BR',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    {
+      name: 'mobile-360',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 360, height: 780 } },
+    },
+    {
+      name: 'desktop-1280',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
+    },
+  ],
+});

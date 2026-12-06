@@ -1,0 +1,201 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router, type UrlTree } from '@angular/router';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { client } from '../../api/generated/client.gen';
+import type { PostApiAuthLoginResponse } from '../../api/generated/types.gen';
+import { API, context, session } from '../../../testing/msw/fixtures';
+import { handlers } from '../../../testing/msw/handlers';
+import { createSessionFetch } from './api-client';
+import { authGuard, homeRedirectGuard, orgGuard, permissionGuard } from './guards';
+import { InMemoryRefreshTokenStore, REFRESH_TOKEN_STORE } from './refresh-token-store';
+import { SessionStore } from './session.store';
+
+const server = setupServer(...handlers);
+beforeAll(() => server.listen());
+afterEach(() => server.resetHandlers());
+afterAll(() => server.close());
+
+function setup(native = false): SessionStore {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      ...(native
+        ? [{ provide: REFRESH_TOKEN_STORE, useValue: new InMemoryRefreshTokenStore() }]
+        : []),
+    ],
+  });
+  const store = TestBed.inject(SessionStore);
+  client.setConfig({
+    baseUrl: API,
+    fetch: createSessionFetch(store, (...a) => globalThis.fetch(...a)),
+  });
+  return store;
+}
+
+describe('SessionStore', () => {
+  it('signs in and loads the context', async () => {
+    const store = setup();
+    expect(await store.login('admin@clinical.test', 'pw')).toBe('signed-in');
+    expect(store.accessToken()).toBe('access-1');
+    expect(store.hasPermission('units.manage')).toBe(true);
+  });
+
+  it('asks to choose an organization when the user has several and none is active', async () => {
+    server.use(
+      http.post<never, never, PostApiAuthLoginResponse>(`${API}/api/auth/login`, () =>
+        HttpResponse.json(
+          session({
+            organizationId: null,
+            unitId: null,
+            organizations: [
+              { id: 'org-1', name: 'Um' },
+              { id: 'org-2', name: 'Dois' },
+            ],
+          }),
+        ),
+      ),
+    );
+    const store = setup();
+    expect(await store.login('multiorg@clinical.test', 'pw')).toBe('choose-organization');
+    expect(store.context()).toBeNull();
+  });
+
+  it('maps 401 and 429 to distinct outcomes', async () => {
+    const store = setup();
+    server.use(http.post(`${API}/api/auth/login`, () => new HttpResponse(null, { status: 401 })));
+    expect(await store.login('x@clinical.test', 'bad')).toBe('invalid-credentials');
+    server.use(http.post(`${API}/api/auth/login`, () => new HttpResponse(null, { status: 429 })));
+    expect(await store.login('x@clinical.test', 'bad')).toBe('too-many-attempts');
+  });
+
+  it('shares a single refresh request between concurrent callers', async () => {
+    let calls = 0;
+    server.use(
+      http.post(`${API}/api/auth/refresh`, async () => {
+        calls++;
+        await new Promise((r) => setTimeout(r, 10));
+        return HttpResponse.json(session({ accessToken: 'access-2' }));
+      }),
+    );
+    const store = setup();
+    const results = await Promise.all([store.refresh(), store.refresh(), store.refresh()]);
+    expect(results).toEqual([true, true, true]);
+    expect(calls).toBe(1);
+    expect(store.accessToken()).toBe('access-2');
+  });
+
+  it('clears the session when the refresh is rejected', async () => {
+    server.use(http.post(`${API}/api/auth/refresh`, () => new HttpResponse(null, { status: 401 })));
+    const store = setup();
+    await store.login('admin@clinical.test', 'pw');
+    expect(await store.refresh()).toBe(false);
+    expect(store.isAuthenticated()).toBe(false);
+    expect(store.context()).toBeNull();
+  });
+
+  it('on 401 renews once and repeats the request with the new token', async () => {
+    const seen: (string | null)[] = [];
+    server.use(
+      http.get(`${API}/api/me/context`, ({ request }) => {
+        const auth = request.headers.get('authorization');
+        seen.push(auth);
+        return auth === 'Bearer access-2'
+          ? HttpResponse.json(context())
+          : new HttpResponse(null, { status: 401 });
+      }),
+    );
+    const store = setup();
+    await store.login('admin@clinical.test', 'pw');
+    expect(seen).toEqual(['Bearer access-1', 'Bearer access-2']);
+    expect(store.context()).not.toBeNull();
+  });
+
+  it('native: sends X-Client and keeps the refresh token from the body', async () => {
+    let header: string | null = null;
+    let body: unknown = null;
+    server.use(
+      http.post(`${API}/api/auth/login`, ({ request }) => {
+        header = request.headers.get('x-client');
+        return HttpResponse.json(session({ refreshToken: 'rt-1' }));
+      }),
+      http.post(`${API}/api/auth/refresh`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(session({ accessToken: 'access-2', refreshToken: 'rt-2' }));
+      }),
+    );
+    const store = setup(true);
+    await store.login('admin@clinical.test', 'pw');
+    expect(header).toBe('native');
+    await store.refresh();
+    expect(body).toEqual({ refreshToken: 'rt-1' });
+  });
+});
+
+describe('guards', () => {
+  const run = <T>(fn: () => T): T => TestBed.runInInjectionContext(fn);
+  const url = (tree: unknown) => TestBed.inject(Router).serializeUrl(tree as UrlTree);
+
+  it('authGuard sends anonymous users to login with returnUrl', () => {
+    setup();
+    const result = run(() => authGuard({} as never, { url: '/app/unidades' } as never));
+    expect(url(result)).toBe('/entrar?returnUrl=%2Fapp%2Funidades');
+  });
+
+  it('orgGuard sends multi-org users without org to the picker', async () => {
+    server.use(
+      http.post(`${API}/api/auth/login`, () =>
+        HttpResponse.json(
+          session({
+            organizationId: null,
+            organizations: [
+              { id: 'a', name: 'A' },
+              { id: 'b', name: 'B' },
+            ],
+          }),
+        ),
+      ),
+    );
+    const store = setup();
+    await store.login('multiorg@clinical.test', 'pw');
+    const result = await run(() => orgGuard({} as never, {} as never));
+    expect(url(result)).toBe('/organizacao');
+  });
+
+  it('permissionGuard blocks a destination without the permission', async () => {
+    server.use(
+      http.get(`${API}/api/me/context`, () =>
+        HttpResponse.json(context({ roles: ['secretary'], permissions: [] })),
+      ),
+    );
+    const store = setup();
+    await store.login('secretaria@clinical.test', 'pw');
+    const result = run(() =>
+      permissionGuard({ data: { destination: 'unidades' } } as never, {} as never),
+    );
+    expect(url(result)).toBe('/app/sem-permissao');
+    expect(
+      run(() => permissionGuard({ data: { destination: 'agenda' } } as never, {} as never)),
+    ).toBe(true);
+  });
+
+  it('homeRedirectGuard opens the first tab of the profile', async () => {
+    server.use(
+      http.get(`${API}/api/me/context`, () =>
+        HttpResponse.json(
+          context({
+            accountKind: 'patient',
+            organization: null,
+            activeUnit: null,
+            units: [],
+            roles: [],
+            permissions: [],
+          }),
+        ),
+      ),
+    );
+    const store = setup();
+    await store.login('paciente@clinical.test', 'pw');
+    expect(url(run(() => homeRedirectGuard({} as never, {} as never)))).toBe('/app/inicio');
+  });
+});

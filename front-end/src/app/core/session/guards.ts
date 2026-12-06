@@ -1,0 +1,49 @@
+import { inject } from '@angular/core';
+import { type CanActivateFn, Router } from '@angular/router';
+import { findDestination, isVisible, layoutFor } from '../navigation/nav-destinations';
+import { SessionStore } from './session.store';
+
+/** Signed in. Otherwise goes to the login screen keeping the target as returnUrl. */
+export const authGuard: CanActivateFn = (_route, state) => {
+  const session = inject(SessionStore);
+  if (session.isAuthenticated()) return true;
+  return inject(Router).createUrlTree(['/entrar'], { queryParams: { returnUrl: state.url } });
+};
+
+/** Team users with more than one organization must pick one first; context must be loaded. */
+export const orgGuard: CanActivateFn = async () => {
+  const session = inject(SessionStore);
+  const router = inject(Router);
+  if (!session.hasOrganization() && session.organizations().length > 1) {
+    return router.createUrlTree(['/organizacao']);
+  }
+
+  if (!session.context() && !(await session.loadContext())) {
+    await session.clear();
+    return router.createUrlTree(['/entrar']);
+  }
+
+  return true;
+};
+
+/** Reads `data.destination`; hidden destination = forbidden page. The server still decides (RNF-SEG-04). */
+export const permissionGuard: CanActivateFn = (route) => {
+  const session = inject(SessionStore);
+  const destination = findDestination(route.data['destination'] as string);
+  if (destination && isVisible(destination, session.context())) return true;
+  return inject(Router).createUrlTree(['/app/sem-permissao']);
+};
+
+/** `/app` with no child: first tab of the profile. */
+export const homeRedirectGuard: CanActivateFn = () => {
+  const first = layoutFor(inject(SessionStore).context()).all[0];
+  return inject(Router).createUrlTree(first ? ['/app', first.path] : ['/app/sem-permissao']);
+};
+
+/** Login and organization screens are for signed-out users only. */
+export const guestGuard: CanActivateFn = () => {
+  const session = inject(SessionStore);
+  return session.isAuthenticated() && session.context()
+    ? inject(Router).createUrlTree(['/app'])
+    : true;
+};

@@ -13,3 +13,5 @@ front-end/ios/
 .container/
 front-end/src/app/api/generated/
 back-end/openapi/
+front-end/e2e/.results
+front-end/e2e/.report

@@ -1,6 +1,66 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
+import { NAV_DESTINATIONS } from './core/navigation/nav-destinations';
+import {
+  authGuard,
+  guestGuard,
+  homeRedirectGuard,
+  orgGuard,
+  permissionGuard,
+} from './core/session/guards';
+
+const destinationRoutes: Routes = NAV_DESTINATIONS.filter((dest) => !dest.built).map((dest) => ({
+  path: dest.path,
+  canActivate: [permissionGuard],
+  data: { destination: dest.id },
+  loadComponent: () => import('./shell/shell-pages').then((m) => m.PlaceholderPage),
+}));
 
 export const routes: Routes = [
-  { path: '', loadComponent: () => import('./pages/home/home.page').then((m) => m.HomePage) },
-  { path: '**', redirectTo: '' },
+  {
+    path: 'entrar',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'organizacao',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/organization/organization-picker.page').then((m) => m.OrganizationPickerPage),
+  },
+  {
+    path: 'app',
+    canActivate: [authGuard, orgGuard],
+    loadComponent: () => import('./shell/shell.component').then((m) => m.ShellComponent),
+    children: [
+      { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
+      { path: 'mais', loadComponent: () => import('./shell/shell-pages').then((m) => m.MorePage) },
+      {
+        path: 'sem-permissao',
+        loadComponent: () => import('./shell/shell-pages').then((m) => m.ForbiddenPage),
+      },
+      {
+        path: 'unidades',
+        canActivate: [permissionGuard],
+        data: { destination: 'unidades' },
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/units/units-list.page').then((m) => m.UnitsListPage),
+          },
+          {
+            path: 'nova',
+            loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
+          {
+            path: ':id',
+            loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
+        ],
+      },
+      ...destinationRoutes,
+    ],
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'app' },
+  { path: '**', redirectTo: 'app' },
 ];

@@ -8,7 +8,9 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
-    "lint": "ng lint",
+    "lint": "ng lint && npm run typecheck",
+    "typecheck": "tsc -p tsconfig.spec.json --noEmit && tsc -p e2e/tsconfig.json",
+    "e2e": "playwright test",
     "cap:sync": "ng build && cap sync",
     "api:generate": "openapi-ts"
   },
@@ -36,9 +38,12 @@
     "@capacitor/cli": "9.0.0",
     "@eslint/js": "^10.0.1",
     "@hey-api/openapi-ts": "0.99.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "jsdom": "^31.0.0",
+    "msw": "3.0.9",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"

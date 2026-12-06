@@ -1,6 +1,136 @@
 {
-  "home": {
-    "title": "Clínica",
-    "welcome": "Ambiente pronto para desenvolvimento."
+  "app": {
+    "name": "Clínica"
+  },
+  "common": {
+    "loading": "Carregando",
+    "cancel": "Cancelar",
+    "save": "Salvar"
+  },
+  "login": {
+    "title": "Entrar",
+    "subtitle": "Use o e-mail e a senha da sua conta.",
+    "email": "E-mail",
+    "password": "Senha",
+    "emailRequired": "Informe um e-mail válido.",
+    "passwordRequired": "Informe a senha.",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Esconder senha",
+    "submit": "Entrar",
+    "forgotSoon": "Esqueceu a senha? Fale com a administração da clínica.",
+    "errors": {
+      "invalid": "E-mail ou senha incorretos. Depois de várias tentativas erradas, o acesso fica bloqueado por alguns minutos.",
+      "tooMany": "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
+      "failed": "Não foi possível entrar agora. Tente de novo em instantes."
+    }
+  },
+  "organization": {
+    "title": "Escolha a organização",
+    "failed": "Não foi possível abrir essa organização. Tente de novo."
+  },
+  "shell": {
+    "navigation": "Navegação principal",
+    "account": "Conta",
+    "unitButton": "Unidade ativa: {{ unit }}. Trocar unidade",
+    "switchUnit": "Trocar unidade",
+    "currentUnit": "Unidade atual. Seu papel: {{ roles }}",
+    "changeOrganization": "Trocar organização",
+    "signOut": "Sair",
+    "signOutAll": "Sair de todos os aparelhos",
+    "signOutAllTitle": "Sair de todos os aparelhos?",
+    "signOutAllMessage": "Você vai precisar entrar de novo em todos os aparelhos, inclusive neste.",
+    "signOutAllConfirm": "Sair de todos"
+  },
+  "roles": {
+    "secretary": "secretaria",
+    "clinician": "clínico",
+    "admin": "administração"
+  },
+  "nav": {
+    "mais": "Mais",
+    "inicio": "Início",
+    "agendar": "Agendar",
+    "minhas-consultas": "Consultas",
+    "perfil": "Perfil",
+    "minha-agenda": "Agenda",
+    "agenda": "Unidade",
+    "pacientes": "Pacientes",
+    "servicos": "Serviços",
+    "caixa": "Caixa",
+    "painel": "Painel",
+    "indicadores-operacionais": "Indicadores",
+    "meus-indicadores": "Meus indicadores",
+    "meu-perfil": "Meu perfil e contato",
+    "orcamentos": "Orçamentos",
+    "bloqueios": "Bloqueios por faltas",
+    "expediente": "Expediente e exceções",
+    "calendario-externo": "Calendário externo",
+    "procedimentos": "Procedimentos",
+    "unidades": "Unidades",
+    "equipe": "Equipe e convites",
+    "recebimento": "Conta de recebimento",
+    "pagina-publica": "Página pública e marca",
+    "auditoria": "Auditoria",
+    "conciliacao": "Conciliação",
+    "organizacoes": "Organizações",
+    "plataforma": "Plataforma",
+    "auditoria-plataforma": "Auditoria"
+  },
+  "placeholder": {
+    "message": "Esta área ainda está em construção."
+  },
+  "forbidden": {
+    "title": "Sem acesso",
+    "message": "Seu papel nesta unidade não dá acesso a esta área.",
+    "back": "Voltar ao início"
+  },
+  "units": {
+    "title": "Unidades",
+    "new": "Nova unidade",
+    "newTitle": "Nova unidade",
+    "editTitle": "Editar unidade",
+    "empty": "Nenhuma unidade cadastrada ainda.",
+    "inactive": "Inativa",
+    "loadFailed": "Não foi possível carregar as unidades.",
+    "saveFailed": "Não foi possível salvar. Confira os dados e tente de novo.",
+    "created": "Unidade criada.",
+    "saved": "Alterações salvas.",
+    "deactivated": "Unidade inativada.",
+    "deactivate": "Inativar unidade",
+    "deactivateTitle": "Inativar esta unidade?",
+    "deactivateMessage": "Ela deixa de aparecer na troca de unidade. O histórico continua guardado.",
+    "deactivateConfirm": "Inativar",
+    "fields": {
+      "name": "Nome",
+      "cep": "CEP",
+      "street": "Rua",
+      "number": "Número",
+      "complement": "Complemento (opcional)",
+      "district": "Bairro",
+      "city": "Cidade",
+      "state": "UF",
+      "phone": "Telefone (opcional)",
+      "whatsApp": "WhatsApp (opcional)",
+      "timeZone": "Fuso horário"
+    },
+    "hints": {
+      "cep": "8 dígitos, com ou sem hífen.",
+      "phone": "Com código do país e DDD, ex.: +5511987654321."
+    },
+    "errors": {
+      "required": "Campo obrigatório.",
+      "tooLong": "Texto longo demais.",
+      "name": "Informe o nome.",
+      "cep": "O CEP precisa ter 8 dígitos.",
+      "street": "Informe a rua.",
+      "number": "Informe o número.",
+      "complement": "Complemento longo demais.",
+      "district": "Informe o bairro.",
+      "city": "Informe a cidade.",
+      "state": "Escolha uma UF válida.",
+      "phone": "Use o formato +5511987654321.",
+      "whatsApp": "Use o formato +5511987654321.",
+      "timeZone": "Escolha um fuso horário válido."
+    }
   }
 }

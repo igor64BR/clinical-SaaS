@@ -1,0 +1,135 @@
+import type { MeContextResponse } from '../../api/generated/types.gen';
+
+/** Profile that drives tab order (docs/ux/arquitetura-informacao.md). Team roles come from /me/context.roles. */
+export type NavProfile = 'patient' | 'platform' | 'secretary' | 'clinician' | 'admin';
+
+export interface NavDestination {
+  readonly id: string;
+  /** Path under /app. */
+  readonly path: string;
+  /** i18n key of the label. */
+  readonly label: string;
+  readonly icon: string;
+  /**
+   * Real back-end permission. When set, it alone decides visibility.
+   * Without it the destination is a placeholder shown by profile (no data behind it yet).
+   */
+  readonly permission?: string;
+  readonly profiles: readonly NavProfile[];
+  /** False while the module change has not shipped: route shows the "em construcao" page. */
+  readonly built: boolean;
+}
+
+const d = (
+  id: string,
+  icon: string,
+  profiles: NavProfile[],
+  extra: Partial<Pick<NavDestination, 'permission' | 'built'>> = {},
+): NavDestination => ({
+  id,
+  path: id,
+  label: `nav.${id}`,
+  icon,
+  profiles,
+  built: false,
+  ...extra,
+});
+
+export const NAV_DESTINATIONS: readonly NavDestination[] = [
+  d('inicio', 'home-outline', ['patient']),
+  d('agendar', 'calendar-number-outline', ['patient']),
+  d('minhas-consultas', 'list-outline', ['patient']),
+  d('perfil', 'person-outline', ['patient']),
+  d('minha-agenda', 'today-outline', ['clinician']),
+  d('agenda', 'calendar-outline', ['secretary', 'clinician', 'admin']),
+  d('pacientes', 'people-outline', ['secretary', 'clinician', 'admin']),
+  d('servicos', 'pricetags-outline', ['secretary', 'clinician', 'admin']),
+  d('caixa', 'wallet-outline', ['secretary', 'clinician', 'admin']),
+  d('painel', 'stats-chart-outline', ['admin']),
+  d('indicadores-operacionais', 'stats-chart-outline', ['secretary']),
+  d('meus-indicadores', 'stats-chart-outline', ['clinician']),
+  d('meu-perfil', 'id-card-outline', ['clinician']),
+  d('orcamentos', 'document-text-outline', ['secretary']),
+  d('bloqueios', 'ban-outline', ['secretary', 'admin']),
+  d('expediente', 'time-outline', ['secretary', 'clinician', 'admin']),
+  d('calendario-externo', 'sync-outline', ['secretary', 'clinician', 'admin']),
+  d('procedimentos', 'medkit-outline', ['clinician', 'admin']),
+  d('unidades', 'business-outline', ['admin'], { permission: 'units.manage', built: true }),
+  d('equipe', 'people-circle-outline', ['admin']),
+  d('recebimento', 'card-outline', ['admin']),
+  d('pagina-publica', 'qr-code-outline', ['admin']),
+  d('auditoria', 'shield-checkmark-outline', ['admin']),
+  d('conciliacao', 'git-compare-outline', ['admin']),
+  d('organizacoes', 'business-outline', ['platform']),
+  d('plataforma', 'speedometer-outline', ['platform']),
+  d('auditoria-plataforma', 'shield-checkmark-outline', ['platform']),
+];
+
+/** Mobile tab order per profile. Anything visible and not listed goes to "Mais". */
+const TABS: Record<string, readonly string[]> = {
+  patient: ['inicio', 'agendar', 'minhas-consultas', 'perfil'],
+  platform: ['organizacoes', 'plataforma', 'auditoria-plataforma'],
+  secretary: ['agenda', 'pacientes', 'servicos', 'caixa'],
+  clinician: ['minha-agenda', 'agenda', 'pacientes'],
+  admin: ['agenda', 'pacientes', 'servicos', 'painel'],
+  'admin+clinician': ['minha-agenda', 'agenda', 'pacientes', 'painel'],
+};
+
+const ROLE_PROFILES: Record<string, NavProfile> = {
+  secretary: 'secretary',
+  clinician: 'clinician',
+  admin: 'admin',
+};
+
+export const MAX_TABS = 4;
+
+export function profilesOf(context: MeContextResponse | null): NavProfile[] {
+  if (!context) return [];
+  if (context.accountKind === 'patient') return ['patient'];
+  if (context.accountKind === 'platform') return ['platform'];
+  return context.roles.map((role) => ROLE_PROFILES[role]).filter((p): p is NavProfile => !!p);
+}
+
+export function isVisible(destination: NavDestination, context: MeContextResponse | null): boolean {
+  if (!context) return false;
+  if (destination.permission) return context.permissions.includes(destination.permission);
+  const profiles = profilesOf(context);
+  return destination.profiles.some((p) => profiles.includes(p));
+}
+
+export interface NavLayout {
+  /** Every visible destination, tab order first (desktop menu). */
+  readonly all: readonly NavDestination[];
+  /** Up to MAX_TABS destinations for the mobile tab bar. */
+  readonly tabs: readonly NavDestination[];
+  /** Overflow shown under "Mais". Empty means no "Mais" tab. */
+  readonly more: readonly NavDestination[];
+}
+
+function tabOrder(profiles: NavProfile[]): readonly string[] {
+  const key = [...new Set(profiles)].sort().join('+');
+  if (TABS[key]) return TABS[key];
+  const merged: string[] = [];
+  const lists = profiles.map((p) => TABS[p] ?? []);
+  for (let i = 0; i < MAX_TABS; i++) {
+    for (const list of lists) {
+      if (list[i] && !merged.includes(list[i])) merged.push(list[i]);
+    }
+  }
+  return merged;
+}
+
+export function layoutFor(context: MeContextResponse | null): NavLayout {
+  const visible = NAV_DESTINATIONS.filter((dest) => isVisible(dest, context));
+  const order = tabOrder(profilesOf(context));
+  const tabs = order
+    .map((id) => visible.find((dest) => dest.id === id))
+    .filter((dest): dest is NavDestination => !!dest)
+    .slice(0, MAX_TABS);
+  const more = visible.filter((dest) => !tabs.includes(dest));
+  return { all: [...tabs, ...more], tabs, more };
+}
+
+export function findDestination(id: string): NavDestination | undefined {
+  return NAV_DESTINATIONS.find((dest) => dest.id === id);
+}

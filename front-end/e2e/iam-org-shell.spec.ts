@@ -1,0 +1,79 @@
+import { expect, type Page, test } from '@playwright/test';
+
+/** Dev seed password (back-end/src/Clinical.DevSeed/README.md). Dev/test only. */
+const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Clinica-Dev-2026';
+
+async function signIn(page: Page, email: string): Promise<void> {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Entrar' }).click();
+}
+
+async function openUnits(page: Page): Promise<void> {
+  const desktop = (page.viewportSize()?.width ?? 0) >= 992;
+  if (desktop) {
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('link', { name: 'Unidades' })
+      .click();
+  } else {
+    await page.getByRole('tab', { name: 'Mais' }).click();
+    await page.getByRole('link', { name: 'Unidades' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Unidades' })).toBeVisible();
+}
+
+test('admin signs in, creates a unit, switches unit and signs out', async ({ page }, info) => {
+  const name = `E2E ${info.project.name} ${Date.now()}`;
+
+  await signIn(page, 'admin@clinical.test');
+  await expect(page).toHaveURL(/\/app\//);
+
+  await openUnits(page);
+  await page
+    .getByRole('link', { name: 'Nova unidade' })
+    .or(page.getByRole('button', { name: 'Nova unidade' }))
+    .first()
+    .click();
+  await expect(page.getByRole('heading', { name: 'Nova unidade' })).toBeVisible();
+
+  await page.getByLabel('Nome').fill(name);
+  await page.getByLabel('CEP').fill('01001-000');
+  await page.getByLabel('Rua').fill('Praça da Sé');
+  await page.getByLabel('Número').fill('100');
+  await page.getByLabel('Bairro').fill('Sé');
+  await page.getByLabel('Cidade').fill('São Paulo');
+  await page.locator('ion-select[formcontrolname=state]').click();
+  await page.getByRole('radio', { name: 'SP' }).click();
+  await page.getByRole('button', { name: 'Salvar' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Unidades' })).toBeVisible();
+  await expect(page.getByText(name)).toBeVisible();
+  await page.screenshot({ path: `e2e/.results/units-${info.project.name}.png`, fullPage: true });
+
+  // The new unit has no membership for the creator, so switch to another seeded unit.
+  const switcher = page.getByRole('button', { name: /Unidade ativa: .*Trocar unidade/ });
+  const before = await switcher.getAttribute('aria-label');
+  await switcher.click();
+  await page
+    .getByRole('listitem')
+    .filter({ hasNotText: 'Unidade atual' })
+    .getByRole('button')
+    .first()
+    .click();
+  await expect(switcher).not.toHaveAttribute('aria-label', before ?? '');
+
+  await page.getByRole('button', { name: 'Conta' }).click();
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+});
+
+test('secretary does not see Unidades and gets the forbidden page by URL', async ({ page }) => {
+  await signIn(page, 'secretaria@clinical.test');
+  await expect(page).toHaveURL(/\/app\//);
+  await expect(page.getByRole('link', { name: 'Unidades' })).toHaveCount(0);
+  await page.goto('/app/unidades');
+  await expect(page.getByRole('heading', { name: 'Sem acesso' })).toBeVisible();
+});

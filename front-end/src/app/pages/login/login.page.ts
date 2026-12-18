@@ -154,6 +154,8 @@ export class LoginPage {
     const { email, password } = this.form.getRawValue();
     const outcome = await this.session.login(email.trim(), password);
     this.busy.set(false);
+    // Ionic keeps this page cached in the outlet stack; never leave the password in it.
+    this.form.controls.password.reset();
 
     if (outcome === 'signed-in') {
       await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/app');
@@ -165,7 +167,6 @@ export class LoginPage {
       return;
     }
 
-    this.form.controls.password.reset();
     this.errorKey.set(ERROR_KEYS[outcome] ?? 'login.errors.failed');
     setTimeout(() => this.errorRef()?.nativeElement.focus());
   }

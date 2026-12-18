@@ -78,13 +78,14 @@ Todo par passa nos dois temas. Cor nova ou alterada: recalcular a tabela (spec `
 - Familia: Inter variavel (`@fontsource-variable/inter`, subset latin, `font-display: swap`), embarcada, sem CDN. Fallback `system-ui, sans-serif`.
 - Escala (rem, base 16 px):
 
-| Token                | Tamanho | Linha | Peso | Uso                    |
-| -------------------- | ------: | ----: | ---: | ---------------------- |
-| `--app-font-title`   |   1.375 |   1.3 |  600 | Titulo da pagina       |
-| `--app-font-section` |   1.125 |   1.4 |  600 | Titulo de secao/cartao |
-| `--app-font-body`    |       1 |   1.5 |  400 | Texto, campo           |
-| `--app-font-label`   |   0.875 |   1.4 |  500 | Rotulo de campo, aba   |
-| `--app-font-caption` |  0.8125 |   1.4 |  400 | Legenda, ajuda         |
+| Token                    | Tamanho | Linha | Peso | Uso                                       |
+| ------------------------ | ------: | ----: | ---: | ----------------------------------------- |
+| `--app-font-large-title` |    1.75 |   1.3 |  700 | Titulo grande no conteudo, abaixo de `lg` |
+| `--app-font-title`       |   1.375 |   1.3 |  600 | Titulo da pagina                          |
+| `--app-font-section`     |   1.125 |   1.4 |  600 | Titulo de secao/cartao                    |
+| `--app-font-body`        |       1 |   1.5 |  400 | Texto, campo                              |
+| `--app-font-label`       |   0.875 |   1.4 |  500 | Rotulo de campo, aba                      |
+| `--app-font-caption`     |  0.8125 |   1.4 |  400 | Legenda, ajuda                            |
 
 - Campo >= 16 px. Numero tabular (`font-variant-numeric: tabular-nums`) em horario e valor.
 
@@ -103,7 +104,7 @@ Todo par passa nos dois temas. Cor nova ou alterada: recalcular a tabela (spec `
 
 ## Icones
 
-Lucide (`lucide-angular`), traco 1,5 px, 20 ou 24 px, `aria-hidden` por padrao. Registro so dos icones usados. Ionicons sai das telas.
+Lucide (`@lucide/angular`; `lucide-angular` nao suporta Angular 22), traco 1,5 px, 20 ou 24 px, `aria-hidden` por padrao. Registro so dos icones usados. Ionicons sai das telas.
 
 ## Breakpoints
 
@@ -133,3 +134,13 @@ Iguais aos do Ionic: `sm` 576, `md` 768, `lg` 992, `xl` 1200. Navegacao muda em 
 - Padrao: segue `prefers-color-scheme`.
 - Escolha em `W-CFG-01`: `system | light | dark`. Manual sobrescreve e persiste por usuario.
 - Aplicacao: classe `ion-palette-dark` no `html` (paleta escura do Ionic) + tokens acima.
+
+## Navegacao (batch B)
+
+- Abaixo de `lg`: bottom bar, sem toolbar no topo da tela raiz; titulo grande no conteudo (`.app-page__title`). Linha de contexto fina (organizacao, unidade, conta) acima do conteudo, sem titulo nem voltar. Tela interna: linha minima voltar + titulo (`app-inner-header`).
+- `lg`+: menu lateral (fundo `surface`) e barra superior lisa; linha de 1 px so apos rolar o conteudo.
+- Item ativo (menu e aba): fundo `--app-color-primary-subtle`, raio 8 px, texto/icone `--app-color-primary`.
+
+## Campo no modo iOS
+
+`fill="outline"` so existe no modo md do Ionic. Com `mode: 'ios'` fixo, contorno, foco e subida do rotulo (250 ms) vivem em `src/theme/ionic.css` (classes publicas e `::part`). Rotulo sobe e encolhe dentro da caixa de 52 px; nao forma entalhe na borda.

@@ -5,7 +5,8 @@
   "common": {
     "loading": "Carregando",
     "cancel": "Cancelar",
-    "save": "Salvar"
+    "save": "Salvar",
+    "retry": "Tentar de novo"
   },
   "login": {
     "title": "Entrar",
@@ -131,6 +132,12 @@
       "phone": "Use o formato +5511987654321.",
       "whatsApp": "Use o formato +5511987654321.",
       "timeZone": "Escolha um fuso horário válido."
+    }
+  },
+  "states": {
+    "error": {
+      "title": "Algo deu errado",
+      "description": "Não foi possível carregar os dados agora. Tente de novo em instantes."
     }
   }
 }

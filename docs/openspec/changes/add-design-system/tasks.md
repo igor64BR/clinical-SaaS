@@ -6,8 +6,8 @@
 
 ## 2. Componentes base
 
-- [ ] 2.1 Teste RED (Vitest): `app-icon`, `app-empty-state`, `app-error-state`, `app-skeleton-list`
-- [ ] 2.2 Implementar wrappers; overrides de botao, campo flutuante, select, checkbox, radio, toggle, chip, badge, cartao, lista, toast, folha, modal
+- [x] 2.1 Teste RED (Vitest): `app-icon`, `app-empty-state`, `app-error-state`, `app-skeleton-list`
+- [x] 2.2 Implementar wrappers; overrides de botao, campo flutuante, select, checkbox, radio, toggle, chip, badge, cartao, lista, toast, folha, modal
 
 ## 3. Navegacao e cabecalho
 

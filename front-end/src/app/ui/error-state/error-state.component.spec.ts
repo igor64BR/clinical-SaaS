@@ -28,7 +28,9 @@ describe('AppErrorState', () => {
     const fixture = render({ retryable: true });
     const emitted: unknown[] = [];
     fixture.componentInstance.retry.subscribe(() => emitted.push(true));
-    const button = (fixture.nativeElement as HTMLElement).querySelector('ion-button') as HTMLElement;
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      'ion-button',
+    ) as HTMLElement;
     expect(button.textContent).toContain('Tentar de novo');
     button.click();
     expect(emitted).toHaveLength(1);

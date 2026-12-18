@@ -1,0 +1,10 @@
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-space-2);
+  margin: var(--app-space-1) 0 0;
+  padding: 0 var(--app-space-4);
+  color: var(--app-color-danger);
+  font-size: var(--app-font-caption);
+  line-height: var(--app-line-small);
+}

@@ -14,7 +14,8 @@ function render(inputs: Record<string, unknown>) {
 
 describe('AppEmptyState', () => {
   it('shows icon, title and description', () => {
-    const el = render({ title: 'Nenhuma unidade', description: 'Crie a primeira.' }).nativeElement as HTMLElement;
+    const el = render({ title: 'Nenhuma unidade', description: 'Crie a primeira.' })
+      .nativeElement as HTMLElement;
     expect(el.querySelector('app-icon')).not.toBeNull();
     expect(el.querySelector('h2')?.textContent).toContain('Nenhuma unidade');
     expect(el.textContent).toContain('Crie a primeira.');
@@ -29,7 +30,9 @@ describe('AppEmptyState', () => {
     const fixture = render({ title: 'Vazio', actionLabel: 'Nova unidade' });
     const emitted: unknown[] = [];
     fixture.componentInstance.action.subscribe(() => emitted.push(true));
-    const button = (fixture.nativeElement as HTMLElement).querySelector('ion-button') as HTMLElement;
+    const button = (fixture.nativeElement as HTMLElement).querySelector(
+      'ion-button',
+    ) as HTMLElement;
     expect(button.textContent).toContain('Nova unidade');
     button.click();
     expect(emitted).toHaveLength(1);

@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavController } from '@ionic/angular/nav-controller';
 import { AlertController } from '@ionic/angular/alert-controller';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonButtons } from '@ionic/angular/ion-buttons';
@@ -346,6 +347,7 @@ export class ShellComponent {
   readonly session = inject(SessionStore);
   readonly viewport = inject(Viewport);
   private readonly router = inject(Router);
+  private readonly nav = inject(NavController);
   private readonly alerts = inject(AlertController);
   private readonly transloco = inject(TranslocoService);
 
@@ -435,7 +437,7 @@ export class ShellComponent {
   async signOut(): Promise<void> {
     this.accountOpen.set(false);
     await this.session.logout();
-    await this.router.navigate(['/entrar']);
+    await this.nav.navigateRoot('/entrar');
   }
 
   async signOutEverywhere(): Promise<void> {
@@ -453,6 +455,6 @@ export class ShellComponent {
     const { role } = await alert.onDidDismiss();
     if (role !== 'confirm') return;
     await this.session.logoutAll();
-    await this.router.navigate(['/entrar']);
+    await this.nav.navigateRoot('/entrar');
   }
 }

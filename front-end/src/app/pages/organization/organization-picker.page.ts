@@ -6,36 +6,45 @@ import { IonItem } from '@ionic/angular/ion-item';
 import { IonLabel } from '@ionic/angular/ion-label';
 import { IonList } from '@ionic/angular/ion-list';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AppIcon } from '../../ui/icon/icon.component';
 import { SessionStore } from '../../core/session/session.store';
 
 /** W-IAM-12: pick the organization before entering the shell. */
 @Component({
   selector: 'app-organization-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, IonContent, IonList, IonItem, IonLabel, IonButton],
+  imports: [TranslocoDirective, IonContent, IonList, IonItem, IonLabel, IonButton, AppIcon],
   styles: `
     .page {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 48px 16px 24px;
+      padding-top: var(--app-space-7);
     }
-    h1 {
-      margin: 0 0 16px;
-      font-size: 1.5rem;
+    ion-list {
+      border: 1px solid var(--app-color-border-subtle);
+      border-radius: var(--app-radius-md);
+      overflow: hidden;
+    }
+    .alert {
+      display: flex;
+      gap: var(--app-space-2);
+      color: var(--app-color-danger);
     }
   `,
   template: `
     <ng-container *transloco="let t">
       <ion-content>
-        <main class="page">
-          <h1>{{ t('organization.title') }}</h1>
+        <main class="app-page app-page--narrow page">
+          <h1 class="app-page__title">{{ t('organization.title') }}</h1>
           @if (failed()) {
-            <p role="alert">{{ t('organization.failed') }}</p>
+            <p class="alert" role="alert">
+              <app-icon name="circle-alert" />
+              <span>{{ t('organization.failed') }}</span>
+            </p>
           }
           <ion-list lines="full">
             @for (org of session.organizations(); track org.id) {
-              <ion-item button detail [disabled]="busy()" (click)="choose(org.id)">
+              <ion-item button [detail]="false" [disabled]="busy()" (click)="choose(org.id)">
                 <ion-label>{{ org.name }}</ion-label>
+                <app-icon slot="end" name="chevron-right" />
               </ion-item>
             }
           </ion-list>

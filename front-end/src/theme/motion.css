@@ -1,0 +1,25 @@
+/* Motion: 200 micro, 250 label/focus, 300 sheet/modal/page; ease-out; reduced motion -> 0. */
+:root {
+  --app-ease: cubic-bezier(0, 0, 0.2, 1);
+  --app-motion-micro: 200ms;
+  --app-motion-focus: 250ms;
+  --app-motion-sheet: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --app-motion-micro: 0ms;
+    --app-motion-focus: 0ms;
+    --app-motion-sheet: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

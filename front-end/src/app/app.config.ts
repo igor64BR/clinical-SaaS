@@ -4,13 +4,14 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/provide';
 import { provideTransloco } from '@jsverse/transloco';
 import { routes } from './app.routes';
+import { isAndroid } from './core/platform';
 import { provideApiClient, provideSessionRestore } from './core/session/api-client';
 import { TranslocoHttpLoader } from './i18n/transloco-loader';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideIonicAngular(),
+    provideIonicAngular({ mode: 'ios', swipeBackEnabled: !isAndroid() }),
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(),
     provideApiClient(),

@@ -1,8 +1,8 @@
 ## 1. Fundacao
 
 - [x] 1.1 Registrar D-97 e reescrever `docs/ux/design-system.md` (paleta, escala, contraste recalculado claro/escuro)
-- [ ] 1.2 Dependencias (`@fontsource-variable/inter`, `lucide-angular`, `@axe-core/playwright`), `npm ci` no host e container
-- [ ] 1.3 `src/theme` (tokens, dark, ionic, motion); `mode: 'ios'`; swipe-back off no Android
+- [x] 1.2 Dependencias (`@fontsource-variable/inter`, `lucide-angular`, `@axe-core/playwright`), `npm ci` no host e container
+- [x] 1.3 `src/theme` (tokens, dark, ionic, motion); `mode: 'ios'`; swipe-back off no Android
 
 ## 2. Componentes base
 

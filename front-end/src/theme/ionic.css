@@ -1,0 +1,307 @@
+/* Ionic variable mapping + global component overrides. Public contract only: CSS variables and ::part. */
+
+/* RGB triplets Ionic needs for alpha mixing; keep in sync with tokens (docs/ux/design-system.md). */
+:root {
+  --app-rgb-primary: 15, 92, 110;
+  --app-rgb-on-primary: 255, 255, 255;
+  --app-rgb-subtle: 214, 236, 241;
+  --app-rgb-on-subtle: 10, 63, 76;
+  --app-rgb-danger: 179, 38, 30;
+  --app-rgb-success: 29, 107, 58;
+  --app-rgb-warning: 135, 90, 0;
+  --app-rgb-on-status: 255, 255, 255;
+}
+
+.ion-palette-dark {
+  --app-rgb-primary: 98, 196, 216;
+  --app-rgb-on-primary: 4, 39, 47;
+  --app-rgb-subtle: 15, 69, 83;
+  --app-rgb-on-subtle: 205, 235, 242;
+  --app-rgb-danger: 255, 138, 128;
+  --app-rgb-success: 114, 209, 147;
+  --app-rgb-warning: 240, 192, 76;
+  --app-rgb-on-status: 14, 20, 22;
+}
+
+:root,
+.ion-palette-dark {
+  --ion-font-family: var(--app-font-family);
+  --ion-background-color: var(--app-color-bg);
+  --ion-background-color-rgb: 255, 255, 255;
+  --ion-text-color: var(--app-color-text);
+  --ion-border-color: var(--app-color-border);
+  --ion-item-background: var(--app-color-bg);
+  --ion-item-border-color: var(--app-color-border-subtle);
+  --ion-card-background: var(--app-color-bg);
+  --ion-toolbar-background: var(--app-color-bg);
+  --ion-toolbar-color: var(--app-color-text);
+  --ion-tab-bar-background: var(--app-color-bg);
+  --ion-tab-bar-color: var(--app-color-text-muted);
+  --ion-tab-bar-color-selected: var(--app-color-primary);
+  --ion-tab-bar-border-color: var(--app-color-border-subtle);
+  --ion-backdrop-color: var(--app-color-overlay);
+  --ion-placeholder-color: var(--app-color-text-muted);
+  --ion-color-primary: var(--app-color-primary);
+  --ion-color-primary-rgb: var(--app-rgb-primary);
+  --ion-color-primary-contrast: var(--app-color-on-primary);
+  --ion-color-primary-contrast-rgb: var(--app-rgb-on-primary);
+  --ion-color-primary-shade: color-mix(in srgb, var(--app-color-primary) 88%, black);
+  --ion-color-primary-tint: color-mix(in srgb, var(--app-color-primary) 88%, white);
+
+  /* "secondary" = soft brand tint */
+  --ion-color-secondary: var(--app-color-primary-subtle);
+  --ion-color-secondary-rgb: var(--app-rgb-subtle);
+  --ion-color-secondary-contrast: var(--app-color-on-primary-subtle);
+  --ion-color-secondary-contrast-rgb: var(--app-rgb-on-subtle);
+  --ion-color-secondary-shade: color-mix(in srgb, var(--app-color-primary-subtle) 92%, black);
+  --ion-color-secondary-tint: color-mix(in srgb, var(--app-color-primary-subtle) 92%, white);
+  --ion-color-danger: var(--app-color-danger);
+  --ion-color-danger-rgb: var(--app-rgb-danger);
+  --ion-color-danger-contrast: var(--app-color-on-status);
+  --ion-color-danger-contrast-rgb: var(--app-rgb-on-status);
+  --ion-color-danger-shade: color-mix(in srgb, var(--app-color-danger) 88%, black);
+  --ion-color-danger-tint: color-mix(in srgb, var(--app-color-danger) 88%, white);
+  --ion-color-success: var(--app-color-success);
+  --ion-color-success-rgb: var(--app-rgb-success);
+  --ion-color-success-contrast: var(--app-color-on-status);
+  --ion-color-success-contrast-rgb: var(--app-rgb-on-status);
+  --ion-color-success-shade: color-mix(in srgb, var(--app-color-success) 88%, black);
+  --ion-color-success-tint: color-mix(in srgb, var(--app-color-success) 88%, white);
+  --ion-color-warning: var(--app-color-warning);
+  --ion-color-warning-rgb: var(--app-rgb-warning);
+  --ion-color-warning-contrast: var(--app-color-on-status);
+  --ion-color-warning-contrast-rgb: var(--app-rgb-on-status);
+  --ion-color-warning-shade: color-mix(in srgb, var(--app-color-warning) 88%, black);
+  --ion-color-warning-tint: color-mix(in srgb, var(--app-color-warning) 88%, white);
+  --ion-color-medium: var(--app-color-text-muted);
+  --ion-color-medium-rgb: 75, 90, 97;
+  --ion-color-medium-contrast: var(--app-color-bg);
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: color-mix(in srgb, var(--app-color-text-muted) 88%, black);
+  --ion-color-medium-tint: color-mix(in srgb, var(--app-color-text-muted) 88%, white);
+}
+
+html {
+  font-family: var(--app-font-family);
+  font-size: 100%;
+  font-variant-numeric: normal;
+}
+
+/* Time and money: tabular numerals. */
+.app-tabular,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Focus ---- */
+:focus-visible {
+  outline: var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---- Button: solid primary, soft secondary, text tertiary ---- */
+ion-button {
+  --border-radius: var(--app-radius-sm);
+  --box-shadow: none;
+  --padding-start: var(--app-space-4);
+  --padding-end: var(--app-space-4);
+
+  min-height: var(--app-control-height);
+  font-size: var(--app-font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+ion-button[fill='clear'] {
+  --padding-start: var(--app-space-3);
+  --padding-end: var(--app-space-3);
+}
+
+ion-button[fill='outline'] {
+  --border-width: 1px;
+}
+
+/* ---- Fields: outlined, 52 px, 16 px text, floating label ---- */
+ion-input,
+ion-textarea,
+ion-select {
+  --border-radius: var(--app-radius-sm);
+  --border-color: var(--app-color-border);
+  --border-width: 1px;
+  --highlight-color-focused: var(--app-color-primary);
+  --highlight-color-valid: var(--app-color-border);
+  --highlight-color-invalid: var(--app-color-danger);
+  --padding-start: var(--app-space-4);
+  --padding-end: var(--app-space-4);
+
+  min-height: var(--app-field-height);
+  font-size: var(--app-font-body);
+  color: var(--app-color-text);
+  transition: color var(--app-motion-focus) var(--app-ease);
+}
+
+ion-input .native-wrapper,
+ion-textarea .native-wrapper {
+  transition-duration: var(--app-motion-focus);
+  transition-timing-function: var(--app-ease);
+}
+
+ion-input.ion-invalid.ion-touched,
+ion-textarea.ion-invalid.ion-touched,
+ion-select.ion-invalid.ion-touched {
+  --border-color: var(--app-color-danger);
+}
+
+ion-select::part(icon) {
+  opacity: 1;
+  color: var(--app-color-text-muted);
+}
+
+/* ---- Selection controls ---- */
+ion-checkbox,
+ion-radio,
+ion-toggle {
+  --size: 22px;
+  --border-radius: 6px;
+  --border-width: 1px;
+  --border-color: var(--app-color-border);
+  --border-color-checked: var(--app-color-primary);
+  --checkbox-background-checked: var(--app-color-primary);
+  --checkmark-color: var(--app-color-on-primary);
+  --transition: all var(--app-motion-micro) var(--app-ease);
+
+  font-size: var(--app-font-body);
+}
+
+ion-radio {
+  --border-radius: var(--app-radius-pill);
+  --color: var(--app-color-border);
+  --color-checked: var(--app-color-primary);
+}
+
+ion-toggle {
+  --handle-background: var(--app-color-bg);
+  --handle-background-checked: var(--app-color-on-primary);
+  --track-background: var(--app-color-border);
+  --track-background-checked: var(--app-color-primary);
+  --handle-box-shadow: none;
+  --handle-transition: transform var(--app-motion-micro) var(--app-ease);
+}
+
+/* ---- Chip: 8 px radius, 44 px target when interactive ---- */
+ion-chip {
+  --background: var(--app-color-surface);
+  --color: var(--app-color-text);
+
+  min-height: 32px;
+  margin: 0;
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: var(--app-radius-sm);
+  font-size: var(--app-font-label);
+  font-weight: 500;
+}
+
+ion-chip[button],
+ion-chip.ion-activatable {
+  min-height: var(--app-control-height);
+}
+
+ion-chip.chip-selected,
+ion-chip[aria-pressed='true'] {
+  --background: var(--app-color-primary-subtle);
+  --color: var(--app-color-on-primary-subtle);
+
+  border-color: var(--app-color-primary);
+}
+
+/* ---- Badge: pill only here ---- */
+ion-badge {
+  --background: var(--app-color-primary-subtle);
+  --color: var(--app-color-on-primary-subtle);
+  --padding-start: var(--app-space-2);
+  --padding-end: var(--app-space-2);
+
+  border-radius: var(--app-radius-pill);
+  font-size: var(--app-font-caption);
+  font-weight: 500;
+}
+
+/* ---- Card: 1 px border, 12 px radius, no shadow, no nesting ---- */
+ion-card {
+  margin: 0;
+  border: 1px solid var(--app-color-border-subtle);
+  border-radius: var(--app-radius-md);
+  background: var(--app-color-bg);
+  box-shadow: none;
+  color: var(--app-color-text);
+}
+
+ion-card ion-card {
+  display: contents;
+  border: 0;
+}
+
+/* ---- List and items ---- */
+ion-list {
+  background: transparent;
+}
+
+ion-item {
+  --background: transparent;
+  --border-color: var(--app-color-border-subtle);
+  --min-height: var(--app-control-height);
+  --inner-padding-end: var(--app-space-4);
+  --padding-start: var(--app-space-4);
+}
+
+ion-item.item-selected,
+ion-item[aria-current='page'] {
+  --background: var(--app-color-primary-subtle);
+  --color: var(--app-color-on-primary-subtle);
+
+  border-radius: var(--app-radius-sm);
+}
+
+/* ---- Toast: floating layer ---- */
+ion-toast {
+  --background: var(--app-color-text);
+  --color: var(--app-color-bg);
+  --border-radius: var(--app-radius-sm);
+  --box-shadow: var(--app-shadow-floating);
+  --button-color: var(--app-color-bg);
+
+  font-size: var(--app-font-label);
+}
+
+ion-toast::part(message) {
+  font-weight: 500;
+}
+
+/* ---- Sheet and modal: 16 px top radius, diffuse shadow only here ---- */
+ion-modal {
+  --background: var(--app-color-bg);
+  --box-shadow: var(--app-shadow-floating);
+  --backdrop-opacity: 1;
+}
+
+ion-modal.modal-sheet,
+ion-modal[breakpoints] {
+  --border-radius: var(--app-radius-lg) var(--app-radius-lg) 0 0;
+}
+
+ion-modal::part(handle) {
+  background: var(--app-color-border);
+}
+
+ion-popover {
+  --background: var(--app-color-bg);
+  --box-shadow: var(--app-shadow-floating);
+  --border-radius: var(--app-radius-md);
+}
+
+/* ---- Skeleton: static, no shimmer ---- */
+ion-skeleton-text {
+  --background: var(--app-color-border-subtle);
+  --border-radius: var(--app-radius-sm);
+}

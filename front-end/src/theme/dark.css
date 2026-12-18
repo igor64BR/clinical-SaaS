@@ -1,0 +1,18 @@
+/* Dark semantic tokens. Same names, same quality (D-66). */
+.ion-palette-dark {
+  --app-color-bg: var(--ds-gray-950);
+  --app-color-surface: var(--ds-gray-925);
+  --app-color-text: var(--ds-gray-100);
+  --app-color-text-muted: var(--ds-gray-400);
+  --app-color-border: var(--ds-gray-600);
+  --app-color-border-subtle: #243036;
+  --app-color-primary: var(--ds-petrol-300);
+  --app-color-on-primary: var(--ds-petrol-900);
+  --app-color-primary-subtle: var(--ds-petrol-800);
+  --app-color-on-primary-subtle: #cdebf2;
+  --app-color-danger: #ff8a80;
+  --app-color-success: #72d193;
+  --app-color-warning: #f0c04c;
+  --app-color-overlay: rgb(0 0 0 / 64%);
+  --app-shadow-floating: 0 8px 32px rgb(0 0 0 / 48%), 0 2px 8px rgb(0 0 0 / 32%);
+}

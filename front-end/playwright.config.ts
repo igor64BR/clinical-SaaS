@@ -9,7 +9,8 @@ export default defineConfig({
   // Dev server compiles on demand: the first paint of a cold page takes a few seconds.
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  retries: process.env['CI'] ? 1 : 0,
+  retries: 0, // TEMP stability probe: revert before merge
+  repeatEach: process.env['CI'] ? 10 : 1, // TEMP stability probe: revert before merge
   reporter: process.env['CI']
     ? [['list'], ['html', { open: 'never', outputFolder: 'e2e/.report' }]]
     : 'list',

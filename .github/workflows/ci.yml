@@ -102,6 +102,7 @@ jobs:
           path: |
             front-end/e2e/.report
             front-end/e2e/.results
+          include-hidden-files: true
           retention-days: 7
       - name: Logs on failure
         if: failure()

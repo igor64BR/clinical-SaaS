@@ -68,6 +68,7 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   await page.getByRole('button', { name: 'Conta' }).click();
   await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+  await expect(page.getByLabel('Senha', { exact: true })).toHaveValue('');
 });
 
 test('secretary does not see Unidades and gets the forbidden page by URL', async ({ page }) => {

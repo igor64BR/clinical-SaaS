@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { NavController } from '@ionic/angular/nav-controller';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonItem } from '@ionic/angular/ion-item';
@@ -57,6 +58,7 @@ import { SessionStore } from '../../core/session/session.store';
 export class OrganizationPickerPage {
   readonly session = inject(SessionStore);
   private readonly router = inject(Router);
+  private readonly nav = inject(NavController);
   readonly busy = signal(false);
   readonly failed = signal(false);
 
@@ -74,6 +76,6 @@ export class OrganizationPickerPage {
 
   async signOut(): Promise<void> {
     await this.session.logout();
-    await this.router.navigate(['/entrar']);
+    await this.nav.navigateRoot('/entrar');
   }
 }

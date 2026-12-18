@@ -8,11 +8,12 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test --watch=false",
-    "lint": "ng lint && npm run typecheck",
+    "lint": "ng lint && npm run lint:styles && npm run typecheck",
     "typecheck": "tsc -p tsconfig.spec.json --noEmit && tsc -p e2e/tsconfig.json",
     "e2e": "playwright test",
     "cap:sync": "ng build && cap sync",
-    "api:generate": "openapi-ts"
+    "api:generate": "openapi-ts",
+    "lint:styles": "stylelint \"src/**/*.{css,scss}\""
   },
   "private": true,
   "dependencies": {
@@ -25,8 +26,10 @@
     "@capacitor/android": "9.0.0",
     "@capacitor/core": "9.0.0",
     "@capacitor/ios": "9.0.0",
+    "@fontsource-variable/inter": "^5.3.2",
     "@ionic/angular": "9.0.14",
     "@jsverse/transloco": "8.4.0",
+    "@lucide/angular": "^1.94.0",
     "ionicons": "8.1.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
@@ -35,6 +38,7 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@axe-core/playwright": "^4.14.1",
     "@capacitor/cli": "9.0.0",
     "@eslint/js": "^10.0.1",
     "@hey-api/openapi-ts": "0.99.0",
@@ -44,6 +48,8 @@
     "eslint": "^10.14.0",
     "jsdom": "^31.0.0",
     "msw": "3.0.9",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard-scss": "^18.0.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0"

@@ -5,3 +5,11 @@
 @use '@ionic/angular/css/padding.css';
 @use '@ionic/angular/css/flex-utils.css';
 @use '@ionic/angular/css/display.css';
+@use './theme/fonts.css';
+
+// Order: primitives/semantic light -> dark -> motion -> Ionic mapping and overrides.
+@use './theme/tokens.css';
+@use './theme/dark.css';
+@use './theme/motion.css';
+@use './theme/ionic.css';
+@use './theme/layout.css';

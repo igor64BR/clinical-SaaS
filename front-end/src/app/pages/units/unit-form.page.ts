@@ -33,6 +33,9 @@ import type {
   UnitRequest,
   UnitResponse,
 } from '../../api/generated/types.gen';
+import { AppFieldError } from '../../ui/field-error/field-error.component';
+import { AppIcon } from '../../ui/icon/icon.component';
+import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { SessionStore } from '../../core/session/session.store';
 
 /** Same UF list as the back end (UnitRequestValidator). */
@@ -121,15 +124,18 @@ type Field =
     IonSelect,
     IonSelectOption,
     IonButton,
+    AppFieldError,
+    AppIcon,
+    AppInnerHeader,
   ],
   styles: `
-    .page {
+    .app-page--form {
       max-width: 720px;
-      margin: 0 auto;
-      padding: 16px;
     }
-    h1 {
-      font-size: 1.375rem;
+    .alert {
+      display: flex;
+      gap: var(--app-space-2);
+      color: var(--app-color-danger);
     }
     form {
       display: grid;
@@ -150,117 +156,172 @@ type Field =
       gap: 8px;
       justify-content: space-between;
     }
+    @media (width < 576px) {
+      .actions ion-button {
+        flex: 1 1 100%;
+      }
+    }
   `,
   template: `
     <ng-container *transloco="let t">
       <ion-content>
-        <main class="page">
-          <h1>{{ t(id() ? 'units.editTitle' : 'units.newTitle') }}</h1>
+        <main class="app-page app-page--form">
+          <app-inner-header
+            [title]="t(id() ? 'units.editTitle' : 'units.newTitle')"
+            backLink="/app/unidades"
+          />
           @if (failed()) {
-            <p role="alert">{{ t('units.saveFailed') }}</p>
+            <p class="alert" role="alert">
+              <app-icon name="circle-alert" />
+              <span>{{ t('units.saveFailed') }}</span>
+            </p>
           }
           <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-            <ion-input
-              formControlName="name"
-              fill="outline"
-              labelPlacement="stacked"
-              [label]="t('units.fields.name')"
-              [errorText]="t(errorKey('name'))"
-            />
-            <div class="row">
+            <div class="field">
               <ion-input
-                formControlName="cep"
-                inputmode="numeric"
+                formControlName="name"
                 fill="outline"
-                labelPlacement="stacked"
-                [label]="t('units.fields.cep')"
-                [helperText]="t('units.hints.cep')"
-                [errorText]="t(errorKey('cep'))"
+                labelPlacement="floating"
+                [label]="t('units.fields.name')"
               />
-              <ion-select
-                formControlName="state"
+              @if (invalid('name')) {
+                <app-field-error [message]="t(errorKey('name'))" />
+              }
+            </div>
+            <div class="row">
+              <div class="field">
+                <ion-input
+                  formControlName="cep"
+                  inputmode="numeric"
+                  fill="outline"
+                  labelPlacement="floating"
+                  [label]="t('units.fields.cep')"
+                  [helperText]="t('units.hints.cep')"
+                />
+                @if (invalid('cep')) {
+                  <app-field-error [message]="t(errorKey('cep'))" />
+                }
+              </div>
+              <div class="field">
+                <ion-select
+                  formControlName="state"
+                  fill="outline"
+                  labelPlacement="floating"
+                  interface="popover"
+                  [label]="t('units.fields.state')"
+                >
+                  @for (uf of states; track uf) {
+                    <ion-select-option [value]="uf">{{ uf }}</ion-select-option>
+                  }
+                </ion-select>
+                @if (invalid('state')) {
+                  <app-field-error [message]="t(errorKey('state'))" />
+                }
+              </div>
+            </div>
+            <div class="field">
+              <ion-input
+                formControlName="street"
                 fill="outline"
-                labelPlacement="stacked"
+                labelPlacement="floating"
+                [label]="t('units.fields.street')"
+              />
+              @if (invalid('street')) {
+                <app-field-error [message]="t(errorKey('street'))" />
+              }
+            </div>
+            <div class="row">
+              <div class="field">
+                <ion-input
+                  formControlName="number"
+                  fill="outline"
+                  labelPlacement="floating"
+                  [label]="t('units.fields.number')"
+                />
+                @if (invalid('number')) {
+                  <app-field-error [message]="t(errorKey('number'))" />
+                }
+              </div>
+              <div class="field">
+                <ion-input
+                  formControlName="complement"
+                  fill="outline"
+                  labelPlacement="floating"
+                  [label]="t('units.fields.complement')"
+                />
+                @if (invalid('complement')) {
+                  <app-field-error [message]="t(errorKey('complement'))" />
+                }
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <ion-input
+                  formControlName="district"
+                  fill="outline"
+                  labelPlacement="floating"
+                  [label]="t('units.fields.district')"
+                />
+                @if (invalid('district')) {
+                  <app-field-error [message]="t(errorKey('district'))" />
+                }
+              </div>
+              <div class="field">
+                <ion-input
+                  formControlName="city"
+                  fill="outline"
+                  labelPlacement="floating"
+                  [label]="t('units.fields.city')"
+                />
+                @if (invalid('city')) {
+                  <app-field-error [message]="t(errorKey('city'))" />
+                }
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <ion-input
+                  formControlName="phone"
+                  type="tel"
+                  fill="outline"
+                  labelPlacement="floating"
+                  [label]="t('units.fields.phone')"
+                  [helperText]="t('units.hints.phone')"
+                />
+                @if (invalid('phone')) {
+                  <app-field-error [message]="t(errorKey('phone'))" />
+                }
+              </div>
+              <div class="field">
+                <ion-input
+                  formControlName="whatsApp"
+                  type="tel"
+                  fill="outline"
+                  labelPlacement="floating"
+                  [label]="t('units.fields.whatsApp')"
+                  [helperText]="t('units.hints.phone')"
+                />
+                @if (invalid('whatsApp')) {
+                  <app-field-error [message]="t(errorKey('whatsApp'))" />
+                }
+              </div>
+            </div>
+            <div class="field">
+              <ion-select
+                formControlName="timeZone"
+                fill="outline"
+                labelPlacement="floating"
                 interface="popover"
-                [label]="t('units.fields.state')"
-                [errorText]="t(errorKey('state'))"
+                [label]="t('units.fields.timeZone')"
               >
-                @for (uf of states; track uf) {
-                  <ion-select-option [value]="uf">{{ uf }}</ion-select-option>
+                @for (zone of timeZones; track zone) {
+                  <ion-select-option [value]="zone">{{ zone }}</ion-select-option>
                 }
               </ion-select>
-            </div>
-            <ion-input
-              formControlName="street"
-              fill="outline"
-              labelPlacement="stacked"
-              [label]="t('units.fields.street')"
-              [errorText]="t(errorKey('street'))"
-            />
-            <div class="row">
-              <ion-input
-                formControlName="number"
-                fill="outline"
-                labelPlacement="stacked"
-                [label]="t('units.fields.number')"
-                [errorText]="t(errorKey('number'))"
-              />
-              <ion-input
-                formControlName="complement"
-                fill="outline"
-                labelPlacement="stacked"
-                [label]="t('units.fields.complement')"
-                [errorText]="t(errorKey('complement'))"
-              />
-            </div>
-            <div class="row">
-              <ion-input
-                formControlName="district"
-                fill="outline"
-                labelPlacement="stacked"
-                [label]="t('units.fields.district')"
-                [errorText]="t(errorKey('district'))"
-              />
-              <ion-input
-                formControlName="city"
-                fill="outline"
-                labelPlacement="stacked"
-                [label]="t('units.fields.city')"
-                [errorText]="t(errorKey('city'))"
-              />
-            </div>
-            <div class="row">
-              <ion-input
-                formControlName="phone"
-                type="tel"
-                fill="outline"
-                labelPlacement="stacked"
-                [label]="t('units.fields.phone')"
-                [helperText]="t('units.hints.phone')"
-                [errorText]="t(errorKey('phone'))"
-              />
-              <ion-input
-                formControlName="whatsApp"
-                type="tel"
-                fill="outline"
-                labelPlacement="stacked"
-                [label]="t('units.fields.whatsApp')"
-                [helperText]="t('units.hints.phone')"
-                [errorText]="t(errorKey('whatsApp'))"
-              />
-            </div>
-            <ion-select
-              formControlName="timeZone"
-              fill="outline"
-              labelPlacement="stacked"
-              interface="popover"
-              [label]="t('units.fields.timeZone')"
-              [errorText]="t(errorKey('timeZone'))"
-            >
-              @for (zone of timeZones; track zone) {
-                <ion-select-option [value]="zone">{{ zone }}</ion-select-option>
+              @if (invalid('timeZone')) {
+                <app-field-error [message]="t(errorKey('timeZone'))" />
               }
-            </ion-select>
+            </div>
             <div class="actions">
               <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
               @if (unit()?.isActive) {
@@ -327,6 +388,11 @@ export class UnitFormPage implements OnInit {
       phone: data.phone ?? '',
       whatsApp: data.whatsApp ?? '',
     });
+  }
+
+  invalid(field: Field): boolean {
+    const control = this.form.controls[field];
+    return control.invalid && control.touched;
   }
 
   /** i18n key for the first error of a field: server error wins, then client validators. */

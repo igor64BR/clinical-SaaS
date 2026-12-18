@@ -1,3 +1,4 @@
+import type { IconName } from '../../ui/icon/icons';
 import type { MeContextResponse } from '../../api/generated/types.gen';
 
 /** Profile that drives tab order (docs/ux/arquitetura-informacao.md). Team roles come from /me/context.roles. */
@@ -9,7 +10,7 @@ export interface NavDestination {
   readonly path: string;
   /** i18n key of the label. */
   readonly label: string;
-  readonly icon: string;
+  readonly icon: IconName;
   /**
    * Real back-end permission. When set, it alone decides visibility.
    * Without it the destination is a placeholder shown by profile (no data behind it yet).
@@ -22,7 +23,7 @@ export interface NavDestination {
 
 const d = (
   id: string,
-  icon: string,
+  icon: IconName,
   profiles: NavProfile[],
   extra: Partial<Pick<NavDestination, 'permission' | 'built'>> = {},
 ): NavDestination => ({
@@ -36,33 +37,33 @@ const d = (
 });
 
 export const NAV_DESTINATIONS: readonly NavDestination[] = [
-  d('inicio', 'home-outline', ['patient']),
-  d('agendar', 'calendar-number-outline', ['patient']),
-  d('minhas-consultas', 'list-outline', ['patient']),
-  d('perfil', 'person-outline', ['patient']),
-  d('minha-agenda', 'today-outline', ['clinician']),
-  d('agenda', 'calendar-outline', ['secretary', 'clinician', 'admin']),
-  d('pacientes', 'people-outline', ['secretary', 'clinician', 'admin']),
-  d('servicos', 'pricetags-outline', ['secretary', 'clinician', 'admin']),
-  d('caixa', 'wallet-outline', ['secretary', 'clinician', 'admin']),
-  d('painel', 'stats-chart-outline', ['admin']),
-  d('indicadores-operacionais', 'stats-chart-outline', ['secretary']),
-  d('meus-indicadores', 'stats-chart-outline', ['clinician']),
-  d('meu-perfil', 'id-card-outline', ['clinician']),
-  d('orcamentos', 'document-text-outline', ['secretary']),
-  d('bloqueios', 'ban-outline', ['secretary', 'admin']),
-  d('expediente', 'time-outline', ['secretary', 'clinician', 'admin']),
-  d('calendario-externo', 'sync-outline', ['secretary', 'clinician', 'admin']),
-  d('procedimentos', 'medkit-outline', ['clinician', 'admin']),
-  d('unidades', 'business-outline', ['admin'], { permission: 'units.manage', built: true }),
-  d('equipe', 'people-circle-outline', ['admin']),
-  d('recebimento', 'card-outline', ['admin']),
-  d('pagina-publica', 'qr-code-outline', ['admin']),
-  d('auditoria', 'shield-checkmark-outline', ['admin']),
-  d('conciliacao', 'git-compare-outline', ['admin']),
-  d('organizacoes', 'business-outline', ['platform']),
-  d('plataforma', 'speedometer-outline', ['platform']),
-  d('auditoria-plataforma', 'shield-checkmark-outline', ['platform']),
+  d('inicio', 'house', ['patient']),
+  d('agendar', 'calendar-days', ['patient']),
+  d('minhas-consultas', 'list', ['patient']),
+  d('perfil', 'user', ['patient']),
+  d('minha-agenda', 'calendar-check', ['clinician']),
+  d('agenda', 'calendar', ['secretary', 'clinician', 'admin']),
+  d('pacientes', 'users', ['secretary', 'clinician', 'admin']),
+  d('servicos', 'tags', ['secretary', 'clinician', 'admin']),
+  d('caixa', 'wallet', ['secretary', 'clinician', 'admin']),
+  d('painel', 'chart-column', ['admin']),
+  d('indicadores-operacionais', 'chart-column', ['secretary']),
+  d('meus-indicadores', 'chart-column', ['clinician']),
+  d('meu-perfil', 'id-card', ['clinician']),
+  d('orcamentos', 'file-text', ['secretary']),
+  d('bloqueios', 'ban', ['secretary', 'admin']),
+  d('expediente', 'clock', ['secretary', 'clinician', 'admin']),
+  d('calendario-externo', 'refresh-cw', ['secretary', 'clinician', 'admin']),
+  d('procedimentos', 'stethoscope', ['clinician', 'admin']),
+  d('unidades', 'building-2', ['admin'], { permission: 'units.manage', built: true }),
+  d('equipe', 'users-round', ['admin']),
+  d('recebimento', 'credit-card', ['admin']),
+  d('pagina-publica', 'qr-code', ['admin']),
+  d('auditoria', 'shield-check', ['admin']),
+  d('conciliacao', 'git-compare', ['admin']),
+  d('organizacoes', 'building-2', ['platform']),
+  d('plataforma', 'gauge', ['platform']),
+  d('auditoria-plataforma', 'shield-check', ['platform']),
 ];
 
 /** Mobile tab order per profile. Anything visible and not listed goes to "Mais". */

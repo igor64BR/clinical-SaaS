@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { NAV_DESTINATIONS } from './core/navigation/nav-destinations';
+import { designRoutes } from './design/design.routes';
 import {
   authGuard,
   guestGuard,
@@ -16,6 +17,7 @@ const destinationRoutes: Routes = NAV_DESTINATIONS.filter((dest) => !dest.built)
 }));
 
 export const routes: Routes = [
+  ...designRoutes,
   {
     path: 'entrar',
     canActivate: [guestGuard],

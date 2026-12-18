@@ -97,7 +97,7 @@ describe('OrganizationPickerPage', () => {
     const p = TestBed.runInInjectionContext(() => new OrganizationPickerPage());
     await p.signOut();
     expect(logout).toHaveBeenCalled();
-    expect(navigateRoot).toHaveBeenCalledWith('/entrar');
+    expect(navigateRoot).toHaveBeenCalledWith('/entrar', { animated: false });
   });
 
   it('keeps the picker and flags the failure when selection fails', async () => {

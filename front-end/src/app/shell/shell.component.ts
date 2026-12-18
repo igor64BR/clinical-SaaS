@@ -437,7 +437,7 @@ export class ShellComponent {
   async signOut(): Promise<void> {
     this.accountOpen.set(false);
     await this.session.logout();
-    await this.nav.navigateRoot('/entrar');
+    await this.nav.navigateRoot('/entrar', { animated: false });
   }
 
   async signOutEverywhere(): Promise<void> {
@@ -455,6 +455,6 @@ export class ShellComponent {
     const { role } = await alert.onDidDismiss();
     if (role !== 'confirm') return;
     await this.session.logoutAll();
-    await this.nav.navigateRoot('/entrar');
+    await this.nav.navigateRoot('/entrar', { animated: false });
   }
 }

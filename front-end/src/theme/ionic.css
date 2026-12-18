@@ -174,7 +174,7 @@ ion-input.input-label-placement-floating {
 }
 
 ion-input.input-label-placement-floating .label-text-wrapper {
-  transform: translateY(55%) scale(1);
+  transform: translateY(42%) scale(1);
 }
 
 ion-input.input-label-placement-floating.label-floating .label-text-wrapper {

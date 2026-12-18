@@ -1,5 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AlertController } from '@ionic/angular/alert-controller';
 import { IonButton } from '@ionic/angular/ion-button';
@@ -7,7 +15,6 @@ import { IonButtons } from '@ionic/angular/ion-buttons';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonFooter } from '@ionic/angular/ion-footer';
 import { IonHeader } from '@ionic/angular/ion-header';
-import { IonIcon } from '@ionic/angular/ion-icon';
 import { IonItem } from '@ionic/angular/ion-item';
 import { IonLabel } from '@ionic/angular/ion-label';
 import { IonList } from '@ionic/angular/ion-list';
@@ -24,12 +31,15 @@ import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { registerShellIcons } from '../core/navigation/icons';
 import { layoutFor, type NavDestination } from '../core/navigation/nav-destinations';
 import { Viewport } from '../core/navigation/viewport';
 import { SessionStore } from '../core/session/session.store';
+import { AppIcon } from '../ui/icon/icon.component';
 
-/** D-64 shell: tabs below 992 px (4 + Mais), side menu from 992 px. Destinations follow /me/context. */
+/**
+ * D-64 shell. Below lg: bottom bar, no top toolbar (slim context row, title in the content).
+ * lg+: side menu and a flat top bar. Destinations follow /me/context.
+ */
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,7 +55,7 @@ import { SessionStore } from '../core/session/session.store';
     IonTitle,
     IonButtons,
     IonButton,
-    IonIcon,
+    AppIcon,
     IonContent,
     IonList,
     IonListHeader,
@@ -67,9 +77,66 @@ import { SessionStore } from '../core/session/session.store';
       position: relative;
       flex: 1;
     }
+    ion-menu {
+      --background: var(--app-color-surface);
+      --border: 1px solid var(--app-color-border-subtle);
+    }
+    .brand {
+      padding: var(--app-space-5) var(--app-space-5) var(--app-space-3);
+      font-size: var(--app-font-section);
+      font-weight: 700;
+      color: var(--app-color-primary);
+    }
+    nav ion-list {
+      padding: 0 var(--app-space-2);
+    }
+    nav ion-item {
+      --background: transparent;
+      --inner-padding-end: var(--app-space-3);
+      --padding-start: var(--app-space-3);
+
+      margin-bottom: 2px;
+      border-radius: var(--app-radius-sm);
+      font-weight: 500;
+    }
+    nav ion-item app-icon {
+      margin-inline-end: var(--app-space-3);
+    }
+    nav ion-item.active-link {
+      --background: var(--app-color-primary-subtle);
+      --color: var(--app-color-primary);
+
+      font-weight: 600;
+    }
+    .topbar {
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--app-motion-micro) var(--app-ease);
+    }
+    .topbar.scrolled {
+      border-bottom-color: var(--app-color-border-subtle);
+    }
+    .topbar ion-title {
+      position: static;
+      padding: 0;
+      text-align: start;
+      transform: none;
+    }
+    .topbar ion-toolbar {
+      --border-width: 0;
+      --min-height: 56px;
+      --padding-start: var(--app-space-5);
+      --padding-end: var(--app-space-4);
+    }
+    .context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--app-space-2);
+      padding: var(--app-space-1) var(--app-space-2) 0 var(--app-space-4);
+    }
     .unit-button {
       text-transform: none;
-      max-width: 50vw;
+      max-width: 55vw;
     }
     .unit-button span {
       overflow: hidden;
@@ -77,11 +144,42 @@ import { SessionStore } from '../core/session/session.store';
       white-space: nowrap;
     }
     .org {
-      font-size: 0.875rem;
-      font-weight: 600;
+      overflow: hidden;
+      color: var(--app-color-text-muted);
+      font-size: var(--app-font-label);
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .active-link {
-      --color: var(--ion-color-primary);
+    .context-actions {
+      display: flex;
+      align-items: center;
+    }
+    ion-footer {
+      border-top: 1px solid var(--app-color-border-subtle);
+    }
+    ion-tab-bar {
+      --border: 0;
+
+      padding: var(--app-space-1) var(--app-space-2);
+      min-height: 56px;
+    }
+    ion-tab-button {
+      --color: var(--app-color-text-muted);
+      --color-selected: var(--app-color-primary);
+      --padding-top: 6px;
+      --padding-bottom: 6px;
+
+      margin: 0 2px;
+      border-radius: var(--app-radius-sm);
+      font-size: var(--app-font-caption);
+      font-weight: 500;
+      gap: 2px;
+    }
+    ion-tab-button.tab-selected {
+      --background: var(--app-color-primary-subtle);
+
+      background: var(--app-color-primary-subtle);
       font-weight: 600;
     }
   `,
@@ -89,12 +187,8 @@ import { SessionStore } from '../core/session/session.store';
     <ng-container *transloco="let t">
       <ion-split-pane contentId="main" when="lg">
         <ion-menu contentId="main" menuId="nav" [disabled]="!viewport.desktop()">
-          <ion-header>
-            <ion-toolbar>
-              <ion-title>{{ t('app.name') }}</ion-title>
-            </ion-toolbar>
-          </ion-header>
           <ion-content>
+            <div class="brand">{{ t('app.name') }}</div>
             <nav [attr.aria-label]="t('shell.navigation')">
               <ion-list lines="none">
                 @for (dest of layout().all; track dest.id) {
@@ -104,7 +198,7 @@ import { SessionStore } from '../core/session/session.store';
                     routerLinkActive="active-link"
                     [detail]="false"
                   >
-                    <ion-icon slot="start" [name]="dest.icon" aria-hidden="true" />
+                    <app-icon slot="start" [name]="dest.icon" />
                     <ion-label>{{ t(dest.label) }}</ion-label>
                   </ion-item>
                 }
@@ -114,31 +208,25 @@ import { SessionStore } from '../core/session/session.store';
         </ion-menu>
 
         <div class="ion-page" id="main">
-          <ion-header>
-            <ion-toolbar>
-              <ion-title>
-                <span class="org">{{ organizationName() ?? t('app.name') }}</span>
-              </ion-title>
-              <ion-buttons slot="end">
-                @if (session.activeUnit(); as unit) {
-                  <ion-button
-                    class="unit-button"
-                    [attr.aria-label]="t('shell.unitButton', { unit: unit.name })"
-                    [disabled]="switchableUnits().length < 2"
-                    (click)="openUnits($event)"
-                  >
-                    <span>{{ unit.name }}</span>
-                    @if (switchableUnits().length > 1) {
-                      <ion-icon slot="end" name="chevron-down-outline" aria-hidden="true" />
-                    }
-                  </ion-button>
-                }
-                <ion-button [attr.aria-label]="t('shell.account')" (click)="openAccount($event)">
-                  <ion-icon slot="icon-only" name="person-circle-outline" aria-hidden="true" />
-                </ion-button>
-              </ion-buttons>
-            </ion-toolbar>
-          </ion-header>
+          @if (viewport.desktop()) {
+            <ion-header class="topbar ion-no-border" [class.scrolled]="scrolled()">
+              <ion-toolbar>
+                <ion-title>
+                  <span class="org">{{ organizationName() ?? t('app.name') }}</span>
+                </ion-title>
+                <ion-buttons slot="end">
+                  <ng-container *ngTemplateOutlet="contextActions" />
+                </ion-buttons>
+              </ion-toolbar>
+            </ion-header>
+          } @else {
+            <div class="context-row">
+              <span class="org">{{ organizationName() ?? t('app.name') }}</span>
+              <div class="context-actions">
+                <ng-container *ngTemplateOutlet="contextActions" />
+              </div>
+            </div>
+          }
 
           <ion-router-outlet class="outlet" />
 
@@ -147,13 +235,13 @@ import { SessionStore } from '../core/session/session.store';
               <ion-tab-bar [selectedTab]="selectedTab()" [attr.aria-label]="t('shell.navigation')">
                 @for (dest of layout().tabs; track dest.id) {
                   <ion-tab-button [tab]="dest.id" (click)="go(dest.path)">
-                    <ion-icon [name]="dest.icon" aria-hidden="true" />
+                    <app-icon [name]="dest.icon" [size]="24" />
                     <ion-label>{{ t(dest.label) }}</ion-label>
                   </ion-tab-button>
                 }
                 @if (layout().more.length > 0) {
                   <ion-tab-button tab="mais" (click)="go('mais')">
-                    <ion-icon name="ellipsis-horizontal-outline" aria-hidden="true" />
+                    <app-icon name="ellipsis" [size]="24" />
                     <ion-label>{{ t('nav.mais') }}</ion-label>
                   </ion-tab-button>
                 }
@@ -162,6 +250,30 @@ import { SessionStore } from '../core/session/session.store';
           }
         </div>
       </ion-split-pane>
+
+      <ng-template #contextActions>
+        @if (session.activeUnit(); as unit) {
+          <ion-button
+            class="unit-button"
+            fill="clear"
+            [attr.aria-label]="t('shell.unitButton', { unit: unit.name })"
+            [disabled]="switchableUnits().length < 2"
+            (click)="openUnits($event)"
+          >
+            <span>{{ unit.name }}</span>
+            @if (switchableUnits().length > 1) {
+              <app-icon slot="end" name="chevron-down" />
+            }
+          </ion-button>
+        }
+        <ion-button
+          fill="clear"
+          [attr.aria-label]="t('shell.account')"
+          (click)="openAccount($event)"
+        >
+          <app-icon slot="icon-only" name="circle-user" [size]="24" />
+        </ion-button>
+      </ng-template>
 
       <ion-modal
         [isOpen]="unitsOpen() && !viewport.desktop()"
@@ -251,6 +363,9 @@ export class ShellComponent {
   readonly unitsOpen = signal(false);
   readonly accountOpen = signal(false);
   readonly popoverEvent = signal<Event | undefined>(undefined);
+  /** Flat top bar (lg+) gets its 1 px line only once the page content has scrolled. */
+  readonly scrolled = signal(false);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -266,7 +381,28 @@ export class ShellComponent {
   });
 
   constructor() {
-    registerShellIcons();
+    const sub = this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe(() => {
+        this.scrolled.set(false);
+        setTimeout(() => this.watchScroll());
+      });
+    inject(DestroyRef).onDestroy(() => sub.unsubscribe());
+    setTimeout(() => this.watchScroll());
+  }
+
+  private watchScroll(): void {
+    const contents = this.host.nativeElement.querySelectorAll<HTMLIonContentElement>(
+      'ion-router-outlet > .ion-page:not(.ion-page-hidden) ion-content',
+    );
+    contents.forEach((content) => {
+      if (content.dataset['scrollWatched']) return;
+      content.dataset['scrollWatched'] = 'true';
+      content.scrollEvents = true;
+      content.addEventListener('ionScroll', (event) =>
+        this.scrolled.set((event as CustomEvent<{ scrollTop: number }>).detail.scrollTop > 0),
+      );
+    });
   }
 
   go(path: string): void {

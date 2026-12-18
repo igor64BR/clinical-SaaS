@@ -2,27 +2,32 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent } from '@ionic/angular/ion-content';
-import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
 import { IonItem } from '@ionic/angular/ion-item';
 import { IonLabel } from '@ionic/angular/ion-label';
 import { IonList } from '@ionic/angular/ion-list';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { findDestination, layoutFor } from '../core/navigation/nav-destinations';
 import { SessionStore } from '../core/session/session.store';
+import { AppIcon } from '../ui/icon/icon.component';
 
 const pageStyles = `
   .page {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 24px 16px;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--app-space-3);
   }
-  .page ion-icon {
-    font-size: 48px;
-    color: var(--ion-color-medium);
+  .page app-icon {
+    color: var(--app-color-text-muted);
   }
-  h1 {
-    font-size: 1.375rem;
+  .page p {
+    max-width: 48ch;
+    margin: 0;
+    color: var(--app-color-text-muted);
+  }
+  .page .app-page__title {
+    margin: 0;
   }
 `;
 
@@ -30,14 +35,14 @@ const pageStyles = `
 @Component({
   selector: 'app-placeholder',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, IonContent, IonIcon],
+  imports: [TranslocoDirective, IonContent, AppIcon],
   styles: pageStyles,
   template: `
     <ng-container *transloco="let t">
       <ion-content>
-        <main class="page">
-          <ion-icon name="construct-outline" aria-hidden="true" />
-          <h1>{{ t(label()) }}</h1>
+        <main class="app-page page">
+          <app-icon name="construction" [size]="24" />
+          <h1 class="app-page__title">{{ t(label()) }}</h1>
           <p>{{ t('placeholder.message') }}</p>
         </main>
       </ion-content>
@@ -57,16 +62,18 @@ export class PlaceholderPage {
 @Component({
   selector: 'app-forbidden',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, RouterLink, IonContent, IonIcon],
+  imports: [TranslocoDirective, RouterLink, IonContent, IonButton, AppIcon],
   styles: pageStyles,
   template: `
     <ng-container *transloco="let t">
       <ion-content>
-        <main class="page">
-          <ion-icon name="lock-closed-outline" aria-hidden="true" />
-          <h1>{{ t('forbidden.title') }}</h1>
+        <main class="app-page page">
+          <app-icon name="lock" [size]="24" />
+          <h1 class="app-page__title">{{ t('forbidden.title') }}</h1>
           <p>{{ t('forbidden.message') }}</p>
-          <a routerLink="/app">{{ t('forbidden.back') }}</a>
+          <ion-button fill="solid" color="secondary" routerLink="/app">{{
+            t('forbidden.back')
+          }}</ion-button>
         </main>
       </ion-content>
     </ng-container>
@@ -78,19 +85,26 @@ export class ForbiddenPage {}
 @Component({
   selector: 'app-more',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, RouterLink, IonContent, IonList, IonItem, IonIcon, IonLabel],
+  imports: [TranslocoDirective, RouterLink, IonContent, IonList, IonItem, AppIcon, IonLabel],
+  styles: `
+    ion-item app-icon {
+      margin-inline-end: var(--app-space-3);
+    }
+  `,
   template: `
     <ng-container *transloco="let t">
       <ion-content>
-        <h1 class="ion-padding-horizontal">{{ t('nav.mais') }}</h1>
-        <ion-list>
-          @for (dest of more(); track dest.id) {
-            <ion-item [routerLink]="['/app', dest.path]">
-              <ion-icon slot="start" [name]="dest.icon" aria-hidden="true" />
-              <ion-label>{{ t(dest.label) }}</ion-label>
-            </ion-item>
-          }
-        </ion-list>
+        <div class="app-page">
+          <h1 class="app-page__title">{{ t('nav.mais') }}</h1>
+          <ion-list>
+            @for (dest of more(); track dest.id) {
+              <ion-item [routerLink]="['/app', dest.path]" [detail]="false">
+                <app-icon slot="start" [name]="dest.icon" />
+                <ion-label>{{ t(dest.label) }}</ion-label>
+              </ion-item>
+            }
+          </ion-list>
+        </div>
       </ion-content>
     </ng-container>
   `,

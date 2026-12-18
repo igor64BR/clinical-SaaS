@@ -6,7 +6,8 @@
     "loading": "Carregando",
     "cancel": "Cancelar",
     "save": "Salvar",
-    "retry": "Tentar de novo"
+    "retry": "Tentar de novo",
+    "back": "Voltar"
   },
   "login": {
     "title": "Entrar",
@@ -132,12 +133,118 @@
       "phone": "Use o formato +5511987654321.",
       "whatsApp": "Use o formato +5511987654321.",
       "timeZone": "Escolha um fuso horário válido."
-    }
+    },
+    "back": "Voltar para unidades",
+    "loadFailedTitle": "Não carregou as unidades",
+    "emptyHint": "Quando houver uma unidade, ela aparece aqui."
   },
   "states": {
     "error": {
       "title": "Algo deu errado",
       "description": "Não foi possível carregar os dados agora. Tente de novo em instantes."
+    }
+  },
+  "design": {
+    "title": "Vitrine do design system",
+    "lead": "Só em desenvolvimento. Todos os componentes base, nos dois temas.",
+    "theme": {
+      "label": "Tema",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro"
+    },
+    "colors": {
+      "title": "Cores",
+      "bg": "Fundo",
+      "surface": "Superfície",
+      "text": "Texto",
+      "textMuted": "Texto de apoio",
+      "border": "Borda",
+      "primary": "Primária",
+      "onPrimary": "Sobre a primária",
+      "primarySubtle": "Primária suave",
+      "danger": "Perigo",
+      "success": "Sucesso",
+      "warning": "Aviso"
+    },
+    "type": {
+      "title": "Tipografia",
+      "largeTitle": "Título grande",
+      "pageTitle": "Título da página",
+      "section": "Título de seção",
+      "body": "Texto corrido com números tabulares: 08:30 e R$ 1.234,56.",
+      "label": "Rótulo de campo",
+      "caption": "Legenda e ajuda"
+    },
+    "buttons": {
+      "title": "Botões",
+      "primary": "Primário",
+      "secondary": "Secundário",
+      "tertiary": "Terciário",
+      "danger": "Cancelar consulta",
+      "disabled": "Desativado",
+      "withIcon": "Com ícone"
+    },
+    "fields": {
+      "title": "Campos",
+      "empty": "Nome",
+      "filled": "Cidade",
+      "filledValue": "São Paulo",
+      "helper": "CEP",
+      "helperText": "8 dígitos, com ou sem hífen.",
+      "error": "E-mail",
+      "errorText": "Informe um e-mail válido.",
+      "password": "Senha"
+    },
+    "controls": {
+      "title": "Seleção",
+      "select": "UF",
+      "optionSp": "SP",
+      "optionRj": "RJ",
+      "checkbox": "Aceito receber lembretes",
+      "radioGroup": "Forma de contato",
+      "radioPhone": "Telefone",
+      "radioWhatsapp": "WhatsApp",
+      "radioEmail": "E-mail",
+      "toggle": "Lembrete por mensagem"
+    },
+    "chips": {
+      "title": "Chips e selos",
+      "slot1": "08:30",
+      "slot2": "09:00",
+      "slot3": "09:30",
+      "confirmed": "Confirmada",
+      "waiting": "Aguardando",
+      "cancelled": "Cancelada",
+      "count": "3 novas"
+    },
+    "cards": {
+      "title": "Cartões e listas",
+      "cardTitle": "Unidade Centro",
+      "cardText": "São Paulo/SP",
+      "item1": "Agenda",
+      "item2": "Pacientes",
+      "item3": "Serviços"
+    },
+    "layers": {
+      "title": "Aviso, folha e modal",
+      "toast": "Abrir aviso",
+      "sheet": "Abrir folha",
+      "modal": "Abrir modal",
+      "toastMessage": "Alterações salvas.",
+      "sheetTitle": "Trocar unidade",
+      "modalTitle": "Confirmar",
+      "modalText": "Texto de exemplo do modal.",
+      "close": "Fechar"
+    },
+    "states": {
+      "title": "Estados",
+      "emptyTitle": "Nada por aqui",
+      "emptyText": "Quando houver itens, eles aparecem aqui.",
+      "skeleton": "Carregando"
+    },
+    "icons": {
+      "title": "Ícones"
     }
   }
 }

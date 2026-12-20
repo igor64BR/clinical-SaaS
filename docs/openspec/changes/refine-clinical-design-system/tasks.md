@@ -1,0 +1,29 @@
+## 1. Fundacao
+
+- [ ] 1.1 Registrar D-98 (paleta verde, densidade, forma); reescrever `docs/ux/design-system.md` com contraste por script
+- [ ] 1.2 `src/theme`: tokens novos claro/escuro, status, densidade, raio; alias dos nomes antigos
+- [ ] 1.3 `theme/ionic.css`: lista achatada, campo rotulo acima, botao 4 px, item ativo com barra
+
+## 2. Componentes (TDD, Vitest)
+
+- [ ] 2.1 `app-status-badge` e `app-alert-banner` (RED -> GREEN)
+- [ ] 2.2 `app-confirm-dialog` (foco inicial em cancelar, texto com objeto e consequencia)
+- [ ] 2.3 `app-data-table` (estados, selecao, lista empilhada < `md`)
+- [ ] 2.4 Campo: rotulo, ajuda, erro, obrigatorio, so-leitura; diretiva `appMask`
+- [ ] 2.5 `app-date-time-picker` (calendario, slots, teclado, folha/popover)
+
+## 3. Vitrine
+
+- [ ] 3.1 `/design` com secoes novas e todos os estados, dois temas
+
+## 4. Telas
+
+- [ ] 4.1 Shell (menu, barra, popover de conta, org em 360 px), inicio, 403
+- [ ] 4.2 Login, escolha de org
+- [ ] 4.3 Unidades: lista em `app-data-table`, form no campo novo
+- [ ] 4.4 Remover alias e `--ds-petrol-*`; stylelint barra nome antigo
+
+## 5. Verificacao
+
+- [ ] 5.1 Script de captura espera conteudo; prints 360/1280 claro/escuro (vitrine + telas) com DB recem semeado
+- [ ] 5.2 axe AA sem violacao; lint, Vitest, build, e2e na CI verdes

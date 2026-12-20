@@ -1,0 +1,80 @@
+## MODIFIED Requirements
+
+### Requirement: Forma e profundidade contidas
+
+Raio SHALL ser 4 px em controle, 6 px em cartao e popover, 8 px so no topo de folha e modal. Pilula SHALL existir so em badge, contador e avatar. Lista MUST NOT usar inset; separador SHALL ser 1 px. Sombra SHALL existir so em camada flutuante. Gradiente decorativo, sombra colorida e cartao aninhado MUST NOT existir.
+
+#### Scenario: Lista de unidades
+
+- **WHEN** lista de unidades renderiza
+- **THEN** linhas tem separador 1 px, sem inset, sem sombra
+
+### Requirement: Campo com rotulo flutuante
+
+Campo SHALL ter rotulo `label` acima da caixa, nunca dentro. Caixa SHALL ter borda 1 px `border-strong`, altura igual a `--app-control-height` e texto 16 px no toque. Campo SHALL suportar ajuda, erro com icone e texto, marcador de obrigatorio e so-leitura. CPF, telefone e CEP SHALL usar mascara e teclado numerico.
+
+#### Scenario: Campo obrigatorio com erro
+
+- **GIVEN** campo "Nome" obrigatorio vazio
+- **WHEN** usuario tenta salvar
+- **THEN** rotulo continua acima, erro aparece abaixo com icone e texto e leitor de tela anuncia o erro
+
+### Requirement: Navegacao estilizada
+
+Abaixo de `lg` (D-64) SHALL existir bottom bar e cabecalho compacto com titulo de 20 px; titulo grande MUST NOT existir. Em `lg`+ SHALL existir menu lateral e barra superior lisa. Item ativo SHALL ter barra de 2 px na borda inicial, fundo `primary-subtle` e texto na cor da marca; pilula MUST NOT existir. Nome da organizacao MUST NOT ser cortado em 360 px.
+
+#### Scenario: Celular na tela raiz
+
+- **GIVEN** viewport 360 px
+- **WHEN** admin abre Unidades
+- **THEN** cabecalho compacto "Unidades" de 20 px, bottom bar com Unidades ativo e nome da org inteiro
+
+## ADDED Requirements
+
+### Requirement: Status semantico
+
+Cor forte SHALL existir so em status `critical`, `warning`, `success`, `info`, `neutral`, cada um com tokens `fg`, `bg`, `border` nos dois temas. Status MUST ter texto; `critical` MUST ter icone. Cor da marca MUST NOT indicar status.
+
+#### Scenario: Badge sem texto
+
+- **GIVEN** `app-status-badge` sem texto
+- **WHEN** componente renderiza em dev
+- **THEN** teste falha
+
+### Requirement: Densidade operacional
+
+Linha de tabela e controle SHALL ter 40 px com ponteiro fino a partir de 992 px e 44 px no toque. Linha inteira SHALL ser alvo de clique. Hora, data, CPF, telefone, valor e contador SHALL usar `tabular-nums`; valor monetario em tabela SHALL alinhar a direita.
+
+#### Scenario: Tabela no desktop
+
+- **GIVEN** viewport 1280 px com mouse
+- **WHEN** lista de unidades renderiza
+- **THEN** cada linha mede 40 px e clique em qualquer ponto abre a unidade
+
+### Requirement: Acao destrutiva confirmada
+
+Acao irreversivel SHALL pedir confirmacao em `app-confirm-dialog` com verbo, objeto e consequencia. Botao destrutivo MUST NOT ser padrao nem ter foco inicial; foco inicial SHALL ir para cancelar. Acao reversivel MUST NOT pedir confirmacao; SHALL oferecer desfazer.
+
+#### Scenario: Desativar unidade
+
+- **WHEN** admin pede para desativar "Unidade Centro"
+- **THEN** dialogo mostra "Desativar Unidade Centro?", a consequencia e foco em "Cancelar"
+
+### Requirement: Alerta de pagina
+
+`app-alert-banner` SHALL existir inline e no topo da pagina. Alerta `critical` MUST NOT ter botao de fechar.
+
+#### Scenario: Alerta critico
+
+- **WHEN** pagina mostra alerta critico
+- **THEN** alerta tem icone, texto e nenhum botao de fechar
+
+### Requirement: Seletor de data e hora
+
+`app-date-time-picker` SHALL mostrar calendario mensal e grade de horarios 24 h com numero tabular. Horario SHALL ter estados livre, ocupado, selecionado e bloqueado, nunca so por cor. Calendario SHALL navegar por teclado (setas, Home/End, PageUp/PageDown). No toque SHALL abrir em folha; no desktop, em popover.
+
+#### Scenario: Horario ocupado
+
+- **GIVEN** horario 14:00 ocupado
+- **WHEN** grade renderiza
+- **THEN** 14:00 aparece desativado, com texto "ocupado" acessivel, e nao pode ser escolhido

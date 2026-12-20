@@ -24,4 +24,4 @@
 ## 6. Verificacao
 
 - [x] 6.1 Playwright: capturas 360/1280 x claro/escuro (vitrine e telas); axe sem violacao AA
-- [ ] 6.2 Lint, Vitest, build, e2e na CI verdes
+- [x] 6.2 Lint, Vitest, build, e2e na CI verdes

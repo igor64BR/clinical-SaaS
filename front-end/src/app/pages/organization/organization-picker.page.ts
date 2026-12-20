@@ -76,6 +76,6 @@ export class OrganizationPickerPage {
 
   async signOut(): Promise<void> {
     await this.session.logout();
-    await this.nav.navigateRoot('/entrar');
+    await this.nav.navigateRoot('/entrar', { animated: false });
   }
 }

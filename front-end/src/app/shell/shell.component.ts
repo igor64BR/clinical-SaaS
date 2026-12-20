@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
@@ -289,6 +290,7 @@ import { AppIcon } from '../ui/icon/icon.component';
         </ng-template>
       </ion-modal>
       <ion-popover
+        #unitsPopover
         [isOpen]="unitsOpen() && viewport.desktop()"
         [event]="popoverEvent()"
         (didDismiss)="unitsOpen.set(false)"
@@ -317,6 +319,7 @@ import { AppIcon } from '../ui/icon/icon.component';
       </ng-template>
 
       <ion-popover
+        #accountPopover
         [isOpen]="accountOpen()"
         [event]="popoverEvent()"
         (didDismiss)="accountOpen.set(false)"
@@ -368,6 +371,10 @@ export class ShellComponent {
   /** Flat top bar (lg+) gets its 1 px line only once the page content has scrolled. */
   readonly scrolled = signal(false);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly unitsPopover = viewChild<IonPopover>('unitsPopover');
+  private readonly accountPopover = viewChild<IonPopover>('accountPopover');
+  /** Last in-shell navigation (unit switch); sign-out waits for it before swapping the root page. */
+  private pendingNavigation: Promise<unknown> = Promise.resolve();
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -421,12 +428,31 @@ export class ShellComponent {
     this.accountOpen.set(true);
   }
 
-  async switchUnit(unitId: string): Promise<void> {
-    this.unitsOpen.set(false);
+  switchUnit(unitId: string): Promise<void> {
+    const task = this.runSwitchUnit(unitId);
+    this.pendingNavigation = task.catch(() => undefined);
+    return task;
+  }
+
+  private async runSwitchUnit(unitId: string): Promise<void> {
+    await this.closeOverlay(this.unitsPopover(), this.unitsOpen);
     if (unitId === this.session.activeUnit()?.id) return;
     if (await this.session.switchUnit(unitId)) {
       await this.router.navigate(['/app']);
     }
+  }
+
+  /**
+   * Waits for a popover to finish dismissing. Swapping pages while an overlay or an
+   * in-shell navigation is still animating can leave the next root page hidden.
+   */
+  private async closeOverlay(
+    popover: IonPopover | undefined,
+    open: { set(value: boolean): void },
+  ): Promise<void> {
+    const dismissed = popover?.dismiss().catch(() => false);
+    open.set(false);
+    await dismissed;
   }
 
   async changeOrganization(): Promise<void> {
@@ -435,13 +461,15 @@ export class ShellComponent {
   }
 
   async signOut(): Promise<void> {
-    this.accountOpen.set(false);
+    await this.closeOverlay(this.accountPopover(), this.accountOpen);
+    await this.pendingNavigation;
     await this.session.logout();
-    await this.nav.navigateRoot('/entrar');
+    await this.nav.navigateRoot('/entrar', { animated: false });
   }
 
   async signOutEverywhere(): Promise<void> {
-    this.accountOpen.set(false);
+    await this.closeOverlay(this.accountPopover(), this.accountOpen);
+    await this.pendingNavigation;
     const t = (key: string) => this.transloco.translate(key);
     const alert = await this.alerts.create({
       header: t('shell.signOutAllTitle'),
@@ -455,6 +483,6 @@ export class ShellComponent {
     const { role } = await alert.onDidDismiss();
     if (role !== 'confirm') return;
     await this.session.logoutAll();
-    await this.nav.navigateRoot('/entrar');
+    await this.nav.navigateRoot('/entrar', { animated: false });
   }
 }

@@ -4,7 +4,7 @@
 
 Raio SHALL ser 4 px em controle, 6 px em cartao e popover, 8 px so no topo de folha e modal. Pilula SHALL existir so em badge, contador e avatar. Lista MUST NOT usar inset; separador SHALL ser 1 px. Sombra SHALL existir so em camada flutuante. Gradiente decorativo, sombra colorida e cartao aninhado MUST NOT existir.
 
-#### Scenario: Lista de unidades
+#### Scenario: Cartao na lista
 
 - **WHEN** lista de unidades renderiza
 - **THEN** linhas tem separador 1 px, sem inset, sem sombra
@@ -12,6 +12,12 @@ Raio SHALL ser 4 px em controle, 6 px em cartao e popover, 8 px so no topo de fo
 ### Requirement: Campo com rotulo flutuante
 
 Campo SHALL ter rotulo `label` acima da caixa, nunca dentro. Caixa SHALL ter borda 1 px `border-strong`, altura igual a `--app-control-height` e texto 16 px no toque. Campo SHALL suportar ajuda, erro com icone e texto, marcador de obrigatorio e so-leitura. CPF, telefone e CEP SHALL usar mascara e teclado numerico.
+
+#### Scenario: Foco em campo vazio
+
+- **GIVEN** campo "Nome" vazio
+- **WHEN** usuario foca o campo
+- **THEN** rotulo fica acima, borda ganha anel de foco e leitor de tela anuncia "Nome"
 
 #### Scenario: Campo obrigatorio com erro
 

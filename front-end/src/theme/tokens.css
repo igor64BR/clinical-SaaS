@@ -71,6 +71,7 @@
   /* Density */
   --app-row-height: 44px;
   --app-control-height: 44px;
+  --app-button-height: 44px;
   --app-focus-ring: 2px solid var(--app-color-focus);
 }
 
@@ -78,6 +79,7 @@
   :root {
     --app-row-height: 40px;
     --app-control-height: 40px;
+    --app-button-height: 40px;
     --app-font-field: 0.875rem;
   }
 }

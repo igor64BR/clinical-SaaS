@@ -37,21 +37,9 @@ Status (fg / bg / border):
 | info     | `#1D4F91` `#E8F0FB` `#A3BEE3` | `#9FBCE6` `#181B20` `#34425A` |
 | neutral  | `#3F4743` `#EEF0EF` `#BFC6C2` | `#C3C7CB` `#1D1E20` `#3D4044` |
 
-Contraste (script WCAG 2.x, nao a mao):
+Contraste: tabela gerada por `front-end/tools/contrast.mjs`, colada em `docs/ux/design-system.md`. Todo par passa nos dois temas.
 
-| Par                        | Claro | Escuro | Min |
-| -------------------------- | ----: | -----: | --: |
-| text / bg                  | 16,71 |  15,26 | 4,5 |
-| text-muted / surface       |  7,07 |   7,46 | 4,5 |
-| primary / surface          |  7,45 |   8,67 | 4,5 |
-| border-strong / surface    |  3,60 |   3,85 | 3,0 |
-| on-primary / primary       |  8,00 |   8,50 | 4,5 |
-| on-primary-subtle / subtle |  9,97 |   9,78 | 4,5 |
-| critical fg / bg           |  6,58 |   7,95 | 4,5 |
-| warning fg / bg            |  6,52 |   9,01 | 4,5 |
-| success fg / bg            |  5,65 |   8,02 | 4,5 |
-| info fg / bg               |  7,09 |   7,77 | 4,5 |
-| neutral fg / bg            |  8,36 |   8,93 | 4,5 |
+Escuro (ajuste do Gate 2): grafite neutro sem tinta verde; `primary` e preenchimento (verde fundo + branco); texto/icone de marca e foco usam `accent` (verde claro); botao destrutivo usa `destructive` (vermelho fundo + branco), nunca pastel.
 
 `border` (separador) e borda de status sao decorativos: status sempre tem texto. Controle usa `border-strong` (>= 3:1).
 

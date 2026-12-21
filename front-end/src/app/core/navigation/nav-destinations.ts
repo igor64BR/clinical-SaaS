@@ -121,13 +121,18 @@ function tabOrder(profiles: NavProfile[]): readonly string[] {
 }
 
 export function layoutFor(context: MeContextResponse | null): NavLayout {
-  const visible = NAV_DESTINATIONS.filter((dest) => isVisible(dest, context));
+  // A destination without a real screen never shows up (app-shell spec): no link to a placeholder.
+  const visible = NAV_DESTINATIONS.filter((dest) => dest.built && isVisible(dest, context));
   const order = tabOrder(profilesOf(context));
-  const tabs = order
-    .map((id) => visible.find((dest) => dest.id === id))
-    .filter((dest): dest is NavDestination => !!dest)
-    .slice(0, MAX_TABS);
-  const more = visible.filter((dest) => !tabs.includes(dest));
+  const ordered = [
+    ...order
+      .map((id) => visible.find((dest) => dest.id === id))
+      .filter((dest): dest is NavDestination => !!dest),
+    ...visible.filter((dest) => !order.includes(dest.id)),
+  ];
+  // Everything fits in the bar: no "Mais". Otherwise MAX_TABS tabs and the rest under "Mais".
+  const tabs = ordered.length <= MAX_TABS + 1 ? ordered : ordered.slice(0, MAX_TABS);
+  const more = ordered.filter((dest) => !tabs.includes(dest));
   return { all: [...tabs, ...more], tabs, more };
 }
 

@@ -83,7 +83,7 @@ for (const theme of THEMES) {
       await expect(page).toHaveURL(/\/app\//);
       await page.goto('/app/unidades');
       await expect(page.getByRole('heading', { name: 'Unidades', level: 1 })).toBeVisible();
-      await expect(page.locator('.unit-card').first()).toBeVisible();
+      await expect(page.locator('.row-target, .stack__item').first()).toBeVisible();
       await audit(page, 'units', info.project.name, theme);
 
       await page.goto('/app/unidades/nova');

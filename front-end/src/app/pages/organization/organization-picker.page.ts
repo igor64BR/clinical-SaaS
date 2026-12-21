@@ -7,6 +7,7 @@ import { IonItem } from '@ionic/angular/ion-item';
 import { IonLabel } from '@ionic/angular/ion-label';
 import { IonList } from '@ionic/angular/ion-list';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppIcon } from '../../ui/icon/icon.component';
 import { SessionStore } from '../../core/session/session.store';
 
@@ -14,20 +15,26 @@ import { SessionStore } from '../../core/session/session.store';
 @Component({
   selector: 'app-organization-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, IonContent, IonList, IonItem, IonLabel, IonButton, AppIcon],
+  imports: [
+    TranslocoDirective,
+    IonContent,
+    IonList,
+    IonItem,
+    IonLabel,
+    IonButton,
+    AppIcon,
+    AppAlertBanner,
+  ],
   styles: `
     .page {
       padding-top: var(--app-space-7);
     }
     ion-list {
-      border: 1px solid var(--app-color-border-subtle);
-      border-radius: var(--app-radius-md);
-      overflow: hidden;
+      border-top: 1px solid var(--app-color-border);
     }
-    .alert {
-      display: flex;
-      gap: var(--app-space-2);
-      color: var(--app-color-danger);
+    app-alert-banner {
+      display: block;
+      margin-bottom: var(--app-space-4);
     }
   `,
   template: `
@@ -36,10 +43,7 @@ import { SessionStore } from '../../core/session/session.store';
         <main class="app-page app-page--narrow page">
           <h1 class="app-page__title">{{ t('organization.title') }}</h1>
           @if (failed()) {
-            <p class="alert" role="alert">
-              <app-icon name="circle-alert" />
-              <span>{{ t('organization.failed') }}</span>
-            </p>
+            <app-alert-banner tone="critical" [title]="t('organization.failed')" />
           }
           <ion-list lines="full">
             @for (org of session.organizations(); track org.id) {

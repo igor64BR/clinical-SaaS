@@ -97,11 +97,11 @@
     "saveFailed": "Não foi possível salvar. Confira os dados e tente de novo.",
     "created": "Unidade criada.",
     "saved": "Alterações salvas.",
-    "deactivated": "Unidade inativada.",
-    "deactivate": "Inativar unidade",
-    "deactivateTitle": "Inativar esta unidade?",
+    "deactivated": "Unidade desativada.",
+    "deactivate": "Desativar unidade",
+    "deactivateTitle": "Desativar {{ name }}?",
     "deactivateMessage": "Ela deixa de aparecer na troca de unidade. O histórico continua guardado.",
-    "deactivateConfirm": "Inativar",
+    "deactivateConfirm": "Desativar",
     "fields": {
       "name": "Nome",
       "cep": "CEP",
@@ -136,7 +136,14 @@
     },
     "back": "Voltar para unidades",
     "loadFailedTitle": "Não carregou as unidades",
-    "emptyHint": "Quando houver uma unidade, ela aparece aqui."
+    "emptyHint": "Quando houver uma unidade, ela aparece aqui.",
+    "active": "Ativa",
+    "columns": {
+      "name": "Unidade",
+      "city": "Cidade",
+      "status": "Situação"
+    },
+    "required": "obrigatório"
   },
   "states": {
     "error": {
@@ -157,24 +164,24 @@
       "title": "Cores",
       "bg": "Fundo",
       "surface": "Superfície",
+      "surfaceRaised": "Superfície elevada",
       "text": "Texto",
       "textMuted": "Texto de apoio",
-      "border": "Borda",
+      "border": "Separador",
+      "borderStrong": "Borda de campo",
       "primary": "Primária",
       "onPrimary": "Sobre a primária",
-      "primarySubtle": "Primária suave",
-      "danger": "Perigo",
-      "success": "Sucesso",
-      "warning": "Aviso"
+      "accent": "Destaque em texto",
+      "primarySubtle": "Seleção"
     },
     "type": {
       "title": "Tipografia",
-      "largeTitle": "Título grande",
-      "pageTitle": "Título da página",
-      "section": "Título de seção",
+      "pageTitle": "Título da página (20/600)",
+      "section": "Rótulo de seção (13/600)",
       "body": "Texto corrido com números tabulares: 08:30 e R$ 1.234,56.",
-      "label": "Rótulo de campo",
-      "caption": "Legenda e ajuda"
+      "table": "Texto de tabela (14)",
+      "label": "Rótulo de campo (13/500)",
+      "caption": "Legenda e ajuda (12)"
     },
     "buttons": {
       "title": "Botões",
@@ -187,13 +194,16 @@
     },
     "fields": {
       "title": "Campos",
-      "empty": "Nome",
-      "filled": "Cidade",
-      "filledValue": "São Paulo",
-      "helper": "CEP",
-      "helperText": "8 dígitos, com ou sem hífen.",
+      "name": "Nome",
+      "nameHint": "Como no documento.",
+      "required": "obrigatório",
       "error": "E-mail",
       "errorText": "Informe um e-mail válido.",
+      "readonly": "Código da unidade",
+      "readonlyValue": "UN-0001",
+      "cpf": "CPF",
+      "phone": "Telefone",
+      "cep": "CEP",
       "password": "Senha"
     },
     "controls": {
@@ -209,14 +219,10 @@
       "toggle": "Lembrete por mensagem"
     },
     "chips": {
-      "title": "Chips e selos",
+      "title": "Chips",
       "slot1": "08:30",
       "slot2": "09:00",
-      "slot3": "09:30",
-      "confirmed": "Confirmada",
-      "waiting": "Aguardando",
-      "cancelled": "Cancelada",
-      "count": "3 novas"
+      "slot3": "09:30"
     },
     "cards": {
       "title": "Cartões e listas",
@@ -245,6 +251,70 @@
     },
     "icons": {
       "title": "Ícones"
+    },
+    "status": {
+      "title": "Status",
+      "critical": "Crítico",
+      "warning": "Atenção",
+      "success": "Sucesso",
+      "info": "Informação",
+      "neutral": "Neutro",
+      "badges": "Selos",
+      "banners": "Alertas",
+      "criticalTitle": "Alergia grave registrada",
+      "criticalBody": "Alerta crítico não tem botão de fechar.",
+      "warningTitle": "Horário em conflito",
+      "warningBody": "Outro paciente já ocupa esse horário.",
+      "successTitle": "Consulta confirmada",
+      "successBody": "O paciente foi avisado.",
+      "infoTitle": "Agenda atualizada",
+      "infoBody": "Mudanças aparecem em até um minuto.",
+      "neutralTitle": "Rascunho",
+      "neutralBody": "Ainda não foi publicado.",
+      "close": "Fechar alerta"
+    },
+    "dialog": {
+      "title": "Diálogo de confirmação",
+      "open": "Desativar unidade",
+      "dialogTitle": "Desativar Unidade Centro?",
+      "consequence": "A unidade sai da agenda e dos filtros. Você pode reativar depois.",
+      "confirm": "Desativar",
+      "cancel": "Cancelar"
+    },
+    "table": {
+      "title": "Tabela de dados",
+      "caption": "Unidades de exemplo",
+      "name": "Unidade",
+      "city": "Cidade",
+      "status": "Situação",
+      "amount": "Valor",
+      "active": "Ativa",
+      "inactive": "Inativa",
+      "emptyTitle": "Nenhuma unidade",
+      "emptyText": "Cadastre a primeira unidade.",
+      "select": "Selecionar linha",
+      "states": {
+        "ready": "Pronta",
+        "selectable": "Com seleção",
+        "loading": "Carregando",
+        "empty": "Vazia",
+        "error": "Com erro"
+      }
+    },
+    "picker": {
+      "title": "Data e hora",
+      "calendar": "Calendário",
+      "slots": "Horários do dia",
+      "prevMonth": "Mês anterior",
+      "nextMonth": "Próximo mês",
+      "busy": "ocupado",
+      "blocked": "bloqueado",
+      "today": "hoje",
+      "placeholder": "Escolha data e horário",
+      "aria": "Data e horário da consulta",
+      "done": "Concluir",
+      "inline": "Painel aberto",
+      "field": "Campo (folha no toque, popover no desktop)"
     }
   }
 }

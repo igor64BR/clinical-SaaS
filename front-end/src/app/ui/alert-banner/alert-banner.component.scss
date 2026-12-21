@@ -1,0 +1,50 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--app-space-3);
+  padding: var(--app-space-3) var(--app-space-4);
+  border: 1px solid;
+  border-radius: var(--app-radius-md);
+  font-size: var(--app-font-body);
+  line-height: var(--app-line-body);
+
+  > app-icon {
+    margin-top: 2px;
+  }
+}
+
+.banner__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.banner__body {
+  margin: var(--app-space-1) 0 0;
+  color: var(--app-color-text);
+}
+
+.banner__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: calc(var(--app-space-3) * -1) calc(var(--app-space-4) * -1) 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@each $tone in critical, warning, success, info, neutral {
+  .banner--#{$tone} {
+    border-color: var(--app-status-#{$tone}-border);
+    background: var(--app-status-#{$tone}-bg);
+    color: var(--app-status-#{$tone}-fg);
+  }
+}

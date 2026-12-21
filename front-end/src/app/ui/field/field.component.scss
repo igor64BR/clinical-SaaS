@@ -1,0 +1,33 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-1);
+}
+
+.field__label {
+  color: var(--app-color-text);
+  font-size: var(--app-font-label);
+  font-weight: 500;
+  line-height: var(--app-line-small);
+}
+
+.field__required {
+  margin-inline-start: 2px;
+  color: var(--app-status-critical-fg);
+}
+
+.field__hint {
+  margin: 0;
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-caption);
+  line-height: var(--app-line-small);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

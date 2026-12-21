@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { IonBadge } from '@ionic/angular/ion-badge';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { IonChip } from '@ionic/angular/ion-chip';
@@ -20,38 +19,58 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ThemeService, type ThemeChoice } from '../core/theme/theme.service';
 import { AppEmptyState } from '../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../ui/error-state/error-state.component';
-import { AppFieldError } from '../ui/field-error/field-error.component';
 import { AppIcon } from '../ui/icon/icon.component';
 import { ICONS, type IconName } from '../ui/icon/icons';
 import { AppSkeletonList } from '../ui/skeleton-list/skeleton-list.component';
+import { AppAlertBanner } from '../ui/alert-banner/alert-banner.component';
+import { ConfirmDialogService } from '../ui/confirm-dialog/confirm-dialog.service';
+import {
+  AppDataTable,
+  type DataTableColumn,
+  type DataTableState,
+} from '../ui/data-table/data-table.component';
+import { AppDateTimePanel } from '../ui/date-time-picker/date-time-panel.component';
+import { AppDateTimePicker } from '../ui/date-time-picker/date-time-picker.component';
+import { AppField } from '../ui/field/field.component';
+import { AppMask } from '../ui/mask/mask.directive';
+import { AppStatusBadge } from '../ui/status-badge/status-badge.component';
+import { STATUS_TONES } from '../ui/status-tone';
 
 const COLOR_TOKENS = [
   'bg',
   'surface',
+  'surface-raised',
   'text',
   'text-muted',
   'border',
+  'border-strong',
   'primary',
   'on-primary',
+  'accent',
   'primary-subtle',
-  'danger',
-  'success',
-  'warning',
 ] as const;
 
 const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
   bg: 'bg',
   surface: 'surface',
+  'surface-raised': 'surfaceRaised',
   text: 'text',
   'text-muted': 'textMuted',
   border: 'border',
+  'border-strong': 'borderStrong',
   primary: 'primary',
   'on-primary': 'onPrimary',
+  accent: 'accent',
   'primary-subtle': 'primarySubtle',
-  danger: 'danger',
-  success: 'success',
-  warning: 'warning',
 };
+
+interface SampleRow {
+  id: number;
+  name: string;
+  city: string;
+  active: boolean;
+  amount: string;
+}
 
 /** Dev-only showcase (D-97): every base component, light and dark. Route exists outside production builds. */
 @Component({
@@ -70,23 +89,28 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
     IonRadioGroup,
     IonToggle,
     IonChip,
-    IonBadge,
     IonList,
     IonItem,
     IonLabel,
     IonModal,
     AppIcon,
-    AppFieldError,
     AppEmptyState,
     AppErrorState,
     AppSkeletonList,
+    AppAlertBanner,
+    AppDataTable,
+    AppDateTimePanel,
+    AppDateTimePicker,
+    AppField,
+    AppMask,
+    AppStatusBadge,
   ],
   styles: `
     section {
       display: grid;
       gap: var(--app-space-4);
       padding-block: var(--app-space-5);
-      border-top: 1px solid var(--app-color-border-subtle);
+      border-top: 1px solid var(--app-color-border);
     }
     h2 {
       margin: 0;
@@ -115,7 +139,7 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
       flex: none;
       width: 32px;
       height: 32px;
-      border: 1px solid var(--app-color-border);
+      border: 1px solid var(--app-color-border-strong);
       border-radius: var(--app-radius-sm);
     }
     .grid {
@@ -127,9 +151,8 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
         grid-template-columns: 1fr 1fr;
       }
     }
-    .t-large {
-      font-size: var(--app-font-large-title);
-      font-weight: 700;
+    .t-table {
+      font-size: var(--app-font-table);
     }
     .t-title {
       font-size: var(--app-font-title);
@@ -152,13 +175,16 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
     }
     .card {
       padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border-subtle);
+      border: 1px solid var(--app-color-border);
       border-radius: var(--app-radius-md);
     }
     .card h3 {
       margin: 0 0 var(--app-space-1);
       font-size: var(--app-font-body);
       font-weight: 600;
+    }
+    .picker-card {
+      max-width: 420px;
     }
     .icons {
       display: grid;
@@ -217,10 +243,10 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
 
           <section aria-labelledby="s-type">
             <h2 id="s-type">{{ t('design.type.title') }}</h2>
-            <p class="t-large">{{ t('design.type.largeTitle') }}</p>
             <p class="t-title">{{ t('design.type.pageTitle') }}</p>
             <p class="t-section">{{ t('design.type.section') }}</p>
             <p class="app-tabular">{{ t('design.type.body') }}</p>
+            <p class="t-table">{{ t('design.type.table') }}</p>
             <p class="t-label">{{ t('design.type.label') }}</p>
             <p class="t-caption">{{ t('design.type.caption') }}</p>
           </section>
@@ -245,40 +271,32 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
           <section aria-labelledby="s-fields">
             <h2 id="s-fields">{{ t('design.fields.title') }}</h2>
             <div class="grid">
-              <ion-input
-                fill="outline"
-                labelPlacement="floating"
-                [label]="t('design.fields.empty')"
-              />
-              <ion-input
-                fill="outline"
-                labelPlacement="floating"
-                [label]="t('design.fields.filled')"
-                [value]="t('design.fields.filledValue')"
-              />
-              <ion-input
-                fill="outline"
-                labelPlacement="floating"
-                [label]="t('design.fields.helper')"
-                [helperText]="t('design.fields.helperText')"
-              />
-              <div>
-                <ion-input
-                  fill="outline"
-                  labelPlacement="floating"
-                  type="email"
-                  [formControl]="errorControl"
-                  [label]="t('design.fields.error')"
-                />
-                <app-field-error [message]="t('design.fields.errorText')" />
-              </div>
-              <ion-input
-                fill="outline"
-                labelPlacement="floating"
-                type="password"
-                value="segredo"
-                [label]="t('design.fields.password')"
-              />
+              <app-field
+                [label]="t('design.fields.name')"
+                [hint]="t('design.fields.nameHint')"
+                [required]="true"
+                [requiredLabel]="t('design.fields.required')"
+              >
+                <ion-input />
+              </app-field>
+              <app-field [label]="t('design.fields.error')" [error]="t('design.fields.errorText')">
+                <ion-input type="email" [formControl]="errorControl" />
+              </app-field>
+              <app-field [label]="t('design.fields.readonly')" [readonly]="true">
+                <ion-input [value]="t('design.fields.readonlyValue')" />
+              </app-field>
+              <app-field [label]="t('design.fields.cpf')">
+                <ion-input appMask="cpf" />
+              </app-field>
+              <app-field [label]="t('design.fields.phone')">
+                <ion-input appMask="phone" />
+              </app-field>
+              <app-field [label]="t('design.fields.cep')">
+                <ion-input appMask="cep" />
+              </app-field>
+              <app-field [label]="t('design.fields.password')">
+                <ion-input type="password" value="segredo" />
+              </app-field>
             </div>
           </section>
 
@@ -359,11 +377,85 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
                 >{{ t('design.chips.slot3') }}</ion-chip
               >
             </div>
+          </section>
+
+          <section aria-labelledby="s-status">
+            <h2 id="s-status">{{ t('design.status.title') }}</h2>
             <div class="row">
-              <ion-badge color="success">{{ t('design.chips.confirmed') }}</ion-badge>
-              <ion-badge color="warning">{{ t('design.chips.waiting') }}</ion-badge>
-              <ion-badge color="danger">{{ t('design.chips.cancelled') }}</ion-badge>
-              <ion-badge>{{ t('design.chips.count') }}</ion-badge>
+              @for (tone of tones; track tone) {
+                <app-status-badge [tone]="tone" [label]="t('design.status.' + tone)" />
+              }
+              <app-status-badge
+                tone="success"
+                [withIcon]="true"
+                [label]="t('design.status.success')"
+              />
+            </div>
+            <div class="grid">
+              @for (tone of tones; track tone) {
+                <app-alert-banner
+                  [tone]="tone"
+                  [title]="t('design.status.' + tone + 'Title')"
+                  [body]="t('design.status.' + tone + 'Body')"
+                  [dismissible]="tone !== 'critical'"
+                  [dismissLabel]="t('design.status.close')"
+                />
+              }
+            </div>
+          </section>
+
+          <section aria-labelledby="s-dialog">
+            <h2 id="s-dialog">{{ t('design.dialog.title') }}</h2>
+            <div class="row">
+              <ion-button fill="solid" color="secondary" (click)="openConfirm(t)">{{
+                t('design.dialog.open')
+              }}</ion-button>
+            </div>
+          </section>
+
+          <section aria-labelledby="s-table">
+            <h2 id="s-table">{{ t('design.table.title') }}</h2>
+            @for (state of tableStates; track state.key) {
+              <h3 class="t-section">{{ t('design.table.states.' + state.key) }}</h3>
+              <app-data-table
+                [columns]="columns(t)"
+                [rows]="rows"
+                [rowKey]="rowKey"
+                [state]="state.state"
+                [selectable]="state.selectable"
+                [caption]="t('design.table.caption')"
+                [selectLabel]="t('design.table.select')"
+                [emptyTitle]="t('design.table.emptyTitle')"
+                [emptyDescription]="t('design.table.emptyText')"
+                [skeletonRows]="3"
+              />
+            }
+          </section>
+
+          <section aria-labelledby="s-picker">
+            <h2 id="s-picker">{{ t('design.picker.title') }}</h2>
+            <h3 class="t-section">{{ t('design.picker.field') }}</h3>
+            <app-date-time-picker
+              [labels]="pickerLabels(t)"
+              [placeholder]="t('design.picker.placeholder')"
+              [ariaLabel]="t('design.picker.aria')"
+              [doneLabel]="t('design.picker.done')"
+              [(date)]="pickerDate"
+              [(time)]="pickerTime"
+              [busyTimes]="busyTimes"
+              [blockedTimes]="blockedTimes"
+            />
+            <h3 class="t-section">{{ t('design.picker.inline') }}</h3>
+            <div class="card picker-card">
+              <app-date-time-panel
+                [labels]="pickerLabels(t)"
+                [(date)]="panelDate"
+                [(time)]="panelTime"
+                [busyTimes]="busyTimes"
+                [blockedTimes]="blockedTimes"
+                [blockedDates]="blockedDates"
+                [today]="today"
+              />
             </div>
           </section>
 
@@ -469,9 +561,69 @@ export class DesignPage {
   readonly sheetOpen = signal(false);
   readonly modalOpen = signal(false);
   readonly errorControl = new FormControl('x', [Validators.email]);
+  readonly tones = STATUS_TONES;
+  readonly today = '2026-12-20';
+  readonly pickerDate = signal<string | null>(null);
+  readonly pickerTime = signal<string | null>(null);
+  readonly panelDate = signal<string | null>('2026-12-22');
+  readonly panelTime = signal<string | null>('09:00');
+  readonly busyTimes = ['08:30', '14:00', '14:30'];
+  readonly blockedTimes = ['12:00', '12:30'];
+  readonly blockedDates = ['2026-12-25'];
+  readonly tableStates: { key: string; state: DataTableState; selectable: boolean }[] = [
+    { key: 'ready', state: 'ready', selectable: false },
+    { key: 'selectable', state: 'ready', selectable: true },
+    { key: 'loading', state: 'loading', selectable: false },
+    { key: 'empty', state: 'empty', selectable: false },
+    { key: 'error', state: 'error', selectable: false },
+  ];
+  readonly rows: SampleRow[] = [
+    { id: 1, name: 'Unidade Centro', city: 'São Paulo', active: true, amount: 'R$ 1.250,00' },
+    { id: 2, name: 'Unidade Norte', city: 'Guarulhos', active: false, amount: 'R$ 98,50' },
+    { id: 3, name: 'Unidade Sul', city: 'Santo André', active: true, amount: 'R$ 12.400,90' },
+  ];
+  readonly rowKey = (row: SampleRow) => row.id;
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   constructor() {
     this.errorControl.markAsTouched();
+  }
+
+  columns(t: (key: string) => string): DataTableColumn<SampleRow>[] {
+    return [
+      { key: 'name', header: t('design.table.name'), primary: true },
+      { key: 'city', header: t('design.table.city') },
+      {
+        key: 'active',
+        header: t('design.table.status'),
+        badge: (r) => ({
+          tone: r.active ? 'success' : 'neutral',
+          label: t(r.active ? 'design.table.active' : 'design.table.inactive'),
+        }),
+      },
+      { key: 'amount', header: t('design.table.amount'), kind: 'money' },
+    ];
+  }
+
+  pickerLabels(t: (key: string) => string) {
+    return {
+      calendar: t('design.picker.calendar'),
+      slots: t('design.picker.slots'),
+      prevMonth: t('design.picker.prevMonth'),
+      nextMonth: t('design.picker.nextMonth'),
+      busy: t('design.picker.busy'),
+      blocked: t('design.picker.blocked'),
+      today: t('design.picker.today'),
+    };
+  }
+
+  openConfirm(t: (key: string) => string): void {
+    void this.confirmDialog.confirm({
+      title: t('design.dialog.dialogTitle'),
+      consequence: t('design.dialog.consequence'),
+      confirmLabel: t('design.dialog.confirm'),
+      cancelLabel: t('design.dialog.cancel'),
+    });
   }
 
   colorLabel(token: (typeof COLOR_TOKENS)[number]): string {

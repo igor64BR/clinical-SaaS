@@ -11,10 +11,9 @@
 
 .app-page__title {
   margin: 0 0 var(--app-space-4);
-  font-size: var(--app-font-large-title);
-  font-weight: 700;
+  font-size: var(--app-font-title);
+  font-weight: 600;
   line-height: var(--app-line-title);
-  letter-spacing: -0.01em;
 }
 
 .app-page__lead {
@@ -25,12 +24,5 @@
 @media (width >= 576px) {
   .app-page {
     padding-inline: var(--app-space-5);
-  }
-}
-
-@media (width >= 992px) {
-  .app-page__title {
-    font-size: var(--app-font-title);
-    font-weight: 600;
   }
 }

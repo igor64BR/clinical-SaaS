@@ -22,7 +22,7 @@ import { AppIcon } from '../icon/icon.component';
       width: 44px;
       height: 44px;
       border-radius: var(--app-radius-sm);
-      color: var(--app-color-primary);
+      color: var(--app-color-accent);
     }
     h1 {
       margin: 0;

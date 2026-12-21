@@ -1,17 +1,18 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { IonBadge } from '@ionic/angular/ion-badge';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import type { ViewWillEnter } from '@ionic/angular';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { getApiUnits } from '../../api/generated/sdk.gen';
 import type { UnitResponse } from '../../api/generated/types.gen';
-import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
-import { AppErrorState } from '../../ui/error-state/error-state.component';
-import { AppIcon } from '../../ui/icon/icon.component';
-import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
+import {
+  AppDataTable,
+  type DataTableColumn,
+  type DataTableState,
+} from '../../ui/data-table/data-table.component';
+import { AppIcon } from '../../ui/icon/icon.component';
 
 /** W-ORG-01: units of the organization. */
 @Component({
@@ -22,12 +23,9 @@ import { HasPermissionDirective } from '../../core/session/has-permission.direct
     TranslocoDirective,
     HasPermissionDirective,
     IonContent,
-    IonBadge,
     IonButton,
     AppIcon,
-    AppEmptyState,
-    AppErrorState,
-    AppSkeletonList,
+    AppDataTable,
   ],
   styles: `
     .head {
@@ -39,46 +37,6 @@ import { HasPermissionDirective } from '../../core/session/has-permission.direct
     }
     .head .app-page__title {
       margin: 0;
-    }
-    ul {
-      display: grid;
-      gap: var(--app-space-3);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .unit-card {
-      display: flex;
-      align-items: center;
-      gap: var(--app-space-3);
-      min-height: 64px;
-      padding: var(--app-space-3) var(--app-space-4);
-      border: 1px solid var(--app-color-border-subtle);
-      border-radius: var(--app-radius-md);
-      background: var(--app-color-bg);
-      color: var(--app-color-text);
-      text-decoration: none;
-    }
-    .unit-card:hover {
-      background: var(--app-color-surface);
-    }
-    .unit-card__text {
-      display: grid;
-      flex: 1;
-      min-width: 0;
-    }
-    .unit-card__name {
-      overflow: hidden;
-      font-size: var(--app-font-body);
-      font-weight: 600;
-      text-overflow: ellipsis;
-    }
-    .unit-card__city {
-      color: var(--app-color-text-muted);
-      font-size: var(--app-font-label);
-    }
-    .unit-card app-icon {
-      color: var(--app-color-text-muted);
     }
   `,
   template: `
@@ -93,46 +51,63 @@ import { HasPermissionDirective } from '../../core/session/has-permission.direct
             </ion-button>
           </div>
 
-          @if (loading()) {
-            <app-skeleton-list [rows]="4" />
-          } @else if (failed()) {
-            <app-error-state
-              [title]="t('units.loadFailedTitle')"
-              [description]="t('units.loadFailed')"
-              (retry)="load()"
-            />
-          } @else if (units().length === 0) {
-            <app-empty-state [title]="t('units.empty')" [description]="t('units.emptyHint')" />
-          } @else {
-            <ul>
-              @for (unit of units(); track unit.id) {
-                <li>
-                  <a class="unit-card" [routerLink]="['/app/unidades', unit.id]">
-                    <span class="unit-card__text">
-                      <span class="unit-card__name">{{ unit.name }}</span>
-                      <span class="unit-card__city">{{ unit.city }}/{{ unit.state }}</span>
-                    </span>
-                    @if (!unit.isActive) {
-                      <ion-badge color="medium">{{ t('units.inactive') }}</ion-badge>
-                    }
-                    <app-icon name="chevron-right" />
-                  </a>
-                </li>
-              }
-            </ul>
-          }
+          <app-data-table
+            [columns]="columns()"
+            [rows]="units()"
+            [rowKey]="rowKey"
+            [state]="tableState()"
+            [caption]="t('units.title')"
+            [emptyTitle]="t('units.empty')"
+            [emptyDescription]="t('units.emptyHint')"
+            [skeletonRows]="4"
+            (rowActivate)="open($event)"
+            (retry)="load()"
+          />
         </main>
       </ion-content>
     </ng-container>
   `,
 })
 export class UnitsListPage implements ViewWillEnter {
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+
   readonly units = signal<UnitResponse[]>([]);
   readonly loading = signal(true);
   readonly failed = signal(false);
 
+  readonly rowKey = (unit: UnitResponse) => unit.id;
+  readonly tableState = computed<DataTableState>(() =>
+    this.loading()
+      ? 'loading'
+      : this.failed()
+        ? 'error'
+        : this.units().length === 0
+          ? 'empty'
+          : 'ready',
+  );
+  readonly columns = computed<DataTableColumn<UnitResponse>[]>(() => {
+    const t = (key: string) => this.transloco.translate(key);
+    return [
+      { key: 'name', header: t('units.columns.name'), primary: true },
+      { key: 'city', header: t('units.columns.city'), render: (u) => `${u.city}/${u.state}` },
+      {
+        key: 'isActive',
+        header: t('units.columns.status'),
+        badge: (u) =>
+          u.isActive
+            ? { tone: 'success', label: t('units.active') }
+            : { tone: 'neutral', label: t('units.inactive') },
+      },
+    ];
+  });
+
   ionViewWillEnter(): void {
     void this.load();
+  }
+
+  open(unit: UnitResponse): void {
+    void this.router.navigate(['/app/unidades', unit.id]);
   }
 
   async load(): Promise<void> {

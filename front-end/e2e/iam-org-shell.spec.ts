@@ -57,7 +57,11 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   const switcher = page.getByRole('button', { name: /Unidade ativa: .*Trocar unidade/ });
   const before = await switcher.getAttribute('aria-label');
   await switcher.click();
+  // Scope to the open overlay: on 360 px the units table also renders list items behind it.
   await page
+    .locator('ion-modal, ion-popover')
+    .filter({ visible: true })
+    .last()
     .getByRole('listitem')
     .filter({ hasNotText: 'Unidade atual' })
     .getByRole('button')

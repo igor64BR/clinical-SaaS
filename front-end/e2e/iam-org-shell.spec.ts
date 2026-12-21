@@ -19,8 +19,8 @@ async function openUnits(page: Page): Promise<void> {
       .getByRole('link', { name: 'Unidades' })
       .click();
   } else {
-    await page.getByRole('tab', { name: 'Mais' }).click();
-    await page.getByRole('link', { name: 'Unidades' }).click();
+    // Unidades is the only built destination: it sits in the bar, no "Mais".
+    await page.getByRole('tab', { name: 'Unidades' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Unidades' })).toBeVisible();
 }

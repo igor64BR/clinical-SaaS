@@ -61,18 +61,44 @@ export class AppField {
     afterRenderEffect(() => {
       const control = this.control();
       if (!control) return;
-      const describedBy = [this.hint() && this.hintId, this.error() && this.errorId]
-        .filter(Boolean)
-        .join(' ');
-      const set = (name: string, value: string | null) =>
-        value === null ? control.removeAttribute(name) : control.setAttribute(name, value);
-      if (!control.id) control.id = this.controlId;
-      set('aria-label', this.label());
-      set('aria-describedby', describedBy || null);
-      set('aria-invalid', this.error() ? 'true' : null);
-      set('aria-required', this.required() ? 'true' : null);
-      set('readonly', this.readonly() ? '' : null);
+      const attrs = {
+        label: this.label(),
+        describedBy: [this.hint() && this.hintId, this.error() && this.errorId]
+          .filter(Boolean)
+          .join(' '),
+        invalid: !!this.error(),
+        required: this.required(),
+        readonly: this.readonly(),
+      };
+      // Ionic inputs render their native <input> after hydration: name that one, not the host.
+      const ready = (control as HTMLElement & { componentOnReady?: () => Promise<unknown> })
+        .componentOnReady;
+      this.apply(control, attrs);
+      if (ready) void ready.call(control).then(() => this.apply(control, attrs));
     });
+  }
+
+  private apply(
+    host: HTMLElement,
+    a: {
+      label: string;
+      describedBy: string;
+      invalid: boolean;
+      required: boolean;
+      readonly: boolean;
+    },
+  ): void {
+    const native = host.querySelector<HTMLElement>('input, textarea');
+    const target = native ?? host;
+    if (!target.id) target.id = native ? `${this.controlId}-native` : this.controlId;
+    const set = (name: string, value: string | null) =>
+      value === null ? target.removeAttribute(name) : target.setAttribute(name, value);
+    if (native) host.removeAttribute('aria-label');
+    set('aria-label', a.label);
+    set('aria-describedby', a.describedBy || null);
+    set('aria-invalid', a.invalid ? 'true' : null);
+    set('aria-required', a.required ? 'true' : null);
+    set('readonly', a.readonly ? '' : null);
   }
 
   private control(): HTMLElement | null {

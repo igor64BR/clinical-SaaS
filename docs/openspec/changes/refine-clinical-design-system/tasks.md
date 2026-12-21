@@ -25,5 +25,5 @@
 
 ## 5. Verificacao
 
-- [ ] 5.1 Script de captura espera conteudo; prints 360/1280 claro/escuro (vitrine + telas) com DB recem semeado
-- [ ] 5.2 axe AA sem violacao; lint, Vitest, build, e2e na CI verdes
+- [x] 5.1 Script de captura espera conteudo; prints 360/1280 claro/escuro (vitrine + telas) com DB recem semeado
+- [x] 5.2 axe AA sem violacao; lint, Vitest, build, e2e na CI verdes

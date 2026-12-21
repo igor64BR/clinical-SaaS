@@ -77,6 +77,9 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
             <app-text-field
               [label]="t('login.password')"
               [error]="invalid('password') ? t('login.passwordRequired') : ''"
+              [revealable]="true"
+              [revealLabel]="t('login.showPassword')"
+              [concealLabel]="t('login.hidePassword')"
             >
               <input formControlName="password" type="password" autocomplete="current-password" />
             </app-text-field>

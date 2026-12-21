@@ -10,8 +10,6 @@ import { IonList } from '@ionic/angular/ion-list';
 import { IonModal } from '@ionic/angular/ion-modal';
 import { IonRadio } from '@ionic/angular/ion-radio';
 import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
-import { IonSelect } from '@ionic/angular/ion-select';
-import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { IonToggle } from '@ionic/angular/ion-toggle';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -80,8 +78,6 @@ interface SampleRow {
     TranslocoDirective,
     IonContent,
     IonButton,
-    IonSelect,
-    IonSelectOption,
     IonCheckbox,
     IonRadio,
     IonRadioGroup,
@@ -310,19 +306,12 @@ interface SampleRow {
           <section aria-labelledby="s-controls">
             <h2 id="s-controls">{{ t('design.controls.title') }}</h2>
             <div class="grid">
-              <ion-select
-                fill="outline"
-                labelPlacement="floating"
-                interface="popover"
-                [label]="t('design.controls.select')"
-              >
-                <ion-select-option value="SP">{{
-                  t('design.controls.optionSp')
-                }}</ion-select-option>
-                <ion-select-option value="RJ">{{
-                  t('design.controls.optionRj')
-                }}</ion-select-option>
-              </ion-select>
+              <app-text-field [label]="t('design.controls.select')">
+                <select>
+                  <option value="SP">{{ t('design.controls.optionSp') }}</option>
+                  <option value="RJ">{{ t('design.controls.optionRj') }}</option>
+                </select>
+              </app-text-field>
               <ion-checkbox labelPlacement="end" [checked]="true">{{
                 t('design.controls.checkbox')
               }}</ion-checkbox>

@@ -17,6 +17,21 @@ import { AppTextField } from './text-field.component';
       <input class="control" />
     </app-text-field>
     <app-text-field label="CPF"><input class="masked" appMask="cpf" /></app-text-field>
+    <app-text-field label="UF" class="sel">
+      <select class="select">
+        <option value=""></option>
+        <option value="SP">SP</option>
+      </select>
+    </app-text-field>
+    <app-text-field
+      label="Senha"
+      class="pwd"
+      [revealable]="true"
+      revealLabel="Mostrar senha"
+      concealLabel="Ocultar senha"
+    >
+      <input class="secret" type="password" />
+    </app-text-field>
   `,
 })
 class Host {
@@ -98,5 +113,40 @@ describe('AppTextField', () => {
     masked.value = '12345678900';
     masked.dispatchEvent(new Event('input', { bubbles: true }));
     expect(masked.value).toBe('123.456.789-00');
+  });
+
+  it('wraps a native select with the outlined style and floats on a chosen value', () => {
+    const { fixture, el } = render();
+    const field = el.querySelector('.sel .tf')!;
+    expect(field.classList.contains('tf--select')).toBe(true);
+    expect(field.classList.contains('tf--floating')).toBe(false);
+    const select = el.querySelector<HTMLSelectElement>('.select')!;
+    select.value = 'SP';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+    expect(field.classList.contains('tf--floating')).toBe(true);
+    expect(select.id).toBe(el.querySelector('.sel label')!.getAttribute('for'));
+  });
+
+  it('toggles password visibility with an accessible pressed button', () => {
+    const { fixture, el } = render();
+    const control = el.querySelector<HTMLInputElement>('.secret')!;
+    const button = el.querySelector<HTMLButtonElement>('.pwd .tf__reveal')!;
+    expect(button.type).toBe('button');
+    expect(button.getAttribute('aria-label')).toBe('Mostrar senha');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    button.click();
+    fixture.detectChanges();
+    expect(control.type).toBe('text');
+    expect(button.getAttribute('aria-label')).toBe('Ocultar senha');
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    fixture.detectChanges();
+    expect(control.type).toBe('password');
+  });
+
+  it('has no reveal button unless asked', () => {
+    const { el } = render();
+    expect(el.querySelector('.sel .tf__reveal')).toBeNull();
   });
 });

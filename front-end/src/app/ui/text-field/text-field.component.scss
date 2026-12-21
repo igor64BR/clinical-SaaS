@@ -121,7 +121,78 @@ app-text-field .tf--invalid textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .tf__label,
-  app-text-field .tf__box input {
+  app-text-field .tf__box input,
+  app-text-field .tf__box select {
     transition: none;
   }
+}
+
+/* Native select: same outlined box, own chevron, no OS arrow. */
+app-text-field .tf__box select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--app-control-height);
+  margin: 0;
+  padding: 0 calc(var(--app-space-3) + 24px) 0 var(--app-space-3);
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-color-bg);
+  color: var(--app-color-text);
+  font: inherit;
+  font-size: var(--app-font-field);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--app-motion-focus) var(--app-ease);
+}
+
+app-text-field .tf__box select:focus {
+  outline: 0;
+  border-color: var(--app-color-focus);
+  box-shadow: 0 0 0 1px var(--app-color-focus);
+}
+
+app-text-field .tf--invalid select {
+  border-color: var(--app-status-critical-fg);
+}
+
+.tf__chevron {
+  position: absolute;
+  inset-inline-end: var(--app-space-3);
+  top: calc(var(--app-control-height) / 2);
+  color: var(--app-color-text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* Password reveal: 44 px square target inside the box. */
+app-text-field .tf--revealable input {
+  padding-inline-end: 44px;
+}
+
+.tf__reveal {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(var(--app-control-height) / 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: var(--app-color-text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.tf__reveal:hover {
+  color: var(--app-color-text);
+}
+
+.tf__reveal:focus-visible {
+  outline: 2px solid var(--app-color-focus);
+  outline-offset: -4px;
 }

@@ -22,6 +22,18 @@ Campo SHALL ser outlined (borda 1 px `border-strong`, altura `--app-control-heig
 - **WHEN** usuario tenta enviar
 - **THEN** borda e rotulo na cor critica, icone e texto de erro abaixo, `aria-invalid` verdadeiro
 
+#### Scenario: Lista de opcoes
+
+- **GIVEN** campo "UF" sem valor
+- **WHEN** usuario escolhe "SP"
+- **THEN** mesma caixa outlined com seta, rotulo sobe para borda superior
+
+#### Scenario: Mostrar senha
+
+- **GIVEN** campo "Senha" preenchido, texto oculto
+- **WHEN** usuario toca botao "Mostrar senha" (alvo 44 px)
+- **THEN** texto aparece, botao vira "Esconder senha" com `aria-pressed` verdadeiro
+
 ### Requirement: Navegacao estilizada
 
 Abaixo de `lg` (D-64) SHALL existir bottom bar e cabecalho compacto com titulo de 20 px; titulo grande MUST NOT existir. Em `lg`+ SHALL existir menu lateral de 240 px e barra superior lisa. Item ativo SHALL ter barra de 2 px na borda inicial, fundo `primary-subtle` e texto na cor da marca; pilula MUST NOT existir. Nome da organizacao MUST NOT ser cortado em 360 px. Botao primario SHALL ter 40 px em `lg`+ e 44 px no toque.

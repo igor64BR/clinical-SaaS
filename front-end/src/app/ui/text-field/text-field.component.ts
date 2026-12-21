@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { AppFieldError } from '../field-error/field-error.component';
+import { AppIcon } from '../icon/icon.component';
 
 let nextId = 0;
 
@@ -22,7 +23,7 @@ let nextId = 0;
   selector: 'app-text-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  imports: [AppFieldError],
+  imports: [AppFieldError, AppIcon],
   styleUrl: './text-field.component.scss',
   host: {
     '(focusin)': 'focused.set(true)',
@@ -37,9 +38,25 @@ let nextId = 0;
       [class.tf--focused]="focused()"
       [class.tf--readonly]="readonly()"
       [class.tf--invalid]="!!error()"
+      [class.tf--select]="isSelect()"
+      [class.tf--revealable]="revealable()"
     >
       <div class="tf__box">
         <ng-content />
+        @if (isSelect()) {
+          <app-icon class="tf__chevron" name="chevron-down" />
+        }
+        @if (revealable()) {
+          <button
+            type="button"
+            class="tf__reveal"
+            [attr.aria-label]="revealed() ? concealLabel() : revealLabel()"
+            [attr.aria-pressed]="revealed()"
+            (click)="toggleReveal()"
+          >
+            <app-icon [name]="revealed() ? 'eye-off' : 'eye'" />
+          </button>
+        }
         <label class="tf__label" [attr.for]="controlId">
           {{ label() }}
           @if (required()) {
@@ -67,7 +84,13 @@ export class AppTextField {
   /** Text read by screen readers for the required marker. */
   readonly requiredLabel = input('');
   readonly readonly = input(false);
+  /** Adds a show/hide button for password inputs. */
+  readonly revealable = input(false);
+  readonly revealLabel = input('');
+  readonly concealLabel = input('');
 
+  protected readonly revealed = signal(false);
+  protected readonly isSelect = signal(false);
   protected readonly focused = signal(false);
   private readonly filled = signal(false);
   protected readonly floating = computed(() => this.focused() || this.filled());
@@ -101,10 +124,21 @@ export class AppTextField {
   /** Re-reads the control value; also called by CSS-independent paths (input, blur). */
   protected sync(): void {
     const control = this.control();
+    this.isSelect.set(control instanceof HTMLSelectElement);
     this.filled.set(!!control && control.value !== '');
   }
 
-  private control(): HTMLInputElement | HTMLTextAreaElement | null {
-    return this.host.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
+  protected toggleReveal(): void {
+    const control = this.control();
+    if (!(control instanceof HTMLInputElement)) return;
+    const next = !this.revealed();
+    this.revealed.set(next);
+    control.type = next ? 'text' : 'password';
+  }
+
+  private control(): HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null {
+    return this.host.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+      'input, textarea, select',
+    );
   }
 }

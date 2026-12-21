@@ -45,8 +45,7 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   await page.getByLabel('Número').fill('100');
   await page.getByLabel('Bairro').fill('Sé');
   await page.getByLabel('Cidade').fill('São Paulo');
-  await page.locator('ion-select[formcontrolname=state]').click();
-  await page.getByRole('radio', { name: 'SP' }).click();
+  await page.getByLabel('UF').selectOption('SP');
   await page.getByRole('button', { name: 'Salvar' }).click();
 
   await expect(page.getByRole('heading', { name: 'Unidades' })).toBeVisible();

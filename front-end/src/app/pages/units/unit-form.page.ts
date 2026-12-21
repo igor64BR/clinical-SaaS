@@ -16,8 +16,6 @@ import {
 import { Router } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
-import { IonSelect } from '@ionic/angular/ion-select';
-import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -33,7 +31,6 @@ import type {
 } from '../../api/generated/types.gen';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
-import { AppField } from '../../ui/field/field.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { AppMask } from '../../ui/mask/mask.directive';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
@@ -121,11 +118,8 @@ type Field =
     ReactiveFormsModule,
     TranslocoDirective,
     IonContent,
-    IonSelect,
-    IonSelectOption,
     IonButton,
     AppAlertBanner,
-    AppField,
     AppTextField,
     AppMask,
     AppInnerHeader,
@@ -197,18 +191,19 @@ type Field =
               >
                 <input formControlName="cep" appMask="cep" />
               </app-text-field>
-              <app-field
+              <app-text-field
                 [label]="t('units.fields.state')"
                 [required]="true"
                 [requiredLabel]="t('units.required')"
                 [error]="invalid('state') ? t(errorKey('state')) : ''"
               >
-                <ion-select formControlName="state" interface="popover">
+                <select formControlName="state">
+                  <option value=""></option>
                   @for (uf of states; track uf) {
-                    <ion-select-option [value]="uf">{{ uf }}</ion-select-option>
+                    <option [value]="uf">{{ uf }}</option>
                   }
-                </ion-select>
-              </app-field>
+                </select>
+              </app-text-field>
             </div>
             <app-text-field
               [label]="t('units.fields.street')"
@@ -268,18 +263,18 @@ type Field =
                 <input formControlName="whatsApp" type="tel" />
               </app-text-field>
             </div>
-            <app-field
+            <app-text-field
               [label]="t('units.fields.timeZone')"
               [required]="true"
               [requiredLabel]="t('units.required')"
               [error]="invalid('timeZone') ? t(errorKey('timeZone')) : ''"
             >
-              <ion-select formControlName="timeZone" interface="popover">
+              <select formControlName="timeZone">
                 @for (zone of timeZones; track zone) {
-                  <ion-select-option [value]="zone">{{ zone }}</ion-select-option>
+                  <option [value]="zone">{{ zone }}</option>
                 }
-              </ion-select>
-            </app-field>
+              </select>
+            </app-text-field>
             <div class="actions">
               <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
               @if (unit()?.isActive) {

@@ -20,4 +20,4 @@ Shell SHALL seguir D-64: abas < 992 px (max 5, excedente em Mais), menu lateral 
 
 - **GIVEN** `admin@` com permissao para agenda, pacientes e financeiro, ainda sem tela
 - **WHEN** abre o shell
-- **THEN** menu mostra so Inicio e Unidades; nenhum item leva a placeholder
+- **THEN** menu mostra so Unidades; nenhum item leva a placeholder

@@ -29,11 +29,7 @@ async function render(inputs: Record<string, unknown> = {}) {
 const el = (f: { nativeElement: HTMLElement }) => f.nativeElement;
 const day = (f: { nativeElement: HTMLElement }, iso: string) =>
   el(f).querySelector<HTMLButtonElement>(`[data-date="${iso}"]`)!;
-const key = async (
-  f: Awaited<ReturnType<typeof render>>,
-  target: HTMLElement,
-  k: string,
-) => {
+const key = async (f: Awaited<ReturnType<typeof render>>, target: HTMLElement, k: string) => {
   target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
   f.detectChanges();
   await f.whenStable();
@@ -114,7 +110,12 @@ describe('AppDateTimePanel slots', () => {
 
   it('lists 24 h slots with tabular numerals for the working window', async () => {
     const f = await render({ startHour: 8, endHour: 10, stepMinutes: 30 });
-    expect([...slots(f)].map((s) => s.dataset['time'])).toEqual(['08:00', '08:30', '09:00', '09:30']);
+    expect([...slots(f)].map((s) => s.dataset['time'])).toEqual([
+      '08:00',
+      '08:30',
+      '09:00',
+      '09:30',
+    ]);
     expect(el(f).querySelector('.slots')?.className).toContain('tabular');
   });
 

@@ -15,7 +15,13 @@ describe('AppDateTimePicker trigger', () => {
     const fixture = TestBed.createComponent(AppDateTimePicker);
     fixture.componentRef.setInput('placeholder', 'Escolha data e hora');
     fixture.componentRef.setInput('labels', {
-      calendar: 'c', slots: 's', prevMonth: 'p', nextMonth: 'n', busy: 'b', blocked: 'k', today: 't',
+      calendar: 'c',
+      slots: 's',
+      prevMonth: 'p',
+      nextMonth: 'n',
+      busy: 'b',
+      blocked: 'k',
+      today: 't',
     });
     fixture.detectChanges();
     const button = (fixture.nativeElement as HTMLElement).querySelector('button.trigger')!;

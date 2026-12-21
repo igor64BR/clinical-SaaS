@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, input, isDevMode } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  input,
+  isDevMode,
+} from '@angular/core';
 import { AppIcon } from '../icon/icon.component';
 import { StatusTone, TONE_ICON } from '../status-tone';
 

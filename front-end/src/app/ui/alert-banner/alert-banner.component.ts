@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, input, isDevMode, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  input,
+  isDevMode,
+  output,
+} from '@angular/core';
 import { AppIcon } from '../icon/icon.component';
 import { StatusTone, TONE_ICON } from '../status-tone';
 
@@ -22,7 +30,12 @@ import { StatusTone, TONE_ICON } from '../status-tone';
         <ng-content />
       </div>
       @if (canDismiss()) {
-        <button type="button" class="banner__close" [attr.aria-label]="dismissLabel()" (click)="dismissed.emit()">
+        <button
+          type="button"
+          class="banner__close"
+          [attr.aria-label]="dismissLabel()"
+          (click)="dismissed.emit()"
+        >
           <app-icon name="x" />
         </button>
       }

@@ -24,7 +24,12 @@ describe('AppAlertBanner', () => {
   });
 
   it('emits dismissed from the close button when dismissible', () => {
-    const fixture = render({ tone: 'warning', title: 'Aviso', dismissible: true, dismissLabel: 'Fechar' });
+    const fixture = render({
+      tone: 'warning',
+      title: 'Aviso',
+      dismissible: true,
+      dismissLabel: 'Fechar',
+    });
     let closed = 0;
     fixture.componentInstance.dismissed.subscribe(() => closed++);
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button')!.click();
@@ -37,6 +42,8 @@ describe('AppAlertBanner', () => {
   });
 
   it('refuses a dismissible critical alert in dev', () => {
-    expect(() => render({ tone: 'critical', title: 'Erro', dismissible: true })).toThrow(/critical/i);
+    expect(() => render({ tone: 'critical', title: 'Erro', dismissible: true })).toThrow(
+      /critical/i,
+    );
   });
 });

@@ -24,7 +24,8 @@ export class AppMask {
     const masked = applyMask(this.appMask(), target.value);
     if (masked !== target.value) target.value = masked;
     const host = this.host as HTMLElement & { value?: unknown };
-    if ('value' in host && host !== (target as unknown) && host.value !== masked) host.value = masked;
+    if ('value' in host && host !== (target as unknown) && host.value !== masked)
+      host.value = masked;
     this.control?.control?.setValue(masked, { emitEvent: false });
   }
 

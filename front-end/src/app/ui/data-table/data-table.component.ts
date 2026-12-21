@@ -58,12 +58,16 @@ const MD_QUERY = '(min-width: 768px)';
         @if (wide()) {
           <table class="table">
             <caption class="sr-only">
-              {{ caption() }}
+              {{
+                caption()
+              }}
             </caption>
             <thead>
               <tr>
                 @if (selectable()) {
-                  <th class="cell--check"><span class="sr-only">{{ selectLabel() }}</span></th>
+                  <th class="cell--check">
+                    <span class="sr-only">{{ selectLabel() }}</span>
+                  </th>
                 }
                 @for (col of columns(); track col.key) {
                   <th scope="col" [class]="cellClass(col)">{{ col.header }}</th>
@@ -171,6 +175,8 @@ export class AppDataTable<T> {
 
   protected toggle(row: T): void {
     const key = this.rowKey()(row);
-    this.selected.update((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]));
+    this.selected.update((list) =>
+      list.includes(key) ? list.filter((k) => k !== key) : [...list, key],
+    );
   }
 }

@@ -14,7 +14,10 @@ const columns: DataTableColumn<Row>[] = [
   {
     key: 'status',
     header: 'Situacao',
-    badge: (r) => ({ tone: r.active ? 'success' : 'neutral', label: r.active ? 'Ativa' : 'Inativa' }),
+    badge: (r) => ({
+      tone: r.active ? 'success' : 'neutral',
+      label: r.active ? 'Ativa' : 'Inativa',
+    }),
   },
   { key: 'amount', header: 'Valor', kind: 'money' },
 ];
@@ -66,7 +69,9 @@ describe('AppDataTable', () => {
     const fixture = render();
     const seen: Row[] = [];
     fixture.componentInstance.rowActivate.subscribe((r) => seen.push(r));
-    const tr = (fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')[1] as HTMLElement;
+    const tr = (fixture.nativeElement as HTMLElement).querySelectorAll(
+      'tbody tr',
+    )[1] as HTMLElement;
     tr.querySelector<HTMLElement>('td:last-child')!.click();
     expect(seen.map((r) => r.id)).toEqual([2]);
   });
@@ -83,7 +88,8 @@ describe('AppDataTable', () => {
   });
 
   it('shows the empty state with the caller text', () => {
-    const el = render({ state: 'empty', emptyTitle: 'Nenhuma unidade' }).nativeElement as HTMLElement;
+    const el = render({ state: 'empty', emptyTitle: 'Nenhuma unidade' })
+      .nativeElement as HTMLElement;
     expect(el.textContent).toContain('Nenhuma unidade');
   });
 

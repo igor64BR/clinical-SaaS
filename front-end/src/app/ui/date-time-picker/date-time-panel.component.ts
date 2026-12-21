@@ -52,11 +52,21 @@ interface DayCell {
   template: `
     <section class="cal" [attr.aria-label]="labels().calendar">
       <header class="cal__header">
-        <button type="button" class="cal__nav" [attr.aria-label]="labels().prevMonth" (click)="shiftMonth(-1)">
+        <button
+          type="button"
+          class="cal__nav"
+          [attr.aria-label]="labels().prevMonth"
+          (click)="shiftMonth(-1)"
+        >
           <app-icon name="chevron-left" />
         </button>
         <h3 class="cal__title" aria-live="polite">{{ title() }}</h3>
-        <button type="button" class="cal__nav" [attr.aria-label]="labels().nextMonth" (click)="shiftMonth(1)">
+        <button
+          type="button"
+          class="cal__nav"
+          [attr.aria-label]="labels().nextMonth"
+          (click)="shiftMonth(1)"
+        >
           <app-icon name="chevron-right" />
         </button>
       </header>
@@ -158,7 +168,9 @@ export class AppDateTimePanel {
   protected readonly weekdays = computed(() => {
     const fmt = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' });
     const sunday = startOfWeek(this.today());
-    return Array.from({ length: 7 }, (_, i) => fmt.format(parseIso(addDays(sunday, i))).replace('.', ''));
+    return Array.from({ length: 7 }, (_, i) =>
+      fmt.format(parseIso(addDays(sunday, i))).replace('.', ''),
+    );
   });
 
   protected readonly weeks = computed<(DayCell | null)[][]>(() => {
@@ -168,7 +180,8 @@ export class AppDateTimePanel {
     for (let day = 1; day <= daysInMonth(first); day++) {
       const iso = `${first.slice(0, 8)}${String(day).padStart(2, '0')}`;
       const blocked = this.blockedDates().includes(iso);
-      const outside = (this.min() !== null && iso < this.min()!) || (this.max() !== null && iso > this.max()!);
+      const outside =
+        (this.min() !== null && iso < this.min()!) || (this.max() !== null && iso > this.max()!);
       cells.push({
         iso,
         day,

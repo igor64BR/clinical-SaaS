@@ -16,21 +16,21 @@
   --app-color-overlay: rgb(14 20 22 / 48%);
 
   /* Status (fg / bg / border) */
-  --app-status-critical-fg: #A61B1B;
-  --app-status-critical-bg: #FDECEC;
-  --app-status-critical-border: #E7A3A3;
-  --app-status-warning-fg: #7A4F00;
-  --app-status-warning-bg: #FFF4DB;
-  --app-status-warning-border: #E3C17A;
-  --app-status-success-fg: #0F6E3F;
-  --app-status-success-bg: #E6F6EC;
-  --app-status-success-border: #8FCFA8;
-  --app-status-info-fg: #1D4F91;
-  --app-status-info-bg: #E8F0FB;
-  --app-status-info-border: #A3BEE3;
-  --app-status-neutral-fg: #3F4743;
-  --app-status-neutral-bg: #EEF0EF;
-  --app-status-neutral-border: #BFC6C2;
+  --app-status-critical-fg: #a61b1b;
+  --app-status-critical-bg: #fdecec;
+  --app-status-critical-border: #e7a3a3;
+  --app-status-warning-fg: #7a4f00;
+  --app-status-warning-bg: #fff4db;
+  --app-status-warning-border: #e3c17a;
+  --app-status-success-fg: #0f6e3f;
+  --app-status-success-bg: #e6f6ec;
+  --app-status-success-border: #8fcfa8;
+  --app-status-info-fg: #1d4f91;
+  --app-status-info-bg: #e8f0fb;
+  --app-status-info-border: #a3bee3;
+  --app-status-neutral-fg: #3f4743;
+  --app-status-neutral-bg: #eef0ef;
+  --app-status-neutral-border: #bfc6c2;
 
   /* Temporary aliases of D-97 names; removed in task 4.4 */
   --app-color-danger: var(--app-status-critical-fg);

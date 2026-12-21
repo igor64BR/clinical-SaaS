@@ -18,7 +18,7 @@
 
 ## 4. Telas
 
-- [ ] 4.1 Shell (menu, barra, popover de conta, org em 360 px), inicio, 403
+- [ ] 4.1 Shell (menu, barra, popover de conta, org em 360 px), inicio, 403; esconder destino nao construido (delta app-shell)
 - [ ] 4.2 Login, escolha de org
 - [ ] 4.3 Unidades: lista em `app-data-table`, form no campo novo
 - [ ] 4.4 Remover alias e `--ds-petrol-*`; stylelint barra nome antigo

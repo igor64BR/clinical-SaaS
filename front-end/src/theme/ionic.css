@@ -391,3 +391,10 @@ ion-skeleton-text {
   --background: var(--app-color-border);
   --border-radius: var(--app-radius-sm);
 }
+
+/* Confirmation dialog: compact centered modal. */
+ion-modal.confirm-modal {
+  --width: min(420px, calc(100vw - 32px));
+  --height: auto;
+  --border-radius: var(--app-radius-lg);
+}

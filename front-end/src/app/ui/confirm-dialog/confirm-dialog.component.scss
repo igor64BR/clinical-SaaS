@@ -1,0 +1,52 @@
+.dialog {
+  padding: var(--app-space-5);
+}
+
+.dialog__title {
+  margin: 0 0 var(--app-space-2);
+  font-size: var(--app-font-title);
+  font-weight: 600;
+  line-height: var(--app-line-title);
+}
+
+.dialog__text {
+  margin: 0 0 var(--app-space-5);
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-body);
+  line-height: var(--app-line-body);
+}
+
+.dialog__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+}
+
+.btn {
+  min-height: var(--app-control-height);
+  padding: 0 var(--app-space-4);
+  border: 1px solid;
+  border-radius: var(--app-radius-sm);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn--cancel {
+  border-color: var(--app-color-border-strong);
+  background: transparent;
+  color: var(--app-color-text);
+}
+
+.btn--confirm {
+  border-color: var(--app-status-critical-fg);
+  background: var(--app-status-critical-bg);
+  color: var(--app-status-critical-fg);
+}
+
+@media (width >= 576px) {
+  .dialog__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

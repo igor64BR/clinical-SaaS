@@ -1,0 +1,25 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-1);
+  padding: 2px var(--app-space-2);
+  border: 1px solid;
+  border-radius: var(--app-radius-pill);
+  font-size: var(--app-font-caption);
+  font-weight: 500;
+  line-height: var(--app-line-small);
+  white-space: nowrap;
+
+  app-icon {
+    display: inline-flex;
+    transform: scale(0.8);
+  }
+}
+
+@each $tone in critical, warning, success, info, neutral {
+  .badge--#{$tone} {
+    border-color: var(--app-status-#{$tone}-border);
+    background: var(--app-status-#{$tone}-bg);
+    color: var(--app-status-#{$tone}-fg);
+  }
+}

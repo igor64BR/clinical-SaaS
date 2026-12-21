@@ -14,7 +14,7 @@
 
 ## 3. Vitrine
 
-- [ ] 3.1 `/design` com secoes novas e todos os estados, dois temas
+- [x] 3.1 `/design` com secoes novas e todos os estados, dois temas
 
 ## 4. Telas
 

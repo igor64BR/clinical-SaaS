@@ -398,3 +398,7 @@ ion-modal.confirm-modal {
   --height: auto;
   --border-radius: var(--app-radius-lg);
 }
+
+ion-popover.picker-popover {
+  --width: 340px;
+}

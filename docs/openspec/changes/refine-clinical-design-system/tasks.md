@@ -8,9 +8,9 @@
 
 - [x] 2.1 `app-status-badge` e `app-alert-banner` (RED -> GREEN)
 - [x] 2.2 `app-confirm-dialog` (foco inicial em cancelar, texto com objeto e consequencia)
-- [ ] 2.3 `app-data-table` (estados, selecao, lista empilhada < `md`)
-- [ ] 2.4 Campo: rotulo, ajuda, erro, obrigatorio, so-leitura; diretiva `appMask`
-- [ ] 2.5 `app-date-time-picker` (calendario, slots, teclado, folha/popover)
+- [x] 2.3 `app-data-table` (estados, selecao, lista empilhada < `md`)
+- [x] 2.4 Campo: rotulo, ajuda, erro, obrigatorio, so-leitura; diretiva `appMask`
+- [x] 2.5 `app-date-time-picker` (calendario, slots, teclado, folha/popover)
 
 ## 3. Vitrine
 

@@ -22,7 +22,7 @@ const CONTROL_SELECTOR = 'ion-input, ion-select, ion-textarea, input, select, te
   styleUrl: './field.component.scss',
   template: `
     <div class="field" [class.field--readonly]="readonly()" [class.field--invalid]="!!error()">
-      <label class="field__label" [id]="labelId" (click)="focusControl()">
+      <label class="field__label" [id]="labelId" [attr.for]="controlId">
         {{ label() }}
         @if (required()) {
           <span class="field__required" aria-hidden="true">*</span>
@@ -54,6 +54,7 @@ export class AppField {
   private readonly uid = nextId++;
   protected readonly labelId = `field-label-${this.uid}`;
   protected readonly hintId = `field-hint-${this.uid}`;
+  protected readonly controlId = `field-control-${this.uid}`;
   protected readonly errorId = `field-error-${this.uid}`;
 
   constructor() {
@@ -65,18 +66,13 @@ export class AppField {
         .join(' ');
       const set = (name: string, value: string | null) =>
         value === null ? control.removeAttribute(name) : control.setAttribute(name, value);
+      if (!control.id) control.id = this.controlId;
       set('aria-label', this.label());
       set('aria-describedby', describedBy || null);
       set('aria-invalid', this.error() ? 'true' : null);
       set('aria-required', this.required() ? 'true' : null);
       set('readonly', this.readonly() ? '' : null);
     });
-  }
-
-  protected focusControl(): void {
-    const control = this.control() as (HTMLElement & { setFocus?: () => Promise<void> }) | null;
-    if (control?.setFocus) void control.setFocus();
-    else control?.focus();
   }
 
   private control(): HTMLElement | null {

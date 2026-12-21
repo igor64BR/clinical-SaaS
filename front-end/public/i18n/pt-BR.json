@@ -97,11 +97,11 @@
     "saveFailed": "Não foi possível salvar. Confira os dados e tente de novo.",
     "created": "Unidade criada.",
     "saved": "Alterações salvas.",
-    "deactivated": "Unidade inativada.",
-    "deactivate": "Inativar unidade",
-    "deactivateTitle": "Inativar esta unidade?",
+    "deactivated": "Unidade desativada.",
+    "deactivate": "Desativar unidade",
+    "deactivateTitle": "Desativar {{ name }}?",
     "deactivateMessage": "Ela deixa de aparecer na troca de unidade. O histórico continua guardado.",
-    "deactivateConfirm": "Inativar",
+    "deactivateConfirm": "Desativar",
     "fields": {
       "name": "Nome",
       "cep": "CEP",
@@ -136,7 +136,14 @@
     },
     "back": "Voltar para unidades",
     "loadFailedTitle": "Não carregou as unidades",
-    "emptyHint": "Quando houver uma unidade, ela aparece aqui."
+    "emptyHint": "Quando houver uma unidade, ela aparece aqui.",
+    "active": "Ativa",
+    "columns": {
+      "name": "Unidade",
+      "city": "Cidade",
+      "status": "Situação"
+    },
+    "required": "obrigatório"
   },
   "states": {
     "error": {

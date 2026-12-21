@@ -12,8 +12,8 @@ import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
 import { IonInputPasswordToggle } from '@ionic/angular/ion-input-password-toggle';
-import { AppFieldError } from '../../ui/field-error/field-error.component';
-import { AppIcon } from '../../ui/icon/icon.component';
+import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
+import { AppField } from '../../ui/field/field.component';
 import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { type LoginOutcome, SessionStore } from '../../core/session/session.store';
@@ -34,31 +34,17 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
     IonInput,
     IonInputPasswordToggle,
     IonButton,
-    AppFieldError,
-    AppIcon,
+    AppAlertBanner,
+    AppField,
     IonSpinner,
   ],
   styles: `
     .page {
       padding-top: var(--app-space-7);
     }
-    h1 {
-      font-size: var(--app-font-title);
-    }
     form {
       display: grid;
       gap: var(--app-space-4);
-    }
-    .error {
-      display: flex;
-      gap: var(--app-space-2);
-      padding: var(--app-space-3) var(--app-space-4);
-      border: 1px solid var(--app-color-danger);
-      border-radius: var(--app-radius-sm);
-      color: var(--app-color-text);
-    }
-    .error app-icon {
-      color: var(--app-color-danger);
     }
     .error:focus {
       outline: var(--app-focus-ring);
@@ -77,40 +63,29 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
           <p class="app-page__lead">{{ t('login.subtitle') }}</p>
           <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
             @if (errorKey(); as key) {
-              <div #error class="error" role="alert" tabindex="-1">
-                <app-icon name="circle-alert" />
-                <span>{{ t(key) }}</span>
+              <div #error class="error" tabindex="-1">
+                <app-alert-banner tone="critical" [title]="t(key)" />
               </div>
             }
-            <div>
+            <app-field
+              [label]="t('login.email')"
+              [error]="invalid('email') ? t('login.emailRequired') : ''"
+            >
               <ion-input
                 formControlName="email"
                 type="email"
                 inputmode="email"
                 autocomplete="username"
-                fill="outline"
-                labelPlacement="floating"
-                [label]="t('login.email')"
               />
-              @if (invalid('email')) {
-                <app-field-error [message]="t('login.emailRequired')" />
-              }
-            </div>
-            <div>
-              <ion-input
-                formControlName="password"
-                type="password"
-                autocomplete="current-password"
-                fill="outline"
-                labelPlacement="floating"
-                [label]="t('login.password')"
-              >
+            </app-field>
+            <app-field
+              [label]="t('login.password')"
+              [error]="invalid('password') ? t('login.passwordRequired') : ''"
+            >
+              <ion-input formControlName="password" type="password" autocomplete="current-password">
                 <ion-input-password-toggle slot="end" />
               </ion-input>
-              @if (invalid('password')) {
-                <app-field-error [message]="t('login.passwordRequired')" />
-              }
-            </div>
+            </app-field>
             <ion-button type="submit" expand="block" [disabled]="busy()">
               @if (busy()) {
                 <ion-spinner name="crescent" [attr.aria-label]="t('common.loading')" />

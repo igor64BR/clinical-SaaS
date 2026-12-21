@@ -32,13 +32,6 @@
   --app-status-neutral-bg: #eef0ef;
   --app-status-neutral-border: #bfc6c2;
 
-  /* Temporary aliases of D-97 names; removed in task 4.4 */
-  --app-color-danger: var(--app-status-critical-fg);
-  --app-color-success: var(--app-status-success-fg);
-  --app-color-warning: var(--app-status-warning-fg);
-  --ds-petrol-100: var(--app-color-primary-subtle);
-  --ds-petrol-700: var(--app-color-primary);
-
   /* Typography */
   --app-font-family: 'Inter Variable', system-ui, sans-serif;
   --app-font-title: 1.25rem;

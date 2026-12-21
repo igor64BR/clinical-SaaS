@@ -19,7 +19,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ThemeService, type ThemeChoice } from '../core/theme/theme.service';
 import { AppEmptyState } from '../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../ui/error-state/error-state.component';
-import { AppFieldError } from '../ui/field-error/field-error.component';
 import { AppIcon } from '../ui/icon/icon.component';
 import { ICONS, type IconName } from '../ui/icon/icons';
 import { AppSkeletonList } from '../ui/skeleton-list/skeleton-list.component';
@@ -93,7 +92,6 @@ interface SampleRow {
     IonLabel,
     IonModal,
     AppIcon,
-    AppFieldError,
     AppEmptyState,
     AppErrorState,
     AppSkeletonList,

@@ -1,5 +1,5 @@
 import { context } from '../../../testing/msw/fixtures';
-import { layoutFor, MAX_TABS } from './nav-destinations';
+import { layoutFor, MAX_TABS, NAV_DESTINATIONS } from './nav-destinations';
 
 const ids = (list: readonly { id: string }[]) => list.map((d) => d.id);
 
@@ -8,32 +8,44 @@ describe('layoutFor', () => {
     expect(layoutFor(null).all).toEqual([]);
   });
 
-  it('patient gets the four patient tabs and no "Mais"', () => {
-    const layout = layoutFor(context({ accountKind: 'patient', roles: [], permissions: [] }));
-    expect(ids(layout.tabs)).toEqual(['inicio', 'agendar', 'minhas-consultas', 'perfil']);
-    expect(layout.more).toEqual([]);
+  it('never lists a destination that has no real screen yet', () => {
+    const unbuilt = NAV_DESTINATIONS.filter((d) => !d.built).map((d) => d.id);
+    for (const ctx of [
+      context(),
+      context({ roles: ['secretary'], permissions: [] }),
+      context({ roles: ['clinician', 'admin'] }),
+      context({ accountKind: 'patient', roles: [], permissions: [] }),
+      context({ accountKind: 'platform', roles: [], permissions: [] }),
+    ]) {
+      const layout = layoutFor(ctx);
+      expect(ids(layout.all).filter((id) => unbuilt.includes(id))).toEqual([]);
+    }
   });
 
-  it('platform admin sees only platform destinations', () => {
-    const layout = layoutFor(context({ accountKind: 'platform', roles: [], permissions: [] }));
-    expect(ids(layout.all)).toEqual(['organizacoes', 'plataforma', 'auditoria-plataforma']);
+  it('patient and platform admin see no destination until their screens exist', () => {
+    expect(layoutFor(context({ accountKind: 'patient', roles: [], permissions: [] })).all).toEqual(
+      [],
+    );
+    expect(layoutFor(context({ accountKind: 'platform', roles: [], permissions: [] })).all).toEqual(
+      [],
+    );
   });
 
   it('secretary never sees Unidades or clinical-only destinations', () => {
     const layout = layoutFor(context({ roles: ['secretary'], permissions: [] }));
-    expect(ids(layout.tabs)).toEqual(['agenda', 'pacientes', 'servicos', 'caixa']);
     expect(ids(layout.all)).not.toContain('unidades');
     expect(ids(layout.all)).not.toContain('procedimentos');
   });
 
-  it('admin sees Unidades only through the units.manage permission', () => {
-    expect(ids(layoutFor(context()).more)).toContain('unidades');
+  it('admin sees Unidades only through the units.manage permission, as a tab without "Mais"', () => {
+    const layout = layoutFor(context());
+    expect(ids(layout.tabs)).toEqual(['unidades']);
+    expect(layout.more).toEqual([]);
     expect(ids(layoutFor(context({ permissions: [] })).all)).not.toContain('unidades');
   });
 
-  it('admin + clinician gets the explicit union order', () => {
+  it('admin + clinician gets no duplicates and never more than the tab limit', () => {
     const layout = layoutFor(context({ roles: ['clinician', 'admin'] }));
-    expect(ids(layout.tabs)).toEqual(['minha-agenda', 'agenda', 'pacientes', 'painel']);
     expect(layout.tabs.length).toBeLessThanOrEqual(MAX_TABS);
     expect(new Set(ids(layout.all)).size).toBe(layout.all.length);
   });

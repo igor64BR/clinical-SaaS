@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
-import { AlertController } from '@ionic/angular/alert-controller';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonButtons } from '@ionic/angular/ion-buttons';
 import { IonContent } from '@ionic/angular/ion-content';
@@ -36,6 +35,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { layoutFor, type NavDestination } from '../core/navigation/nav-destinations';
 import { Viewport } from '../core/navigation/viewport';
 import { SessionStore } from '../core/session/session.store';
+import { ConfirmDialogService } from '../ui/confirm-dialog/confirm-dialog.service';
 import { AppIcon } from '../ui/icon/icon.component';
 
 /**
@@ -85,29 +85,33 @@ import { AppIcon } from '../ui/icon/icon.component';
     }
     .brand {
       padding: var(--app-space-5) var(--app-space-5) var(--app-space-3);
-      font-size: var(--app-font-section);
-      font-weight: 700;
+      font-size: var(--app-font-body);
+      font-weight: 600;
       color: var(--app-color-primary);
     }
     nav ion-list {
-      padding: 0 var(--app-space-2);
+      padding: 0;
     }
     nav ion-item {
       --background: transparent;
+      --border-width: 0;
       --inner-padding-end: var(--app-space-3);
       --padding-start: var(--app-space-3);
+      --min-height: var(--app-row-height);
 
-      margin-bottom: 2px;
-      border-radius: var(--app-radius-sm);
+      border-inline-start: 2px solid transparent;
+      border-radius: 0;
       font-weight: 500;
     }
     nav ion-item app-icon {
       margin-inline-end: var(--app-space-3);
     }
+    /* Active destination: 2 px bar on the start edge + primary-subtle, brand color text. No pill. */
     nav ion-item.active-link {
       --background: var(--app-color-primary-subtle);
       --color: var(--app-color-primary);
 
+      border-inline-start-color: var(--app-color-primary);
       font-weight: 600;
     }
     .topbar {
@@ -119,6 +123,8 @@ import { AppIcon } from '../ui/icon/icon.component';
     }
     .topbar ion-title {
       position: static;
+      overflow: visible;
+      white-space: normal;
       padding: 0;
       text-align: start;
       transform: none;
@@ -145,13 +151,18 @@ import { AppIcon } from '../ui/icon/icon.component';
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* Organization name wraps (2 lines max), never cut with an ellipsis. */
     .org {
-      overflow: hidden;
+      min-width: 0;
       color: var(--app-color-text-muted);
       font-size: var(--app-font-label);
       font-weight: 500;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      line-height: var(--app-line-small);
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    .destructive {
+      color: var(--app-status-critical-fg);
     }
     .context-actions {
       display: flex;
@@ -181,6 +192,7 @@ import { AppIcon } from '../ui/icon/icon.component';
     ion-tab-button.tab-selected {
       --background: var(--app-color-primary-subtle);
 
+      border-top: 2px solid var(--app-color-primary);
       background: var(--app-color-primary-subtle);
       font-weight: 600;
     }
@@ -338,7 +350,7 @@ import { AppIcon } from '../ui/icon/icon.component';
               <ion-label>{{ t('shell.signOut') }}</ion-label>
             </ion-item>
             <ion-item button [detail]="false" (click)="signOutEverywhere()">
-              <ion-label color="danger">{{ t('shell.signOutAll') }}</ion-label>
+              <ion-label class="destructive">{{ t('shell.signOutAll') }}</ion-label>
             </ion-item>
           </ion-list>
         </ng-template>
@@ -351,7 +363,7 @@ export class ShellComponent {
   readonly viewport = inject(Viewport);
   private readonly router = inject(Router);
   private readonly nav = inject(NavController);
-  private readonly alerts = inject(AlertController);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly transloco = inject(TranslocoService);
 
   readonly layout = computed(() => layoutFor(this.session.context()));
@@ -471,17 +483,13 @@ export class ShellComponent {
     await this.closeOverlay(this.accountPopover(), this.accountOpen);
     await this.pendingNavigation;
     const t = (key: string) => this.transloco.translate(key);
-    const alert = await this.alerts.create({
-      header: t('shell.signOutAllTitle'),
-      message: t('shell.signOutAllMessage'),
-      buttons: [
-        { text: t('common.cancel'), role: 'cancel' },
-        { text: t('shell.signOutAllConfirm'), role: 'confirm' },
-      ],
+    const confirmed = await this.confirmDialog.confirm({
+      title: t('shell.signOutAllTitle'),
+      consequence: t('shell.signOutAllMessage'),
+      confirmLabel: t('shell.signOutAllConfirm'),
+      cancelLabel: t('common.cancel'),
     });
-    await alert.present();
-    const { role } = await alert.onDidDismiss();
-    if (role !== 'confirm') return;
+    if (!confirmed) return;
     await this.session.logoutAll();
     await this.nav.navigateRoot('/entrar', { animated: false });
   }

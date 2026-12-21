@@ -14,7 +14,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AlertController } from '@ionic/angular/alert-controller';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
@@ -33,8 +32,10 @@ import type {
   UnitRequest,
   UnitResponse,
 } from '../../api/generated/types.gen';
-import { AppFieldError } from '../../ui/field-error/field-error.component';
-import { AppIcon } from '../../ui/icon/icon.component';
+import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
+import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
+import { AppField } from '../../ui/field/field.component';
+import { AppMask } from '../../ui/mask/mask.directive';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { SessionStore } from '../../core/session/session.store';
 
@@ -124,18 +125,18 @@ type Field =
     IonSelect,
     IonSelectOption,
     IonButton,
-    AppFieldError,
-    AppIcon,
+    AppAlertBanner,
+    AppField,
+    AppMask,
     AppInnerHeader,
   ],
   styles: `
     .app-page--form {
       max-width: 720px;
     }
-    .alert {
-      display: flex;
-      gap: var(--app-space-2);
-      color: var(--app-color-danger);
+    app-alert-banner {
+      display: block;
+      margin-bottom: var(--app-space-4);
     }
     form {
       display: grid;
@@ -149,6 +150,10 @@ type Field =
       .row {
         grid-template-columns: 1fr 1fr;
       }
+    }
+    .destructive {
+      --color: var(--app-status-critical-fg);
+      --border-color: var(--app-status-critical-border);
     }
     .actions {
       display: flex;
@@ -171,164 +176,113 @@ type Field =
             backLink="/app/unidades"
           />
           @if (failed()) {
-            <p class="alert" role="alert">
-              <app-icon name="circle-alert" />
-              <span>{{ t('units.saveFailed') }}</span>
-            </p>
+            <app-alert-banner tone="critical" [title]="t('units.saveFailed')" />
           }
           <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-            <div class="field">
-              <ion-input
-                formControlName="name"
-                fill="outline"
-                labelPlacement="floating"
-                [label]="t('units.fields.name')"
-              />
-              @if (invalid('name')) {
-                <app-field-error [message]="t(errorKey('name'))" />
-              }
-            </div>
+            <app-field
+              [label]="t('units.fields.name')"
+              [required]="true"
+              [requiredLabel]="t('units.required')"
+              [error]="invalid('name') ? t(errorKey('name')) : ''"
+            >
+              <ion-input formControlName="name" />
+            </app-field>
             <div class="row">
-              <div class="field">
-                <ion-input
-                  formControlName="cep"
-                  inputmode="numeric"
-                  fill="outline"
-                  labelPlacement="floating"
-                  [label]="t('units.fields.cep')"
-                  [helperText]="t('units.hints.cep')"
-                />
-                @if (invalid('cep')) {
-                  <app-field-error [message]="t(errorKey('cep'))" />
-                }
-              </div>
-              <div class="field">
-                <ion-select
-                  formControlName="state"
-                  fill="outline"
-                  labelPlacement="floating"
-                  interface="popover"
-                  [label]="t('units.fields.state')"
-                >
+              <app-field
+                [label]="t('units.fields.cep')"
+                [hint]="t('units.hints.cep')"
+                [required]="true"
+                [requiredLabel]="t('units.required')"
+                [error]="invalid('cep') ? t(errorKey('cep')) : ''"
+              >
+                <ion-input formControlName="cep" appMask="cep" /> </app-field
+              ><app-field
+                [label]="t('units.fields.state')"
+                [required]="true"
+                [requiredLabel]="t('units.required')"
+                [error]="invalid('state') ? t(errorKey('state')) : ''"
+              >
+                <ion-select formControlName="state" interface="popover">
                   @for (uf of states; track uf) {
                     <ion-select-option [value]="uf">{{ uf }}</ion-select-option>
                   }
                 </ion-select>
-                @if (invalid('state')) {
-                  <app-field-error [message]="t(errorKey('state'))" />
-                }
-              </div>
+              </app-field>
             </div>
-            <div class="field">
-              <ion-input
-                formControlName="street"
-                fill="outline"
-                labelPlacement="floating"
-                [label]="t('units.fields.street')"
-              />
-              @if (invalid('street')) {
-                <app-field-error [message]="t(errorKey('street'))" />
-              }
-            </div>
+            <app-field
+              [label]="t('units.fields.street')"
+              [required]="true"
+              [requiredLabel]="t('units.required')"
+              [error]="invalid('street') ? t(errorKey('street')) : ''"
+            >
+              <ion-input formControlName="street" />
+            </app-field>
             <div class="row">
-              <div class="field">
-                <ion-input
-                  formControlName="number"
-                  fill="outline"
-                  labelPlacement="floating"
-                  [label]="t('units.fields.number')"
-                />
-                @if (invalid('number')) {
-                  <app-field-error [message]="t(errorKey('number'))" />
-                }
-              </div>
-              <div class="field">
-                <ion-input
-                  formControlName="complement"
-                  fill="outline"
-                  labelPlacement="floating"
-                  [label]="t('units.fields.complement')"
-                />
-                @if (invalid('complement')) {
-                  <app-field-error [message]="t(errorKey('complement'))" />
-                }
-              </div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <ion-input
-                  formControlName="district"
-                  fill="outline"
-                  labelPlacement="floating"
-                  [label]="t('units.fields.district')"
-                />
-                @if (invalid('district')) {
-                  <app-field-error [message]="t(errorKey('district'))" />
-                }
-              </div>
-              <div class="field">
-                <ion-input
-                  formControlName="city"
-                  fill="outline"
-                  labelPlacement="floating"
-                  [label]="t('units.fields.city')"
-                />
-                @if (invalid('city')) {
-                  <app-field-error [message]="t(errorKey('city'))" />
-                }
-              </div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <ion-input
-                  formControlName="phone"
-                  type="tel"
-                  fill="outline"
-                  labelPlacement="floating"
-                  [label]="t('units.fields.phone')"
-                  [helperText]="t('units.hints.phone')"
-                />
-                @if (invalid('phone')) {
-                  <app-field-error [message]="t(errorKey('phone'))" />
-                }
-              </div>
-              <div class="field">
-                <ion-input
-                  formControlName="whatsApp"
-                  type="tel"
-                  fill="outline"
-                  labelPlacement="floating"
-                  [label]="t('units.fields.whatsApp')"
-                  [helperText]="t('units.hints.phone')"
-                />
-                @if (invalid('whatsApp')) {
-                  <app-field-error [message]="t(errorKey('whatsApp'))" />
-                }
-              </div>
-            </div>
-            <div class="field">
-              <ion-select
-                formControlName="timeZone"
-                fill="outline"
-                labelPlacement="floating"
-                interface="popover"
-                [label]="t('units.fields.timeZone')"
+              <app-field
+                [label]="t('units.fields.number')"
+                [required]="true"
+                [requiredLabel]="t('units.required')"
+                [error]="invalid('number') ? t(errorKey('number')) : ''"
               >
+                <ion-input formControlName="number" /> </app-field
+              ><app-field
+                [label]="t('units.fields.complement')"
+                [error]="invalid('complement') ? t(errorKey('complement')) : ''"
+              >
+                <ion-input formControlName="complement" />
+              </app-field>
+            </div>
+            <div class="row">
+              <app-field
+                [label]="t('units.fields.district')"
+                [required]="true"
+                [requiredLabel]="t('units.required')"
+                [error]="invalid('district') ? t(errorKey('district')) : ''"
+              >
+                <ion-input formControlName="district" /> </app-field
+              ><app-field
+                [label]="t('units.fields.city')"
+                [required]="true"
+                [requiredLabel]="t('units.required')"
+                [error]="invalid('city') ? t(errorKey('city')) : ''"
+              >
+                <ion-input formControlName="city" />
+              </app-field>
+            </div>
+            <div class="row">
+              <app-field
+                [label]="t('units.fields.phone')"
+                [hint]="t('units.hints.phone')"
+                [error]="invalid('phone') ? t(errorKey('phone')) : ''"
+              >
+                <ion-input formControlName="phone" type="tel" /> </app-field
+              ><app-field
+                [label]="t('units.fields.whatsApp')"
+                [hint]="t('units.hints.phone')"
+                [error]="invalid('whatsApp') ? t(errorKey('whatsApp')) : ''"
+              >
+                <ion-input formControlName="whatsApp" type="tel" />
+              </app-field>
+            </div>
+            <app-field
+              [label]="t('units.fields.timeZone')"
+              [required]="true"
+              [requiredLabel]="t('units.required')"
+              [error]="invalid('timeZone') ? t(errorKey('timeZone')) : ''"
+            >
+              <ion-select formControlName="timeZone" interface="popover">
                 @for (zone of timeZones; track zone) {
                   <ion-select-option [value]="zone">{{ zone }}</ion-select-option>
                 }
               </ion-select>
-              @if (invalid('timeZone')) {
-                <app-field-error [message]="t(errorKey('timeZone'))" />
-              }
-            </div>
+            </app-field>
             <div class="actions">
               <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
               @if (unit()?.isActive) {
                 <ion-button
                   type="button"
                   fill="outline"
-                  color="danger"
+                  class="destructive"
                   [disabled]="busy()"
                   (click)="deactivate()"
                 >
@@ -348,7 +302,7 @@ export class UnitFormPage implements OnInit {
 
   private readonly router = inject(Router);
   private readonly session = inject(SessionStore);
-  private readonly alerts = inject(AlertController);
+  private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
 
@@ -438,17 +392,13 @@ export class UnitFormPage implements OnInit {
     const id = this.id();
     if (!id) return;
     const t = (key: string) => this.transloco.translate(key);
-    const alert = await this.alerts.create({
-      header: t('units.deactivateTitle'),
-      message: t('units.deactivateMessage'),
-      buttons: [
-        { text: t('common.cancel'), role: 'cancel' },
-        { text: t('units.deactivateConfirm'), role: 'confirm' },
-      ],
+    const confirmed = await this.confirmDialog.confirm({
+      title: this.transloco.translate('units.deactivateTitle', { name: this.unit()?.name ?? '' }),
+      consequence: t('units.deactivateMessage'),
+      confirmLabel: t('units.deactivateConfirm'),
+      cancelLabel: t('common.cancel'),
     });
-    await alert.present();
-    const { role } = await alert.onDidDismiss();
-    if (role !== 'confirm') return;
+    if (!confirmed) return;
 
     this.busy.set(true);
     const { response } = await postApiUnitsByIdDeactivate({ path: { id } });

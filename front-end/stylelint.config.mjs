@@ -26,6 +26,13 @@ export default {
     'no-descending-specificity': null,
     'selector-type-no-unknown': [true, { ignore: ['custom-elements'] }],
     'declaration-no-important': true,
+    // D-98: the D-97 color names are gone; the semantic status tokens replace them.
+    'property-disallowed-list': [
+      ['/^--ds-/', '--app-color-danger', '--app-color-success', '--app-color-warning'],
+    ],
+    'declaration-property-value-disallowed-list': [
+      { '/.*/': ['/--ds-/', '/--app-color-(danger|success|warning)\\b/'] },
+    ],
   },
   overrides: [
     {

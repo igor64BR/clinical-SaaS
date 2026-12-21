@@ -20,7 +20,7 @@ import { SessionStore } from '../../core/session/session.store';
       padding-top: var(--app-space-7);
     }
     ion-list {
-      border: 1px solid var(--app-color-border-subtle);
+      border: 1px solid var(--app-color-border);
       border-radius: var(--app-radius-md);
       overflow: hidden;
     }

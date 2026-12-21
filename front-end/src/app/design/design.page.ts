@@ -86,7 +86,7 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
       display: grid;
       gap: var(--app-space-4);
       padding-block: var(--app-space-5);
-      border-top: 1px solid var(--app-color-border-subtle);
+      border-top: 1px solid var(--app-color-border);
     }
     h2 {
       margin: 0;
@@ -115,7 +115,7 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
       flex: none;
       width: 32px;
       height: 32px;
-      border: 1px solid var(--app-color-border);
+      border: 1px solid var(--app-color-border-strong);
       border-radius: var(--app-radius-sm);
     }
     .grid {
@@ -128,7 +128,7 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
       }
     }
     .t-large {
-      font-size: var(--app-font-large-title);
+      font-size: var(--app-font-title);
       font-weight: 700;
     }
     .t-title {
@@ -152,7 +152,7 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
     }
     .card {
       padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border-subtle);
+      border: 1px solid var(--app-color-border);
       border-radius: var(--app-radius-md);
     }
     .card h3 {

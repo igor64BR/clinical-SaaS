@@ -1,18 +1,31 @@
-/* Dark semantic tokens. Same names, same quality (D-66). */
+/* Dark semantic tokens. Same names, same quality (D-66, D-98). */
 .ion-palette-dark {
-  --app-color-bg: var(--ds-gray-950);
-  --app-color-surface: var(--ds-gray-925);
-  --app-color-text: var(--ds-gray-100);
-  --app-color-text-muted: var(--ds-gray-400);
-  --app-color-border: var(--ds-gray-600);
-  --app-color-border-subtle: #243036;
-  --app-color-primary: var(--ds-petrol-300);
-  --app-color-on-primary: var(--ds-petrol-900);
-  --app-color-primary-subtle: var(--ds-petrol-800);
-  --app-color-on-primary-subtle: #cdebf2;
-  --app-color-danger: #ff8a80;
-  --app-color-success: #72d193;
-  --app-color-warning: #f0c04c;
+  --app-color-bg: #111412;
+  --app-color-surface: #181c1a;
+  --app-color-surface-raised: #1f2421;
+  --app-color-text: #e6eae7;
+  --app-color-text-muted: #a3ada8;
+  --app-color-border: #2e3531;
+  --app-color-border-strong: #6e7a74;
+  --app-color-primary: #7fc79f;
+  --app-color-on-primary: #0b2116;
+  --app-color-primary-subtle: #1d3a2b;
+  --app-color-on-primary-subtle: #cfebdb;
   --app-color-overlay: rgb(0 0 0 / 64%);
+  --app-status-critical-fg: #FF9B95;
+  --app-status-critical-bg: #3A1615;
+  --app-status-critical-border: #7A2C29;
+  --app-status-warning-fg: #F2C561;
+  --app-status-warning-bg: #33270C;
+  --app-status-warning-border: #6E5520;
+  --app-status-success-fg: #6FD69A;
+  --app-status-success-bg: #11301F;
+  --app-status-success-border: #2D6A45;
+  --app-status-info-fg: #93B9F0;
+  --app-status-info-bg: #14243A;
+  --app-status-info-border: #33507A;
+  --app-status-neutral-fg: #C4CCC8;
+  --app-status-neutral-bg: #242A27;
+  --app-status-neutral-border: #4A534E;
   --app-shadow-floating: 0 8px 32px rgb(0 0 0 / 48%), 0 2px 8px rgb(0 0 0 / 32%);
 }

@@ -81,7 +81,7 @@ import { AppIcon } from '../ui/icon/icon.component';
     }
     ion-menu {
       --background: var(--app-color-surface);
-      --border: 1px solid var(--app-color-border-subtle);
+      --border: 1px solid var(--app-color-border);
     }
     .brand {
       padding: var(--app-space-5) var(--app-space-5) var(--app-space-3);
@@ -115,7 +115,7 @@ import { AppIcon } from '../ui/icon/icon.component';
       transition: border-color var(--app-motion-micro) var(--app-ease);
     }
     .topbar.scrolled {
-      border-bottom-color: var(--app-color-border-subtle);
+      border-bottom-color: var(--app-color-border);
     }
     .topbar ion-title {
       position: static;
@@ -158,7 +158,7 @@ import { AppIcon } from '../ui/icon/icon.component';
       align-items: center;
     }
     ion-footer {
-      border-top: 1px solid var(--app-color-border-subtle);
+      border-top: 1px solid var(--app-color-border);
     }
     ion-tab-bar {
       --border: 0;

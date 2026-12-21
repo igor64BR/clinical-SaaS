@@ -53,7 +53,7 @@ import { HasPermissionDirective } from '../../core/session/has-permission.direct
       gap: var(--app-space-3);
       min-height: 64px;
       padding: var(--app-space-3) var(--app-space-4);
-      border: 1px solid var(--app-color-border-subtle);
+      border: 1px solid var(--app-color-border);
       border-radius: var(--app-radius-md);
       background: var(--app-color-bg);
       color: var(--app-color-text);

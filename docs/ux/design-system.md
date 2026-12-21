@@ -1,146 +1,141 @@
 # Design system
 
-Fonte humana dos tokens (D-97; substitui tabela da D-65; D-66 tema). Codigo em `front-end/src/theme/`. Nome de token em en-US.
-Personalidade clinico-calma (Linear, Stripe Dashboard, Doctolib). Toque acolhedor so na area do paciente.
+Fonte humana dos tokens (D-98; substitui a paleta e a forma da D-97; D-66 tema). Codigo em `front-end/src/theme/`. Nome de token em en-US.
+Personalidade clinico-operacional: densa, legivel, confiavel. Toque acolhedor so na area do paciente (change propria).
 
 ## Principios
 
 - Mobile-first: 360 px primeiro (RNF-USA-01). Layout cresce por breakpoint.
-- WCAG 2.2 AA (D-32): texto >= 4,5:1; borda de controle, icone informativo e foco >= 3:1; alvo >= 44 x 44 px (RNF-USA-03).
-- Cor nunca e o unico sinal. Status sempre tem texto.
-- Visual unico em iOS, Android e web: `mode: 'ios'` fixo no Ionic. Comportamento nativo (voltar, folha, seletor de data) vem da plataforma.
-- Proibido: gradiente decorativo, sombra colorida ou com brilho, cartao dentro de cartao, botao pilula, cor literal fora de `src/theme`.
+- WCAG 2.2 AA (D-32): texto >= 4,5:1; borda de controle, icone informativo e foco >= 3:1; alvo >= 44 x 44 px no toque (RNF-USA-03).
+- Cor nunca e o unico sinal. Status sempre tem texto; `critical` tem icone.
+- Visual unico em iOS, Android e web: `mode: 'ios'` fixo no Ionic, achatado por variavel CSS e `::part` em `src/theme/ionic.css`.
+- Proibido: gradiente, vidro, sombra colorida, cartao dentro de cartao, botao pilula, cor literal fora de `src/theme`, emoji.
 
 ## Camadas de token
 
-Primitivo (`--ds-petrol-*`, `--ds-gray-*`) -> semantico (`--app-*`) -> Ionic (`--ion-*`). Componente consome so semantico.
+Semantico (`--app-*`) -> Ionic (`--ion-*`). Componente consome so semantico. Cor literal so em `src/theme` (stylelint).
 
 ## Cor
 
-Escala marca (azul-petroleo):
+| Token                           | Uso                             | Claro     | Escuro    |
+| ------------------------------- | ------------------------------- | --------- | --------- |
+| `--app-color-bg`                | Fundo da pagina                 | `#FFFFFF` | `#111412` |
+| `--app-color-surface`           | Menu lateral, faixa, so-leitura | `#F6F7F6` | `#181C1A` |
+| `--app-color-surface-raised`    | Popover, folha, modal           | `#FFFFFF` | `#1F2421` |
+| `--app-color-text`              | Texto principal                 | `#1A1F1C` | `#E6EAE7` |
+| `--app-color-text-muted`        | Apoio, legenda                  | `#4D5651` | `#A3ADA8` |
+| `--app-color-border`            | Separador (decorativo)          | `#D5DAD7` | `#2E3531` |
+| `--app-color-border-strong`     | Borda de campo e controle       | `#7A847F` | `#6E7A74` |
+| `--app-color-primary`           | Acao, link, foco, item ativo    | `#1E5B40` | `#7FC79F` |
+| `--app-color-on-primary`        | Texto sobre primaria            | `#FFFFFF` | `#0B2116` |
+| `--app-color-primary-subtle`    | Item ativo, secundario          | `#E3EFE8` | `#1D3A2B` |
+| `--app-color-on-primary-subtle` | Texto sobre subtle              | `#163F2D` | `#CFEBDB` |
 
-| Token             |     Valor | Token             |     Valor |
-| ----------------- | --------: | ----------------- | --------: |
-| `--ds-petrol-50`  | `#EEF8FA` | `--ds-petrol-500` | `#2A8499` |
-| `--ds-petrol-100` | `#D6ECF1` | `--ds-petrol-600` | `#1B7186` |
-| `--ds-petrol-200` | `#A5DCE8` | `--ds-petrol-700` | `#0F5C6E` |
-| `--ds-petrol-300` | `#62C4D8` | `--ds-petrol-800` | `#0F4553` |
-| `--ds-petrol-400` | `#3FA3B8` | `--ds-petrol-900` | `#04272F` |
+### Status
 
-Neutros frios: `--ds-gray-0` `#FFFFFF`, 50 `#F3F6F7`, 100 `#E4ECEE`, 400 `#A5B4BA`, 500 `#7B8A90`, 600 `#6F8188`, 700 `#4B5A61`, 900 `#172126`, 925 `#172024`, 950 `#0E1416`.
+Marca verde nunca indica status. Sucesso so em badge e banner, com texto e icone.
 
-Semanticos:
+| Status     | Claro fg / bg / border        | Escuro fg / bg / border       | Uso                                           |
+| ---------- | ----------------------------- | ----------------------------- | --------------------------------------------- |
+| `critical` | `#A61B1B` `#FDECEC` `#E7A3A3` | `#FF9B95` `#3A1615` `#7A2C29` | Erro, alergia, destrutivo (icone obrigatorio) |
+| `warning`  | `#7A4F00` `#FFF4DB` `#E3C17A` | `#F2C561` `#33270C` `#6E5520` | Aguardando, conflito                          |
+| `success`  | `#0F6E3F` `#E6F6EC` `#8FCFA8` | `#6FD69A` `#11301F` `#2D6A45` | Confirmado, pago                              |
+| `info`     | `#1D4F91` `#E8F0FB` `#A3BEE3` | `#93B9F0` `#14243A` `#33507A` | Informacao neutra                             |
+| `neutral`  | `#3F4743` `#EEF0EF` `#BFC6C2` | `#C4CCC8` `#242A27` `#4A534E` | Inativo, rascunho                             |
 
-| Token                           | Uso                                   | Claro     | Escuro    | Ionic                          |
-| ------------------------------- | ------------------------------------- | --------- | --------- | ------------------------------ |
-| `--app-color-bg`                | Fundo da pagina                       | `#FFFFFF` | `#0E1416` | `--ion-background-color`       |
-| `--app-color-surface`           | Cartao, folha, menu lateral           | `#F3F6F7` | `#172024` | `--ion-item-background`        |
-| `--app-color-text`              | Texto principal                       | `#172126` | `#E4ECEE` | `--ion-text-color`             |
-| `--app-color-text-muted`        | Texto de apoio, legenda               | `#4B5A61` | `#A5B4BA` | `--ion-color-medium`           |
-| `--app-color-border`            | Borda de campo e controle             | `#7B8A90` | `#6F8188` | `--ion-border-color`           |
-| `--app-color-primary`           | Acao primaria, link, aba ativa, foco  | `#0F5C6E` | `#62C4D8` | `--ion-color-primary`          |
-| `--app-color-on-primary`        | Texto sobre primaria                  | `#FFFFFF` | `#04272F` | `--ion-color-primary-contrast` |
-| `--app-color-primary-subtle`    | Fundo de item selecionado, secundario | `#D6ECF1` | `#0F4553` | -                              |
-| `--app-color-on-primary-subtle` | Texto sobre fundo selecionado         | `#0A3F4C` | `#CDEBF2` | -                              |
-| `--app-color-danger`            | Erro, acao destrutiva, alerta clinico | `#B3261E` | `#FF8A80` | `--ion-color-danger`           |
-| `--app-color-success`           | Confirmada, pago                      | `#1D6B3A` | `#72D193` | `--ion-color-success`          |
-| `--app-color-warning`           | Aguardando, conflito                  | `#875A00` | `#F0C04C` | `--ion-color-warning`          |
-
-Texto sobre botao de perigo/sucesso/aviso usa `--app-color-bg` do tema.
+Tokens: `--app-status-<status>-fg|bg|border`.
 
 ## Contraste calculado
 
-Formula WCAG 2.x de luminancia relativa, calculada por script (nao a mao). Minimo: texto 4,5:1; borda/foco 3:1.
+Formula WCAG 2.x de luminancia relativa, por script (nao a mao): `cd front-end && node tools/contrast.mjs` (le `src/theme`, sai com erro se algum par falhar). Cor nova ou alterada: rodar de novo e colar aqui.
 
-| Par (sobre)          | Claro bg | Claro surface | Escuro bg | Escuro surface | Minimo |
-| -------------------- | -------: | ------------: | --------: | -------------: | -----: |
-| text                 |    16,38 |         15,08 |     15,51 |          13,82 |    4,5 |
-| text-muted           |     7,16 |          6,59 |      8,70 |           7,76 |    4,5 |
-| border               |     3,57 |          3,29 |      4,58 |           4,08 |    3,0 |
-| primary (link, foco) |     7,56 |          6,96 |      9,21 |           8,20 |    4,5 |
-| danger               |     6,54 |          6,02 |      8,14 |           7,25 |    4,5 |
-| success              |     6,53 |          6,01 |      9,96 |           8,87 |    4,5 |
-| warning              |     6,01 |          5,54 |     10,93 |           9,74 |    4,5 |
+| Par                                | Claro | Escuro |  Min | Resultado |
+| ---------------------------------- | ----: | -----: | ---: | --------- |
+| text / bg                          | 16,71 |  15,26 | 4,50 | ok        |
+| text / surface                     | 15,56 |  14,17 | 4,50 | ok        |
+| text-muted / bg                    |  7,59 |   8,03 | 4,50 | ok        |
+| text-muted / surface               |  7,07 |   7,46 | 4,50 | ok        |
+| primary / bg                       |  8,00 |   9,33 | 4,50 | ok        |
+| primary / surface                  |  7,45 |   8,67 | 4,50 | ok        |
+| border-strong / bg                 |  3,86 |   4,15 | 3,00 | ok        |
+| border-strong / surface            |  3,60 |   3,85 | 3,00 | ok        |
+| on-primary / primary               |  8,00 |   8,50 | 4,50 | ok        |
+| on-primary-subtle / primary-subtle |  9,97 |   9,78 | 4,50 | ok        |
+| primary / primary-subtle           |  6,77 |   6,25 | 4,50 | ok        |
+| critical fg / bg                   |  6,58 |   7,95 | 4,50 | ok        |
+| warning fg / bg                    |  6,52 |   9,01 | 4,50 | ok        |
+| success fg / bg                    |  5,65 |   8,02 | 4,50 | ok        |
+| info fg / bg                       |  7,09 |   7,77 | 4,50 | ok        |
+| neutral fg / bg                    |  8,36 |   8,93 | 4,50 | ok        |
+| critical fg / page bg              |  7,52 |   9,16 | 4,50 | ok        |
+| warning fg / page bg               |  7,13 |  11,42 | 4,50 | ok        |
+| success fg / page bg               |  6,32 |  10,38 | 4,50 | ok        |
+| info fg / page bg                  |  8,14 |   9,22 | 4,50 | ok        |
+| neutral fg / page bg               |  9,57 |  11,32 | 4,50 | ok        |
 
-Pares com fundo proprio:
-
-| Par                                       |              Claro |              Escuro | Minimo |
-| ----------------------------------------- | -----------------: | ------------------: | -----: |
-| on-primary sobre primary                  |               7,56 |                7,79 |    4,5 |
-| on-primary-subtle sobre primary-subtle    |               9,37 |                8,40 |    4,5 |
-| primary sobre primary-subtle (secundario) |               6,17 |                5,21 |    4,5 |
-| bg sobre danger / success / warning       | 6,54 / 6,53 / 6,01 | 8,14 / 9,96 / 10,93 |    4,5 |
-
-Todo par passa nos dois temas. Cor nova ou alterada: recalcular a tabela (spec `ux-foundation`).
+`border` (separador) e borda de status sao decorativos: o status sempre tem texto. Controle usa `border-strong` (>= 3:1).
 
 ## Tipografia
 
-- Familia: Inter variavel (`@fontsource-variable/inter`, subset latin, `font-display: swap`), embarcada, sem CDN. Fallback `system-ui, sans-serif`.
-- Escala (rem, base 16 px):
+Inter variavel embarcada (`@fontsource-variable/inter`, latin, `font-display: swap`), fallback `system-ui, sans-serif`.
 
-| Token                    | Tamanho | Linha | Peso | Uso                                       |
-| ------------------------ | ------: | ----: | ---: | ----------------------------------------- |
-| `--app-font-large-title` |    1.75 |   1.3 |  700 | Titulo grande no conteudo, abaixo de `lg` |
-| `--app-font-title`       |   1.375 |   1.3 |  600 | Titulo da pagina                          |
-| `--app-font-section`     |   1.125 |   1.4 |  600 | Titulo de secao/cartao                    |
-| `--app-font-body`        |       1 |   1.5 |  400 | Texto, campo                              |
-| `--app-font-label`       |   0.875 |   1.4 |  500 | Rotulo de campo, aba                      |
-| `--app-font-caption`     |  0.8125 |   1.4 |  400 | Legenda, ajuda                            |
+| Token                |                         Tamanho | Peso | Uso                                       |
+| -------------------- | ------------------------------: | ---: | ----------------------------------------- |
+| `--app-font-title`   |                           20 px |  600 | Unico titulo da pagina                    |
+| `--app-font-section` |                           13 px |  600 | Rotulo de secao (caixa normal, cor muted) |
+| `--app-font-body`    |                           15 px |  400 | Texto                                     |
+| `--app-font-table`   |                           14 px |  400 | Tabela                                    |
+| `--app-font-label`   |                           13 px |  500 | Rotulo de campo                           |
+| `--app-font-caption` |                           12 px |  400 | Legenda, ajuda                            |
+| `--app-font-field`   | 16 px (14 px desktop com mouse) |  400 | Texto do campo; 16 evita zoom no iOS      |
 
-- Campo >= 16 px. Numero tabular (`font-variant-numeric: tabular-nums`) em horario e valor.
+Numero tabular (`tabular-nums`) em hora, data, CPF, telefone, valor e contador. Valor monetario em tabela alinha a direita.
 
-## Espacamento, raio, profundidade
+## Espaco, forma, densidade
 
-- Espaco base 4 px: `--app-space-1..8` = 4, 8, 12, 16, 24, 32, 48, 64.
-- Margem lateral: 16 px ate 576 px; 24 px acima.
-- Raio: `--app-radius-sm` 8 px (botao, campo, chip, item selecionavel), `--app-radius-md` 12 px (cartao, popover), `--app-radius-lg` 16 px (so topo de folha e modal), `--app-radius-pill` 999 px (so badge, contador, avatar).
-- Profundidade: borda 1 px. Sombra difusa (`--app-shadow-floating`) so em folha, menu, modal, popover.
+- Espaco base 4 px: `--app-space-1..8` = 4, 8, 12, 16, 24, 32, 48, 64. Margem lateral 16 px ate 576 px; 24 px acima.
+- Raio: `--app-radius-sm` 4 px (controle), `-md` 6 px (cartao, popover), `-lg` 8 px (so topo de folha e modal), `-pill` so badge, contador, avatar.
+- Densidade: `--app-row-height` e `--app-control-height` = 44 px; 40 px quando `width >= 992px` e `pointer: fine` (tablet com toque fica 44 px).
+- Sombra: uma elevacao (`--app-shadow-floating`), so em overlay. Lista sem inset, separador 1 px cheio.
 
 ## Movimento
 
-- `--app-motion-micro` 200 ms; `--app-motion-focus` 250 ms (rotulo, foco); `--app-motion-sheet` 300 ms (folha, modal, pagina). Easing `--app-ease` = `cubic-bezier(0, 0, 0.2, 1)` (ease-out).
-- `prefers-reduced-motion: reduce` -> todas as duracoes 0 ms.
-- Skeleton estatico, sem brilho, em todo carregamento.
+`--app-motion-micro` 200 ms, `--app-motion-focus` 250 ms, `--app-motion-sheet` 300 ms; `--app-ease` ease-out. `prefers-reduced-motion: reduce` zera tudo. Skeleton estatico.
 
 ## Icones
 
-Lucide (`@lucide/angular`; `lucide-angular` nao suporta Angular 22), traco 1,5 px, 20 ou 24 px, `aria-hidden` por padrao. Registro so dos icones usados. Ionicons sai das telas.
+Lucide (`@lucide/angular`), traco 1,5 px, 20 ou 24 px, `aria-hidden` por padrao. Registro so dos icones usados.
 
 ## Breakpoints
 
-Iguais aos do Ionic: `sm` 576, `md` 768, `lg` 992, `xl` 1200. Navegacao muda em `lg` (D-64).
+Os do Ionic: `sm` 576, `md` 768, `lg` 992, `xl` 1200. Navegacao muda em `lg` (D-64).
 
-## Componentes base (Ionic)
+## Componentes (`front-end/src/app/ui/`)
 
-| Necessidade       | Componente                                                | Regra                                                         |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| Acao primaria     | `ion-button` `fill="solid"`                               | Uma por tela. Largura total no mobile.                        |
-| Acao secundaria   | `ion-button` `fill="solid"` `color="secondary"`           | Tom suave da marca. Terciaria: `fill="clear"`, so texto.      |
-| Acao destrutiva   | `ion-button` `color="danger"`                             | Verbo explicito ("Cancelar consulta").                        |
-| Campo             | `ion-input` `fill="outline"` `label-placement="floating"` | 52 px; rotulo e `label` real; erro abaixo, com icone e texto. |
-| Escolha unica     | `ion-radio-group`                                         | Ate 5 opcoes; mais que isso, `ion-select`.                    |
-| Horario           | `ion-chip` como botao                                     | 44 px de altura.                                              |
-| Status            | `ion-badge` + texto                                       | Nunca so cor.                                                 |
-| Folha inferior    | `ion-modal` com breakpoints                               | Troca de unidade, filtros.                                    |
-| Aviso transitorio | `ion-toast`                                               | `aria-live="polite"`; erro bloqueante nunca em toast.         |
+| Componente              | Regra                                                                                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app-status-badge`      | `tone` + texto obrigatorios; icone obrigatorio em `critical`.                                                                                                                                                   |
+| `app-alert-banner`      | `tone`, titulo, corpo; `critical` nao fecha.                                                                                                                                                                    |
+| `app-confirm-dialog`    | Servico sobre `ion-modal`. Titulo verbo + objeto, consequencia, foco inicial em Cancelar, destrutivo nunca padrao. Acao reversivel nao confirma: oferece desfazer.                                              |
+| `app-data-table`        | Estados `loading/empty/error/ready`, selecao, linha inteira e alvo, lista empilhada abaixo de `md`, valor a direita tabular.                                                                                    |
+| `app-field` + `appMask` | Rotulo acima, ajuda, erro com icone, marcador de obrigatorio, so-leitura. Mascara `cpf`, `phone`, `cep` com teclado numerico, sem dependencia.                                                                  |
+| `app-date-time-picker`  | Calendario mensal proprio + grade 24 h; estados livre, ocupado (riscado + texto), selecionado, bloqueado, hoje, foco; setas, Home/End, PageUp/PageDown; folha no toque, popover no desktop. Sem `ion-datetime`. |
 
-## Foco e movimento
+Botoes: primario `fill="solid"` (um por tela), secundario `color="secondary"`, terciario `fill="clear"`; raio 4 px, sem caixa alta.
 
-- Anel de foco: 2 px `--app-color-primary` com 2 px de afastamento. Visivel em todo controle.
-- `prefers-reduced-motion`: desliga animacao de transicao de pagina do Ionic.
+## Navegacao
 
-## Tema (D-66)
+- Abaixo de `lg`: bottom bar e cabecalho compacto com titulo de 20 px; sem titulo grande.
+- `lg`+: menu lateral (`surface`) e barra superior lisa.
+- Item ativo (menu e aba): barra de 2 px na borda inicial + `primary-subtle`, texto na cor da marca, sem pilula. Linha 40 px.
+- Nome da organizacao quebra em ate 2 linhas (`overflow-wrap`), sem reticencias.
+- Destino sem tela real nao aparece no menu nem nas abas.
 
-- Padrao: segue `prefers-color-scheme`.
-- Escolha em `W-CFG-01`: `system | light | dark`. Manual sobrescreve e persiste por usuario.
-- Aplicacao: classe `ion-palette-dark` no `html` (paleta escura do Ionic) + tokens acima.
+## Foco e tema
 
-## Navegacao (batch B)
-
-- Abaixo de `lg`: bottom bar, sem toolbar no topo da tela raiz; titulo grande no conteudo (`.app-page__title`). Linha de contexto fina (organizacao, unidade, conta) acima do conteudo, sem titulo nem voltar. Tela interna: linha minima voltar + titulo (`app-inner-header`).
-- `lg`+: menu lateral (fundo `surface`) e barra superior lisa; linha de 1 px so apos rolar o conteudo.
-- Item ativo (menu e aba): fundo `--app-color-primary-subtle`, raio 8 px, texto/icone `--app-color-primary`.
+- Anel de foco: 2 px `--app-color-primary`, afastamento 2 px, visivel em todo controle.
+- Tema (D-66): segue `prefers-color-scheme`; escolha `system | light | dark` persiste por usuario. Classe `ion-palette-dark` no `html` + tokens acima.
 
 ## Campo no modo iOS
 
-`fill="outline"` so existe no modo md do Ionic. Com `mode: 'ios'` fixo, contorno, foco e subida do rotulo (250 ms) vivem em `src/theme/ionic.css` (classes publicas e `::part`). Rotulo sobe e encolhe dentro da caixa de 52 px; nao forma entalhe na borda.
+Rotulo vive em `app-field`, fora da caixa. `ion-input`/`ion-select` sem rotulo interno; a caixa (borda `border-strong` 1 px, altura `--app-control-height`, foco 2 px) vem de `src/theme/ionic.css` por classes publicas e `::part`.

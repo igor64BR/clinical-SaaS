@@ -43,7 +43,7 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
       padding-top: var(--app-space-7);
     }
     h1 {
-      font-size: var(--app-font-large-title);
+      font-size: var(--app-font-title);
     }
     form {
       display: grid;

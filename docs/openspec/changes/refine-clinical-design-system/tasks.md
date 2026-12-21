@@ -1,8 +1,8 @@
 ## 1. Fundacao
 
-- [ ] 1.1 Registrar D-98 (paleta verde, densidade, forma); reescrever `docs/ux/design-system.md` com contraste por script
-- [ ] 1.2 `src/theme`: tokens novos claro/escuro, status, densidade, raio; alias dos nomes antigos
-- [ ] 1.3 `theme/ionic.css`: lista achatada, campo rotulo acima, botao 4 px, item ativo com barra
+- [x] 1.1 Registrar D-98 (paleta verde, densidade, forma); reescrever `docs/ux/design-system.md` com contraste por script
+- [x] 1.2 `src/theme`: tokens novos claro/escuro, status, densidade, raio; alias dos nomes antigos
+- [x] 1.3 `theme/ionic.css`: lista achatada, campo rotulo acima, botao 4 px, item ativo com barra
 
 ## 2. Componentes (TDD, Vitest)
 

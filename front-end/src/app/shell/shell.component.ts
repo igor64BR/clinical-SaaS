@@ -87,7 +87,7 @@ import { AppIcon } from '../ui/icon/icon.component';
       padding: var(--app-space-5) var(--app-space-5) var(--app-space-3);
       font-size: var(--app-font-body);
       font-weight: 600;
-      color: var(--app-color-primary);
+      color: var(--app-color-text);
     }
     nav ion-list {
       padding: 0;
@@ -109,9 +109,9 @@ import { AppIcon } from '../ui/icon/icon.component';
     /* Active destination: 2 px bar on the start edge + primary-subtle, brand color text. No pill. */
     nav ion-item.active-link {
       --background: var(--app-color-primary-subtle);
-      --color: var(--app-color-primary);
+      --color: var(--app-color-accent);
 
-      border-inline-start-color: var(--app-color-primary);
+      border-inline-start-color: var(--app-color-accent);
       font-weight: 600;
     }
     .topbar {
@@ -179,7 +179,7 @@ import { AppIcon } from '../ui/icon/icon.component';
     }
     ion-tab-button {
       --color: var(--app-color-text-muted);
-      --color-selected: var(--app-color-primary);
+      --color-selected: var(--app-color-accent);
       --padding-top: 6px;
       --padding-bottom: 6px;
 
@@ -192,7 +192,7 @@ import { AppIcon } from '../ui/icon/icon.component';
     ion-tab-button.tab-selected {
       --background: var(--app-color-primary-subtle);
 
-      border-top: 2px solid var(--app-color-primary);
+      border-top: 2px solid var(--app-color-accent);
       background: var(--app-color-primary-subtle);
       font-weight: 600;
     }

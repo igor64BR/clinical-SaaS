@@ -171,7 +171,8 @@
       "borderStrong": "Borda de campo",
       "primary": "Primária",
       "onPrimary": "Sobre a primária",
-      "primarySubtle": "Primária suave"
+      "accent": "Destaque em texto",
+      "primarySubtle": "Seleção"
     },
     "type": {
       "title": "Tipografia",

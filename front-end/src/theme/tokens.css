@@ -10,6 +10,9 @@
   --app-color-border-strong: #7a847f;
   --app-color-primary: #1e5b40;
   --app-color-on-primary: #fff;
+  --app-color-accent: #1e5b40;
+  --app-color-destructive: #a61b1b;
+  --app-color-focus: #1e5b40;
   --app-color-primary-subtle: #e3efe8;
   --app-color-on-primary-subtle: #163f2d;
   --app-color-on-status: var(--app-color-bg);
@@ -68,7 +71,7 @@
   /* Density */
   --app-row-height: 44px;
   --app-control-height: 44px;
-  --app-focus-ring: 2px solid var(--app-color-primary);
+  --app-focus-ring: 2px solid var(--app-color-focus);
 }
 
 @media (width >= 992px) and (pointer: fine) {

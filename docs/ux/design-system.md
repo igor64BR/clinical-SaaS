@@ -17,19 +17,24 @@ Semantico (`--app-*`) -> Ionic (`--ion-*`). Componente consome so semantico. Cor
 
 ## Cor
 
-| Token                           | Uso                             | Claro     | Escuro    |
-| ------------------------------- | ------------------------------- | --------- | --------- |
-| `--app-color-bg`                | Fundo da pagina                 | `#FFFFFF` | `#111412` |
-| `--app-color-surface`           | Menu lateral, faixa, so-leitura | `#F6F7F6` | `#181C1A` |
-| `--app-color-surface-raised`    | Popover, folha, modal           | `#FFFFFF` | `#1F2421` |
-| `--app-color-text`              | Texto principal                 | `#1A1F1C` | `#E6EAE7` |
-| `--app-color-text-muted`        | Apoio, legenda                  | `#4D5651` | `#A3ADA8` |
-| `--app-color-border`            | Separador (decorativo)          | `#D5DAD7` | `#2E3531` |
-| `--app-color-border-strong`     | Borda de campo e controle       | `#7A847F` | `#6E7A74` |
-| `--app-color-primary`           | Acao, link, foco, item ativo    | `#1E5B40` | `#7FC79F` |
-| `--app-color-on-primary`        | Texto sobre primaria            | `#FFFFFF` | `#0B2116` |
-| `--app-color-primary-subtle`    | Item ativo, secundario          | `#E3EFE8` | `#1D3A2B` |
-| `--app-color-on-primary-subtle` | Texto sobre subtle              | `#163F2D` | `#CFEBDB` |
+Escuro: grafite neutro, sem tingir fundo de verde. Marca no escuro e preenchimento verde fundo com texto branco; verde claro so em texto pequeno (accent) e foco. Banner: so titulo e icone na cor do status; corpo em `text`.
+
+| Token                           | Uso                               | Claro     | Escuro    |
+| ------------------------------- | --------------------------------- | --------- | --------- |
+| `--app-color-bg`                | Fundo da pagina                   | `#FFFFFF` | `#121314` |
+| `--app-color-surface`           | Menu lateral, faixa, so-leitura   | `#F6F7F6` | `#18191B` |
+| `--app-color-surface-raised`    | Popover, folha, modal             | `#FFFFFF` | `#1F2022` |
+| `--app-color-text`              | Texto principal                   | `#1A1F1C` | `#E7E8E9` |
+| `--app-color-text-muted`        | Apoio, legenda                    | `#4D5651` | `#A2A6AA` |
+| `--app-color-border`            | Separador (decorativo)            | `#D5DAD7` | `#2C2E31` |
+| `--app-color-border-strong`     | Borda de campo e controle         | `#7A847F` | `#70757A` |
+| `--app-color-primary`           | Preenchimento de acao primaria    | `#1E5B40` | `#2E7350` |
+| `--app-color-accent`            | Texto/icone de marca, link, ativo | `#1E5B40` | `#8DBFA3` |
+| `--app-color-focus`             | Anel de foco                      | `#1E5B40` | `#8DBFA3` |
+| `--app-color-destructive`       | Botao destrutivo (texto branco)   | `#A61B1B` | `#B23A33` |
+| `--app-color-on-primary`        | Texto sobre primaria              | `#FFFFFF` | `#FFFFFF` |
+| `--app-color-primary-subtle`    | Item ativo, secundario            | `#E3EFE8` | `#232527` |
+| `--app-color-on-primary-subtle` | Texto sobre subtle                | `#163F2D` | `#E7E8E9` |
 
 ### Status
 
@@ -37,11 +42,11 @@ Marca verde nunca indica status. Sucesso so em badge e banner, com texto e icone
 
 | Status     | Claro fg / bg / border        | Escuro fg / bg / border       | Uso                                           |
 | ---------- | ----------------------------- | ----------------------------- | --------------------------------------------- |
-| `critical` | `#A61B1B` `#FDECEC` `#E7A3A3` | `#FF9B95` `#3A1615` `#7A2C29` | Erro, alergia, destrutivo (icone obrigatorio) |
-| `warning`  | `#7A4F00` `#FFF4DB` `#E3C17A` | `#F2C561` `#33270C` `#6E5520` | Aguardando, conflito                          |
-| `success`  | `#0F6E3F` `#E6F6EC` `#8FCFA8` | `#6FD69A` `#11301F` `#2D6A45` | Confirmado, pago                              |
-| `info`     | `#1D4F91` `#E8F0FB` `#A3BEE3` | `#93B9F0` `#14243A` `#33507A` | Informacao neutra                             |
-| `neutral`  | `#3F4743` `#EEF0EF` `#BFC6C2` | `#C4CCC8` `#242A27` `#4A534E` | Inativo, rascunho                             |
+| `critical` | `#A61B1B` `#FDECEC` `#E7A3A3` | `#F0A19C` `#1E1A1A` `#5C3533` | Erro, alergia, destrutivo (icone obrigatorio) |
+| `warning`  | `#7A4F00` `#FFF4DB` `#E3C17A` | `#E2C27A` `#1E1C18` `#57492B` | Aguardando, conflito                          |
+| `success`  | `#0F6E3F` `#E6F6EC` `#8FCFA8` | `#8CCBA6` `#181D1A` `#34493D` | Confirmado, pago                              |
+| `info`     | `#1D4F91` `#E8F0FB` `#A3BEE3` | `#9FBCE6` `#181B20` `#34425A` | Informacao neutra                             |
+| `neutral`  | `#3F4743` `#EEF0EF` `#BFC6C2` | `#C3C7CB` `#1D1E20` `#3D4044` | Inativo, rascunho                             |
 
 Tokens: `--app-status-<status>-fg|bg|border`.
 
@@ -51,27 +56,30 @@ Formula WCAG 2.x de luminancia relativa, por script (nao a mao): `cd front-end &
 
 | Par                                | Claro | Escuro |  Min | Resultado |
 | ---------------------------------- | ----: | -----: | ---: | --------- |
-| text / bg                          | 16,71 |  15,26 | 4,50 | ok        |
-| text / surface                     | 15,56 |  14,17 | 4,50 | ok        |
-| text-muted / bg                    |  7,59 |   8,03 | 4,50 | ok        |
-| text-muted / surface               |  7,07 |   7,46 | 4,50 | ok        |
-| primary / bg                       |  8,00 |   9,33 | 4,50 | ok        |
-| primary / surface                  |  7,45 |   8,67 | 4,50 | ok        |
-| border-strong / bg                 |  3,86 |   4,15 | 3,00 | ok        |
-| border-strong / surface            |  3,60 |   3,85 | 3,00 | ok        |
-| on-primary / primary               |  8,00 |   8,50 | 4,50 | ok        |
-| on-primary-subtle / primary-subtle |  9,97 |   9,78 | 4,50 | ok        |
-| primary / primary-subtle           |  6,77 |   6,25 | 4,50 | ok        |
-| critical fg / bg                   |  6,58 |   7,95 | 4,50 | ok        |
-| warning fg / bg                    |  6,52 |   9,01 | 4,50 | ok        |
-| success fg / bg                    |  5,65 |   8,02 | 4,50 | ok        |
-| info fg / bg                       |  7,09 |   7,77 | 4,50 | ok        |
-| neutral fg / bg                    |  8,36 |   8,93 | 4,50 | ok        |
-| critical fg / page bg              |  7,52 |   9,16 | 4,50 | ok        |
-| warning fg / page bg               |  7,13 |  11,42 | 4,50 | ok        |
-| success fg / page bg               |  6,32 |  10,38 | 4,50 | ok        |
-| info fg / page bg                  |  8,14 |   9,22 | 4,50 | ok        |
-| neutral fg / page bg               |  9,57 |  11,32 | 4,50 | ok        |
+| text / bg                          | 16,71 |  15,16 | 4,50 | ok        |
+| text / surface                     | 15,56 |  14,34 | 4,50 | ok        |
+| text-muted / bg                    |  7,59 |   7,59 | 4,50 | ok        |
+| text-muted / surface               |  7,07 |   7,18 | 4,50 | ok        |
+| primary fill / bg (controle)       |  8,00 |   3,26 | 3,00 | ok        |
+| accent / bg                        |  8,00 |   8,96 | 4,50 | ok        |
+| accent / surface                   |  7,45 |   8,47 | 4,50 | ok        |
+| focus / bg                         |  8,00 |   8,96 | 3,00 | ok        |
+| border-strong / bg                 |  3,86 |   4,00 | 3,00 | ok        |
+| border-strong / surface            |  3,60 |   3,78 | 3,00 | ok        |
+| on-primary / primary               |  8,00 |   5,70 | 4,50 | ok        |
+| on-primary-subtle / primary-subtle |  9,97 |  12,54 | 4,50 | ok        |
+| accent / primary-subtle            |  6,77 |   7,41 | 4,50 | ok        |
+| branco / destructive               |  7,52 |   5,92 | 4,50 | ok        |
+| critical fg / bg                   |  6,58 |   8,44 | 4,50 | ok        |
+| warning fg / bg                    |  6,52 |   9,91 | 4,50 | ok        |
+| success fg / bg                    |  5,65 |   9,12 | 4,50 | ok        |
+| info fg / bg                       |  7,09 |   8,89 | 4,50 | ok        |
+| neutral fg / bg                    |  8,36 |   9,81 | 4,50 | ok        |
+| critical fg / page bg              |  7,52 |   9,11 | 4,50 | ok        |
+| warning fg / page bg               |  7,13 |  10,83 | 4,50 | ok        |
+| success fg / page bg               |  6,32 |   9,93 | 4,50 | ok        |
+| info fg / page bg                  |  8,14 |   9,58 | 4,50 | ok        |
+| neutral fg / page bg               |  9,57 |  10,94 | 4,50 | ok        |
 
 `border` (separador) e borda de status sao decorativos: o status sempre tem texto. Controle usa `border-strong` (>= 3:1).
 

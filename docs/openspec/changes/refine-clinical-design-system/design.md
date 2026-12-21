@@ -15,27 +15,27 @@ Marca verde-floresta dessaturado, longe do verde de sucesso (sucesso so em badge
 
 | Token                 | Claro     | Escuro    |
 | --------------------- | --------- | --------- |
-| bg                    | `#FFFFFF` | `#111412` |
-| surface               | `#F6F7F6` | `#181C1A` |
-| surface-raised        | `#FFFFFF` | `#1F2421` |
-| text                  | `#1A1F1C` | `#E6EAE7` |
-| text-muted            | `#4D5651` | `#A3ADA8` |
-| border (separador)    | `#D5DAD7` | `#2E3531` |
-| border-strong (campo) | `#7A847F` | `#6E7A74` |
-| primary / focus       | `#1E5B40` | `#7FC79F` |
-| on-primary            | `#FFFFFF` | `#0B2116` |
-| primary-subtle        | `#E3EFE8` | `#1D3A2B` |
-| on-primary-subtle     | `#163F2D` | `#CFEBDB` |
+| bg                    | `#FFFFFF` | `#121314` |
+| surface               | `#F6F7F6` | `#18191B` |
+| surface-raised        | `#FFFFFF` | `#1F2022` |
+| text                  | `#1A1F1C` | `#E7E8E9` |
+| text-muted            | `#4D5651` | `#A2A6AA` |
+| border (separador)    | `#D5DAD7` | `#2C2E31` |
+| border-strong (campo) | `#7A847F` | `#70757A` |
+| primary / focus       | `#1E5B40` | `#2E7350` |
+| on-primary            | `#FFFFFF` | `#FFFFFF` |
+| primary-subtle        | `#E3EFE8` | `#232527` |
+| on-primary-subtle     | `#163F2D` | `#E7E8E9` |
 
 Status (fg / bg / border):
 
 | Status   | Claro                         | Escuro                        |
 | -------- | ----------------------------- | ----------------------------- |
-| critical | `#A61B1B` `#FDECEC` `#E7A3A3` | `#FF9B95` `#3A1615` `#7A2C29` |
-| warning  | `#7A4F00` `#FFF4DB` `#E3C17A` | `#F2C561` `#33270C` `#6E5520` |
-| success  | `#0F6E3F` `#E6F6EC` `#8FCFA8` | `#6FD69A` `#11301F` `#2D6A45` |
-| info     | `#1D4F91` `#E8F0FB` `#A3BEE3` | `#93B9F0` `#14243A` `#33507A` |
-| neutral  | `#3F4743` `#EEF0EF` `#BFC6C2` | `#C4CCC8` `#242A27` `#4A534E` |
+| critical | `#A61B1B` `#FDECEC` `#E7A3A3` | `#F0A19C` `#1E1A1A` `#5C3533` |
+| warning  | `#7A4F00` `#FFF4DB` `#E3C17A` | `#E2C27A` `#1E1C18` `#57492B` |
+| success  | `#0F6E3F` `#E6F6EC` `#8FCFA8` | `#8CCBA6` `#181D1A` `#34493D` |
+| info     | `#1D4F91` `#E8F0FB` `#A3BEE3` | `#9FBCE6` `#181B20` `#34425A` |
+| neutral  | `#3F4743` `#EEF0EF` `#BFC6C2` | `#C3C7CB` `#1D1E20` `#3D4044` |
 
 Contraste (script WCAG 2.x, nao a mao):
 

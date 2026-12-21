@@ -10,24 +10,27 @@
   --app-rgb-success: 15, 110, 63;
   --app-rgb-warning: 122, 79, 0;
   --app-rgb-on-status: 255, 255, 255;
+  --ion-background-color-rgb: 255, 255, 255;
+  --ion-text-color-rgb: 26, 31, 28;
 }
 
 .ion-palette-dark {
-  --app-rgb-primary: 127, 199, 159;
-  --app-rgb-on-primary: 11, 33, 22;
-  --app-rgb-subtle: 29, 58, 43;
-  --app-rgb-on-subtle: 207, 235, 219;
-  --app-rgb-danger: 255, 155, 149;
-  --app-rgb-success: 111, 214, 154;
-  --app-rgb-warning: 242, 197, 97;
-  --app-rgb-on-status: 17, 20, 18;
+  --app-rgb-primary: 46, 115, 80;
+  --app-rgb-on-primary: 255, 255, 255;
+  --app-rgb-subtle: 35, 37, 39;
+  --app-rgb-on-subtle: 231, 232, 233;
+  --app-rgb-danger: 178, 58, 51;
+  --app-rgb-success: 140, 203, 166;
+  --app-rgb-warning: 226, 194, 122;
+  --app-rgb-on-status: 18, 19, 20;
+  --ion-background-color-rgb: 18, 19, 20;
+  --ion-text-color-rgb: 231, 232, 233;
 }
 
 :root,
 .ion-palette-dark {
   --ion-font-family: var(--app-font-family);
   --ion-background-color: var(--app-color-bg);
-  --ion-background-color-rgb: 255, 255, 255;
   --ion-text-color: var(--app-color-text);
   --ion-border-color: var(--app-color-border);
   --ion-item-background: var(--app-color-bg);
@@ -37,7 +40,7 @@
   --ion-toolbar-color: var(--app-color-text);
   --ion-tab-bar-background: var(--app-color-bg);
   --ion-tab-bar-color: var(--app-color-text-muted);
-  --ion-tab-bar-color-selected: var(--app-color-primary);
+  --ion-tab-bar-color-selected: var(--app-color-accent);
   --ion-tab-bar-border-color: var(--app-color-border);
   --ion-backdrop-color: var(--app-color-overlay);
   --ion-placeholder-color: var(--app-color-text-muted);
@@ -55,12 +58,14 @@
   --ion-color-secondary-contrast-rgb: var(--app-rgb-on-subtle);
   --ion-color-secondary-shade: color-mix(in srgb, var(--app-color-primary-subtle) 92%, black);
   --ion-color-secondary-tint: color-mix(in srgb, var(--app-color-primary-subtle) 92%, white);
-  --ion-color-danger: var(--app-status-critical-fg);
+
+  /* Solid destructive fill: deep red + white in both themes, never pastel. */
+  --ion-color-danger: var(--app-color-destructive);
   --ion-color-danger-rgb: var(--app-rgb-danger);
-  --ion-color-danger-contrast: var(--app-color-on-status);
-  --ion-color-danger-contrast-rgb: var(--app-rgb-on-status);
-  --ion-color-danger-shade: color-mix(in srgb, var(--app-status-critical-fg) 88%, black);
-  --ion-color-danger-tint: color-mix(in srgb, var(--app-status-critical-fg) 88%, white);
+  --ion-color-danger-contrast: #fff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: color-mix(in srgb, var(--app-color-destructive) 88%, black);
+  --ion-color-danger-tint: color-mix(in srgb, var(--app-color-destructive) 88%, white);
   --ion-color-success: var(--app-status-success-fg);
   --ion-color-success-rgb: var(--app-rgb-success);
   --ion-color-success-contrast: var(--app-color-on-status);
@@ -118,6 +123,13 @@ ion-button[fill='clear'] {
   --padding-end: var(--app-space-3);
 }
 
+/* Text-only and outline buttons are text on the page: accent passes 4.5:1, the dark fill does not. */
+ion-button[fill='clear']:not([color]),
+ion-button[fill='outline']:not([color]) {
+  --color: var(--app-color-accent);
+  --border-color: var(--app-color-accent);
+}
+
 ion-button[fill='outline'] {
   --border-width: 1px;
 }
@@ -128,7 +140,7 @@ ion-button[fill='outline'] {
 ion-input,
 ion-textarea,
 ion-select {
-  --highlight-color-focused: var(--app-color-primary);
+  --highlight-color-focused: var(--app-color-focus);
   --highlight-color-valid: var(--app-color-border-strong);
   --highlight-color-invalid: var(--app-status-critical-fg);
   --padding-start: var(--app-space-3);
@@ -158,8 +170,8 @@ ion-input .native-wrapper {
 ion-input.ios.has-focus .input-wrapper,
 ion-textarea.ios.has-focus .textarea-wrapper,
 ion-select:focus-within::part(wrapper) {
-  border-color: var(--app-color-primary);
-  box-shadow: 0 0 0 1px var(--app-color-primary);
+  border-color: var(--app-color-focus);
+  box-shadow: 0 0 0 1px var(--app-color-focus);
 }
 
 ion-input.ios.ion-invalid.ion-touched .input-wrapper,
@@ -345,7 +357,7 @@ ion-item[aria-current='page'] {
   --background: var(--app-color-primary-subtle);
   --color: var(--app-color-on-primary-subtle);
 
-  border-inline-start: 2px solid var(--app-color-primary);
+  border-inline-start: 2px solid var(--app-color-accent);
   border-radius: 0;
 }
 
@@ -401,4 +413,17 @@ ion-modal.confirm-modal {
 
 ion-popover.picker-popover {
   --width: 340px;
+}
+
+/* Section label inside lists and popovers: muted, compact, readable in both themes. */
+ion-list-header {
+  --color: var(--app-color-text-muted);
+
+  min-height: 32px;
+  font-size: var(--app-font-label);
+  font-weight: 600;
+}
+
+ion-input-password-toggle {
+  --color: var(--app-color-text-muted);
 }

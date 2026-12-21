@@ -1,31 +1,35 @@
-/* Dark semantic tokens. Same names, same quality (D-66, D-98). */
+/* Dark semantic tokens (D-66, D-98). Neutral graphite, no tinted surfaces.
+   Brand stays a deep green fill with white text; light green only for small accent text and focus. */
 .ion-palette-dark {
-  --app-color-bg: #111412;
-  --app-color-surface: #181c1a;
-  --app-color-surface-raised: #1f2421;
-  --app-color-text: #e6eae7;
-  --app-color-text-muted: #a3ada8;
-  --app-color-border: #2e3531;
-  --app-color-border-strong: #6e7a74;
-  --app-color-primary: #7fc79f;
-  --app-color-on-primary: #0b2116;
-  --app-color-primary-subtle: #1d3a2b;
-  --app-color-on-primary-subtle: #cfebdb;
+  --app-color-bg: #121314;
+  --app-color-surface: #18191b;
+  --app-color-surface-raised: #1f2022;
+  --app-color-text: #e7e8e9;
+  --app-color-text-muted: #a2a6aa;
+  --app-color-border: #2c2e31;
+  --app-color-border-strong: #70757a;
+  --app-color-primary: #2e7350;
+  --app-color-on-primary: #fff;
+  --app-color-accent: #8dbfa3;
+  --app-color-destructive: #b23a33;
+  --app-color-focus: #8dbfa3;
+  --app-color-primary-subtle: #232527;
+  --app-color-on-primary-subtle: #e7e8e9;
   --app-color-overlay: rgb(0 0 0 / 64%);
-  --app-status-critical-fg: #ff9b95;
-  --app-status-critical-bg: #3a1615;
-  --app-status-critical-border: #7a2c29;
-  --app-status-warning-fg: #f2c561;
-  --app-status-warning-bg: #33270c;
-  --app-status-warning-border: #6e5520;
-  --app-status-success-fg: #6fd69a;
-  --app-status-success-bg: #11301f;
-  --app-status-success-border: #2d6a45;
-  --app-status-info-fg: #93b9f0;
-  --app-status-info-bg: #14243a;
-  --app-status-info-border: #33507a;
-  --app-status-neutral-fg: #c4ccc8;
-  --app-status-neutral-bg: #242a27;
-  --app-status-neutral-border: #4a534e;
+  --app-status-critical-fg: #f0a19c;
+  --app-status-critical-bg: #1e1a1a;
+  --app-status-critical-border: #5c3533;
+  --app-status-warning-fg: #e2c27a;
+  --app-status-warning-bg: #1e1c18;
+  --app-status-warning-border: #57492b;
+  --app-status-success-fg: #8ccba6;
+  --app-status-success-bg: #181d1a;
+  --app-status-success-border: #34493d;
+  --app-status-info-fg: #9fbce6;
+  --app-status-info-bg: #181b20;
+  --app-status-info-border: #34425a;
+  --app-status-neutral-fg: #c3c7cb;
+  --app-status-neutral-bg: #1d1e20;
+  --app-status-neutral-border: #3d4044;
   --app-shadow-floating: 0 8px 32px rgb(0 0 0 / 48%), 0 2px 8px rgb(0 0 0 / 32%);
 }

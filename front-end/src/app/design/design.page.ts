@@ -46,6 +46,7 @@ const COLOR_TOKENS = [
   'border-strong',
   'primary',
   'on-primary',
+  'accent',
   'primary-subtle',
 ] as const;
 
@@ -59,6 +60,7 @@ const COLOR_LABELS: Record<(typeof COLOR_TOKENS)[number], string> = {
   'border-strong': 'borderStrong',
   primary: 'primary',
   'on-primary': 'onPrimary',
+  accent: 'accent',
   'primary-subtle': 'primarySubtle',
 };
 

@@ -28,7 +28,7 @@ export function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const light = parseVars(read('tokens.css'), ':root');
+const light = { white: '#FFFFFF', ...parseVars(read('tokens.css'), ':root') };
 const dark = { ...light, ...parseVars(read('dark.css'), '.ion-palette-dark') };
 const themes = [light, dark];
 const c = (n) => `--app-color-${n}`;
@@ -39,13 +39,16 @@ const pairs = [
   ['text / surface', c('text'), c('surface'), 4.5],
   ['text-muted / bg', c('text-muted'), c('bg'), 4.5],
   ['text-muted / surface', c('text-muted'), c('surface'), 4.5],
-  ['primary / bg', c('primary'), c('bg'), 4.5],
-  ['primary / surface', c('primary'), c('surface'), 4.5],
+  ['primary fill / bg (controle)', c('primary'), c('bg'), 3],
+  ['accent / bg', c('accent'), c('bg'), 4.5],
+  ['accent / surface', c('accent'), c('surface'), 4.5],
+  ['focus / bg', c('focus'), c('bg'), 3],
   ['border-strong / bg', c('border-strong'), c('bg'), 3],
   ['border-strong / surface', c('border-strong'), c('surface'), 3],
   ['on-primary / primary', c('on-primary'), c('primary'), 4.5],
   ['on-primary-subtle / primary-subtle', c('on-primary-subtle'), c('primary-subtle'), 4.5],
-  ['primary / primary-subtle', c('primary'), c('primary-subtle'), 4.5],
+  ['accent / primary-subtle', c('accent'), c('primary-subtle'), 4.5],
+  ['branco / destructive', 'white', c('destructive'), 4.5],
   ...['critical', 'warning', 'success', 'info', 'neutral'].map((k) => [
     `${k} fg / bg`,
     s(k, 'fg'),

@@ -16,6 +16,6 @@ Contrato pronto no cliente gerado (`getApiPatients`, `getApiPatientsById`, `post
 1. Lista: linha mostra nome (social em destaque se houver), idade e nascimento. Proposta: sim; CPF/celular nao aparecem na lista (contrato nao traz e reduz exposicao).
 2. Responsavel nao cadastrado: proposta = botao "Cadastrar responsavel" abre o mesmo formulario em sobreposicao e volta com ele escolhido.
 3. Troca de CPF: proposta = botao "Corrigir CPF" na ficha, so para secretario/admin, pede CPF novo uma vez + confirmacao.
-4. Responsavel pendente: proposta = selo amarelo "Documento pendente" na ficha e na lista; secretario confere com um toque + confirmacao.
+4. Responsavel pendente: proposta = selo amarelo "Documento pendente" so na ficha; secretario confere com um toque + confirmacao.
 5. Ligar/WhatsApp: proposta = dois botoes na ficha (abre discador e wa.me sem mensagem pronta).
 6. Lista vazia ao abrir: proposta = mostrar ultimos cadastrados (busca vazia) em vez de tela em branco.

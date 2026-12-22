@@ -182,3 +182,13 @@ Toda negativa de autorizacao com usuario autenticado SHALL gravar evento em `aud
 - **GIVEN** eventos 403 nos tenants A e B
 - **WHEN** conexao com tenant A le a tabela
 - **THEN** so eventos de A voltam
+
+### Requirement: Permissoes de pacientes
+
+Catalogo SHALL ganhar `patients.read`, `patients.write` e `patients.change-document`, concedidas a secretario, clinico e admin. Paciente e super admin MUST NOT receber essas permissoes nesta change.
+
+#### Scenario: Paciente sem acesso ao cadastro da equipe
+
+- **GIVEN** usuario paciente autenticado
+- **WHEN** pede `GET /patients?q=a`
+- **THEN** resposta 403 auditada

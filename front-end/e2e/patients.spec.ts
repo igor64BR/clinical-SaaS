@@ -40,11 +40,28 @@ function maskCpf(cpf: string): string {
   return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
 }
 
+const tokens = new Map<string, { token: string; at: number }>();
+const TOKEN_TTL_MS = 10 * 60_000;
+const LOGIN_RETRY_MS = 15_000;
+
+/** The API limits logins per IP (10/min): reuse tokens and wait out a 429 instead of failing. */
 async function apiToken(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.post('/api/auth/login', { data: { email, password: PASSWORD } });
-  expect(response.ok()).toBe(true);
-  const body = (await response.json()) as { accessToken: string; organizationId: string | null };
-  return body.accessToken;
+  const cached = tokens.get(email);
+  if (cached && Date.now() - cached.at < TOKEN_TTL_MS) return cached.token;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const response = await request.post('/api/auth/login', {
+      data: { email, password: PASSWORD },
+    });
+    if (response.status() === 429) {
+      await new Promise((resolve) => setTimeout(resolve, LOGIN_RETRY_MS));
+      continue;
+    }
+    expect(response.ok()).toBe(true);
+    const body = (await response.json()) as { accessToken: string };
+    tokens.set(email, { token: body.accessToken, at: Date.now() });
+    return body.accessToken;
+  }
+  throw new Error(`login rate limited for ${email}`);
 }
 
 interface Created {
@@ -82,9 +99,18 @@ async function createPatient(
 
 async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('/entrar');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await page.getByLabel('E-mail').fill(email);
+    await page.getByLabel('Senha', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    try {
+      await expect(page).toHaveURL(/\/app\//, { timeout: 10_000 });
+      return;
+    } catch {
+      // Login rate limit (429) keeps the user on /entrar: wait for the window and retry.
+      await page.waitForTimeout(LOGIN_RETRY_MS);
+    }
+  }
   await expect(page).toHaveURL(/\/app\//);
 }
 

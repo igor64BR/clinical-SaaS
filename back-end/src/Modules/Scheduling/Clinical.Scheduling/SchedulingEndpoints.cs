@@ -1,0 +1,15 @@
+using Clinical.Scheduling.Appointments;
+using Clinical.Scheduling.Availability;
+using Clinical.Scheduling.Hours;
+using Microsoft.AspNetCore.Routing;
+
+namespace Clinical.Scheduling;
+
+public static class SchedulingEndpoints
+{
+    public static IEndpointRouteBuilder MapSchedulingEndpoints(this IEndpointRouteBuilder routes) =>
+        routes
+            .MapSchedulingHoursEndpoints()
+            .MapSchedulingAvailabilityEndpoints()
+            .MapSchedulingAppointmentEndpoints();
+}

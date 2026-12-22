@@ -255,6 +255,10 @@ interface SampleRow {
               <ion-button fill="clear">{{ t('design.buttons.tertiary') }}</ion-button>
               <ion-button color="danger">{{ t('design.buttons.danger') }}</ion-button>
               <ion-button disabled>{{ t('design.buttons.disabled') }}</ion-button>
+              <ion-button fill="outline">{{ t('design.buttons.outline') }}</ion-button>
+              <ion-button fill="outline" disabled>{{
+                t('design.buttons.outlineDisabled')
+              }}</ion-button>
               <ion-button>
                 <app-icon slot="start" name="plus" />
                 {{ t('design.buttons.withIcon') }}

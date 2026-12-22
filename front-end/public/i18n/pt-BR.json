@@ -201,7 +201,9 @@
       "tertiary": "Terciário",
       "danger": "Cancelar consulta",
       "disabled": "Desativado",
-      "withIcon": "Com ícone"
+      "withIcon": "Com ícone",
+      "outline": "Contorno",
+      "outlineDisabled": "Contorno desativado"
     },
     "fields": {
       "title": "Campos",

@@ -124,14 +124,28 @@ ion-button[fill='clear'] {
 }
 
 /* Text-only and outline buttons are text on the page: accent passes 4.5:1, the dark fill does not. */
-ion-button[fill='clear']:not([color]),
-ion-button[fill='outline']:not([color]) {
+ion-button[fill='clear']:not([color]) {
   --color: var(--app-color-accent);
   --border-color: var(--app-color-accent);
 }
 
+/* Outline has its own tokens: the dark theme needs a brighter green and a thicker border. Never fix per screen. */
+ion-button[fill='outline']:not([color]) {
+  --color: var(--app-color-outline-text);
+  --color-hover: var(--app-color-outline-text);
+  --color-focused: var(--app-color-outline-text);
+  --color-activated: var(--app-color-outline-text);
+  --border-color: var(--app-color-outline-border);
+  --background-hover: var(--app-color-outline-hover-bg);
+  --background-hover-opacity: 1;
+  --background-focused: var(--app-color-outline-hover-bg);
+  --background-focused-opacity: 1;
+  --background-activated: var(--app-color-outline-hover-bg);
+  --background-activated-opacity: 1;
+}
+
 ion-button[fill='outline'] {
-  --border-width: 1px;
+  --border-width: var(--app-outline-border-width);
 }
 
 /* ---- Side menu: fixed 240 px from lg up (D-64) ---- */

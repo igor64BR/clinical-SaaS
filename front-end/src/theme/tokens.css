@@ -14,6 +14,10 @@
   --app-color-destructive: #a61b1b;
   --app-color-focus: #1e5b40;
   --app-color-primary-subtle: #e3efe8;
+  --app-color-outline-text: #1e5b40;
+  --app-color-outline-border: #1e5b40;
+  --app-color-outline-hover-bg: #e3efe8;
+  --app-outline-border-width: 1px;
   --app-color-on-primary-subtle: #163f2d;
   --app-color-on-status: var(--app-color-bg);
   --app-color-overlay: rgb(14 20 22 / 48%);

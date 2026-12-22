@@ -18,8 +18,8 @@ Pode rodar varias vezes. Ids e dados nao mudam.
 
 Senha unica de dev para todos: `Password@123`. So existe aqui e na constante `IdentitySeeder.DefaultPassword`. Nunca vai para log.
 
-| E-mail                     | Papel                                               |
-| -------------------------- | --------------------------------------------------- |
+| E-mail                | Papel                                               |
+| --------------------- | --------------------------------------------------- |
 | `paciente@test.com`   | paciente (sem vinculo de equipe)                    |
 | `secretaria@test.com` | secretario na unidade 1 da org 1                    |
 | `clinico@test.com`    | clinico na unidade 1 da org 1                       |

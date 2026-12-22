@@ -8,7 +8,8 @@
 
 - Destino "Pacientes" no shell para equipe (`patients.read`). Some para quem nao tem permissao.
 - Lista com busca em um campo so: nome, CPF ou celular (RF-PAC-08). Paginada, 20 por pagina. Estado vazio, sem resultado, erro, carregando.
-- Ficha do paciente: dados cadastrais, responsaveis com status (pendente / conferido), acoes Ligar e WhatsApp (RF-PAC-18).
+- Ficha do paciente: dados cadastrais, responsaveis com status (pendente / conferido), icones inline de ligar, WhatsApp e editar ao lado do celular (RF-PAC-18).
+- Tela inicial por papel (delta app-shell).
 - Cadastro e edicao: nome, nome social, CPF, nascimento, e-mail, celular, endereco opcional. Mascara CPF/celular (`appMask`). Validacao igual ao back; erro por campo vindo do ProblemDetails; 409 de CPF duplicado vira erro no campo CPF sem eco.
 - Menor de 18 anos: escolher responsavel legal (busca de paciente existente) obrigatorio antes de salvar (RF-PAC-03, RN-37). Responsavel ainda nao cadastrado: cadastrar na hora.
 - Responsavel na ficha: adicionar, remover (ultimo de menor nao sai), conferir documento (`patients.change-document`).

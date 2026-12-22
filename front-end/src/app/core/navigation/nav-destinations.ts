@@ -145,7 +145,27 @@ export function findDestination(id: string): NavDestination | undefined {
 /** Neutral landing screen: no permission needed, used when no built destination is allowed. */
 export const HOME_PATH = 'inicio';
 
-/** First built destination the profile may open; the neutral home when there is none. */
+/** Role landing page (Gate 2): clinician > admin > secretary. Null for patient and platform. */
+const ROLE_HOMES: readonly (readonly [NavProfile, string])[] = [
+  ['clinician', 'agenda'],
+  ['admin', 'painel'],
+  ['secretary', 'pacientes'],
+];
+
+export function homeDestinationFor(context: MeContextResponse | null): string | null {
+  const profiles = profilesOf(context);
+  return ROLE_HOMES.find(([profile]) => profiles.includes(profile))?.[1] ?? null;
+}
+
+/**
+ * Team: role landing page when built and allowed, otherwise the neutral home.
+ * Patient / platform: first built destination, otherwise the neutral home.
+ */
 export function homePathFor(context: MeContextResponse | null): string {
+  const roleHome = homeDestinationFor(context);
+  if (roleHome) {
+    const dest = findDestination(roleHome);
+    return dest?.built && isVisible(dest, context) ? dest.path : HOME_PATH;
+  }
   return layoutFor(context).all[0]?.path ?? HOME_PATH;
 }

@@ -17,3 +17,10 @@
 - [x] 3.1 Playwright: secretario cadastra menor com responsavel; clinico sem corrigir CPF; busca por nome/CPF/celular
 - [x] 3.2 axe claro/escuro; prints 360/1280 claro/escuro
 - [x] 3.3 lint, test, build, `openspec validate --all --strict`
+
+## Ajustes do Gate 2
+
+- [x] 5.1 Tela inicial por papel (secretario Pacientes, clinico Agenda, admin Painel; fallback Inicio) + delta app-shell
+- [x] 5.2 Ficha: icones inline telefone / WhatsApp / editar (44 px, aria-label); so botao Corrigir CPF
+- [ ] 5.3 Item da lista: variante escolhida por Igor (A/B/C/D)
+- [ ] 5.4 Lista sem termo = recentes paginados com rolagem infinita (cliente gerado apos t_ef48ab60); remove lista da sessao

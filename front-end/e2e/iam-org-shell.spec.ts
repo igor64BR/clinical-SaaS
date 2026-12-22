@@ -82,7 +82,12 @@ test('secretary does not see Unidades and gets the forbidden page by URL', async
   await expect(page.getByRole('heading', { name: 'Sem acesso' })).toBeVisible();
 });
 
-for (const email of ['paciente@clinical.test', 'superadmin@clinical.test']) {
+for (const email of [
+  'paciente@clinical.test',
+  'superadmin@clinical.test',
+  'clinico@clinical.test',
+  'admin@clinical.test',
+]) {
   test(`${email} lands on the neutral home, never on a 403`, async ({ page }) => {
     await signIn(page, email);
     await expect(page).toHaveURL(/\/app\/inicio/);
@@ -91,10 +96,8 @@ for (const email of ['paciente@clinical.test', 'superadmin@clinical.test']) {
   });
 }
 
-for (const email of ['secretaria@clinical.test', 'clinico@clinical.test', 'admin@clinical.test']) {
-  test(`${email} lands on Pacientes`, async ({ page }) => {
-    await signIn(page, email);
-    await expect(page).toHaveURL(/\/app\/pacientes/);
-    await expect(page.getByRole('heading', { name: 'Pacientes', level: 1 })).toBeVisible();
-  });
-}
+test('secretary lands on Pacientes', async ({ page }) => {
+  await signIn(page, 'secretaria@clinical.test');
+  await expect(page).toHaveURL(/\/app\/pacientes/);
+  await expect(page.getByRole('heading', { name: 'Pacientes', level: 1 })).toBeVisible();
+});

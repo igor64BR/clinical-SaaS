@@ -339,6 +339,9 @@
     "call": "Ligar",
     "whatsApp": "WhatsApp",
     "edit": "Editar",
+    "callAria": "Ligar para o paciente",
+    "whatsAppAria": "Abrir conversa no WhatsApp",
+    "editAria": "Editar dados do paciente",
     "loadFailed": "Não foi possível abrir o paciente. Tente de novo.",
     "saveFailed": "Não foi possível salvar. Tente de novo.",
     "columns": {

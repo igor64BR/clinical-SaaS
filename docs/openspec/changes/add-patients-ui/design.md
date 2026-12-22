@@ -17,8 +17,9 @@ Contrato pronto no cliente gerado (`getApiPatients`, `getApiPatientsById`, `post
 2. Responsavel nao cadastrado: proposta = botao "Cadastrar responsavel" abre o mesmo formulario em sobreposicao e volta com ele escolhido.
 3. Troca de CPF: proposta = botao "Corrigir CPF" na ficha, so para secretario/admin, pede CPF novo uma vez + confirmacao.
 4. Responsavel pendente: proposta = selo amarelo "Documento pendente" so na ficha; secretario confere com um toque + confirmacao.
-5. Ligar/WhatsApp: proposta = dois botoes na ficha (abre discador e wa.me sem mensagem pronta).
-6. Lista vazia ao abrir: proposta = mostrar ultimos cadastrados (busca vazia) em vez de tela em branco.
+5. Ligar/WhatsApp: Gate 2 trocou botoes grandes por icones inline ao lado do celular: telefone (`tel:`), WhatsApp (wa.me sem mensagem pronta), lapis (editar, so `patients.write`). Alvo 44 px, aria-label pt-BR. Unico botao da ficha: Corrigir CPF.
+6. Tela inicial por papel (Gate 2): secretario -> Pacientes; clinico -> Agenda; admin -> Painel; precedencia clinico > admin > secretario; destino nao construido cai em Inicio.
+7. Lista vazia ao abrir: proposta = mostrar ultimos cadastrados (busca vazia) em vez de tela em branco.
 
 ## Decisoes de implementacao
 

@@ -38,7 +38,7 @@ import { PatientsService } from './patients.service';
 
 const PENDING = 'pending_document';
 
-/** Patient record: data, guardians with status, call / WhatsApp, edit and CPF correction. */
+/** Patient record: data, guardians with status, inline call / WhatsApp / edit icons and CPF correction. */
 @Component({
   selector: 'app-patient-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -123,6 +123,31 @@ const PENDING = 'pending_document';
     li ion-button {
       margin: 0;
     }
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--app-space-1);
+    }
+    .contact span {
+      margin-right: var(--app-space-1);
+    }
+    .icon-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--app-radius-md);
+      color: var(--app-color-accent);
+    }
+    .icon-action:hover {
+      background: var(--app-color-primary-subtle);
+    }
+    .icon-action:focus-visible {
+      outline: 2px solid var(--app-color-focus);
+      outline-offset: 2px;
+    }
     .hint {
       margin: 0 0 var(--app-space-2);
       color: var(--app-color-text-muted);
@@ -144,29 +169,8 @@ const PENDING = 'pending_document';
           <p class="subtitle">{{ t('patients.civilName', { name: p.fullName }) }}</p>
         }
 
-        <div class="actions">
-          <ion-button [href]="tel(p)" fill="outline">
-            <app-icon slot="start" name="phone" />
-            {{ t('patients.call') }}
-          </ion-button>
-          <ion-button [href]="whatsApp(p)" target="_blank" rel="noopener" fill="outline">
-            <app-icon slot="start" name="message-circle" />
-            {{ t('patients.whatsApp') }}
-          </ion-button>
-          <ion-button
-            *hasPermission="'patients.write'"
-            [routerLink]="['/app/pacientes', p.id, 'editar']"
-            queryParamsHandling="preserve"
-            fill="outline"
-          >
-            <app-icon slot="start" name="pencil" />
-            {{ t('patients.edit') }}
-          </ion-button>
-          <ion-button
-            *hasPermission="'patients.change-document'"
-            fill="outline"
-            (click)="cpfOpen.set(true)"
-          >
+        <div class="actions" *hasPermission="'patients.change-document'">
+          <ion-button fill="outline" (click)="cpfOpen.set(true)">
             {{ t('patients.correctCpf.action') }}
           </ion-button>
         </div>
@@ -179,7 +183,30 @@ const PENDING = 'pending_document';
             <dt>{{ t('patients.fields.birthDate') }}</dt>
             <dd>{{ birth(p) }}</dd>
             <dt>{{ t('patients.fields.mobile') }}</dt>
-            <dd>{{ mobile(p) }}</dd>
+            <dd class="contact">
+              <span>{{ mobile(p) }}</span>
+              <a class="icon-action" [href]="tel(p)" [attr.aria-label]="t('patients.callAria')">
+                <app-icon name="phone" />
+              </a>
+              <a
+                class="icon-action"
+                [href]="whatsApp(p)"
+                target="_blank"
+                rel="noopener"
+                [attr.aria-label]="t('patients.whatsAppAria')"
+              >
+                <app-icon name="message-circle" />
+              </a>
+              <a
+                *hasPermission="'patients.write'"
+                class="icon-action"
+                [routerLink]="['/app/pacientes', p.id, 'editar']"
+                queryParamsHandling="preserve"
+                [attr.aria-label]="t('patients.editAria')"
+              >
+                <app-icon name="pencil" />
+              </a>
+            </dd>
             @if (p.email) {
               <dt>{{ t('patients.fields.email') }}</dt>
               <dd>{{ p.email }}</dd>

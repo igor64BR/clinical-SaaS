@@ -200,8 +200,13 @@ test('clinician cannot correct CPF; secretary can, with confirmation', async ({
   await signIn(page, 'clinico@clinical.test');
   await page.goto(`/app/pacientes/${created.id}`);
   await expect(page.getByRole('heading', { name: created.name, level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ligar' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Ligar para o paciente' })).toHaveAttribute(
+    'href',
+    /^tel:\+55\d+$/,
+  );
+  await expect(page.getByRole('link', { name: 'Editar dados do paciente' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ligar' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Abrir conversa no WhatsApp' })).toHaveAttribute(
     'href',
     /^https:\/\/wa\.me\/55\d+$/,
   );

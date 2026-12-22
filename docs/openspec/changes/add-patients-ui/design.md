@@ -28,3 +28,4 @@ Contrato pronto no cliente gerado (`getApiPatients`, `getApiPatientsById`, `post
 - Paginacao por cursor: `{ items, nextCursor }`, 20 por pagina. Rolagem infinita: sentinela com IntersectionObserver + botao "Carregar mais" (teclado/leitor de tela). Sem total, sem numero de pagina.
 - Busca dispara com 3+ caracteres; menos que isso mostra os mais recentes.
 - Troca de CPF: modal pede CPF novo uma vez, depois `ConfirmDialogService` confirma. Erro 409 nao repete o numero.
+- Gate 2 (ajuste 2): item da lista = card flutuante (variante A): avatar com iniciais, nome, selo Menor na mesma linha do nome (quebra junto, sem recuo), meta idade + nascimento, seta. Substitui `app-data-table` so nesta lista.

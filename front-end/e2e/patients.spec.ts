@@ -303,6 +303,7 @@ for (const theme of THEMES) {
     page,
     request,
   }, info) => {
+    test.slow(); // axe runs several times on a dev server
     await page.emulateMedia({ colorScheme: theme });
     const project = info.project.name;
     const token = await apiToken(request, 'secretaria@clinical.test');

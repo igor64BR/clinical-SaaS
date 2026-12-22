@@ -22,5 +22,5 @@
 
 - [x] 5.1 Tela inicial por papel (secretario Pacientes, clinico Agenda, admin Painel; fallback Inicio) + delta app-shell
 - [x] 5.2 Ficha: icones inline telefone / WhatsApp / editar (44 px, aria-label); so botao Corrigir CPF
-- [ ] 5.3 Item da lista: variante escolhida por Igor (A/B/C/D)
+- [x] 5.3 Item da lista: variante A (card flutuante com sombra); selo Menor inline a direita do nome; B/C/D descartadas
 - [x] 5.4 Lista sem termo = recentes paginados com rolagem infinita (cliente gerado apos t_ef48ab60); remove lista da sessao

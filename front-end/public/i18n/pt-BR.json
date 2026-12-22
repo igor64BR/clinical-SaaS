@@ -336,6 +336,8 @@
     "addressTitle": "Endereço (opcional)",
     "birthWithAge": "{{date}} ({{age}} anos)",
     "years": "{{age}} anos",
+    "listMeta": "{{age}} anos · nasc. {{birth}}",
+    "minor": "Menor",
     "call": "Ligar",
     "whatsApp": "WhatsApp",
     "edit": "Editar",

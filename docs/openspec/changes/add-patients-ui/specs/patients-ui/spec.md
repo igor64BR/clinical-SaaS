@@ -2,7 +2,7 @@
 
 ### Requirement: Lista e busca de pacientes
 
-Equipe com `patients.read` SHALL buscar paciente por nome, CPF ou celular em um campo (RF-PAC-08). Sem termo, lista SHALL mostrar mais recentes (`GET /api/patients` sem `q`). Lista MUST carregar 20 itens por vez e seguir `nextCursor` em rolagem infinita, com botao "Carregar mais" acessivel. Lista MUST mostrar estados vazio, sem resultado, carregando e erro. Termo SHALL ficar na URL.
+Equipe com `patients.read` SHALL buscar paciente por nome, CPF ou celular em um campo (RF-PAC-08). Sem termo, lista SHALL mostrar mais recentes (`GET /api/patients` sem `q`). Lista MUST carregar 20 itens por vez e seguir `nextCursor` em rolagem infinita, com botao "Carregar mais" acessivel. Lista MUST mostrar estados vazio, sem resultado, carregando e erro. Termo SHALL ficar na URL. Item MUST ser card flutuante com nome, idade e nascimento; menor MUST ter selo "Menor" na mesma linha do nome.
 
 #### Scenario: Busca por CPF
 

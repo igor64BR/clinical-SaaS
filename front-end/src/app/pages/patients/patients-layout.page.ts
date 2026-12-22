@@ -14,17 +14,15 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import type { PatientSummary } from '../../api/generated/types.gen';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
-import {
-  AppDataTable,
-  type DataTableColumn,
-  type DataTableState,
-} from '../../ui/data-table/data-table.component';
+import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
+import { AppErrorState } from '../../ui/error-state/error-state.component';
+import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { AppIcon } from '../../ui/icon/icon.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
-import { ageOn, displayName, formatBirthDate } from './patient-rules';
+import { PatientListItem } from './patient-list-item.component';
 import { PatientsService } from './patients.service';
 
 const DEBOUNCE_MS = 300;
@@ -42,7 +40,10 @@ const MIN_TERM = 3;
     IonContent,
     IonButton,
     AppIcon,
-    AppDataTable,
+    AppEmptyState,
+    AppErrorState,
+    AppSkeletonList,
+    PatientListItem,
     AppTextField,
   ],
   styles: `
@@ -67,9 +68,12 @@ const MIN_TERM = 3;
     .list {
       min-width: 0;
     }
-    .list app-data-table {
-      display: block;
-      overflow-x: auto;
+    .cards {
+      display: grid;
+      gap: var(--app-space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
     .head {
       display: flex;
@@ -146,20 +150,30 @@ const MIN_TERM = 3;
                 <h2 class="section-title">{{ t('patients.search.recent') }}</h2>
               }
 
-              <app-data-table
-                [columns]="columns()"
-                [rows]="rows()"
-                [rowKey]="rowKey"
-                [state]="tableState()"
-                [caption]="t('patients.title')"
-                [emptyTitle]="t(searching() ? 'patients.search.none' : 'patients.search.start')"
-                [emptyDescription]="
-                  t(searching() ? 'patients.search.noneHint' : 'patients.search.startHint')
-                "
-                [skeletonRows]="5"
-                (rowActivate)="open($event)"
-                (retry)="reload()"
-              />
+              @switch (tableState()) {
+                @case ('loading') {
+                  <app-skeleton-list [rows]="5" />
+                }
+                @case ('error') {
+                  <app-error-state (retry)="reload()" />
+                }
+                @case ('empty') {
+                  <app-empty-state
+                    icon="search"
+                    [title]="t(searching() ? 'patients.search.none' : 'patients.search.start')"
+                    [description]="
+                      t(searching() ? 'patients.search.noneHint' : 'patients.search.startHint')
+                    "
+                  />
+                }
+                @default {
+                  <ul class="cards" [attr.aria-label]="t('patients.title')">
+                    @for (p of rows(); track p.id) {
+                      <li><app-patient-list-item [patient]="p" (activate)="open($event)" /></li>
+                    }
+                  </ul>
+                }
+              }
 
               @if (nextCursor() && tableState() === 'ready') {
                 <div class="more" #sentinel>
@@ -191,7 +205,6 @@ export class PatientsLayoutPage {
   private readonly patients = inject(PatientsService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
   private timer: ReturnType<typeof setTimeout> | undefined;
   private sequence = 0;
@@ -215,8 +228,7 @@ export class PatientsLayoutPage {
   readonly rows = this.found.asReadonly();
   private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
 
-  readonly rowKey = (p: PatientSummary) => p.id;
-  readonly tableState = computed<DataTableState>(() =>
+  readonly tableState = computed<'loading' | 'error' | 'empty' | 'ready'>(() =>
     this.loading()
       ? 'loading'
       : this.failed()
@@ -225,34 +237,6 @@ export class PatientsLayoutPage {
           ? 'empty'
           : 'ready',
   );
-  readonly columns = computed<DataTableColumn<PatientSummary>[]>(() => {
-    const t = (key: string, params?: Record<string, unknown>) =>
-      this.transloco.translate(key, params);
-    return [
-      { key: 'name', header: t('patients.columns.name'), primary: true, render: displayName },
-      {
-        key: 'civil',
-        header: t('patients.columns.civilName'),
-        render: (p) => (p.socialName?.trim() ? p.fullName : ''),
-        meta: true,
-      },
-      {
-        key: 'age',
-        header: t('patients.columns.age'),
-        kind: 'tabular',
-        render: (p) => t('patients.years', { age: ageOn(p.birthDate) ?? '' }),
-        meta: true,
-      },
-      {
-        key: 'birthDate',
-        header: t('patients.columns.birthDate'),
-        kind: 'tabular',
-        render: (p) => formatBirthDate(p.birthDate),
-        meta: true,
-      },
-    ];
-  });
-
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.timer));
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {

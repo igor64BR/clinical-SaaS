@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetApiMeContextData, GetApiMeContextErrors, GetApiMeContextResponses, GetApiMeOrganizationsData, GetApiMeOrganizationsErrors, GetApiMeOrganizationsResponses, GetApiUnitsByIdData, GetApiUnitsByIdErrors, GetApiUnitsByIdResponses, GetApiUnitsData, GetApiUnitsErrors, GetApiUnitsResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogoutAllData, PostApiAuthLogoutAllErrors, PostApiAuthLogoutAllResponses, PostApiAuthLogoutData, PostApiAuthLogoutResponses, PostApiAuthRefreshData, PostApiAuthRefreshErrors, PostApiAuthRefreshResponses, PostApiAuthSelectOrganizationData, PostApiAuthSelectOrganizationErrors, PostApiAuthSelectOrganizationResponses, PostApiAuthSwitchUnitData, PostApiAuthSwitchUnitErrors, PostApiAuthSwitchUnitResponses, PostApiUnitsByIdDeactivateData, PostApiUnitsByIdDeactivateErrors, PostApiUnitsByIdDeactivateResponses, PostApiUnitsData, PostApiUnitsErrors, PostApiUnitsResponses, PutApiUnitsByIdData, PutApiUnitsByIdErrors, PutApiUnitsByIdResponses } from './types.gen';
+import type { DeleteApiPatientsByIdGuardiansByGuardianIdData, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, DeleteApiPatientsByIdGuardiansByGuardianIdResponses, GetApiMeContextData, GetApiMeContextErrors, GetApiMeContextResponses, GetApiMeOrganizationsData, GetApiMeOrganizationsErrors, GetApiMeOrganizationsResponses, GetApiPatientsByIdData, GetApiPatientsByIdErrors, GetApiPatientsByIdResponses, GetApiPatientsData, GetApiPatientsErrors, GetApiPatientsResponses, GetApiUnitsByIdData, GetApiUnitsByIdErrors, GetApiUnitsByIdResponses, GetApiUnitsData, GetApiUnitsErrors, GetApiUnitsResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogoutAllData, PostApiAuthLogoutAllErrors, PostApiAuthLogoutAllResponses, PostApiAuthLogoutData, PostApiAuthLogoutResponses, PostApiAuthRefreshData, PostApiAuthRefreshErrors, PostApiAuthRefreshResponses, PostApiAuthSelectOrganizationData, PostApiAuthSelectOrganizationErrors, PostApiAuthSelectOrganizationResponses, PostApiAuthSwitchUnitData, PostApiAuthSwitchUnitErrors, PostApiAuthSwitchUnitResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyData, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansData, PostApiPatientsByIdGuardiansErrors, PostApiPatientsByIdGuardiansResponses, PostApiPatientsData, PostApiPatientsErrors, PostApiPatientsResponses, PostApiUnitsByIdDeactivateData, PostApiUnitsByIdDeactivateErrors, PostApiUnitsByIdDeactivateResponses, PostApiUnitsData, PostApiUnitsErrors, PostApiUnitsResponses, PutApiPatientsByIdData, PutApiPatientsByIdDocumentData, PutApiPatientsByIdDocumentErrors, PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdErrors, PutApiPatientsByIdResponses, PutApiUnitsByIdData, PutApiUnitsByIdErrors, PutApiUnitsByIdResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -92,3 +92,47 @@ export const putApiUnitsById = <ThrowOnError extends boolean = false>(options: O
 });
 
 export const postApiUnitsByIdDeactivate = <ThrowOnError extends boolean = false>(options: Options<PostApiUnitsByIdDeactivateData, ThrowOnError>): RequestResult<PostApiUnitsByIdDeactivateResponses, PostApiUnitsByIdDeactivateErrors, ThrowOnError> => (options.client ?? client).post<PostApiUnitsByIdDeactivateResponses, PostApiUnitsByIdDeactivateErrors, ThrowOnError>({ url: '/api/units/{id}/deactivate', ...options });
+
+export const getApiPatients = <ThrowOnError extends boolean = false>(options?: Options<GetApiPatientsData, ThrowOnError>): RequestResult<GetApiPatientsResponses, GetApiPatientsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiPatientsResponses, GetApiPatientsErrors, ThrowOnError>({ url: '/api/patients', ...options });
+
+export const postApiPatients = <ThrowOnError extends boolean = false>(options: Options<PostApiPatientsData, ThrowOnError>): RequestResult<PostApiPatientsResponses, PostApiPatientsErrors, ThrowOnError> => (options.client ?? client).post<PostApiPatientsResponses, PostApiPatientsErrors, ThrowOnError>({
+    url: '/api/patients',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const getApiPatientsById = <ThrowOnError extends boolean = false>(options: Options<GetApiPatientsByIdData, ThrowOnError>): RequestResult<GetApiPatientsByIdResponses, GetApiPatientsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiPatientsByIdResponses, GetApiPatientsByIdErrors, ThrowOnError>({ url: '/api/patients/{id}', ...options });
+
+export const putApiPatientsById = <ThrowOnError extends boolean = false>(options: Options<PutApiPatientsByIdData, ThrowOnError>): RequestResult<PutApiPatientsByIdResponses, PutApiPatientsByIdErrors, ThrowOnError> => (options.client ?? client).put<PutApiPatientsByIdResponses, PutApiPatientsByIdErrors, ThrowOnError>({
+    url: '/api/patients/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const putApiPatientsByIdDocument = <ThrowOnError extends boolean = false>(options: Options<PutApiPatientsByIdDocumentData, ThrowOnError>): RequestResult<PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdDocumentErrors, ThrowOnError> => (options.client ?? client).put<PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdDocumentErrors, ThrowOnError>({
+    url: '/api/patients/{id}/document',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const postApiPatientsByIdGuardians = <ThrowOnError extends boolean = false>(options: Options<PostApiPatientsByIdGuardiansData, ThrowOnError>): RequestResult<PostApiPatientsByIdGuardiansResponses, PostApiPatientsByIdGuardiansErrors, ThrowOnError> => (options.client ?? client).post<PostApiPatientsByIdGuardiansResponses, PostApiPatientsByIdGuardiansErrors, ThrowOnError>({
+    url: '/api/patients/{id}/guardians',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const deleteApiPatientsByIdGuardiansByGuardianId = <ThrowOnError extends boolean = false>(options: Options<DeleteApiPatientsByIdGuardiansByGuardianIdData, ThrowOnError>): RequestResult<DeleteApiPatientsByIdGuardiansByGuardianIdResponses, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiPatientsByIdGuardiansByGuardianIdResponses, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, ThrowOnError>({ url: '/api/patients/{id}/guardians/{guardianId}', ...options });
+
+export const postApiPatientsByIdGuardiansByGuardianIdVerify = <ThrowOnError extends boolean = false>(options: Options<PostApiPatientsByIdGuardiansByGuardianIdVerifyData, ThrowOnError>): RequestResult<PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, ThrowOnError> => (options.client ?? client).post<PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, ThrowOnError>({ url: '/api/patients/{id}/guardians/{guardianId}/verify', ...options });

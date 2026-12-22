@@ -49,13 +49,13 @@ Access token MUST ficar so em memoria. Web: refresh SHALL viver so no cookie htt
 
 ### Requirement: Shell filtrado por permissao
 
-Shell SHALL seguir D-64: abas < 992 px (max 5, excedente em Mais), menu lateral >= 992 px. Destinos SHALL vir das permissoes efetivas de `/me/context` na unidade ativa. Destino sem permissao MUST NOT aparecer em lugar nenhum. Destino ainda nao construido (sem tela real) MUST NOT aparecer no menu nem nas abas; entra quando a change da tela entrar. Rota acessada direto sem permissao SHALL mostrar tela 403. Front so esconde; servidor decide (RNF-SEG-04).
+Shell SHALL seguir D-64: abas < 992 px (max 5, excedente em Mais), menu lateral >= 992 px. Destinos SHALL vir das permissoes efetivas de `/me/context` na unidade ativa. Destino sem permissao MUST NOT aparecer em lugar nenhum. Destino nao construido MUST NOT aparecer no menu nem nas abas. Rota digitada sem permissao SHALL mostrar 403. Front so esconde; servidor decide (RNF-SEG-04).
 
 #### Scenario: Secretario nao ve unidades
 
 - **GIVEN** `secretaria@`
 - **WHEN** abre o shell ou digita a rota de unidades
-- **THEN** sem link de Unidades; rota mostra 403
+- **THEN** sem link de Unidades; rota digitada mostra 403
 
 #### Scenario: Paciente e super admin
 
@@ -87,3 +87,34 @@ Usuario SHALL sair do aparelho ou de todos (RF-IAM-05). Sair MUST limpar sessao 
 
 - **WHEN** usuario escolhe "Sair de todos os aparelhos" e confirma
 - **THEN** `logout-all` chamado; volta ao login; refresh antigo nao funciona mais
+
+### Requirement: Entrada sem 403
+
+Entrada no shell SHALL abrir primeiro destino construido permitido. Sem nenhum, SHALL abrir tela Inicio neutra (org, unidade ativa, frase curta). Entrada MUST NOT cair em 403.
+
+#### Scenario: Perfil sem destino construido
+
+- **GIVEN** `paciente@`, `secretaria@`, `clinico@` ou `superadmin@`
+- **WHEN** entra
+- **THEN** abre Inicio; sem 403
+
+#### Scenario: Admin com Unidades
+
+- **GIVEN** `admin@`
+- **WHEN** entra
+- **THEN** abre Unidades
+
+### Requirement: Login centralizado com fundo
+
+Tela de login SHALL centralizar o card do formulario na vertical e na horizontal, em 360 px e em 1280 px. Fundo SHALL ser imagem propria (SVG local, sem hotlink), com variante clara e escura. Formulario MUST ficar sobre superficie opaca, sem depender da imagem para contraste.
+
+#### Scenario: Centralizado nos dois tamanhos
+
+- **WHEN** usuario abre `/entrar` em 360 px ou 1280 px
+- **THEN** card fica no meio da altura; fundo aparece nas margens
+
+#### Scenario: Tema escuro
+
+- **GIVEN** tema escuro ativo
+- **WHEN** usuario abre `/entrar`
+- **THEN** fundo usa variante escura; texto do card segue com contraste AA

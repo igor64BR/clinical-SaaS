@@ -1,3 +1,4 @@
+using Clinical.Patients.Contracts;
 using Clinical.Patients.Persistence;
 using Clinical.Patients.Registry;
 using Clinical.Patients.Security;
@@ -19,6 +20,7 @@ public static class PatientsModule
         services.AddOptions<PatientSecurityOptions>().BindConfiguration(PatientSecurityOptions.Section);
         services.AddSingleton<IFieldProtector, FieldProtector>();
         services.AddScoped<ClinicCalendar>();
+        services.AddScoped<IPatientDirectory, PatientDirectory>();
         return services;
     }
 }

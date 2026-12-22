@@ -4,15 +4,12 @@ import { IonButton } from '@ionic/angular/ion-button';
 import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { IonChip } from '@ionic/angular/ion-chip';
 import { IonContent } from '@ionic/angular/ion-content';
-import { IonInput } from '@ionic/angular/ion-input';
 import { IonItem } from '@ionic/angular/ion-item';
 import { IonLabel } from '@ionic/angular/ion-label';
 import { IonList } from '@ionic/angular/ion-list';
 import { IonModal } from '@ionic/angular/ion-modal';
 import { IonRadio } from '@ionic/angular/ion-radio';
 import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
-import { IonSelect } from '@ionic/angular/ion-select';
-import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { IonToggle } from '@ionic/angular/ion-toggle';
 import { ToastController } from '@ionic/angular/toast-controller';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -31,7 +28,7 @@ import {
 } from '../ui/data-table/data-table.component';
 import { AppDateTimePanel } from '../ui/date-time-picker/date-time-panel.component';
 import { AppDateTimePicker } from '../ui/date-time-picker/date-time-picker.component';
-import { AppField } from '../ui/field/field.component';
+import { AppTextField } from '../ui/text-field/text-field.component';
 import { AppMask } from '../ui/mask/mask.directive';
 import { AppStatusBadge } from '../ui/status-badge/status-badge.component';
 import { STATUS_TONES } from '../ui/status-tone';
@@ -81,9 +78,6 @@ interface SampleRow {
     TranslocoDirective,
     IonContent,
     IonButton,
-    IonInput,
-    IonSelect,
-    IonSelectOption,
     IonCheckbox,
     IonRadio,
     IonRadioGroup,
@@ -101,7 +95,7 @@ interface SampleRow {
     AppDataTable,
     AppDateTimePanel,
     AppDateTimePicker,
-    AppField,
+    AppTextField,
     AppMask,
     AppStatusBadge,
   ],
@@ -271,51 +265,53 @@ interface SampleRow {
           <section aria-labelledby="s-fields">
             <h2 id="s-fields">{{ t('design.fields.title') }}</h2>
             <div class="grid">
-              <app-field
+              <app-text-field [label]="t('design.fields.empty')">
+                <input />
+              </app-text-field>
+              <app-text-field [label]="t('design.fields.filled')">
+                <input [value]="t('design.fields.filledValue')" />
+              </app-text-field>
+              <app-text-field
                 [label]="t('design.fields.name')"
                 [hint]="t('design.fields.nameHint')"
                 [required]="true"
                 [requiredLabel]="t('design.fields.required')"
               >
-                <ion-input />
-              </app-field>
-              <app-field [label]="t('design.fields.error')" [error]="t('design.fields.errorText')">
-                <ion-input type="email" [formControl]="errorControl" />
-              </app-field>
-              <app-field [label]="t('design.fields.readonly')" [readonly]="true">
-                <ion-input [value]="t('design.fields.readonlyValue')" />
-              </app-field>
-              <app-field [label]="t('design.fields.cpf')">
-                <ion-input appMask="cpf" />
-              </app-field>
-              <app-field [label]="t('design.fields.phone')">
-                <ion-input appMask="phone" />
-              </app-field>
-              <app-field [label]="t('design.fields.cep')">
-                <ion-input appMask="cep" />
-              </app-field>
-              <app-field [label]="t('design.fields.password')">
-                <ion-input type="password" value="segredo" />
-              </app-field>
+                <input />
+              </app-text-field>
+              <app-text-field
+                [label]="t('design.fields.error')"
+                [error]="t('design.fields.errorText')"
+              >
+                <input type="email" [formControl]="errorControl" />
+              </app-text-field>
+              <app-text-field [label]="t('design.fields.readonly')" [readonly]="true">
+                <input [value]="t('design.fields.readonlyValue')" />
+              </app-text-field>
+              <app-text-field [label]="t('design.fields.cpf')">
+                <input appMask="cpf" />
+              </app-text-field>
+              <app-text-field [label]="t('design.fields.phone')">
+                <input appMask="phone" />
+              </app-text-field>
+              <app-text-field [label]="t('design.fields.cep')">
+                <input appMask="cep" />
+              </app-text-field>
+              <app-text-field [label]="t('design.fields.password')">
+                <input type="password" value="segredo" />
+              </app-text-field>
             </div>
           </section>
 
           <section aria-labelledby="s-controls">
             <h2 id="s-controls">{{ t('design.controls.title') }}</h2>
             <div class="grid">
-              <ion-select
-                fill="outline"
-                labelPlacement="floating"
-                interface="popover"
-                [label]="t('design.controls.select')"
-              >
-                <ion-select-option value="SP">{{
-                  t('design.controls.optionSp')
-                }}</ion-select-option>
-                <ion-select-option value="RJ">{{
-                  t('design.controls.optionRj')
-                }}</ion-select-option>
-              </ion-select>
+              <app-text-field [label]="t('design.controls.select')">
+                <select>
+                  <option value="SP">{{ t('design.controls.optionSp') }}</option>
+                  <option value="RJ">{{ t('design.controls.optionRj') }}</option>
+                </select>
+              </app-text-field>
               <ion-checkbox labelPlacement="end" [checked]="true">{{
                 t('design.controls.checkbox')
               }}</ion-checkbox>

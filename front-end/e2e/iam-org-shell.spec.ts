@@ -45,8 +45,7 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   await page.getByLabel('Número').fill('100');
   await page.getByLabel('Bairro').fill('Sé');
   await page.getByLabel('Cidade').fill('São Paulo');
-  await page.locator('ion-select[formcontrolname=state]').click();
-  await page.getByRole('radio', { name: 'SP' }).click();
+  await page.getByLabel('UF').selectOption('SP');
   await page.getByRole('button', { name: 'Salvar' }).click();
 
   await expect(page.getByRole('heading', { name: 'Unidades' })).toBeVisible();
@@ -77,8 +76,27 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
 
 test('secretary does not see Unidades and gets the forbidden page by URL', async ({ page }) => {
   await signIn(page, 'secretaria@clinical.test');
-  await expect(page).toHaveURL(/\/app\//);
+  await expect(page).toHaveURL(/\/app\/inicio/);
   await expect(page.getByRole('link', { name: 'Unidades' })).toHaveCount(0);
   await page.goto('/app/unidades');
   await expect(page.getByRole('heading', { name: 'Sem acesso' })).toBeVisible();
+});
+
+for (const email of [
+  'paciente@clinical.test',
+  'secretaria@clinical.test',
+  'clinico@clinical.test',
+  'superadmin@clinical.test',
+]) {
+  test(`${email} lands on the neutral home, never on a 403`, async ({ page }) => {
+    await signIn(page, email);
+    await expect(page).toHaveURL(/\/app\/inicio/);
+    await expect(page.getByRole('heading', { name: 'Início' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sem acesso' })).toHaveCount(0);
+  });
+}
+
+test('admin lands on Unidades', async ({ page }) => {
+  await signIn(page, 'admin@clinical.test');
+  await expect(page).toHaveURL(/\/app\/unidades/);
 });

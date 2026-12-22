@@ -111,7 +111,7 @@ ion-button {
   --padding-start: var(--app-space-4);
   --padding-end: var(--app-space-4);
 
-  min-height: var(--app-control-height);
+  min-height: var(--app-button-height);
   font-size: var(--app-font-body);
   font-weight: 500;
   letter-spacing: 0;
@@ -134,11 +134,15 @@ ion-button[fill='outline'] {
   --border-width: 1px;
 }
 
-/* ---- Fields: label above (app-field), box with strong border, 2 px focus ring ----
-   Ionic draws outlines only in md mode. With mode "ios" fixed (D-97) the box and focus ring are done
-   here with public classes and parts. The label, hint and error live in app-field, outside the box. */
-ion-input,
-ion-textarea,
+/* ---- Side menu: fixed 240 px from lg up (D-64) ---- */
+ion-split-pane {
+  --side-width: 240px;
+  --side-min-width: 240px;
+  --side-max-width: 240px;
+}
+
+/* ---- Select (ion-select inside app-field): label above, box with strong border ----
+   Text fields use app-text-field (native input, outlined, floating label). */
 ion-select {
   --highlight-color-focused: var(--app-color-focus);
   --highlight-color-valid: var(--app-color-border-strong);
@@ -153,36 +157,13 @@ ion-select {
   color: var(--app-color-text);
 }
 
-ion-input.ios .input-wrapper,
-ion-textarea.ios .textarea-wrapper {
-  box-sizing: border-box;
-  min-height: var(--app-control-height);
-  padding: 0 var(--app-space-3);
-  border: 1px solid var(--app-color-border-strong);
-  border-radius: var(--app-radius-sm);
-  background: var(--app-color-bg);
-}
-
-ion-input .native-wrapper {
-  min-height: 24px;
-}
-
-ion-input.ios.has-focus .input-wrapper,
-ion-textarea.ios.has-focus .textarea-wrapper,
 ion-select:focus-within::part(wrapper) {
   border-color: var(--app-color-focus);
   box-shadow: 0 0 0 1px var(--app-color-focus);
 }
 
-ion-input.ios.ion-invalid.ion-touched .input-wrapper,
-ion-textarea.ios.ion-invalid.ion-touched .textarea-wrapper,
 ion-select.ion-invalid.ion-touched::part(wrapper) {
   border-color: var(--app-status-critical-fg);
-}
-
-ion-input[readonly].ios .input-wrapper {
-  border-color: var(--app-color-border);
-  background: var(--app-color-surface);
 }
 
 ion-select::part(wrapper) {

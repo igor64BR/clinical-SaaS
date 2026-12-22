@@ -35,6 +35,10 @@ export const routes: Routes = [
     loadComponent: () => import('./shell/shell.component').then((m) => m.ShellComponent),
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
+      {
+        path: 'inicio',
+        loadComponent: () => import('./shell/home.page').then((m) => m.HomePage),
+      },
       { path: 'mais', loadComponent: () => import('./shell/shell-pages').then((m) => m.MorePage) },
       {
         path: 'sem-permissao',

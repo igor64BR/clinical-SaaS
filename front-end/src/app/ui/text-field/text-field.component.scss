@@ -1,0 +1,198 @@
+.tf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-1);
+}
+
+.tf__box {
+  position: relative;
+}
+
+app-text-field .tf__box input,
+app-text-field .tf__box textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--app-control-height);
+  margin: 0;
+  padding: 0 var(--app-space-3);
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-color-bg);
+  color: var(--app-color-text);
+  font: inherit;
+  font-size: var(--app-font-field);
+  transition: border-color var(--app-motion-focus) var(--app-ease);
+}
+
+/* The label is the name; the placeholder only exists to let CSS detect a value. */
+app-text-field .tf__box input::placeholder,
+app-text-field .tf__box textarea::placeholder {
+  color: transparent;
+}
+
+app-text-field .tf__box input:focus,
+app-text-field .tf__box textarea:focus {
+  outline: 0;
+  border-color: var(--app-color-focus);
+  box-shadow: 0 0 0 1px var(--app-color-focus);
+}
+
+app-text-field .tf__box input:focus-visible,
+app-text-field .tf__box textarea:focus-visible {
+  outline: 0;
+}
+
+.tf__label {
+  position: absolute;
+  inset-inline-start: var(--app-space-3);
+  top: calc(var(--app-control-height) / 2);
+  max-width: calc(100% - var(--app-space-5));
+  padding: 0 var(--app-space-1);
+  margin-inline-start: calc(var(--app-space-1) * -1);
+  overflow: hidden;
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-field);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  transition:
+    top var(--app-motion-focus) var(--app-ease),
+    font-size var(--app-motion-focus) var(--app-ease),
+    color var(--app-motion-focus) var(--app-ease);
+}
+
+/* Floating: focus, value (state class or CSS for programmatic values) or read-only. */
+.tf--floating .tf__label,
+.tf:focus-within .tf__label,
+.tf:has(input:not(:placeholder-shown), textarea:not(:placeholder-shown)) .tf__label {
+  top: 0;
+  background: var(--app-color-bg);
+  font-size: var(--app-font-caption);
+}
+
+.tf:focus-within .tf__label {
+  color: var(--app-color-accent);
+}
+
+.tf--readonly .tf__label {
+  background: var(--app-color-surface);
+}
+
+app-text-field .tf--readonly input {
+  border-color: var(--app-color-border);
+  background: var(--app-color-surface);
+}
+
+.tf--invalid .tf__label,
+.tf--invalid .tf__required {
+  color: var(--app-status-critical-fg);
+}
+
+app-text-field .tf--invalid input,
+app-text-field .tf--invalid textarea {
+  border-color: var(--app-status-critical-fg);
+}
+
+.tf__required {
+  margin-inline-start: 2px;
+  color: var(--app-status-critical-fg);
+}
+
+.tf__hint {
+  margin: 0;
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-caption);
+  line-height: var(--app-line-small);
+}
+
+.tf .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf__label,
+  app-text-field .tf__box input,
+  app-text-field .tf__box select {
+    transition: none;
+  }
+}
+
+/* Native select: same outlined box, own chevron, no OS arrow. */
+app-text-field .tf__box select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--app-control-height);
+  margin: 0;
+  padding: 0 calc(var(--app-space-3) + 24px) 0 var(--app-space-3);
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-color-bg);
+  color: var(--app-color-text);
+  font: inherit;
+  font-size: var(--app-font-field);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--app-motion-focus) var(--app-ease);
+}
+
+app-text-field .tf__box select:focus {
+  outline: 0;
+  border-color: var(--app-color-focus);
+  box-shadow: 0 0 0 1px var(--app-color-focus);
+}
+
+app-text-field .tf--invalid select {
+  border-color: var(--app-status-critical-fg);
+}
+
+.tf__chevron {
+  position: absolute;
+  inset-inline-end: var(--app-space-3);
+  top: calc(var(--app-control-height) / 2);
+  color: var(--app-color-text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* Password reveal: 44 px square target inside the box. */
+app-text-field .tf--revealable input {
+  padding-inline-end: 44px;
+}
+
+.tf__reveal {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(var(--app-control-height) / 2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--app-radius-sm);
+  background: transparent;
+  color: var(--app-color-text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.tf__reveal:hover {
+  color: var(--app-color-text);
+}
+
+.tf__reveal:focus-visible {
+  outline: 2px solid var(--app-color-focus);
+  outline-offset: -4px;
+}

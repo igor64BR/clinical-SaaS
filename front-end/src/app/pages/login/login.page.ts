@@ -10,10 +10,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
-import { IonInput } from '@ionic/angular/ion-input';
-import { IonInputPasswordToggle } from '@ionic/angular/ion-input-password-toggle';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
-import { AppField } from '../../ui/field/field.component';
+import { AppTextField } from '../../ui/text-field/text-field.component';
 import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { type LoginOutcome, SessionStore } from '../../core/session/session.store';
@@ -31,11 +29,9 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
     ReactiveFormsModule,
     TranslocoDirective,
     IonContent,
-    IonInput,
-    IonInputPasswordToggle,
     IonButton,
     AppAlertBanner,
-    AppField,
+    AppTextField,
     IonSpinner,
   ],
   styles: `
@@ -67,25 +63,26 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
                 <app-alert-banner tone="critical" [title]="t(key)" />
               </div>
             }
-            <app-field
+            <app-text-field
               [label]="t('login.email')"
               [error]="invalid('email') ? t('login.emailRequired') : ''"
             >
-              <ion-input
+              <input
                 formControlName="email"
                 type="email"
                 inputmode="email"
                 autocomplete="username"
               />
-            </app-field>
-            <app-field
+            </app-text-field>
+            <app-text-field
               [label]="t('login.password')"
               [error]="invalid('password') ? t('login.passwordRequired') : ''"
+              [revealable]="true"
+              [revealLabel]="t('login.showPassword')"
+              [concealLabel]="t('login.hidePassword')"
             >
-              <ion-input formControlName="password" type="password" autocomplete="current-password">
-                <ion-input-password-toggle slot="end" />
-              </ion-input>
-            </app-field>
+              <input formControlName="password" type="password" autocomplete="current-password" />
+            </app-text-field>
             <ion-button type="submit" expand="block" [disabled]="busy()">
               @if (busy()) {
                 <ion-spinner name="crescent" [attr.aria-label]="t('common.loading')" />

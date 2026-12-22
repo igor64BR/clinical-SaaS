@@ -179,7 +179,7 @@ describe('guards', () => {
     ).toBe(true);
   });
 
-  it('homeRedirectGuard sends a profile without a built destination to the forbidden page', async () => {
+  it('homeRedirectGuard sends a profile without a built destination to the neutral home, not a 403', async () => {
     server.use(
       http.get(`${API}/api/me/context`, () =>
         HttpResponse.json(
@@ -196,6 +196,6 @@ describe('guards', () => {
     );
     const store = setup();
     await store.login('paciente@clinical.test', 'pw');
-    expect(url(run(() => homeRedirectGuard({} as never, {} as never)))).toBe('/app/sem-permissao');
+    expect(url(run(() => homeRedirectGuard({} as never, {} as never)))).toBe('/app/inicio');
   });
 });

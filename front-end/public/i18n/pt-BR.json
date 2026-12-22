@@ -78,6 +78,10 @@
     "plataforma": "Plataforma",
     "auditoria-plataforma": "Auditoria"
   },
+  "home": {
+    "title": "Início",
+    "message": "Suas áreas de trabalho aparecem aqui assim que ficarem disponíveis para o seu perfil."
+  },
   "placeholder": {
     "message": "Esta área ainda está em construção."
   },
@@ -194,6 +198,9 @@
     },
     "fields": {
       "title": "Campos",
+      "empty": "Sobrenome",
+      "filled": "Cidade",
+      "filledValue": "São Paulo",
       "name": "Nome",
       "nameHint": "Como no documento.",
       "required": "obrigatório",

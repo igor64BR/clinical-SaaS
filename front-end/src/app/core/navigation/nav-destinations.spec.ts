@@ -1,5 +1,5 @@
 import { context } from '../../../testing/msw/fixtures';
-import { layoutFor, MAX_TABS, NAV_DESTINATIONS } from './nav-destinations';
+import { homePathFor, layoutFor, MAX_TABS, NAV_DESTINATIONS } from './nav-destinations';
 
 const ids = (list: readonly { id: string }[]) => list.map((d) => d.id);
 
@@ -48,5 +48,22 @@ describe('layoutFor', () => {
     const layout = layoutFor(context({ roles: ['clinician', 'admin'] }));
     expect(layout.tabs.length).toBeLessThanOrEqual(MAX_TABS);
     expect(new Set(ids(layout.all)).size).toBe(layout.all.length);
+  });
+});
+
+describe('homePathFor', () => {
+  it('opens the neutral home for profiles without a built destination', () => {
+    for (const ctx of [
+      context({ accountKind: 'patient', roles: [], permissions: [] }),
+      context({ accountKind: 'platform', roles: [], permissions: [] }),
+      context({ roles: ['secretary'], permissions: [] }),
+      context({ roles: ['clinician'], permissions: [] }),
+    ]) {
+      expect(homePathFor(ctx)).toBe('inicio');
+    }
+  });
+
+  it('opens the first built destination when there is one', () => {
+    expect(homePathFor(context())).toBe('unidades');
   });
 });

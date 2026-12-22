@@ -37,7 +37,6 @@ const d = (
 });
 
 export const NAV_DESTINATIONS: readonly NavDestination[] = [
-  d('inicio', 'house', ['patient']),
   d('agendar', 'calendar-days', ['patient']),
   d('minhas-consultas', 'list', ['patient']),
   d('perfil', 'user', ['patient']),
@@ -68,7 +67,7 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
 
 /** Mobile tab order per profile. Anything visible and not listed goes to "Mais". */
 const TABS: Record<string, readonly string[]> = {
-  patient: ['inicio', 'agendar', 'minhas-consultas', 'perfil'],
+  patient: ['agendar', 'minhas-consultas', 'perfil'],
   platform: ['organizacoes', 'plataforma', 'auditoria-plataforma'],
   secretary: ['agenda', 'pacientes', 'servicos', 'caixa'],
   clinician: ['minha-agenda', 'agenda', 'pacientes'],
@@ -138,4 +137,12 @@ export function layoutFor(context: MeContextResponse | null): NavLayout {
 
 export function findDestination(id: string): NavDestination | undefined {
   return NAV_DESTINATIONS.find((dest) => dest.id === id);
+}
+
+/** Neutral landing screen: no permission needed, used when no built destination is allowed. */
+export const HOME_PATH = 'inicio';
+
+/** First built destination the profile may open; the neutral home when there is none. */
+export function homePathFor(context: MeContextResponse | null): string {
+  return layoutFor(context).all[0]?.path ?? HOME_PATH;
 }

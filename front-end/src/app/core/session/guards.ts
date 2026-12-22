@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
-import { findDestination, isVisible, layoutFor } from '../navigation/nav-destinations';
+import { findDestination, homePathFor, isVisible } from '../navigation/nav-destinations';
 import { SessionStore } from './session.store';
 
 /** Signed in. Otherwise goes to the login screen keeping the target as returnUrl. */
@@ -34,11 +34,9 @@ export const permissionGuard: CanActivateFn = (route) => {
   return inject(Router).createUrlTree(['/app/sem-permissao']);
 };
 
-/** `/app` with no child: first tab of the profile. */
-export const homeRedirectGuard: CanActivateFn = () => {
-  const first = layoutFor(inject(SessionStore).context()).all[0];
-  return inject(Router).createUrlTree(first ? ['/app', first.path] : ['/app/sem-permissao']);
-};
+/** `/app` with no child: first built destination of the profile, or the neutral home. Never a 403. */
+export const homeRedirectGuard: CanActivateFn = () =>
+  inject(Router).createUrlTree(['/app', homePathFor(inject(SessionStore).context())]);
 
 /** Login and organization screens are for signed-out users only. */
 export const guestGuard: CanActivateFn = () => {

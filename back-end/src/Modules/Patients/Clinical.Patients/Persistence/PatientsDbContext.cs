@@ -37,6 +37,8 @@ public sealed class PatientsDbContext(DbContextOptions<PatientsDbContext> option
             patient.Property(entity => entity.State).HasMaxLength(2);
             patient.HasIndex(entity => new { entity.TenantId, entity.CpfIndex }).IsUnique();
             patient.HasIndex(entity => new { entity.TenantId, entity.MobileIndex });
+            patient.Property(entity => entity.ActivityAt).HasComputedColumnSql("coalesce(updated_at, created_at)", stored: true);
+            patient.HasIndex(entity => new { entity.TenantId, entity.ActivityAt, entity.Id }).IsDescending(false, true, true);
             patient.HasIndex(entity => entity.SearchName).HasMethod("gin").HasOperators("patients.gin_trgm_ops");
         });
 

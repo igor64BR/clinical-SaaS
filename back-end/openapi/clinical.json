@@ -678,7 +678,14 @@
             }
           },
           {
-            "name": "page",
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
             "in": "query",
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -1562,9 +1569,7 @@
       "PatientPage": {
         "required": [
           "items",
-          "page",
-          "pageSize",
-          "total"
+          "nextCursor"
         ],
         "type": "object",
         "properties": {
@@ -1574,29 +1579,11 @@
               "$ref": "#/components/schemas/PatientSummary"
             }
           },
-          "page": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
+          "nextCursor": {
             "type": [
-              "integer",
+              "null",
               "string"
-            ],
-            "format": "int32"
-          },
-          "pageSize": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
+            ]
           }
         }
       },

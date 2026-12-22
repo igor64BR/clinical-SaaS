@@ -83,6 +83,12 @@ namespace Clinical.Patients.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset>("ActivityAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activity_at")
+                        .HasComputedColumnSql("coalesce(updated_at, created_at)", true);
+
                     b.Property<DateOnly>("BirthDate")
                         .HasColumnType("date")
                         .HasColumnName("birth_date");
@@ -207,6 +213,10 @@ namespace Clinical.Patients.Persistence.Migrations
 
                     b.HasIndex("TenantId", "MobileIndex")
                         .HasDatabaseName("ix_patients_tenant_id_mobile_index");
+
+                    b.HasIndex("TenantId", "ActivityAt", "Id")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("ix_patients_tenant_id_activity_at_id");
 
                     b.ToTable("patients", "patients");
                 });

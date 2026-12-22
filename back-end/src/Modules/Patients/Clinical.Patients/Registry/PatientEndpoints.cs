@@ -14,6 +14,7 @@ namespace Clinical.Patients.Registry;
 public static class PatientEndpoints
 {
     public const int PageSize = 20;
+    public const int MaxPageSize = 50;
     private const int MaxSearchTokens = 5;
 
     public static IEndpointRouteBuilder MapPatientEndpoints(this IEndpointRouteBuilder routes)
@@ -89,47 +90,87 @@ public static class PatientEndpoints
 
     private static async Task<IResult> SearchAsync(
         string? q,
-        int? page,
+        string? cursor,
+        int? pageSize,
         PatientsDbContext db,
         IFieldProtector protector,
         ITenantContext tenant,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(q))
+        var size = pageSize ?? PageSize;
+        if (size is < 1 or > MaxPageSize)
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["q"] = ["Search term is required."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["pageSize"] = [$"Page size must be between 1 and {MaxPageSize}."] });
         }
 
-        var pageNumber = Math.Max(page ?? 1, 1);
-        var tenantId = tenant.TenantId!.Value;
+        var recent = string.IsNullOrWhiteSpace(q);
+        PatientCursor? after = null;
+        if (cursor is not null && !PatientCursor.TryDecode(cursor, recent ? PatientCursor.RecentMode : PatientCursor.SearchMode, out after))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["cursor"] = ["Invalid cursor."] });
+        }
+
         var query = db.Patients.AsNoTracking();
+        if (recent)
+        {
+            if (after is not null)
+            {
+                var at = after.ActivityAt;
+                var id = after.Id;
+                query = query.Where(p => p.ActivityAt < at || (p.ActivityAt == at && p.Id.CompareTo(id) < 0));
+            }
+
+            var rows = await query
+                .OrderByDescending(p => p.ActivityAt)
+                .ThenByDescending(p => p.Id)
+                .Take(size + 1)
+                .Select(p => new { Summary = new PatientSummary(p.Id, p.FullName, p.SocialName, p.BirthDate), p.ActivityAt })
+                .ToListAsync(cancellationToken);
+            return Results.Ok(ToPage(rows, size, r => r.Summary, r => PatientCursor.Recent(r.ActivityAt, r.Summary.Id)));
+        }
+
+        query = Filter(query, q!, protector, tenant.TenantId!.Value);
+        if (after is not null)
+        {
+            var key = after.Key;
+            var id = after.Id;
+            query = query.Where(p => p.SearchName.CompareTo(key) > 0 || (p.SearchName == key && p.Id.CompareTo(id) > 0));
+        }
+
+        var found = await query
+            .OrderBy(p => p.SearchName)
+            .ThenBy(p => p.Id)
+            .Take(size + 1)
+            .Select(p => new { Summary = new PatientSummary(p.Id, p.FullName, p.SocialName, p.BirthDate), p.SearchName })
+            .ToListAsync(cancellationToken);
+        return Results.Ok(ToPage(found, size, r => r.Summary, r => PatientCursor.Search(r.SearchName, r.Summary.Id)));
+    }
+
+    private static PatientPage ToPage<T>(List<T> rows, int size, Func<T, PatientSummary> summary, Func<T, PatientCursor> cursorOf)
+    {
+        var hasMore = rows.Count > size;
+        var items = rows.Take(size).ToList();
+        return new PatientPage(items.Select(summary).ToList(), hasMore ? cursorOf(items[^1]).Encode() : null);
+    }
+
+    private static IQueryable<Patient> Filter(IQueryable<Patient> query, string q, IFieldProtector protector, Guid tenantId)
+    {
         var cpf = PatientIdentifiers.NormalizeCpf(q);
         var mobile = PatientIdentifiers.NormalizeMobile(q);
-
         if (cpf is not null || mobile is not null)
         {
             var cpfIndex = cpf is null ? null : protector.BlindIndex(tenantId, "cpf", cpf);
             var mobileIndex = mobile is null ? null : protector.BlindIndex(tenantId, "mobile", mobile);
-            query = query.Where(p => (cpfIndex != null && p.CpfIndex == cpfIndex) || (mobileIndex != null && p.MobileIndex == mobileIndex));
-        }
-        else
-        {
-            foreach (var token in PatientIdentifiers.NormalizeName(q).Split(' ').Take(MaxSearchTokens))
-            {
-                var pattern = $"%{EscapeLike(token)}%";
-                query = query.Where(p => EF.Functions.ILike(p.SearchName, pattern, "\\"));
-            }
+            return query.Where(p => (cpfIndex != null && p.CpfIndex == cpfIndex) || (mobileIndex != null && p.MobileIndex == mobileIndex));
         }
 
-        var total = await query.CountAsync(cancellationToken);
-        var items = await query
-            .OrderBy(p => p.SearchName)
-            .ThenBy(p => p.Id)
-            .Skip((pageNumber - 1) * PageSize)
-            .Take(PageSize)
-            .Select(p => new PatientSummary(p.Id, p.FullName, p.SocialName, p.BirthDate))
-            .ToListAsync(cancellationToken);
-        return Results.Ok(new PatientPage(items, pageNumber, PageSize, total));
+        foreach (var token in PatientIdentifiers.NormalizeName(q).Split(' ').Take(MaxSearchTokens))
+        {
+            var pattern = $"%{EscapeLike(token)}%";
+            query = query.Where(p => EF.Functions.ILike(p.SearchName, pattern, "\\"));
+        }
+
+        return query;
     }
 
     private static async Task<IResult> GetAsync(

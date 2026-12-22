@@ -70,9 +70,7 @@ export type OrganizationDto = {
 
 export type PatientPage = {
     items: Array<PatientSummary>;
-    page: number | string;
-    pageSize: number | string;
-    total: number | string;
+    nextCursor: null | string;
 };
 
 export type PatientRequest = {
@@ -587,7 +585,8 @@ export type GetApiPatientsData = {
     path?: never;
     query?: {
         q?: string;
-        page?: number | string;
+        cursor?: string;
+        pageSize?: number | string;
     };
     url: '/api/patients';
 };

@@ -43,4 +43,5 @@ public sealed record PatientResponse(
 
 public sealed record PatientSummary(Guid Id, string FullName, string? SocialName, DateOnly BirthDate);
 
-public sealed record PatientPage(IReadOnlyList<PatientSummary> Items, int Page, int PageSize, int Total);
+/// <summary>One slice of a keyset paginated list. A null <see cref="NextCursor"/> means the end.</summary>
+public sealed record PatientPage(IReadOnlyList<PatientSummary> Items, string? NextCursor);

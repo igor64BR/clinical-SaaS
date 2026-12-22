@@ -60,11 +60,16 @@ public sealed class PatientsRlsTests(TenantDatabaseFixture database) : IClassFix
             await link.ExecuteNonQueryAsync(Ct);
         }
 
-        await using var countA = new NpgsqlCommand("SELECT count(*) FROM patients.guardianships", connection);
+        await using var countA = new NpgsqlCommand("SELECT count(*) FROM patients.guardianships WHERE patient_id = @p", connection);
+        countA.Parameters.AddWithValue("p", patientA);
         Assert.Equal(1L, await countA.ExecuteScalarAsync(Ct));
 
         await SetTenantAsync(connection, TenantB);
-        await using var countB = new NpgsqlCommand("SELECT (SELECT count(*) FROM patients.patients) + (SELECT count(*) FROM patients.guardianships)", connection);
+        await using var countB = new NpgsqlCommand(
+            "SELECT (SELECT count(*) FROM patients.patients WHERE id IN (@p, @g)) + (SELECT count(*) FROM patients.guardianships WHERE patient_id = @p)",
+            connection);
+        countB.Parameters.AddWithValue("p", patientA);
+        countB.Parameters.AddWithValue("g", guardianA);
         Assert.Equal(0L, await countB.ExecuteScalarAsync(Ct));
     }
 

@@ -35,8 +35,37 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
     IonSpinner,
   ],
   styles: `
+    ion-content {
+      --background: url('/login-bg.svg') center / cover no-repeat, var(--login-wash);
+      --login-wash: linear-gradient(160deg, #eaf4ee 0%, #cfe5d8 100%);
+    }
+    .stage {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+      padding: var(--app-space-4);
+    }
     .page {
-      padding-top: var(--app-space-7);
+      width: 100%;
+      margin: 0;
+      padding: var(--app-space-5) var(--app-space-4);
+      background: var(--app-color-surface-raised);
+      border: 1px solid var(--app-color-border, transparent);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgb(14 45 31 / 18%);
+    }
+    @media (width >= 576px) {
+      .page {
+        padding: var(--app-space-6) var(--app-space-5);
+      }
+    }
+    :host-context(.ion-palette-dark) ion-content {
+      --login-wash: linear-gradient(160deg, #0e1a14 0%, #14271d 100%);
+    }
+    :host-context(.ion-palette-dark) .page {
+      box-shadow: 0 12px 40px rgb(0 0 0 / 50%);
     }
     form {
       display: grid;
@@ -54,45 +83,47 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
   template: `
     <ng-container *transloco="let t">
       <ion-content>
-        <main class="app-page app-page--narrow page">
-          <h1 class="app-page__title">{{ t('login.title') }}</h1>
-          <p class="app-page__lead">{{ t('login.subtitle') }}</p>
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            @if (errorKey(); as key) {
-              <div #error class="error" tabindex="-1">
-                <app-alert-banner tone="critical" [title]="t(key)" />
-              </div>
-            }
-            <app-text-field
-              [label]="t('login.email')"
-              [error]="invalid('email') ? t('login.emailRequired') : ''"
-            >
-              <input
-                formControlName="email"
-                type="email"
-                inputmode="email"
-                autocomplete="username"
-              />
-            </app-text-field>
-            <app-text-field
-              [label]="t('login.password')"
-              [error]="invalid('password') ? t('login.passwordRequired') : ''"
-              [revealable]="true"
-              [revealLabel]="t('login.showPassword')"
-              [concealLabel]="t('login.hidePassword')"
-            >
-              <input formControlName="password" type="password" autocomplete="current-password" />
-            </app-text-field>
-            <ion-button type="submit" expand="block" [disabled]="busy()">
-              @if (busy()) {
-                <ion-spinner name="crescent" [attr.aria-label]="t('common.loading')" />
-              } @else {
-                {{ t('login.submit') }}
+        <div class="stage">
+          <main class="app-page app-page--narrow page">
+            <h1 class="app-page__title">{{ t('login.title') }}</h1>
+            <p class="app-page__lead">{{ t('login.subtitle') }}</p>
+            <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              @if (errorKey(); as key) {
+                <div #error class="error" tabindex="-1">
+                  <app-alert-banner tone="critical" [title]="t(key)" />
+                </div>
               }
-            </ion-button>
-            <p class="note">{{ t('login.forgotSoon') }}</p>
-          </form>
-        </main>
+              <app-text-field
+                [label]="t('login.email')"
+                [error]="invalid('email') ? t('login.emailRequired') : ''"
+              >
+                <input
+                  formControlName="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="username"
+                />
+              </app-text-field>
+              <app-text-field
+                [label]="t('login.password')"
+                [error]="invalid('password') ? t('login.passwordRequired') : ''"
+                [revealable]="true"
+                [revealLabel]="t('login.showPassword')"
+                [concealLabel]="t('login.hidePassword')"
+              >
+                <input formControlName="password" type="password" autocomplete="current-password" />
+              </app-text-field>
+              <ion-button type="submit" expand="block" [disabled]="busy()">
+                @if (busy()) {
+                  <ion-spinner name="crescent" [attr.aria-label]="t('common.loading')" />
+                } @else {
+                  {{ t('login.submit') }}
+                }
+              </ion-button>
+              <p class="note">{{ t('login.forgotSoon') }}</p>
+            </form>
+          </main>
+        </div>
       </ion-content>
     </ng-container>
   `,

@@ -85,6 +85,19 @@ public sealed class SchedulingAvailabilityTests(ApiFixture api) : SchedulingTest
     }
 
     [Fact]
+    public async Task Absurd_dates_answer_400_instead_of_overflowing()
+    {
+        var scene = await NewSceneAsync();
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await AvailabilityAsync(scene.Secretary.Token, scene, DateOnly.MaxValue.AddDays(-3), DateOnly.MaxValue)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await AvailabilityAsync(scene.Secretary.Token, scene, DateOnly.MinValue, DateOnly.MinValue.AddDays(2))).StatusCode);
+        var list = await Client.SendAsync(HttpMethod.Get, $"/api/scheduling/appointments?unitId={scene.Unit}&from={Iso(DateTimeOffset.MinValue)}&to={Iso(DateTimeOffset.MinValue.AddDays(1))}", scene.Secretary.Token);
+        Assert.Equal(HttpStatusCode.BadRequest, list.StatusCode);
+        var exception = await Client.SendAsync(HttpMethod.Post, "/api/scheduling/exceptions", scene.Admin.Token, new ExceptionRequest(scene.Unit, null, DateOnly.MaxValue, null, null, null));
+        Assert.Equal(HttpStatusCode.BadRequest, exception.StatusCode);
+    }
+
+    [Fact]
     public async Task Past_days_have_no_slots()
     {
         var scene = await NewSceneAsync();

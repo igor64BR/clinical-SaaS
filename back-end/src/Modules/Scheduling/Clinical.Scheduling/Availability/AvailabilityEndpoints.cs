@@ -44,7 +44,7 @@ public static class AvailabilityEndpoints
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        if (to < from || to.DayNumber - from.DayNumber >= MaxWindowDays)
+        if (to < from || to.DayNumber - from.DayNumber >= MaxWindowDays || !SchedulingResults.IsSaneYear(from.Year) || !SchedulingResults.IsSaneYear(to.Year))
         {
             return SchedulingResults.Invalid("to", $"Window must be ordered and span at most {MaxWindowDays} days.");
         }

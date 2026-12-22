@@ -64,9 +64,9 @@ public static class HoursValidator
             errors["clinicianId"] = ["Clinician must be a valid id or omitted for the whole unit."];
         }
 
-        if (request.Date is null)
+        if (request.Date is not { } date || !SchedulingResults.IsSaneYear(date.Year))
         {
-            errors["date"] = ["Date is required."];
+            errors["date"] = ["Date is required and must be between the years 2000 and 2100."];
         }
 
         var hasStart = request.Start is not null;

@@ -51,6 +51,17 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
     }
 
     [Fact]
+    public async Task Seed_gives_the_organization_1_clinician_working_hours_and_is_idempotent()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var rows = await database.QueryAsync<long>("SELECT count(*) FROM scheduling.working_hours");
+
+        Assert.Equal(10L, rows.Single());
+    }
+
+    [Fact]
     public async Task Seed_refuses_production_and_writes_nothing()
     {
         await using var fresh = await SeedDatabaseFixture.CreateEmptyAsync();

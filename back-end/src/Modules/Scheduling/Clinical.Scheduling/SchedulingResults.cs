@@ -14,6 +14,9 @@ internal static class SchedulingResults
     public static IResult Invalid(string field, string message) =>
         Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 
+    /// <summary>Guards date maths (UTC conversion, AddDays) from overflow on absurd input.</summary>
+    public static bool IsSaneYear(int year) => year is >= 2000 and <= 2100;
+
     /// <summary>Strict 24 hour <c>HH:mm</c>, the only time format of the API.</summary>
     public static bool TryParseTime(string? text, out TimeOnly time) =>
         TimeOnly.TryParseExact(text, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out time);

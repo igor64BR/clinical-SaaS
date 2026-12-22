@@ -134,7 +134,7 @@ public static class HoursEndpoints
         SchedulingDbContext db,
         CancellationToken cancellationToken)
     {
-        if (to < from || to.DayNumber - from.DayNumber > HoursValidator.MaxExceptionWindowDays)
+        if (to < from || to.DayNumber - from.DayNumber > HoursValidator.MaxExceptionWindowDays || !SchedulingResults.IsSaneYear(from.Year) || !SchedulingResults.IsSaneYear(to.Year))
         {
             return SchedulingResults.Invalid("to", $"Window must be ordered and at most {HoursValidator.MaxExceptionWindowDays} days.");
         }

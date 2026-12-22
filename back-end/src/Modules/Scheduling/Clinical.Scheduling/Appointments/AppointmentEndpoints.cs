@@ -90,7 +90,7 @@ public static class AppointmentEndpoints
         IPatientDirectory patients,
         CancellationToken cancellationToken)
     {
-        if (to <= from || to - from > TimeSpan.FromDays(AppointmentRequestValidator.MaxWindowDays))
+        if (!SchedulingResults.IsSaneYear(from.Year) || !SchedulingResults.IsSaneYear(to.Year) || to <= from || to - from > TimeSpan.FromDays(AppointmentRequestValidator.MaxWindowDays))
         {
             return SchedulingResults.Invalid("to", $"Window must be ordered and at most {AppointmentRequestValidator.MaxWindowDays} days.");
         }

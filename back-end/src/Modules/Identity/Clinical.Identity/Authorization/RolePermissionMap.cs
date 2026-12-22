@@ -8,9 +8,9 @@ public static class RolePermissionMap
     private static readonly Dictionary<TeamRole, IReadOnlySet<string>> Map =
         new()
         {
-            [TeamRole.Secretary] = new HashSet<string> { Permissions.UnitsRead },
-            [TeamRole.Clinician] = new HashSet<string> { Permissions.UnitsRead, Permissions.ClinicalRecordsRead },
-            [TeamRole.Admin] = new HashSet<string> { Permissions.UnitsRead, Permissions.UnitsManage },
+            [TeamRole.Secretary] = new HashSet<string> { Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument },
+            [TeamRole.Clinician] = new HashSet<string> { Permissions.UnitsRead, Permissions.ClinicalRecordsRead, Permissions.PatientsRead, Permissions.PatientsWrite },
+            [TeamRole.Admin] = new HashSet<string> { Permissions.UnitsRead, Permissions.UnitsManage, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument },
         };
 
     public static IReadOnlySet<string> For(TeamRole role) => Map[role];

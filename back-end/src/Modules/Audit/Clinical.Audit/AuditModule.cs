@@ -3,6 +3,7 @@ using Clinical.Audit.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Clinical.Audit;
 
@@ -13,7 +14,9 @@ public static class AuditModule
     {
         services.AddSingleton(new ModuleDescriptor("AUD", IsSpecialty: false));
         services.AddModuleDbContext<AuditDbContext>(AuditDbContext.SchemaName);
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IAccessDeniedRecorder, AccessDeniedRecorder>();
+        services.AddScoped<IPatientChangeRecorder, PatientChangeRecorder>();
         return services;
     }
 }

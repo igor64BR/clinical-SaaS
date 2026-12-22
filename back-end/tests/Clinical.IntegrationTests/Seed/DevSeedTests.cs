@@ -33,6 +33,24 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
     }
 
     [Fact]
+    public async Task Seed_creates_patients_in_both_orgs_with_a_minor_and_a_guardian_and_is_idempotent()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        var first = await database.QueryAsync<string>(
+            "SELECT p.tenant_id || ':' || p.id || ':' || g.status FROM patients.patients p JOIN patients.guardianships g ON g.patient_id = p.id ORDER BY 1");
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        var second = await database.QueryAsync<string>(
+            "SELECT p.tenant_id || ':' || p.id || ':' || g.status FROM patients.patients p JOIN patients.guardianships g ON g.patient_id = p.id ORDER BY 1");
+        var tenants = await database.QueryAsync<long>("SELECT count(DISTINCT tenant_id) FROM patients.patients");
+        var total = await database.QueryAsync<long>("SELECT count(*) FROM patients.patients");
+
+        Assert.Equal(2, first.Count);
+        Assert.Equal(first, second);
+        Assert.Equal(2L, tenants.Single());
+        Assert.Equal(10L, total.Single());
+    }
+
+    [Fact]
     public async Task Seed_refuses_production_and_writes_nothing()
     {
         await using var fresh = await SeedDatabaseFixture.CreateEmptyAsync();

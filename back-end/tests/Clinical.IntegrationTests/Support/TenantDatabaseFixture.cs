@@ -2,6 +2,7 @@ using Clinical.Audit.Persistence;
 using Clinical.Identity.Persistence;
 using Clinical.Organizations;
 using Clinical.Organizations.Persistence;
+using Clinical.Patients.Persistence;
 using Clinical.SharedKernel.Persistence;
 using DotNet.Testcontainers.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -116,6 +117,13 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
         await using (var context = new IdentityDbContext(identity.Options, tenantContext))
         {
             await context.Database.MigrateAsync();
+        }
+
+        var patients = new DbContextOptionsBuilder<PatientsDbContext>();
+        patients.ConfigureModuleDb(MigratorConnectionString, PatientsDbContext.SchemaName);
+        await using (var patientsContext = new PatientsDbContext(patients.Options, tenantContext))
+        {
+            await patientsContext.Database.MigrateAsync();
         }
 
         var audit = new DbContextOptionsBuilder<AuditDbContext>();

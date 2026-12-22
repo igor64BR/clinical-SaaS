@@ -6,10 +6,35 @@ export type ClientOptions = {
 
 export type AccountKind = 'patient' | 'team' | 'platform';
 
+export type AddressDto = {
+    cep: null | string;
+    street: null | string;
+    number: null | string;
+    complement: null | string;
+    district: null | string;
+    city: null | string;
+    state: null | string;
+};
+
 export type ContextUnitDto = {
     id: string;
     name: string;
     isActive: boolean;
+};
+
+export type DocumentChangeRequest = {
+    cpf: null | string;
+};
+
+export type GuardianRequest = {
+    guardianPatientId: null | string;
+};
+
+export type GuardianshipResponse = {
+    guardianPatientId: string;
+    guardianName: string;
+    status: string;
+    verifiedAt: null | string;
 };
 
 export type HttpValidationProblemDetails = {
@@ -41,6 +66,55 @@ export type MeContextResponse = {
 export type OrganizationDto = {
     id: string;
     name: string;
+};
+
+export type PatientPage = {
+    items: Array<PatientSummary>;
+    page: number | string;
+    pageSize: number | string;
+    total: number | string;
+};
+
+export type PatientRequest = {
+    fullName: null | string;
+    socialName: null | string;
+    cpf: null | string;
+    birthDate: null | string;
+    email: null | string;
+    mobile: null | string;
+    address: null | AddressDto;
+    guardianPatientId: null | string;
+};
+
+export type PatientResponse = {
+    id: string;
+    fullName: string;
+    socialName: null | string;
+    cpf: string;
+    birthDate: string;
+    isMinor: boolean;
+    email: null | string;
+    mobile: string;
+    address: null | AddressDto;
+    originUnitId: string;
+    userId: null | string;
+    guardians: Array<GuardianshipResponse>;
+};
+
+export type PatientSummary = {
+    id: string;
+    fullName: string;
+    socialName: null | string;
+    birthDate: string;
+};
+
+export type PatientUpdateRequest = {
+    fullName: null | string;
+    socialName: null | string;
+    birthDate: null | string;
+    email: null | string;
+    mobile: null | string;
+    address: null | AddressDto;
 };
 
 export type ProblemDetails = {
@@ -507,3 +581,316 @@ export type PostApiUnitsByIdDeactivateResponses = {
 };
 
 export type PostApiUnitsByIdDeactivateResponse = PostApiUnitsByIdDeactivateResponses[keyof PostApiUnitsByIdDeactivateResponses];
+
+export type GetApiPatientsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        page?: number | string;
+    };
+    url: '/api/patients';
+};
+
+export type GetApiPatientsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiPatientsError = GetApiPatientsErrors[keyof GetApiPatientsErrors];
+
+export type GetApiPatientsResponses = {
+    /**
+     * OK
+     */
+    200: PatientPage;
+};
+
+export type GetApiPatientsResponse = GetApiPatientsResponses[keyof GetApiPatientsResponses];
+
+export type PostApiPatientsData = {
+    body: PatientRequest;
+    path?: never;
+    query?: never;
+    url: '/api/patients';
+};
+
+export type PostApiPatientsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPatientsError = PostApiPatientsErrors[keyof PostApiPatientsErrors];
+
+export type PostApiPatientsResponses = {
+    /**
+     * Created
+     */
+    201: PatientResponse;
+};
+
+export type PostApiPatientsResponse = PostApiPatientsResponses[keyof PostApiPatientsResponses];
+
+export type GetApiPatientsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}';
+};
+
+export type GetApiPatientsByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPatientsByIdError = GetApiPatientsByIdErrors[keyof GetApiPatientsByIdErrors];
+
+export type GetApiPatientsByIdResponses = {
+    /**
+     * OK
+     */
+    200: PatientResponse;
+};
+
+export type GetApiPatientsByIdResponse = GetApiPatientsByIdResponses[keyof GetApiPatientsByIdResponses];
+
+export type PutApiPatientsByIdData = {
+    body: PatientUpdateRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}';
+};
+
+export type PutApiPatientsByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PutApiPatientsByIdError = PutApiPatientsByIdErrors[keyof PutApiPatientsByIdErrors];
+
+export type PutApiPatientsByIdResponses = {
+    /**
+     * OK
+     */
+    200: PatientResponse;
+};
+
+export type PutApiPatientsByIdResponse = PutApiPatientsByIdResponses[keyof PutApiPatientsByIdResponses];
+
+export type PutApiPatientsByIdDocumentData = {
+    body: DocumentChangeRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/document';
+};
+
+export type PutApiPatientsByIdDocumentErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PutApiPatientsByIdDocumentError = PutApiPatientsByIdDocumentErrors[keyof PutApiPatientsByIdDocumentErrors];
+
+export type PutApiPatientsByIdDocumentResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PutApiPatientsByIdDocumentResponse = PutApiPatientsByIdDocumentResponses[keyof PutApiPatientsByIdDocumentResponses];
+
+export type PostApiPatientsByIdGuardiansData = {
+    body: GuardianRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/guardians';
+};
+
+export type PostApiPatientsByIdGuardiansErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPatientsByIdGuardiansError = PostApiPatientsByIdGuardiansErrors[keyof PostApiPatientsByIdGuardiansErrors];
+
+export type PostApiPatientsByIdGuardiansResponses = {
+    /**
+     * Created
+     */
+    201: GuardianshipResponse;
+};
+
+export type PostApiPatientsByIdGuardiansResponse = PostApiPatientsByIdGuardiansResponses[keyof PostApiPatientsByIdGuardiansResponses];
+
+export type DeleteApiPatientsByIdGuardiansByGuardianIdData = {
+    body?: never;
+    path: {
+        id: string;
+        guardianId: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/guardians/{guardianId}';
+};
+
+export type DeleteApiPatientsByIdGuardiansByGuardianIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiPatientsByIdGuardiansByGuardianIdError = DeleteApiPatientsByIdGuardiansByGuardianIdErrors[keyof DeleteApiPatientsByIdGuardiansByGuardianIdErrors];
+
+export type DeleteApiPatientsByIdGuardiansByGuardianIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiPatientsByIdGuardiansByGuardianIdResponse = DeleteApiPatientsByIdGuardiansByGuardianIdResponses[keyof DeleteApiPatientsByIdGuardiansByGuardianIdResponses];
+
+export type PostApiPatientsByIdGuardiansByGuardianIdVerifyData = {
+    body?: never;
+    path: {
+        id: string;
+        guardianId: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/guardians/{guardianId}/verify';
+};
+
+export type PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiPatientsByIdGuardiansByGuardianIdVerifyError = PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors[keyof PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors];
+
+export type PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiPatientsByIdGuardiansByGuardianIdVerifyResponse = PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses[keyof PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses];

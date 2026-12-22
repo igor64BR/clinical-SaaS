@@ -486,6 +486,19 @@
       "clinical.organizations.contracts": {
         "type": "Project"
       },
+      "clinical.patients": {
+        "type": "Project",
+        "dependencies": {
+          "Clinical.Audit.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )",
+          "Clinical.Organizations.Contracts": "[1.0.0, )",
+          "Clinical.Patients.Contracts": "[1.0.0, )",
+          "Clinical.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "clinical.patients.contracts": {
+        "type": "Project"
+      },
       "clinical.sharedkernel": {
         "type": "Project",
         "dependencies": {

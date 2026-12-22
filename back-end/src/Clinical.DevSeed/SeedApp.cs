@@ -1,8 +1,12 @@
 using Clinical.Identity;
 using Clinical.Identity.Persistence;
 using Clinical.Organizations.Persistence;
+using Clinical.Patients;
+using Clinical.Patients.Persistence;
+using Clinical.Patients.Security;
 using Clinical.SharedKernel.Persistence;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -32,6 +36,19 @@ public static class SeedApp
             return 1;
         }
 
+        // Dev-only keys, same as appsettings.Development.json of the API. Overridable by configuration.
+        builder.Configuration.Sources.Insert(0, new MemoryConfigurationSource
+        {
+            InitialData = new Dictionary<string, string?>
+            {
+                [$"{PatientSecurityOptions.Section}:EncryptionKey"] = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+                [$"{PatientSecurityOptions.Section}:BlindIndexKey"] = "ZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5/gIGCg4Q=",
+            }
+        });
+        builder.Services.AddModuleDbContext<PatientsDbContext>(PatientsDbContext.SchemaName, "Migrator");
+        builder.Services.AddOptions<PatientSecurityOptions>().BindConfiguration(PatientSecurityOptions.Section);
+        builder.Services.AddSingleton<IFieldProtector, FieldProtector>();
+        builder.Services.AddSingleton<IDevSeeder, PatientsSeeder>();
         builder.Services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName, "Migrator");
         builder.Services.AddModuleDbContext<IdentityDbContext>(IdentityDbContext.SchemaName, "Migrator");
         builder.Services.AddIdentityAccounts();

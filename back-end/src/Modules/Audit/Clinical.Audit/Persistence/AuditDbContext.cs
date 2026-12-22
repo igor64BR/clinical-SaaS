@@ -10,9 +10,21 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options, ITe
 
     public DbSet<AccessDeniedEvent> AccessDeniedEvents => Set<AccessDeniedEvent>();
 
+    public DbSet<PatientChangedEvent> PatientChangedEvents => Set<PatientChangedEvent>();
+
     protected override string Schema => SchemaName;
 
-    protected override void ConfigureModule(ModelBuilder modelBuilder) =>
+    protected override void ConfigureModule(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<PatientChangedEvent>(entity =>
+        {
+            entity.ToTable("patient_changed_events");
+            entity.HasKey(row => row.Id);
+            entity.Property(row => row.Action).HasMaxLength(40).IsRequired();
+            entity.Property(row => row.ChangedFields).HasMaxLength(300).IsRequired();
+            entity.HasIndex(row => new { row.TenantId, row.PatientId, row.OccurredAt });
+        });
+
         modelBuilder.Entity<AccessDeniedEvent>(entity =>
         {
             entity.ToTable("access_denied_events");
@@ -23,4 +35,5 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options, ITe
             entity.Property(row => row.TraceId).HasMaxLength(64);
             entity.HasIndex(row => new { row.TenantId, row.OccurredAt });
         });
+    }
 }

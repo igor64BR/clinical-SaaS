@@ -25,7 +25,7 @@ Contrato pronto no cliente gerado (`getApiPatients`, `getApiPatientsById`, `post
 
 - Rotas sob o shell: `/app/pacientes`, `/app/pacientes/novo`, `/app/pacientes/:id`, `/app/pacientes/:id/editar` (destino `pacientes` ja existia no menu; agora `built`, visivel com `patients.read`). `novo` e `editar` exigem `patients.write`.
 - Gate 2 (ajuste 1): `GET /api/patients` com `q` opcional (change modify-patients-search-paging, PR #28). Sem termo = mais recentes. Lista de sessao removida.
-- Paginacao por cursor: `{ items, nextCursor }`, 20 por pagina. Rolagem infinita: sentinela com IntersectionObserver + botao "Carregar mais" (teclado/leitor de tela). Sem total, sem numero de pagina.
+- Paginacao por cursor: `{ items, nextCursor }`, 10 por pagina (`pageSize=10`). Rolagem infinita com prefetch: sentinela IntersectionObserver no 5o item da ultima pagina (nao no fim); flag em voo evita pedido duplicado + botao "Carregar mais" (teclado/leitor de tela). Sem total, sem numero de pagina.
 - Busca dispara com 3+ caracteres; menos que isso mostra os mais recentes.
 - Troca de CPF: modal pede CPF novo uma vez, depois `ConfirmDialogService` confirma. Erro 409 nao repete o numero.
 - Gate 2 (ajuste 2): item da lista = card flutuante (variante A): avatar com iniciais, nome, selo Menor na mesma linha do nome (quebra junto, sem recuo), meta idade + nascimento, seta. Substitui `app-data-table` so nesta lista.

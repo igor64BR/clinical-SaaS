@@ -4,7 +4,7 @@ import { setupServer } from 'msw/node';
 import { client } from '../../api/generated/client.gen';
 import { API, patient } from '../../../testing/msw/fixtures';
 import { handlers } from '../../../testing/msw/handlers';
-import { PatientsService } from './patients.service';
+import { PatientsService, prefetchIndex } from './patients.service';
 
 const server = setupServer(...handlers);
 beforeAll(() => server.listen());
@@ -29,6 +29,7 @@ describe('PatientsService', () => {
     expect(result.ok).toBe(true);
     expect(url!.searchParams.get('q')).toBe('ana');
     expect(url!.searchParams.get('cursor')).toBe('c-2');
+    expect(url!.searchParams.get('pageSize')).toBe('10');
   });
 
   it('omits q and cursor for the recent list', async () => {
@@ -92,5 +93,17 @@ describe('PatientsService', () => {
     server.use(http.get(`${API}/api/patients/p-1`, () => HttpResponse.error()));
     const result = await service().get('p-1');
     expect(!result.ok && result.status).toBe(0);
+  });
+});
+
+describe('prefetchIndex', () => {
+  it('points at the 5th item of the last loaded page', () => {
+    expect(prefetchIndex(10, 0)).toBe(4);
+    expect(prefetchIndex(20, 10)).toBe(14);
+  });
+
+  it('clamps to the last item on a short page and ignores empty lists', () => {
+    expect(prefetchIndex(3, 0)).toBe(2);
+    expect(prefetchIndex(0, 0)).toBe(-1);
   });
 });

@@ -23,7 +23,7 @@ import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component'
 import { AppIcon } from '../../ui/icon/icon.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { PatientListItem } from './patient-list-item.component';
-import { PatientsService } from './patients.service';
+import { PatientsService, prefetchIndex } from './patients.service';
 
 const DEBOUNCE_MS = 300;
 const MIN_TERM = 3;
@@ -168,15 +168,20 @@ const MIN_TERM = 3;
                 }
                 @default {
                   <ul class="cards" [attr.aria-label]="t('patients.title')">
-                    @for (p of rows(); track p.id) {
-                      <li><app-patient-list-item [patient]="p" (activate)="open($event)" /></li>
+                    @for (p of rows(); track p.id; let i = $index) {
+                      <li>
+                        <app-patient-list-item [patient]="p" (activate)="open($event)" />
+                        @if (i === prefetchAt() && nextCursor()) {
+                          <span class="prefetch" #sentinel aria-hidden="true"></span>
+                        }
+                      </li>
                     }
                   </ul>
                 }
               }
 
               @if (nextCursor() && tableState() === 'ready') {
-                <div class="more" #sentinel>
+                <div class="more">
                   <ion-button
                     fill="outline"
                     size="small"
@@ -215,6 +220,9 @@ export class PatientsLayoutPage {
   readonly nextCursor = signal<string | null>(null);
   readonly loading = signal(false);
   readonly loadingMore = signal(false);
+  /** Start index of the last loaded page; drives the early prefetch sentinel. */
+  private readonly lastPageStart = signal(0);
+  readonly prefetchAt = computed(() => prefetchIndex(this.rows().length, this.lastPageStart()));
   readonly failed = signal(false);
   private readonly found = signal<PatientSummary[]>([]);
 
@@ -247,7 +255,7 @@ export class PatientsLayoutPage {
       this.patients.version();
       untracked(() => void this.run(term));
     });
-    // Lazy load: fetch the next page when the "load more" row scrolls into view.
+    // Lazy load: when the 5th item of the last page scrolls into view, prefetch the next page.
     effect((onCleanup) => {
       const el = this.sentinel()?.nativeElement;
       if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -289,6 +297,7 @@ export class PatientsLayoutPage {
     if (mine !== this.sequence) return;
     this.loadingMore.set(false);
     if (!result.ok) return;
+    this.lastPageStart.set(this.found().length);
     this.found.update((rows) => [...rows, ...result.data.items]);
     this.nextCursor.set(result.data.nextCursor);
   }
@@ -301,6 +310,7 @@ export class PatientsLayoutPage {
     if (mine !== this.sequence) return;
     this.loading.set(false);
     this.failed.set(!result.ok);
+    this.lastPageStart.set(0);
     this.found.set(result.ok ? result.data.items : []);
     this.nextCursor.set(result.ok ? result.data.nextCursor : null);
   }

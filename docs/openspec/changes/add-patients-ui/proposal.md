@@ -7,7 +7,7 @@
 ## What Changes
 
 - Destino "Pacientes" no shell para equipe (`patients.read`). Some para quem nao tem permissao.
-- Lista com busca em um campo so: nome, CPF ou celular (RF-PAC-08). Sem termo: mais recentes. Rolagem infinita, 20 por vez. Estado vazio, sem resultado, erro, carregando.
+- Lista com busca em um campo so: nome, CPF ou celular (RF-PAC-08). Sem termo: mais recentes. Rolagem infinita, 10 por vez, prefetch no 5o item. Estado vazio, sem resultado, erro, carregando.
 - Ficha do paciente: dados cadastrais, responsaveis com status (pendente / conferido), icones inline de ligar, WhatsApp e editar ao lado do celular (RF-PAC-18).
 - Tela inicial por papel (delta app-shell).
 - Cadastro e edicao: nome, nome social, CPF, nascimento, e-mail, celular, endereco opcional. Mascara CPF/celular (`appMask`). Validacao igual ao back; erro por campo vindo do ProblemDetails; 409 de CPF duplicado vira erro no campo CPF sem eco.

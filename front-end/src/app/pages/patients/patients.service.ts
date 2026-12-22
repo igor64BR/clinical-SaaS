@@ -52,6 +52,18 @@ export function toSummary(patient: PatientResponse): PatientSummary {
   };
 }
 
+/** Page size for patient lists; small so the first paint is fast. */
+export const PATIENT_PAGE_SIZE = 10;
+
+/** Prefetch trigger: the Nth item (1-based) of the last loaded page. */
+export const PREFETCH_AT = 5;
+
+/** Index of the item that triggers the next page fetch (5th item of the last page). */
+export function prefetchIndex(total: number, lastPageStart: number): number {
+  if (total <= 0) return -1;
+  return Math.min(lastPageStart + PREFETCH_AT - 1, total - 1);
+}
+
 /** Wraps the generated client; pages never call it directly. */
 @Injectable({ providedIn: 'root' })
 export class PatientsService {
@@ -61,7 +73,9 @@ export class PatientsService {
   /** Empty term lists the most recent patients; follow `nextCursor` for the next page. */
   search(q: string, cursor?: string | null): Promise<Outcome<PatientPage>> {
     return guarded(() =>
-      getApiPatients({ query: { q: q || undefined, cursor: cursor ?? undefined } }),
+      getApiPatients({
+        query: { q: q || undefined, cursor: cursor ?? undefined, pageSize: PATIENT_PAGE_SIZE },
+      }),
     );
   }
 

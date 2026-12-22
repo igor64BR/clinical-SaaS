@@ -52,7 +52,7 @@ public sealed class PatientsSeeder : IDevSeeder
                     CpfCipher = protector.Protect(tenantId, cpf),
                     CpfIndex = protector.BlindIndex(tenantId, "cpf", cpf),
                     BirthDate = birth,
-                    Email = $"{key}.t{tenantIndex}@clinical.test",
+                    Email = $"{key}.t{tenantIndex}@test.com",
                     MobileCipher = protector.Protect(tenantId, mobile),
                     MobileIndex = protector.BlindIndex(tenantId, "mobile", mobile),
                     OriginUnitId = unitId,

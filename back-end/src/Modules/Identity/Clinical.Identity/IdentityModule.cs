@@ -31,6 +31,7 @@ public static class IdentityModule
         services.AddScoped<RefreshTokenStore>();
         services.AddScoped<SessionService>();
         services.AddScoped<IUserAccess, UserAccess>();
+        services.AddScoped<ICurrentUser, CurrentUser>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

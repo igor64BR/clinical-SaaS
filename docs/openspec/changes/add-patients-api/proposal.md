@@ -1,4 +1,4 @@
-> RASCUNHO para Gate 1. Escopo e decisoes abertas marcados com (?) dependem do grill-me.
+> Gate 1 aprovado. Decisoes em `design.md`.
 
 ## Why
 

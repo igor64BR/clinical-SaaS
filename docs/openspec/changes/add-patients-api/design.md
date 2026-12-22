@@ -1,4 +1,4 @@
-> RASCUNHO para Gate 1.
+> Gate 1 aprovado.
 
 ## Context
 
@@ -18,3 +18,12 @@ Modulos existentes: Identity, Organizations, Audit. Tenant no token (`tid`), uni
 
 - Nome em claro: risco aceito se Igor confirmar; alternativa (tokens trigram cifrados) e cara.
 - Rotacao de chave HMAC exige reindexar: fica documentado, fora do MVP.
+
+## Decisoes do Gate 1
+
+- Equipe ve paciente da org inteira (nao so da unidade).
+- Nome em claro (RLS + cifra em repouso); busca por `ILIKE` sobre `search_name` (sem acento, minusculo) com indice GIN `gin_trgm_ops`. `pg_trgm` e `unaccent` instalados no schema `patients` pela migration (trusted extensions; migrator nao tem CREATE em `public`). Acento e removido no app (imutavel, indexavel).
+- CPF e celular: AES-GCM (tenant como dado associado) + blind index HMAC-SHA256 com chave unica e `tenant_id` + campo no input. Chaves em `Patients:EncryptionKey` e `Patients:BlindIndexKey` (base64, 32 bytes).
+- Responsavel legal obrigatorio no cadastro de menor; ultimo responsavel de menor nao sai. Conferir documento exige `patients.change-document`.
+- Troca de CPF: so secretario e admin (`patients.change-document`), auditada em `audit.patient_changed_events` (id e nome do campo, sem valor).
+- Fora: autocadastro/termos, convite de conta, convenio, job dos 18 anos. UI vai em `add-patients-ui`.

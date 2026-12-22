@@ -36,7 +36,7 @@ function setup(native = false): SessionStore {
 describe('SessionStore', () => {
   it('signs in and loads the context', async () => {
     const store = setup();
-    expect(await store.login('admin@clinical.test', 'pw')).toBe('signed-in');
+    expect(await store.login('admin@test.com', 'pw')).toBe('signed-in');
     expect(store.accessToken()).toBe('access-1');
     expect(store.hasPermission('units.manage')).toBe(true);
   });
@@ -57,16 +57,16 @@ describe('SessionStore', () => {
       ),
     );
     const store = setup();
-    expect(await store.login('multiorg@clinical.test', 'pw')).toBe('choose-organization');
+    expect(await store.login('multiorg@test.com', 'pw')).toBe('choose-organization');
     expect(store.context()).toBeNull();
   });
 
   it('maps 401 and 429 to distinct outcomes', async () => {
     const store = setup();
     server.use(http.post(`${API}/api/auth/login`, () => new HttpResponse(null, { status: 401 })));
-    expect(await store.login('x@clinical.test', 'bad')).toBe('invalid-credentials');
+    expect(await store.login('x@test.com', 'bad')).toBe('invalid-credentials');
     server.use(http.post(`${API}/api/auth/login`, () => new HttpResponse(null, { status: 429 })));
-    expect(await store.login('x@clinical.test', 'bad')).toBe('too-many-attempts');
+    expect(await store.login('x@test.com', 'bad')).toBe('too-many-attempts');
   });
 
   it('shares a single refresh request between concurrent callers', async () => {
@@ -88,7 +88,7 @@ describe('SessionStore', () => {
   it('clears the session when the refresh is rejected', async () => {
     server.use(http.post(`${API}/api/auth/refresh`, () => new HttpResponse(null, { status: 401 })));
     const store = setup();
-    await store.login('admin@clinical.test', 'pw');
+    await store.login('admin@test.com', 'pw');
     expect(await store.refresh()).toBe(false);
     expect(store.isAuthenticated()).toBe(false);
     expect(store.context()).toBeNull();
@@ -106,7 +106,7 @@ describe('SessionStore', () => {
       }),
     );
     const store = setup();
-    await store.login('admin@clinical.test', 'pw');
+    await store.login('admin@test.com', 'pw');
     expect(seen).toEqual(['Bearer access-1', 'Bearer access-2']);
     expect(store.context()).not.toBeNull();
   });
@@ -125,7 +125,7 @@ describe('SessionStore', () => {
       }),
     );
     const store = setup(true);
-    await store.login('admin@clinical.test', 'pw');
+    await store.login('admin@test.com', 'pw');
     expect(header).toBe('native');
     await store.refresh();
     expect(body).toEqual({ refreshToken: 'rt-1' });
@@ -157,7 +157,7 @@ describe('guards', () => {
       ),
     );
     const store = setup();
-    await store.login('multiorg@clinical.test', 'pw');
+    await store.login('multiorg@test.com', 'pw');
     const result = await run(() => orgGuard({} as never, {} as never));
     expect(url(result)).toBe('/organizacao');
   });
@@ -169,7 +169,7 @@ describe('guards', () => {
       ),
     );
     const store = setup();
-    await store.login('secretaria@clinical.test', 'pw');
+    await store.login('secretaria@test.com', 'pw');
     const result = run(() =>
       permissionGuard({ data: { destination: 'unidades' } } as never, {} as never),
     );
@@ -195,7 +195,7 @@ describe('guards', () => {
       ),
     );
     const store = setup();
-    await store.login('paciente@clinical.test', 'pw');
+    await store.login('paciente@test.com', 'pw');
     expect(url(run(() => homeRedirectGuard({} as never, {} as never)))).toBe('/app/inicio');
   });
 });

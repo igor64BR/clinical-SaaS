@@ -21,7 +21,7 @@ export function session(overrides: Partial<SessionResponse> = {}): SessionRespon
 
 export function context(overrides: Partial<MeContextResponse> = {}): MeContextResponse {
   return {
-    user: { id: 'user-1', name: 'Ana Admin', email: 'admin@clinical.test' },
+    user: { id: 'user-1', name: 'Ana Admin', email: 'admin@test.com' },
     organization: { id: 'org-1', name: 'Clinica Um' },
     activeUnit: { id: 'unit-1', name: 'Centro', isActive: true },
     units: [

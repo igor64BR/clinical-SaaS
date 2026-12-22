@@ -46,14 +46,14 @@ public static class ServiceEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
-        group.MapPost("/{id:guid}/deactivate", (Guid id, CatalogDbContext db, CancellationToken ct) => SetActiveAsync(id, false, db, ct))
+        group.MapPost("/{id:guid}/deactivate", (Guid id, CatalogDbContext db, TimeProvider clock, CancellationToken ct) => SetActiveAsync(id, false, db, clock, ct))
             .RequirePermission(Permissions.CatalogManage)
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost("/{id:guid}/activate", (Guid id, CatalogDbContext db, CancellationToken ct) => SetActiveAsync(id, true, db, ct))
+        group.MapPost("/{id:guid}/activate", (Guid id, CatalogDbContext db, TimeProvider clock, CancellationToken ct) => SetActiveAsync(id, true, db, clock, ct))
             .RequirePermission(Permissions.CatalogManage)
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -155,7 +155,7 @@ public static class ServiceEndpoints
         return Results.Ok((await ToResponsesAsync(db, [service], cancellationToken))[0]);
     }
 
-    private static async Task<IResult> SetActiveAsync(Guid id, bool active, CatalogDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> SetActiveAsync(Guid id, bool active, CatalogDbContext db, TimeProvider clock, CancellationToken cancellationToken)
     {
         var service = await db.Services.FirstOrDefaultAsync(s => s.Id == id, cancellationToken);
         if (service is null)
@@ -164,7 +164,7 @@ public static class ServiceEndpoints
         }
 
         service.IsActive = active;
-        service.UpdatedAt = DateTimeOffset.UtcNow;
+        service.UpdatedAt = clock.GetUtcNow();
         await db.SaveChangesAsync(cancellationToken);
         return Results.NoContent();
     }

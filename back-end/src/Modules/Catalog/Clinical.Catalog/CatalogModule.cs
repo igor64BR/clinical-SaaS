@@ -4,6 +4,7 @@ using Clinical.Catalog.Services;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Clinical.Catalog;
 
@@ -14,6 +15,7 @@ public static class CatalogModule
     {
         services.AddSingleton(new ModuleDescriptor("CAT", IsSpecialty: false));
         services.AddModuleDbContext<CatalogDbContext>(CatalogDbContext.SchemaName);
+        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICatalogDirectory, CatalogDirectory>();
         return services;
     }

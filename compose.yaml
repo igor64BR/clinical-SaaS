@@ -74,7 +74,13 @@ services:
       --project src/Modules/Catalog/Clinical.Catalog
       --startup-project src/Modules/Catalog/Clinical.Catalog
       --output .container/bundles/catalog &&
-      .container/bundles/catalog --connection "$$MIGRATOR_CONNECTION"'
+      .container/bundles/catalog --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/Scheduling/Clinical.Scheduling --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/Scheduling/Clinical.Scheduling
+      --startup-project src/Modules/Scheduling/Clinical.Scheduling
+      --output .container/bundles/scheduling &&
+      .container/bundles/scheduling --connection "$$MIGRATOR_CONNECTION"'
     environment:
       HOME: /src/.container/home
       NUGET_PACKAGES: /src/.container/nuget

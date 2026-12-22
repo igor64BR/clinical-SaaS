@@ -51,6 +51,15 @@ describe('layoutFor', () => {
   });
 });
 
+describe('Pacientes destination', () => {
+  it('shows only with patients.read', () => {
+    const withRead = context({ roles: ['secretary'], permissions: ['patients.read'] });
+    const without = context({ roles: ['secretary'], permissions: [] });
+    expect(ids(layoutFor(withRead).all)).toContain('pacientes');
+    expect(ids(layoutFor(without).all)).not.toContain('pacientes');
+  });
+});
+
 describe('homePathFor', () => {
   it('opens the neutral home for profiles without a built destination', () => {
     for (const ctx of [

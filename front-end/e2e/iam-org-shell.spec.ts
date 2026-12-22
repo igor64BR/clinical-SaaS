@@ -19,7 +19,7 @@ async function openUnits(page: Page): Promise<void> {
       .getByRole('link', { name: 'Unidades' })
       .click();
   } else {
-    // Unidades is the only built destination: it sits in the bar, no "Mais".
+    // Few built destinations: Unidades sits in the bar, no "Mais".
     await page.getByRole('tab', { name: 'Unidades' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Unidades' })).toBeVisible();
@@ -76,18 +76,13 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
 
 test('secretary does not see Unidades and gets the forbidden page by URL', async ({ page }) => {
   await signIn(page, 'secretaria@clinical.test');
-  await expect(page).toHaveURL(/\/app\/inicio/);
+  await expect(page).toHaveURL(/\/app\/pacientes/);
   await expect(page.getByRole('link', { name: 'Unidades' })).toHaveCount(0);
   await page.goto('/app/unidades');
   await expect(page.getByRole('heading', { name: 'Sem acesso' })).toBeVisible();
 });
 
-for (const email of [
-  'paciente@clinical.test',
-  'secretaria@clinical.test',
-  'clinico@clinical.test',
-  'superadmin@clinical.test',
-]) {
+for (const email of ['paciente@clinical.test', 'superadmin@clinical.test']) {
   test(`${email} lands on the neutral home, never on a 403`, async ({ page }) => {
     await signIn(page, email);
     await expect(page).toHaveURL(/\/app\/inicio/);
@@ -96,7 +91,10 @@ for (const email of [
   });
 }
 
-test('admin lands on Unidades', async ({ page }) => {
-  await signIn(page, 'admin@clinical.test');
-  await expect(page).toHaveURL(/\/app\/unidades/);
-});
+for (const email of ['secretaria@clinical.test', 'clinico@clinical.test', 'admin@clinical.test']) {
+  test(`${email} lands on Pacientes`, async ({ page }) => {
+    await signIn(page, email);
+    await expect(page).toHaveURL(/\/app\/pacientes/);
+    await expect(page.getByRole('heading', { name: 'Pacientes', level: 1 })).toBeVisible();
+  });
+}

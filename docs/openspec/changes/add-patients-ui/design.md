@@ -19,3 +19,10 @@ Contrato pronto no cliente gerado (`getApiPatients`, `getApiPatientsById`, `post
 4. Responsavel pendente: proposta = selo amarelo "Documento pendente" so na ficha; secretario confere com um toque + confirmacao.
 5. Ligar/WhatsApp: proposta = dois botoes na ficha (abre discador e wa.me sem mensagem pronta).
 6. Lista vazia ao abrir: proposta = mostrar ultimos cadastrados (busca vazia) em vez de tela em branco.
+
+## Decisoes de implementacao
+
+- Rotas sob o shell: `/app/pacientes`, `/app/pacientes/novo`, `/app/pacientes/:id`, `/app/pacientes/:id/editar` (destino `pacientes` ja existia no menu; agora `built`, visivel com `patients.read`). `novo` e `editar` exigem `patients.write`.
+- Gate 1 (6): `GET /api/patients` exige `q`. Sem mudar o back, busca vazia mostra os pacientes cadastrados ou abertos na sessao (so em memoria, sem storage). Lista persistente dos ultimos cadastrados vira change propria de API.
+- Busca dispara com 3+ caracteres; menos que isso mantem a lista de sessao.
+- Troca de CPF: modal pede CPF novo uma vez, depois `ConfirmDialogService` confirma. Erro 409 nao repete o numero.

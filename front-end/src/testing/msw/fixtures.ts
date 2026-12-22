@@ -1,5 +1,6 @@
 import type {
   MeContextResponse,
+  PatientResponse,
   SessionResponse,
   UnitResponse,
 } from '../../app/api/generated/types.gen';
@@ -52,6 +53,24 @@ export function unit(overrides: Partial<UnitResponse> = {}): UnitResponse {
     whatsApp: null,
     timeZone: 'America/Sao_Paulo',
     specialty: 'dentistry',
+    ...overrides,
+  };
+}
+
+export function patient(overrides: Partial<PatientResponse> = {}): PatientResponse {
+  return {
+    id: 'p-1',
+    fullName: 'Ana Lima',
+    socialName: null,
+    cpf: '52998224725',
+    birthDate: '1990-01-02',
+    isMinor: false,
+    email: null,
+    mobile: '+5511912345678',
+    address: null,
+    originUnitId: 'unit-1',
+    userId: null,
+    guardians: [],
     ...overrides,
   };
 }

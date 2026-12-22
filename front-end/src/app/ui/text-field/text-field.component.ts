@@ -125,7 +125,8 @@ export class AppTextField {
   protected sync(): void {
     const control = this.control();
     this.isSelect.set(control instanceof HTMLSelectElement);
-    this.filled.set(!!control && control.value !== '');
+    // A date input always shows its dd/mm/aaaa mask, so its label must stay up.
+    this.filled.set(!!control && (control.value !== '' || control.type === 'date'));
   }
 
   protected toggleReveal(): void {

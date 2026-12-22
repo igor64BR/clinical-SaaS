@@ -124,4 +124,14 @@ describe('AppDataTable', () => {
     expect(items[0].textContent).toContain('Centro');
     expect(items[0].textContent).toContain('Ativa');
   });
+
+  it('joins meta columns under the primary text in the stacked list', () => {
+    const meta: DataTableColumn<Row>[] = [
+      { key: 'name', header: 'Nome', primary: true },
+      { key: 'amount', header: 'Valor', meta: true },
+      { key: 'id', header: 'Id', meta: true, render: (r) => `#${r.id}` },
+    ];
+    const el = render({ columns: meta }, true).nativeElement as HTMLElement;
+    expect(el.querySelector('.stack__meta')?.textContent).toBe('R$ 10,00 · #1');
+  });
 });

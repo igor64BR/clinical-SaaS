@@ -42,7 +42,10 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
   d('perfil', 'user', ['patient']),
   d('minha-agenda', 'calendar-check', ['clinician']),
   d('agenda', 'calendar', ['secretary', 'clinician', 'admin']),
-  d('pacientes', 'users', ['secretary', 'clinician', 'admin']),
+  d('pacientes', 'users', ['secretary', 'clinician', 'admin'], {
+    permission: 'patients.read',
+    built: true,
+  }),
   d('servicos', 'tags', ['secretary', 'clinician', 'admin']),
   d('caixa', 'wallet', ['secretary', 'clinician', 'admin']),
   d('painel', 'chart-column', ['admin']),

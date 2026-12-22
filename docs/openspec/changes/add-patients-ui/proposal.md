@@ -1,4 +1,4 @@
-> Rascunho para Gate 1. Perguntas de UX marcadas (?) em `design.md`.
+> Gate 1 aprovado. Limite: busca da API exige termo; "ultimos cadastrados" vem da sessao (ver design.md).
 
 ## Why
 

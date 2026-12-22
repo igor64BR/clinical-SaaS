@@ -107,3 +107,15 @@ td {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
+
+.stack__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stack__meta {
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-caption, 0.875rem);
+}

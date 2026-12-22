@@ -7,7 +7,10 @@ import {
   homeRedirectGuard,
   orgGuard,
   permissionGuard,
+  permissionsGuard,
 } from './core/session/guards';
+
+const writeGuard = permissionsGuard('patients.write');
 
 const destinationRoutes: Routes = NAV_DESTINATIONS.filter((dest) => !dest.built).map((dest) => ({
   path: dest.path,
@@ -61,6 +64,32 @@ export const routes: Routes = [
           {
             path: ':id',
             loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
+        ],
+      },
+      {
+        path: 'pacientes',
+        canActivate: [permissionGuard],
+        data: { destination: 'pacientes' },
+        loadComponent: () =>
+          import('./pages/patients/patients-layout.page').then((m) => m.PatientsLayoutPage),
+        children: [
+          {
+            path: 'novo',
+            canActivate: [writeGuard],
+            loadComponent: () =>
+              import('./pages/patients/patient-form.page').then((m) => m.PatientFormPage),
+          },
+          {
+            path: ':id/editar',
+            canActivate: [writeGuard],
+            loadComponent: () =>
+              import('./pages/patients/patient-form.page').then((m) => m.PatientFormPage),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./pages/patients/patient-detail.page').then((m) => m.PatientDetailPage),
           },
         ],
       },

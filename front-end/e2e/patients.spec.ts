@@ -246,9 +246,11 @@ test('search by name, CPF and phone; term stays in the URL', async ({ page, requ
 
   await signIn(page, 'secretaria@clinical.test');
   await page.goto('/app/pacientes');
-  await expect(page.getByText('Busque um paciente')).toBeVisible();
-
+  // Empty term lists the most recent patients, newest first.
+  await expect(page.getByRole('heading', { name: 'Mais recentes' })).toBeVisible();
   const row = page.getByRole('button', { name: new RegExp(`Zé ${stamp}`) }).first();
+  await expect(row).toBeVisible();
+
   await search(page, `Zeferino ${stamp}`);
   await expect(row).toBeVisible();
   await expect(page).toHaveURL(/q=Zeferino/);

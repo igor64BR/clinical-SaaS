@@ -3,10 +3,12 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -101,11 +103,9 @@ const MIN_TERM = 3;
         display: block;
       }
     }
-    .pager {
+    .more {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--app-space-2);
+      justify-content: center;
       margin-top: var(--app-space-3);
     }
   `,
@@ -161,26 +161,17 @@ const MIN_TERM = 3;
                 (retry)="reload()"
               />
 
-              @if (searching() && pages() > 1) {
-                <nav class="pager" [attr.aria-label]="t('patients.search.pages')">
+              @if (nextCursor() && tableState() === 'ready') {
+                <div class="more" #sentinel>
                   <ion-button
                     fill="outline"
                     size="small"
-                    [disabled]="page() <= 1"
-                    (click)="go(page() - 1)"
+                    [disabled]="loadingMore()"
+                    (click)="loadMore()"
                   >
-                    {{ t('patients.search.previous') }}
+                    {{ t(loadingMore() ? 'patients.search.loadingMore' : 'patients.search.more') }}
                   </ion-button>
-                  <span>{{ t('patients.search.page', { page: page(), pages: pages() }) }}</span>
-                  <ion-button
-                    fill="outline"
-                    size="small"
-                    [disabled]="page() >= pages()"
-                    (click)="go(page() + 1)"
-                  >
-                    {{ t('patients.search.next') }}
-                  </ion-button>
-                </nav>
+                </div>
               }
             </div>
 
@@ -208,25 +199,25 @@ export class PatientsLayoutPage {
   readonly hasChild = signal(false);
   /** Term shown in the input (may be ahead of the URL while debouncing). */
   readonly term = signal('');
-  readonly page = signal(1);
-  readonly total = signal(0);
+  readonly nextCursor = signal<string | null>(null);
   readonly loading = signal(false);
+  readonly loadingMore = signal(false);
   readonly failed = signal(false);
   private readonly found = signal<PatientSummary[]>([]);
 
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: false });
-  /** Term that is actually sent: 3+ characters, otherwise the list shows recent patients. */
+  /** Term that is actually sent: 3+ characters, otherwise the API returns the most recent patients. */
   readonly activeTerm = computed(() => {
     const q = (this.query()?.get('q') ?? '').trim();
     return q.length >= MIN_TERM ? q : '';
   });
   readonly searching = computed(() => this.activeTerm() !== '');
-  readonly pages = computed(() => Math.max(Math.ceil(this.total() / 20), 1));
-  readonly rows = computed(() => (this.searching() ? this.found() : this.patients.recent()));
+  readonly rows = this.found.asReadonly();
+  private readonly sentinel = viewChild<ElementRef<HTMLElement>>('sentinel');
 
   readonly rowKey = (p: PatientSummary) => p.id;
   readonly tableState = computed<DataTableState>(() =>
-    this.searching() && this.loading()
+    this.loading()
       ? 'loading'
       : this.failed()
         ? 'error'
@@ -266,13 +257,21 @@ export class PatientsLayoutPage {
     this.destroyRef.onDestroy(() => clearTimeout(this.timer));
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.term.set(params.get('q') ?? '');
-      this.page.set(Math.max(Number(params.get('page')) || 1, 1));
     });
     effect(() => {
       const term = this.activeTerm();
-      const page = this.page();
       this.patients.version();
-      untracked(() => void this.run(term, page));
+      untracked(() => void this.run(term));
+    });
+    // Lazy load: fetch the next page when the "load more" row scrolls into view.
+    effect((onCleanup) => {
+      const el = this.sentinel()?.nativeElement;
+      if (!el || typeof IntersectionObserver === 'undefined') return;
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) void this.loadMore();
+      });
+      observer.observe(el);
+      onCleanup(() => observer.disconnect());
     });
   }
 
@@ -282,19 +281,11 @@ export class PatientsLayoutPage {
     this.timer = setTimeout(() => {
       void this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { q: value.trim() || null, page: null },
+        queryParams: { q: value.trim() || null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
     }, DEBOUNCE_MS);
-  }
-
-  go(page: number): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { page: page > 1 ? page : null },
-      queryParamsHandling: 'merge',
-    });
   }
 
   open(patient: PatientSummary): void {
@@ -302,22 +293,31 @@ export class PatientsLayoutPage {
   }
 
   reload(): void {
-    void this.run(this.activeTerm(), this.page());
+    void this.run(this.activeTerm());
   }
 
-  private async run(term: string, page: number): Promise<void> {
-    if (!term) {
-      this.failed.set(false);
-      this.loading.set(false);
-      return;
-    }
+  async loadMore(): Promise<void> {
+    const cursor = this.nextCursor();
+    if (!cursor || this.loadingMore() || this.loading()) return;
+    const mine = this.sequence;
+    this.loadingMore.set(true);
+    const result = await this.patients.search(this.activeTerm(), cursor);
+    if (mine !== this.sequence) return;
+    this.loadingMore.set(false);
+    if (!result.ok) return;
+    this.found.update((rows) => [...rows, ...result.data.items]);
+    this.nextCursor.set(result.data.nextCursor);
+  }
+
+  private async run(term: string): Promise<void> {
     const mine = ++this.sequence;
     this.loading.set(true);
-    const result = await this.patients.search(term, page);
+    this.loadingMore.set(false);
+    const result = await this.patients.search(term);
     if (mine !== this.sequence) return;
     this.loading.set(false);
     this.failed.set(!result.ok);
     this.found.set(result.ok ? result.data.items : []);
-    this.total.set(result.ok ? Number(result.data.total) : 0);
+    this.nextCursor.set(result.ok ? result.data.nextCursor : null);
   }
 }

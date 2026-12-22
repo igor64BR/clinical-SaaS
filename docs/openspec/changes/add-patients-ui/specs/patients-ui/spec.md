@@ -2,13 +2,19 @@
 
 ### Requirement: Lista e busca de pacientes
 
-Equipe com `patients.read` SHALL buscar paciente por nome, CPF ou celular em um campo (RF-PAC-08). Lista MUST paginar 20 itens e mostrar estados vazio, sem resultado, carregando e erro. Termo SHALL ficar na URL.
+Equipe com `patients.read` SHALL buscar paciente por nome, CPF ou celular em um campo (RF-PAC-08). Sem termo, lista SHALL mostrar mais recentes (`GET /api/patients` sem `q`). Lista MUST carregar 20 itens por vez e seguir `nextCursor` em rolagem infinita, com botao "Carregar mais" acessivel. Lista MUST mostrar estados vazio, sem resultado, carregando e erro. Termo SHALL ficar na URL.
 
 #### Scenario: Busca por CPF
 
 - **GIVEN** secretario e paciente com CPF X na org
 - **WHEN** digita X com ou sem mascara
 - **THEN** lista mostra o paciente
+
+#### Scenario: Sem termo mostra recentes
+
+- **GIVEN** secretario abre lista sem termo
+- **WHEN** `GET /api/patients` responde `{ items, nextCursor }`
+- **THEN** secao "Mais recentes" mostra os itens; rolar ate o fim pede a proxima pagina com `cursor`; `nextCursor` nulo encerra
 
 #### Scenario: Sem permissao
 

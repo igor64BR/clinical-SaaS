@@ -28,8 +28,6 @@ interface RawResult<T> {
   response?: Response;
 }
 
-const RECENT_LIMIT = 8;
-
 function outcome<T>(result: RawResult<T>, fallback?: T): Outcome<T> {
   const status = result.response?.status ?? 0;
   if (result.response?.ok) return { ok: true, data: (result.data ?? fallback) as T };
@@ -60,14 +58,11 @@ export class PatientsService {
   /** Bumped after any change so open lists reload. */
   readonly version = signal(0);
 
-  /**
-   * Patients registered or opened in this app session, newest first. The API requires a search term,
-   * so this is what the list shows before the first search (kept in memory only: no clinical data in storage).
-   */
-  readonly recent = signal<PatientSummary[]>([]);
-
-  search(q: string, page = 1): Promise<Outcome<PatientPage>> {
-    return guarded(() => getApiPatients({ query: { q, page } }));
+  /** Empty term lists the most recent patients; follow `nextCursor` for the next page. */
+  search(q: string, cursor?: string | null): Promise<Outcome<PatientPage>> {
+    return guarded(() =>
+      getApiPatients({ query: { q: q || undefined, cursor: cursor ?? undefined } }),
+    );
   }
 
   get(id: string): Promise<Outcome<PatientResponse>> {
@@ -76,13 +71,13 @@ export class PatientsService {
 
   async create(body: PatientRequest): Promise<Outcome<PatientResponse>> {
     const result = await guarded(() => postApiPatients({ body }));
-    if (result.ok) this.changed(result.data);
+    if (result.ok) this.version.update((v) => v + 1);
     return result;
   }
 
   async update(id: string, body: PatientUpdateRequest): Promise<Outcome<PatientResponse>> {
     const result = await guarded(() => putApiPatientsById({ path: { id }, body }));
-    if (result.ok) this.changed(result.data);
+    if (result.ok) this.version.update((v) => v + 1);
     return result;
   }
 
@@ -119,18 +114,5 @@ export class PatientsService {
     );
     if (result.ok) this.version.update((v) => v + 1);
     return result;
-  }
-
-  /** Remembers a patient for the empty-search list. */
-  remember(patient: PatientResponse): void {
-    const summary = toSummary(patient);
-    this.recent.update((list) =>
-      [summary, ...list.filter((p) => p.id !== summary.id)].slice(0, RECENT_LIMIT),
-    );
-  }
-
-  private changed(patient: PatientResponse): void {
-    this.remember(patient);
-    this.version.update((v) => v + 1);
   }
 }

@@ -17,18 +17,32 @@ function service(): PatientsService {
 }
 
 describe('PatientsService', () => {
-  it('sends the term and page to the search', async () => {
+  it('sends the term and cursor to the search', async () => {
     let url: URL | null = null;
     server.use(
       http.get(`${API}/api/patients`, ({ request }) => {
         url = new URL(request.url);
-        return HttpResponse.json({ items: [], page: 2, pageSize: 20, total: 0 });
+        return HttpResponse.json({ items: [], nextCursor: null });
       }),
     );
-    const result = await service().search('ana', 2);
+    const result = await service().search('ana', 'c-2');
     expect(result.ok).toBe(true);
     expect(url!.searchParams.get('q')).toBe('ana');
-    expect(url!.searchParams.get('page')).toBe('2');
+    expect(url!.searchParams.get('cursor')).toBe('c-2');
+  });
+
+  it('omits q and cursor for the recent list', async () => {
+    let url: URL | null = null;
+    server.use(
+      http.get(`${API}/api/patients`, ({ request }) => {
+        url = new URL(request.url);
+        return HttpResponse.json({ items: [], nextCursor: 'next' });
+      }),
+    );
+    const result = await service().search('');
+    expect(result.ok && result.data.nextCursor).toBe('next');
+    expect(url!.searchParams.has('q')).toBe(false);
+    expect(url!.searchParams.has('cursor')).toBe(false);
   });
 
   it('create returns field errors from a 400 and does not bump the version', async () => {
@@ -43,14 +57,13 @@ describe('PatientsService', () => {
     expect(svc.version()).toBe(0);
   });
 
-  it('create remembers the patient and bumps the version', async () => {
+  it('create bumps the version', async () => {
     server.use(
       http.post(`${API}/api/patients`, () => HttpResponse.json(patient(), { status: 201 })),
     );
     const svc = service();
     const result = await svc.create({} as never);
     expect(result.ok).toBe(true);
-    expect(svc.recent().map((p) => p.id)).toEqual(['p-1']);
     expect(svc.version()).toBe(1);
   });
 
@@ -73,13 +86,6 @@ describe('PatientsService', () => {
       ),
     );
     expect((await service().removeGuardian('p-1', 'g-1')).ok).toBe(true);
-  });
-
-  it('keeps the recent list unique and capped', () => {
-    const svc = service();
-    for (let i = 0; i < 12; i++) svc.remember(patient({ id: `p-${i % 10}` }));
-    expect(svc.recent().length).toBe(8);
-    expect(new Set(svc.recent().map((p) => p.id)).size).toBe(8);
   });
 
   it('returns status 0 when the network fails', async () => {

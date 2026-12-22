@@ -313,7 +313,6 @@ export class PatientDetailPage {
     if (result.ok) {
       this.patient.set(result.data);
       this.loadFailed.set(false);
-      this.patients.remember(result.data);
     } else {
       this.patient.set(null);
       this.loadFailed.set(true);

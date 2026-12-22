@@ -354,15 +354,13 @@
       "label": "Buscar paciente",
       "hint": "Nome, CPF ou celular",
       "results": "Resultados",
-      "recent": "Últimos cadastrados",
+      "recent": "Mais recentes",
       "start": "Busque um paciente",
       "startHint": "Digite ao menos 3 letras do nome, o CPF ou o celular.",
       "none": "Nenhum paciente encontrado",
       "noneHint": "Confira a grafia ou tente o CPF ou o celular.",
-      "pages": "Páginas de resultados",
-      "previous": "Anterior",
-      "next": "Próxima",
-      "page": "Página {{page}} de {{pages}}"
+      "more": "Carregar mais",
+      "loadingMore": "Carregando…"
     },
     "fields": {
       "fullName": "Nome completo",

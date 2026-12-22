@@ -1,8 +1,8 @@
 using Clinical.Audit.Persistence;
+using Clinical.Catalog.Persistence;
 using Clinical.Identity.Persistence;
 using Clinical.Organizations;
 using Clinical.Organizations.Persistence;
-using Clinical.Catalog.Persistence;
 using Clinical.Patients.Persistence;
 using Clinical.SharedKernel.Persistence;
 using DotNet.Testcontainers.Configurations;

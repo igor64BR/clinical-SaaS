@@ -1,10 +1,10 @@
 using System.Threading.RateLimiting;
 using Clinical.Api;
 using Clinical.Api.OpenApi;
+using Clinical.Catalog.Services;
 using Clinical.Identity;
 using Clinical.Identity.Endpoints;
 using Clinical.Organizations.Units;
-using Clinical.Catalog.Services;
 using Clinical.Patients.Registry;
 using Clinical.SharedKernel.Observability;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;

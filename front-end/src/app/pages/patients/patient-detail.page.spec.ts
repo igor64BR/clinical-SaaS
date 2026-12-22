@@ -66,4 +66,14 @@ describe('PatientDetailPage rules', () => {
     );
     expect(page.address(patient())).toBe('');
   });
+
+  it('shows a guardian as a list entry without birth date', () => {
+    const page = create();
+    expect(page.entry(guardian('pending_document'))).toEqual({
+      id: 'g-1',
+      fullName: 'Pai',
+      socialName: null,
+      birthDate: null,
+    });
+  });
 });

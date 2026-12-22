@@ -9,6 +9,13 @@
     "retry": "Tentar de novo",
     "back": "Voltar"
   },
+  "contactMenu": {
+    "label": "Contato",
+    "call": "Ligar",
+    "whatsApp": "Enviar WhatsApp",
+    "copy": "Copiar número",
+    "copied": "Número copiado"
+  },
   "login": {
     "title": "Entrar",
     "subtitle": "Use o e-mail e a senha da sua conta.",
@@ -338,12 +345,6 @@
     "years": "{{age}} anos",
     "listMeta": "{{age}} anos · nasc. {{birth}}",
     "minor": "Menor",
-    "call": "Ligar",
-    "whatsApp": "WhatsApp",
-    "edit": "Editar",
-    "callAria": "Ligar para o paciente",
-    "whatsAppAria": "Abrir conversa no WhatsApp",
-    "editAria": "Editar dados do paciente",
     "loadFailed": "Não foi possível abrir o paciente. Tente de novo.",
     "saveFailed": "Não foi possível salvar. Tente de novo.",
     "columns": {
@@ -377,7 +378,8 @@
       "number": "Número",
       "complement": "Complemento",
       "district": "Bairro",
-      "city": "Cidade"
+      "city": "Cidade",
+      "birth": "Nascimento"
     },
     "hints": {
       "cpfReadonly": "Para corrigir o CPF, use a ficha do paciente."
@@ -435,6 +437,10 @@
       "done": "CPF corrigido.",
       "duplicate": "Esse CPF já está cadastrado para outro paciente.",
       "failed": "Não foi possível corrigir o CPF. Confira o número e tente de novo."
-    }
+    },
+    "editCpfAria": "Corrigir CPF do paciente",
+    "editBirthAria": "Editar nascimento do paciente",
+    "editMobileAria": "Editar celular do paciente",
+    "address": "Endereço"
   }
 }

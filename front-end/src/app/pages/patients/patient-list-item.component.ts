@@ -13,7 +13,15 @@ export function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
-/** Floating card for one patient in the list (Gate 2: variant A). */
+/** Entry shown as a card: a list summary, or a guardian link (no birth date known). */
+export type PatientListEntry = Pick<PatientSummary, 'id' | 'fullName' | 'socialName'> & {
+  birthDate: string | null;
+};
+
+/**
+ * Floating card for one patient (Gate 2: variant A). Also used for guardians on the record.
+ * Projected content renders in a footer inside the card, below the main button.
+ */
 @Component({
   selector: 'app-patient-list-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,6 +29,12 @@ export function initials(name: string): string {
   styles: `
     :host {
       display: block;
+    }
+    .card {
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      color: var(--app-color-text);
+      box-shadow: var(--app-shadow-floating);
     }
     .item {
       display: flex;
@@ -31,12 +45,21 @@ export function initials(name: string): string {
       padding: var(--app-space-3) var(--app-space-4);
       border: 0;
       border-radius: var(--app-radius-lg);
-      background: var(--app-color-surface-raised);
-      color: var(--app-color-text);
-      box-shadow: var(--app-shadow-floating);
+      background: transparent;
+      color: inherit;
       font: inherit;
       text-align: left;
       cursor: pointer;
+    }
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--app-space-2);
+      padding: 0 var(--app-space-4) var(--app-space-3);
+    }
+    .footer:empty {
+      display: none;
     }
     .item:focus-visible {
       outline: 2px solid var(--app-color-focus);
@@ -105,33 +128,38 @@ export function initials(name: string): string {
   `,
   template: `
     <ng-container *transloco="let t">
-      <button type="button" class="item" (click)="activate.emit(patient())">
-        <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
-        <span class="body">
-          <span class="item__name">
-            @if (minor()) {
-              {{ nameHead() }}
-              <span class="item__tail" data-name-tail
-                >{{ nameTail()
-                }}<span class="badge" data-minor-badge>{{ t('patients.minor') }}</span></span
-              >
-            } @else {
-              {{ name() }}
+      <div class="card">
+        <button type="button" class="item" (click)="activate.emit(patient())">
+          <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
+          <span class="body">
+            <span class="item__name">
+              @if (minor()) {
+                {{ nameHead() }}
+                <span class="item__tail" data-name-tail
+                  >{{ nameTail()
+                  }}<span class="badge" data-minor-badge>{{ t('patients.minor') }}</span></span
+                >
+              } @else {
+                {{ name() }}
+              }
+            </span>
+            @if (civil()) {
+              <span class="item__civil">{{ civil() }}</span>
+            }
+            @if (patient().birthDate) {
+              <span class="meta">{{ t('patients.listMeta', { age: age(), birth: birth() }) }}</span>
             }
           </span>
-          @if (civil()) {
-            <span class="item__civil">{{ civil() }}</span>
-          }
-          <span class="meta">{{ t('patients.listMeta', { age: age(), birth: birth() }) }}</span>
-        </span>
-        <app-icon class="chevron" name="chevron-right" [size]="20" aria-hidden="true" />
-      </button>
+          <app-icon class="chevron" name="chevron-right" [size]="20" aria-hidden="true" />
+        </button>
+        <div class="footer"><ng-content /></div>
+      </div>
     </ng-container>
   `,
 })
 export class PatientListItem {
-  readonly patient = input.required<PatientSummary>();
-  readonly activate = output<PatientSummary>();
+  readonly patient = input.required<PatientListEntry>();
+  readonly activate = output<PatientListEntry>();
 
   protected readonly name = computed(() => displayName(this.patient()));
   protected readonly nameHead = computed(() => this.name().replace(/\s*\S+\s*$/, ''));
@@ -140,7 +168,7 @@ export class PatientListItem {
     this.patient().socialName?.trim() ? this.patient().fullName : '',
   );
   protected readonly avatar = computed(() => initials(this.name()));
-  protected readonly minor = computed(() => isMinorBirth(this.patient().birthDate));
-  protected readonly age = computed(() => ageOn(this.patient().birthDate) ?? '');
-  protected readonly birth = computed(() => formatBirthDate(this.patient().birthDate));
+  protected readonly minor = computed(() => isMinorBirth(this.patient().birthDate ?? ''));
+  protected readonly age = computed(() => ageOn(this.patient().birthDate ?? '') ?? '');
+  protected readonly birth = computed(() => formatBirthDate(this.patient().birthDate ?? ''));
 }

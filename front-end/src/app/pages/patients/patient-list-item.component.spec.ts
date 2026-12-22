@@ -36,6 +36,10 @@ describe('PatientListItem', () => {
     const badge = el.querySelector('[data-minor-badge]');
     expect(badge?.textContent).toContain('patients.minor');
     expect(badge?.closest('.item__name')).not.toBeNull();
+    // Glued to the last word: when the line wraps, word and badge move together, no lone badge.
+    const tail = badge?.closest('[data-name-tail]');
+    expect(tail?.firstChild?.textContent?.trim()).toBe('Souza');
+    expect(el.querySelector('.item__name')?.textContent).toContain('Pedro Almeida');
   });
 
   it('omits the badge for adults and shows the civil name beside the social name', () => {

@@ -87,6 +87,10 @@ export function initials(name: string): string {
       vertical-align: baseline;
       white-space: nowrap;
     }
+    /* Last word + badge never split: the badge wraps with the name, never alone or indented. */
+    .item__tail {
+      white-space: nowrap;
+    }
     .meta {
       display: block;
       margin: 2px 0 0;
@@ -104,10 +108,15 @@ export function initials(name: string): string {
       <button type="button" class="item" (click)="activate.emit(patient())">
         <span class="avatar" aria-hidden="true">{{ avatar() }}</span>
         <span class="body">
-          <span class="item__name"
-            >{{ name() }}
+          <span class="item__name">
             @if (minor()) {
-              <span class="badge" data-minor-badge>{{ t('patients.minor') }}</span>
+              {{ nameHead() }}
+              <span class="item__tail" data-name-tail
+                >{{ nameTail()
+                }}<span class="badge" data-minor-badge>{{ t('patients.minor') }}</span></span
+              >
+            } @else {
+              {{ name() }}
             }
           </span>
           @if (civil()) {
@@ -125,6 +134,8 @@ export class PatientListItem {
   readonly activate = output<PatientSummary>();
 
   protected readonly name = computed(() => displayName(this.patient()));
+  protected readonly nameHead = computed(() => this.name().replace(/\s*\S+\s*$/, ''));
+  protected readonly nameTail = computed(() => this.name().trim().split(/\s+/).at(-1) ?? '');
   protected readonly civil = computed(() =>
     this.patient().socialName?.trim() ? this.patient().fullName : '',
   );

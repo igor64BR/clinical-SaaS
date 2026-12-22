@@ -26,6 +26,8 @@ export interface DataTableColumn<T> {
   /** `money` aligns right with tabular numerals; `tabular` only uses tabular numerals. */
   kind?: 'text' | 'money' | 'tabular';
   render?: (row: T) => string;
+  /** In the stacked list, shown as a muted line under the primary text (joined with \" · \"). */
+  meta?: boolean;
   /** Renders the cell as a status badge. */
   badge?: (row: T) => { tone: StatusTone; label: string };
 }
@@ -111,7 +113,12 @@ const MD_QUERY = '(min-width: 768px)';
             @for (row of rows(); track rowKey()(row)) {
               <li>
                 <button type="button" class="stack__item" (click)="rowActivate.emit(row)">
-                  <span class="stack__main">{{ primaryText(row) }}</span>
+                  <span class="stack__text">
+                    <span class="stack__main">{{ primaryText(row) }}</span>
+                    @if (metaText(row); as meta) {
+                      <span class="stack__meta">{{ meta }}</span>
+                    }
+                  </span>
                   @if (statusColumn(); as col) {
                     <app-status-badge
                       [tone]="col.badge!(row).tone"
@@ -167,6 +174,14 @@ export class AppDataTable<T> {
   protected primaryText(row: T): string {
     const col = this.columns().find((c) => c.primary) ?? this.columns()[0];
     return this.text(row, col);
+  }
+
+  protected metaText(row: T): string {
+    return this.columns()
+      .filter((c) => c.meta)
+      .map((c) => this.text(row, c))
+      .filter(Boolean)
+      .join(' · ');
   }
 
   protected isSelected(row: T): boolean {

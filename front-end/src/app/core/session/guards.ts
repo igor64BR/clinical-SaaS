@@ -34,6 +34,14 @@ export const permissionGuard: CanActivateFn = (route) => {
   return inject(Router).createUrlTree(['/app/sem-permissao']);
 };
 
+/** Route needs one specific permission (hidden UI is not security; the server still decides). */
+export const permissionsGuard =
+  (permission: string): CanActivateFn =>
+  () =>
+    inject(SessionStore).hasPermission(permission)
+      ? true
+      : inject(Router).createUrlTree(['/app/sem-permissao']);
+
 /** `/app` with no child: first built destination of the profile, or the neutral home. Never a 403. */
 export const homeRedirectGuard: CanActivateFn = () =>
   inject(Router).createUrlTree(['/app', homePathFor(inject(SessionStore).context())]);

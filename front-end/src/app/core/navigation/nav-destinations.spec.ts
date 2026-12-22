@@ -1,5 +1,11 @@
 import { context } from '../../../testing/msw/fixtures';
-import { homePathFor, layoutFor, MAX_TABS, NAV_DESTINATIONS } from './nav-destinations';
+import {
+  homeDestinationFor,
+  homePathFor,
+  layoutFor,
+  MAX_TABS,
+  NAV_DESTINATIONS,
+} from './nav-destinations';
 
 const ids = (list: readonly { id: string }[]) => list.map((d) => d.id);
 
@@ -51,19 +57,47 @@ describe('layoutFor', () => {
   });
 });
 
+describe('Pacientes destination', () => {
+  it('shows only with patients.read', () => {
+    const withRead = context({ roles: ['secretary'], permissions: ['patients.read'] });
+    const without = context({ roles: ['secretary'], permissions: [] });
+    expect(ids(layoutFor(withRead).all)).toContain('pacientes');
+    expect(ids(layoutFor(without).all)).not.toContain('pacientes');
+  });
+});
+
 describe('homePathFor', () => {
   it('opens the neutral home for profiles without a built destination', () => {
     for (const ctx of [
       context({ accountKind: 'patient', roles: [], permissions: [] }),
       context({ accountKind: 'platform', roles: [], permissions: [] }),
       context({ roles: ['secretary'], permissions: [] }),
-      context({ roles: ['clinician'], permissions: [] }),
     ]) {
       expect(homePathFor(ctx)).toBe('inicio');
     }
   });
 
-  it('opens the first built destination when there is one', () => {
-    expect(homePathFor(context())).toBe('unidades');
+  it('sends the secretary to Pacientes', () => {
+    expect(homePathFor(context({ roles: ['secretary'], permissions: ['patients.read'] }))).toBe(
+      'pacientes',
+    );
+  });
+
+  it('falls back to the neutral home while the role home is not built', () => {
+    expect(homePathFor(context({ roles: ['clinician'], permissions: ['patients.read'] }))).toBe(
+      'inicio',
+    );
+    expect(
+      homePathFor(context({ roles: ['admin'], permissions: ['patients.read', 'units.manage'] })),
+    ).toBe('inicio');
+  });
+
+  it('picks the role home by precedence clinician > admin > secretary', () => {
+    expect(homeDestinationFor(context({ roles: ['secretary', 'clinician', 'admin'] }))).toBe(
+      'agenda',
+    );
+    expect(homeDestinationFor(context({ roles: ['secretary', 'admin'] }))).toBe('painel');
+    expect(homeDestinationFor(context({ roles: ['secretary'] }))).toBe('pacientes');
+    expect(homeDestinationFor(context({ accountKind: 'patient', roles: [] }))).toBeNull();
   });
 });

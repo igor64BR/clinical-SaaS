@@ -16,6 +16,11 @@ export type AddressDto = {
     state: null | string;
 };
 
+export type ClinicianSetRequest = {
+    unitId: null | string;
+    clinicianIds: null | Array<string>;
+};
+
 export type ContextUnitDto = {
     id: string;
     name: string;
@@ -131,6 +136,21 @@ export type SelectOrganizationRequest = {
     organizationId: string;
 };
 
+export type ServiceRequest = {
+    name: null | string;
+    durationMinutes: null | number | string;
+    price: null | number | string;
+};
+
+export type ServiceResponse = {
+    id: string;
+    name: string;
+    durationMinutes: number | string;
+    price: number | string;
+    isActive: boolean;
+    clinicians: Array<UnitClinicians>;
+};
+
 export type SessionResponse = {
     accessToken: string;
     expiresInSeconds: number | string;
@@ -142,6 +162,11 @@ export type SessionResponse = {
 
 export type SwitchUnitRequest = {
     unitId: string;
+};
+
+export type UnitClinicians = {
+    unitId: string;
+    clinicianIds: Array<string>;
 };
 
 export type UnitRequest = {
@@ -893,3 +918,263 @@ export type PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses = {
 };
 
 export type PostApiPatientsByIdGuardiansByGuardianIdVerifyResponse = PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses[keyof PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses];
+
+export type GetApiCatalogServicesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        includeInactive?: boolean;
+        unitId?: string;
+    };
+    url: '/api/catalog/services';
+};
+
+export type GetApiCatalogServicesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiCatalogServicesError = GetApiCatalogServicesErrors[keyof GetApiCatalogServicesErrors];
+
+export type GetApiCatalogServicesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ServiceResponse>;
+};
+
+export type GetApiCatalogServicesResponse = GetApiCatalogServicesResponses[keyof GetApiCatalogServicesResponses];
+
+export type PostApiCatalogServicesData = {
+    body: ServiceRequest;
+    path?: never;
+    query?: never;
+    url: '/api/catalog/services';
+};
+
+export type PostApiCatalogServicesErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiCatalogServicesError = PostApiCatalogServicesErrors[keyof PostApiCatalogServicesErrors];
+
+export type PostApiCatalogServicesResponses = {
+    /**
+     * Created
+     */
+    201: ServiceResponse;
+};
+
+export type PostApiCatalogServicesResponse = PostApiCatalogServicesResponses[keyof PostApiCatalogServicesResponses];
+
+export type GetApiCatalogServicesByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/services/{id}';
+};
+
+export type GetApiCatalogServicesByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiCatalogServicesByIdError = GetApiCatalogServicesByIdErrors[keyof GetApiCatalogServicesByIdErrors];
+
+export type GetApiCatalogServicesByIdResponses = {
+    /**
+     * OK
+     */
+    200: ServiceResponse;
+};
+
+export type GetApiCatalogServicesByIdResponse = GetApiCatalogServicesByIdResponses[keyof GetApiCatalogServicesByIdResponses];
+
+export type PutApiCatalogServicesByIdData = {
+    body: ServiceRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/services/{id}';
+};
+
+export type PutApiCatalogServicesByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PutApiCatalogServicesByIdError = PutApiCatalogServicesByIdErrors[keyof PutApiCatalogServicesByIdErrors];
+
+export type PutApiCatalogServicesByIdResponses = {
+    /**
+     * OK
+     */
+    200: ServiceResponse;
+};
+
+export type PutApiCatalogServicesByIdResponse = PutApiCatalogServicesByIdResponses[keyof PutApiCatalogServicesByIdResponses];
+
+export type PostApiCatalogServicesByIdDeactivateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/services/{id}/deactivate';
+};
+
+export type PostApiCatalogServicesByIdDeactivateErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiCatalogServicesByIdDeactivateError = PostApiCatalogServicesByIdDeactivateErrors[keyof PostApiCatalogServicesByIdDeactivateErrors];
+
+export type PostApiCatalogServicesByIdDeactivateResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiCatalogServicesByIdDeactivateResponse = PostApiCatalogServicesByIdDeactivateResponses[keyof PostApiCatalogServicesByIdDeactivateResponses];
+
+export type PostApiCatalogServicesByIdActivateData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/services/{id}/activate';
+};
+
+export type PostApiCatalogServicesByIdActivateErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiCatalogServicesByIdActivateError = PostApiCatalogServicesByIdActivateErrors[keyof PostApiCatalogServicesByIdActivateErrors];
+
+export type PostApiCatalogServicesByIdActivateResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiCatalogServicesByIdActivateResponse = PostApiCatalogServicesByIdActivateResponses[keyof PostApiCatalogServicesByIdActivateResponses];
+
+export type PutApiCatalogServicesByIdCliniciansData = {
+    body: ClinicianSetRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/catalog/services/{id}/clinicians';
+};
+
+export type PutApiCatalogServicesByIdCliniciansErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PutApiCatalogServicesByIdCliniciansError = PutApiCatalogServicesByIdCliniciansErrors[keyof PutApiCatalogServicesByIdCliniciansErrors];
+
+export type PutApiCatalogServicesByIdCliniciansResponses = {
+    /**
+     * OK
+     */
+    200: ServiceResponse;
+};
+
+export type PutApiCatalogServicesByIdCliniciansResponse = PutApiCatalogServicesByIdCliniciansResponses[keyof PutApiCatalogServicesByIdCliniciansResponses];

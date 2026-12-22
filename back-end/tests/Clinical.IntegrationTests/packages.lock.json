@@ -735,6 +735,8 @@
         "type": "Project",
         "dependencies": {
           "Clinical.Catalog.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )",
+          "Clinical.Organizations.Contracts": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )"
         }
       },
@@ -755,6 +757,7 @@
         "type": "Project",
         "dependencies": {
           "Bogus": "[35.6.5, )",
+          "Clinical.Catalog": "[1.0.0, )",
           "Clinical.Identity": "[1.0.0, )",
           "Clinical.Organizations": "[1.0.0, )",
           "Clinical.Patients": "[1.0.0, )",

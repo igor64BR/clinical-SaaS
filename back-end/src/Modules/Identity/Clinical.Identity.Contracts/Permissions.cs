@@ -21,6 +21,12 @@ public static class Permissions
     /// <summary>Changes the CPF of a patient and verifies guardian documents. Secretary and admin only.</summary>
     public const string PatientsChangeDocument = "patients.change-document";
 
+    /// <summary>Reads the service catalog (not clinical data).</summary>
+    public const string CatalogRead = "catalog.read";
+
+    /// <summary>Creates, edits and deactivates services and sets enabled clinicians. Admin only.</summary>
+    public const string CatalogManage = "catalog.manage";
+
     public static IReadOnlyList<string> All { get; } =
-        [UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument];
+        [UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument, CatalogRead, CatalogManage];
 }

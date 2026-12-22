@@ -68,7 +68,13 @@ services:
       --project src/Modules/Patients/Clinical.Patients
       --startup-project src/Modules/Patients/Clinical.Patients
       --output .container/bundles/patients &&
-      .container/bundles/patients --connection "$$MIGRATOR_CONNECTION"'
+      .container/bundles/patients --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/Catalog/Clinical.Catalog --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/Catalog/Clinical.Catalog
+      --startup-project src/Modules/Catalog/Clinical.Catalog
+      --output .container/bundles/catalog &&
+      .container/bundles/catalog --connection "$$MIGRATOR_CONNECTION"'
     environment:
       HOME: /src/.container/home
       NUGET_PACKAGES: /src/.container/nuget

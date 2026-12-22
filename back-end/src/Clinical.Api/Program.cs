@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Clinical.Api;
 using Clinical.Api.OpenApi;
+using Clinical.Catalog.Services;
 using Clinical.Identity;
 using Clinical.Identity.Endpoints;
 using Clinical.Organizations.Units;
@@ -54,6 +55,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 app.MapIdentityEndpoints();
 app.MapUnitEndpoints();
 app.MapPatientEndpoints();
+app.MapCatalogEndpoints();
 
 await app.RunAsync();
 

@@ -1,24 +1,22 @@
-## 1. Modulo e persistencia
+## 1. Contratos e persistencia
 
-- [ ] 1.1 Teste RED (SQL como `clinical_app`): isolamento A x B nas tabelas `scheduling`
-- [ ] 1.2 `SchedulingDbContext`, migration com RLS, `btree_gist`, exclusao por clinico, GRANTs; bundle no `migrate`
+- [ ] 1.1 Teste RED: RLS do schema `scheduling` como `clinical_app` + exclusao de sobreposicao
+- [ ] 1.2 `SchedulingDbContext`, migration (tabelas, `btree_gist`, exclusao, RLS, GRANTs), bundle no `migrate`
+- [ ] 1.3 `IMembershipDirectory` (Identity.Contracts) e `IPatientDirectory` (Patients.Contracts) + impl
+- [ ] 1.4 Permissoes `scheduling.*` + `RolePermissionMap`
 
-## 2. Expediente
+## 2. Calculo de agenda
 
-- [ ] 2.1 Teste RED: faixas, excecoes, clinico so o proprio, secretario a unidade
-- [ ] 2.2 Endpoints de expediente e excecoes
+- [ ] 2.1 Teste RED (unidade): faixas, excecoes, passo = duracao, fuso, passado
+- [ ] 2.2 `ScheduleCalculator` e maquina de estado RN-01
 
-## 3. Disponibilidade
+## 3. Endpoints
 
-- [ ] 3.1 Teste RED: expediente - excecoes - consultas, fuso da unidade
-- [ ] 3.2 `GET /scheduling/availability`
+- [ ] 3.1 Expediente e excecoes (leitura, PUT, POST, DELETE)
+- [ ] 3.2 `GET /api/scheduling/availability`
+- [ ] 3.3 Consultas: criar, obter, listar, remarcar, confirmar, cancelar, realizada, falta
 
-## 4. Consultas
+## 4. Fechamento
 
-- [ ] 4.1 Teste RED: criar, conflito 409, remarcar, cancelar, confirmar, realizada/falta, transicao invalida 409
-- [ ] 4.2 Endpoints de consultas e listagem por janela
-
-## 5. Fechamento
-
-- [ ] 5.1 Isolamento A x B em todos os endpoints; `PolicyCoverageTests`
-- [ ] 5.2 Seed de dev; OpenAPI + cliente TS; `openspec validate --all --strict`
+- [ ] 4.1 Isolamento A x B em todos os endpoints; `PolicyCoverageTests`; corrida de sobreposicao
+- [ ] 4.2 Seed de dev; OpenAPI + cliente TS; `openspec validate --all --strict`

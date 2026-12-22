@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteApiPatientsByIdGuardiansByGuardianIdData, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, DeleteApiPatientsByIdGuardiansByGuardianIdResponses, GetApiMeContextData, GetApiMeContextErrors, GetApiMeContextResponses, GetApiMeOrganizationsData, GetApiMeOrganizationsErrors, GetApiMeOrganizationsResponses, GetApiPatientsByIdData, GetApiPatientsByIdErrors, GetApiPatientsByIdResponses, GetApiPatientsData, GetApiPatientsErrors, GetApiPatientsResponses, GetApiUnitsByIdData, GetApiUnitsByIdErrors, GetApiUnitsByIdResponses, GetApiUnitsData, GetApiUnitsErrors, GetApiUnitsResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogoutAllData, PostApiAuthLogoutAllErrors, PostApiAuthLogoutAllResponses, PostApiAuthLogoutData, PostApiAuthLogoutResponses, PostApiAuthRefreshData, PostApiAuthRefreshErrors, PostApiAuthRefreshResponses, PostApiAuthSelectOrganizationData, PostApiAuthSelectOrganizationErrors, PostApiAuthSelectOrganizationResponses, PostApiAuthSwitchUnitData, PostApiAuthSwitchUnitErrors, PostApiAuthSwitchUnitResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyData, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansData, PostApiPatientsByIdGuardiansErrors, PostApiPatientsByIdGuardiansResponses, PostApiPatientsData, PostApiPatientsErrors, PostApiPatientsResponses, PostApiUnitsByIdDeactivateData, PostApiUnitsByIdDeactivateErrors, PostApiUnitsByIdDeactivateResponses, PostApiUnitsData, PostApiUnitsErrors, PostApiUnitsResponses, PutApiPatientsByIdData, PutApiPatientsByIdDocumentData, PutApiPatientsByIdDocumentErrors, PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdErrors, PutApiPatientsByIdResponses, PutApiUnitsByIdData, PutApiUnitsByIdErrors, PutApiUnitsByIdResponses } from './types.gen';
+import type { DeleteApiPatientsByIdGuardiansByGuardianIdData, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, DeleteApiPatientsByIdGuardiansByGuardianIdResponses, GetApiCatalogServicesByIdData, GetApiCatalogServicesByIdErrors, GetApiCatalogServicesByIdResponses, GetApiCatalogServicesData, GetApiCatalogServicesErrors, GetApiCatalogServicesResponses, GetApiMeContextData, GetApiMeContextErrors, GetApiMeContextResponses, GetApiMeOrganizationsData, GetApiMeOrganizationsErrors, GetApiMeOrganizationsResponses, GetApiPatientsByIdData, GetApiPatientsByIdErrors, GetApiPatientsByIdResponses, GetApiPatientsData, GetApiPatientsErrors, GetApiPatientsResponses, GetApiUnitsByIdData, GetApiUnitsByIdErrors, GetApiUnitsByIdResponses, GetApiUnitsData, GetApiUnitsErrors, GetApiUnitsResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogoutAllData, PostApiAuthLogoutAllErrors, PostApiAuthLogoutAllResponses, PostApiAuthLogoutData, PostApiAuthLogoutResponses, PostApiAuthRefreshData, PostApiAuthRefreshErrors, PostApiAuthRefreshResponses, PostApiAuthSelectOrganizationData, PostApiAuthSelectOrganizationErrors, PostApiAuthSelectOrganizationResponses, PostApiAuthSwitchUnitData, PostApiAuthSwitchUnitErrors, PostApiAuthSwitchUnitResponses, PostApiCatalogServicesByIdActivateData, PostApiCatalogServicesByIdActivateErrors, PostApiCatalogServicesByIdActivateResponses, PostApiCatalogServicesByIdDeactivateData, PostApiCatalogServicesByIdDeactivateErrors, PostApiCatalogServicesByIdDeactivateResponses, PostApiCatalogServicesData, PostApiCatalogServicesErrors, PostApiCatalogServicesResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyData, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansData, PostApiPatientsByIdGuardiansErrors, PostApiPatientsByIdGuardiansResponses, PostApiPatientsData, PostApiPatientsErrors, PostApiPatientsResponses, PostApiUnitsByIdDeactivateData, PostApiUnitsByIdDeactivateErrors, PostApiUnitsByIdDeactivateResponses, PostApiUnitsData, PostApiUnitsErrors, PostApiUnitsResponses, PutApiCatalogServicesByIdCliniciansData, PutApiCatalogServicesByIdCliniciansErrors, PutApiCatalogServicesByIdCliniciansResponses, PutApiCatalogServicesByIdData, PutApiCatalogServicesByIdErrors, PutApiCatalogServicesByIdResponses, PutApiPatientsByIdData, PutApiPatientsByIdDocumentData, PutApiPatientsByIdDocumentErrors, PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdErrors, PutApiPatientsByIdResponses, PutApiUnitsByIdData, PutApiUnitsByIdErrors, PutApiUnitsByIdResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -136,3 +136,38 @@ export const postApiPatientsByIdGuardians = <ThrowOnError extends boolean = fals
 export const deleteApiPatientsByIdGuardiansByGuardianId = <ThrowOnError extends boolean = false>(options: Options<DeleteApiPatientsByIdGuardiansByGuardianIdData, ThrowOnError>): RequestResult<DeleteApiPatientsByIdGuardiansByGuardianIdResponses, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiPatientsByIdGuardiansByGuardianIdResponses, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, ThrowOnError>({ url: '/api/patients/{id}/guardians/{guardianId}', ...options });
 
 export const postApiPatientsByIdGuardiansByGuardianIdVerify = <ThrowOnError extends boolean = false>(options: Options<PostApiPatientsByIdGuardiansByGuardianIdVerifyData, ThrowOnError>): RequestResult<PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, ThrowOnError> => (options.client ?? client).post<PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, ThrowOnError>({ url: '/api/patients/{id}/guardians/{guardianId}/verify', ...options });
+
+export const getApiCatalogServices = <ThrowOnError extends boolean = false>(options?: Options<GetApiCatalogServicesData, ThrowOnError>): RequestResult<GetApiCatalogServicesResponses, GetApiCatalogServicesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiCatalogServicesResponses, GetApiCatalogServicesErrors, ThrowOnError>({ url: '/api/catalog/services', ...options });
+
+export const postApiCatalogServices = <ThrowOnError extends boolean = false>(options: Options<PostApiCatalogServicesData, ThrowOnError>): RequestResult<PostApiCatalogServicesResponses, PostApiCatalogServicesErrors, ThrowOnError> => (options.client ?? client).post<PostApiCatalogServicesResponses, PostApiCatalogServicesErrors, ThrowOnError>({
+    url: '/api/catalog/services',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const getApiCatalogServicesById = <ThrowOnError extends boolean = false>(options: Options<GetApiCatalogServicesByIdData, ThrowOnError>): RequestResult<GetApiCatalogServicesByIdResponses, GetApiCatalogServicesByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiCatalogServicesByIdResponses, GetApiCatalogServicesByIdErrors, ThrowOnError>({ url: '/api/catalog/services/{id}', ...options });
+
+export const putApiCatalogServicesById = <ThrowOnError extends boolean = false>(options: Options<PutApiCatalogServicesByIdData, ThrowOnError>): RequestResult<PutApiCatalogServicesByIdResponses, PutApiCatalogServicesByIdErrors, ThrowOnError> => (options.client ?? client).put<PutApiCatalogServicesByIdResponses, PutApiCatalogServicesByIdErrors, ThrowOnError>({
+    url: '/api/catalog/services/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const postApiCatalogServicesByIdDeactivate = <ThrowOnError extends boolean = false>(options: Options<PostApiCatalogServicesByIdDeactivateData, ThrowOnError>): RequestResult<PostApiCatalogServicesByIdDeactivateResponses, PostApiCatalogServicesByIdDeactivateErrors, ThrowOnError> => (options.client ?? client).post<PostApiCatalogServicesByIdDeactivateResponses, PostApiCatalogServicesByIdDeactivateErrors, ThrowOnError>({ url: '/api/catalog/services/{id}/deactivate', ...options });
+
+export const postApiCatalogServicesByIdActivate = <ThrowOnError extends boolean = false>(options: Options<PostApiCatalogServicesByIdActivateData, ThrowOnError>): RequestResult<PostApiCatalogServicesByIdActivateResponses, PostApiCatalogServicesByIdActivateErrors, ThrowOnError> => (options.client ?? client).post<PostApiCatalogServicesByIdActivateResponses, PostApiCatalogServicesByIdActivateErrors, ThrowOnError>({ url: '/api/catalog/services/{id}/activate', ...options });
+
+export const putApiCatalogServicesByIdClinicians = <ThrowOnError extends boolean = false>(options: Options<PutApiCatalogServicesByIdCliniciansData, ThrowOnError>): RequestResult<PutApiCatalogServicesByIdCliniciansResponses, PutApiCatalogServicesByIdCliniciansErrors, ThrowOnError> => (options.client ?? client).put<PutApiCatalogServicesByIdCliniciansResponses, PutApiCatalogServicesByIdCliniciansErrors, ThrowOnError>({
+    url: '/api/catalog/services/{id}/clinicians',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

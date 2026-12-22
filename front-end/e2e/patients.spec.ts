@@ -159,7 +159,7 @@ test('secretary registers a minor, registering the guardian on the spot', async 
   // One tap + confirmation turns the badge into "conferido".
   await page.getByRole('button', { name: 'Conferir documento' }).click();
   await page.getByRole('button', { name: 'Conferir', exact: true }).click();
-  await expect(page.getByText('Documento conferido')).toBeVisible();
+  await expect(page.getByText('Documento conferido', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remover' })).toHaveCount(0);
 });
 

@@ -13,7 +13,7 @@ namespace Clinical.DevSeed;
 /// </summary>
 public sealed class IdentitySeeder : IDevSeeder
 {
-    public const string DefaultPassword = "Clinica-Dev-2026";
+    public const string DefaultPassword = "Password@123";
 
     private sealed record SeedUser(string Key, string FullName, bool IsPlatformAdmin, (int Tenant, int Unit, TeamRole Role)[] Memberships);
 
@@ -33,7 +33,7 @@ public sealed class IdentitySeeder : IDevSeeder
 
     public int Order => 200;
 
-    public static string EmailOf(string key) => $"{key}@clinical.test";
+    public static string EmailOf(string key) => $"{key}@test.com";
 
     public static Guid UserId(string key) => DeterministicGuid.Create($"identity:user:{key}");
 
@@ -86,13 +86,29 @@ public sealed class IdentitySeeder : IDevSeeder
     private static async Task EnsureUserAsync(UserManager<AppUser> manager, SeedUser seed)
     {
         var email = EmailOf(seed.Key);
-        if (await manager.FindByEmailAsync(email) is { } existing)
+        if (await manager.FindByIdAsync(UserId(seed.Key).ToString()) is { } existing)
         {
+            if (existing.Email != email)
+            {
+                // Seed users are keyed by id, so a domain change renames them instead of duplicating.
+                Ensure(await manager.SetEmailAsync(existing, email), email);
+                Ensure(await manager.SetUserNameAsync(existing, email), email);
+                existing.EmailConfirmed = true;
+                Ensure(await manager.UpdateAsync(existing), email);
+            }
+
             if (existing.FullName != seed.FullName || existing.IsPlatformAdmin != seed.IsPlatformAdmin)
             {
                 existing.FullName = seed.FullName;
                 existing.IsPlatformAdmin = seed.IsPlatformAdmin;
                 Ensure(await manager.UpdateAsync(existing), email);
+            }
+
+            // Keeps databases seeded before a password change in sync with DefaultPassword.
+            if (!await manager.CheckPasswordAsync(existing, DefaultPassword))
+            {
+                Ensure(await manager.RemovePasswordAsync(existing), email);
+                Ensure(await manager.AddPasswordAsync(existing, DefaultPassword), email);
             }
 
             return;

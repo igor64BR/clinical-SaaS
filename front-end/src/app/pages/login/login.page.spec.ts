@@ -35,7 +35,7 @@ const login = (outcome: LoginOutcome) => vi.fn(async () => outcome);
 
 function page(): LoginPage {
   const p = TestBed.runInInjectionContext(() => new LoginPage());
-  p.form.setValue({ email: 'admin@clinical.test', password: 'pw' });
+  p.form.setValue({ email: 'admin@test.com', password: 'pw' });
   return p;
 }
 
@@ -44,7 +44,7 @@ describe('LoginPage', () => {
     const fn = login('signed-in');
     const router = setup({ login: fn }, '/app/unidades');
     await page().submit();
-    expect(fn).toHaveBeenCalledWith('admin@clinical.test', 'pw');
+    expect(fn).toHaveBeenCalledWith('admin@test.com', 'pw');
     expect(router.url).toBe('/app/unidades');
   });
 
@@ -60,7 +60,7 @@ describe('LoginPage', () => {
     await p.submit();
     expect(p.errorKey()).toBe('login.errors.invalid');
     expect(p.form.controls.password.value).toBe('');
-    expect(p.form.controls.email.value).toBe('admin@clinical.test');
+    expect(p.form.controls.email.value).toBe('admin@test.com');
   });
 
   it.each<LoginOutcome>(['signed-in', 'choose-organization'])(

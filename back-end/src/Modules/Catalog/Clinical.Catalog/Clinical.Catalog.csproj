@@ -1,6 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
     <ProjectReference Include="../Clinical.Catalog.Contracts/Clinical.Catalog.Contracts.csproj" />
+    <ProjectReference Include="../../Identity/Clinical.Identity.Contracts/Clinical.Identity.Contracts.csproj" />
+    <ProjectReference Include="../../Organizations/Clinical.Organizations.Contracts/Clinical.Organizations.Contracts.csproj" />
   </ItemGroup>
 </Project>

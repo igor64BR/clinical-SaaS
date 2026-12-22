@@ -1,6 +1,7 @@
 using Clinical.Identity;
 using Clinical.Identity.Persistence;
 using Clinical.Organizations.Persistence;
+using Clinical.Catalog.Persistence;
 using Clinical.Patients;
 using Clinical.Patients.Persistence;
 using Clinical.Patients.Security;
@@ -49,6 +50,8 @@ public static class SeedApp
         builder.Services.AddOptions<PatientSecurityOptions>().BindConfiguration(PatientSecurityOptions.Section);
         builder.Services.AddSingleton<IFieldProtector, FieldProtector>();
         builder.Services.AddSingleton<IDevSeeder, PatientsSeeder>();
+        builder.Services.AddModuleDbContext<CatalogDbContext>(CatalogDbContext.SchemaName, "Migrator");
+        builder.Services.AddSingleton<IDevSeeder, CatalogSeeder>();
         builder.Services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName, "Migrator");
         builder.Services.AddModuleDbContext<IdentityDbContext>(IdentityDbContext.SchemaName, "Migrator");
         builder.Services.AddIdentityAccounts();

@@ -11,7 +11,7 @@ namespace Clinical.IntegrationTests.Identity;
 public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
 {
     private static readonly string[] SecretaryPermissions =
-        [Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument];
+        [Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead];
 
     private async Task<MeContextResponse> ContextAsync(string accessToken)
     {
@@ -167,7 +167,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         var context = await ContextAsync(session.AccessToken);
 
         Assert.Equal(["admin", "clinician"], context.Roles.Order());
-        Assert.Equal([Permissions.ClinicalRecordsRead, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
+        Assert.Equal([Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
     }
 
     [Fact]

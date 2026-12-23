@@ -45,3 +45,56 @@ export function validateAddendum(reason: string, text: string): AddendumErrors {
 export function hasErrors(errors: object): boolean {
   return Object.keys(errors).length > 0;
 }
+
+/** One anamnesis answer as display tokens: booleans and options are translated by the view. */
+export type AnswerView =
+  | { kind: 'text'; text: string }
+  | { kind: 'boolean'; value: boolean }
+  | { kind: 'options'; options: string[] };
+
+/** Answered fields only, in template order when given, otherwise in stored order. */
+export function answerEntries(
+  answers: unknown,
+  order: readonly string[] = [],
+): { key: string; view: AnswerView }[] {
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return [];
+  const map = answers as Record<string, unknown>;
+  const keys = [
+    ...order.filter((k) => k in map),
+    ...Object.keys(map).filter((k) => !order.includes(k)),
+  ];
+  const entries: { key: string; view: AnswerView }[] = [];
+  for (const key of keys) {
+    const value = map[key];
+    if (typeof value === 'boolean') entries.push({ key, view: { kind: 'boolean', value } });
+    else if (typeof value === 'string' && value.trim())
+      entries.push({ key, view: { kind: 'text', text: value.trim() } });
+    else if (Array.isArray(value) && value.length)
+      entries.push({ key, view: { kind: 'options', options: value.map(String) } });
+  }
+  return entries;
+}
+
+export type AnswerMap = Record<string, unknown>;
+
+/** Answers to send: blank text and empty lists are dropped; false and true are kept. */
+export function cleanAnswers(answers: AnswerMap): AnswerMap {
+  const clean: AnswerMap = {};
+  for (const [key, value] of Object.entries(answers)) {
+    if (
+      typeof value === 'string' ? value.trim() : Array.isArray(value) ? value.length : value != null
+    )
+      clean[key] = typeof value === 'string' ? value.trim() : value;
+  }
+  return clean;
+}
+
+/** Field errors from a 400 (`answers.<key>` and `alertNote`), keyed by field. */
+export function fieldErrors(errors: Record<string, string[]>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(errors).map(([key, [message]]) => [
+      key.replace(/^answers\./, ''),
+      message ?? '',
+    ]),
+  );
+}

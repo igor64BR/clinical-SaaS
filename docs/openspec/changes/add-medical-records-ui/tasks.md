@@ -16,6 +16,6 @@
 - [x] 2.3 Detalhe evolucao com adendos
 - [x] 2.4 Nova evolucao (consulta opcional, aviso ao sair)
 - [x] 2.5 Adendo so do autor (motivo + texto)
-- [ ] 2.6 Anamnese por template, selo provisoria, historico de versoes, 409
-- [ ] 2.7 Testes unit (Vitest) + E2E Playwright sem mock (clinico feliz, secretario sem botao e 403 na rota direta)
+- [x] 2.6 Anamnese por template, selo provisoria, historico de versoes, 409
+- [x] 2.7 Testes unit (Vitest) + E2E Playwright sem mock (clinico feliz, secretario sem botao e 403 na rota direta)
 - [ ] 2.8 Prints 360/1280 claro/escuro; Gate 2; arquivar change

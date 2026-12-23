@@ -1,22 +1,24 @@
-## PR A - back (`feat/add-dentistry-api`)
+## PR A - back (2 PRs em cascata: `feat/add-dentistry-odontogram-api`, depois `feat/add-dentistry-plan-api`)
+
+> PR A1 (contratos, dados, catalogo, odontograma): 1.x, 2.1, 2.2, 3.1-3.3, 4.3. PR A2 (plano): 2.3 plano semeado, 3.4, 3.5 do plano, 4.1/4.2/4.4 do plano, 5.1. Seeder de catalogo padrao e odontograma do seed entram em A1; criar unidade nao semeia catalogo ainda (sem hook entre modulos; follow-up).
 
 ### 1. Contratos
 
-- [ ] 1.1 `IClinicalScopeGuard` em `MedicalRecords.Contracts`; `MedicalRecordAccess` implementa com `resource` parametro; prontuario migra sem mudar comportamento (testes atuais verdes)
-- [ ] 1.2 `IEvolutionDirectory.BelongsToAsync` em `MedicalRecords.Contracts`
-- [ ] 1.3 Permissoes `dentistry.read/write/catalog.manage` + `RolePermissionMap`
+- [x] 1.1 `IClinicalScopeGuard` em `MedicalRecords.Contracts`; `MedicalRecordAccess` implementa com `resource` parametro; prontuario migra sem mudar comportamento (testes atuais verdes)
+- [x] 1.2 `IEvolutionDirectory.BelongsToAsync` em `MedicalRecords.Contracts`
+- [x] 1.3 Permissoes `dentistry.read/write/catalog.manage` + `RolePermissionMap`
 
 ### 2. Dados
 
-- [ ] 2.1 DbContext + schema `dentistry`: Procedure, OdontogramEntry, TreatmentPlan, TreatmentPlanItem; RLS ENABLE+FORCE; GRANT SELECT/INSERT em entries
-- [ ] 2.2 Migration + bundle + passo `migrate`
+- [x] 2.1 DbContext + schema `dentistry`: Procedure, OdontogramEntry, TreatmentPlan, TreatmentPlanItem; RLS ENABLE+FORCE; GRANT SELECT/INSERT em entries
+- [x] 2.2 Migration + bundle + passo `migrate`
 - [ ] 2.3 Seeder de catalogo padrao (unidade odonto) + DevSeed (odontograma e plano do paciente seed)
 
 ### 3. API (TDD)
 
-- [ ] 3.1 Legenda e validacao FDI/faces
-- [ ] 3.2 Odontograma: GET (atual, `at`, denticao, projecao do plano), historico do dente, POST lote, void
-- [ ] 3.3 Catalogo: GET, POST, PUT (desativar)
+- [x] 3.1 Legenda e validacao FDI/faces
+- [x] 3.2 Odontograma: GET (atual, `at`, denticao, projecao do plano), historico do dente, POST lote, void
+- [x] 3.3 Catalogo: GET, POST, PUT (desativar)
 - [ ] 3.4 Plano: versoes, detalhe, criar (`basedOn`), PUT itens com `If-Match`, ativar; baixa por lancamento realizado
 - [ ] 3.5 Auditoria de acesso e 403 duplo em toda rota clinica
 
@@ -24,7 +26,7 @@
 
 - [ ] 4.1 Isolamento A x B em todo endpoint
 - [ ] 4.2 Matriz de papeis (secretario, admin, superadmin, paciente, clinico fora de escopo)
-- [ ] 4.3 Append-only: UPDATE/DELETE negado no banco
+- [x] 4.3 Append-only: UPDATE/DELETE negado no banco
 - [ ] 4.4 PolicyCoverageTests e ArchitectureTests (nucleo nao referencia Dentistry)
 
 ### 5. Fechamento PR A

@@ -1,5 +1,6 @@
 using Clinical.Audit.Persistence;
 using Clinical.Catalog.Persistence;
+using Clinical.Dentistry.Persistence;
 using Clinical.Identity.Persistence;
 using Clinical.MedicalRecords.Persistence;
 using Clinical.Organizations;
@@ -148,6 +149,13 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
         await using (var medicalRecordsContext = new MedicalRecordsDbContext(medicalRecords.Options, tenantContext))
         {
             await medicalRecordsContext.Database.MigrateAsync();
+        }
+
+        var dentistry = new DbContextOptionsBuilder<DentistryDbContext>();
+        dentistry.ConfigureModuleDb(MigratorConnectionString, DentistryDbContext.SchemaName);
+        await using (var dentistryContext = new DentistryDbContext(dentistry.Options, tenantContext))
+        {
+            await dentistryContext.Database.MigrateAsync();
         }
 
         var audit = new DbContextOptionsBuilder<AuditDbContext>();

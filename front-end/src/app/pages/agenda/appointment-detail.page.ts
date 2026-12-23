@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { AppointmentResponse } from '../../api/generated/types.gen';
 import { SessionStore } from '../../core/session/session.store';
@@ -38,6 +39,7 @@ type Mode = 'view' | 'cancel' | 'reschedule';
   selector: 'app-appointment-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    IonContent,
     TranslocoDirective,
     IonButton,
     AppAlertBanner,
@@ -48,8 +50,7 @@ type Mode = 'view' | 'cancel' | 'reschedule';
   ],
   styleUrl: './agenda-form.styles.scss',
   styles: `
-    :host {
-      display: block;
+    .app-page {
       max-width: 560px;
     }
     dl {
@@ -73,100 +74,104 @@ type Mode = 'view' | 'cancel' | 'reschedule';
   `,
   template: `
     <ng-container *transloco="let t">
-      <app-inner-header [title]="t('agenda.detail.title')" backLink="/app/agenda" />
-      @if (message(); as text) {
-        <app-alert-banner [tone]="messageTone()" [title]="t(text)" />
-      }
-      @if (failed()) {
-        <app-alert-banner tone="critical" [title]="t('agenda.detail.loadFailed')" />
-      } @else if (!appointment()) {
-        <app-skeleton-list [rows]="4" />
-      } @else {
-        @let a = appointment()!;
-        <dl>
-          <dt>{{ t('agenda.detail.patient') }}</dt>
-          <dd>{{ name() }}</dd>
-          <dt>{{ t('agenda.detail.service') }}</dt>
-          <dd>{{ a.serviceName }}</dd>
-          <dt>{{ t('agenda.detail.when') }}</dt>
-          <dd>{{ when() }}</dd>
-          <dt>{{ t('agenda.detail.status') }}</dt>
-          <dd><app-status-badge [tone]="tone()" [label]="t(statusLabel())" /></dd>
-          @if (a.cancelReason) {
-            <dt>{{ t('agenda.detail.reason') }}</dt>
-            <dd>{{ a.cancelReason }}</dd>
+      <ion-content
+        ><main class="app-page">
+          <app-inner-header [title]="t('agenda.detail.title')" backLink="/app/agenda" />
+          @if (message(); as text) {
+            <app-alert-banner [tone]="messageTone()" [title]="t(text)" />
           }
-        </dl>
+          @if (failed()) {
+            <app-alert-banner tone="critical" [title]="t('agenda.detail.loadFailed')" />
+          } @else if (!appointment()) {
+            <app-skeleton-list [rows]="4" />
+          } @else {
+            @let a = appointment()!;
+            <dl>
+              <dt>{{ t('agenda.detail.patient') }}</dt>
+              <dd>{{ name() }}</dd>
+              <dt>{{ t('agenda.detail.service') }}</dt>
+              <dd>{{ a.serviceName }}</dd>
+              <dt>{{ t('agenda.detail.when') }}</dt>
+              <dd>{{ when() }}</dd>
+              <dt>{{ t('agenda.detail.status') }}</dt>
+              <dd><app-status-badge [tone]="tone()" [label]="t(statusLabel())" /></dd>
+              @if (a.cancelReason) {
+                <dt>{{ t('agenda.detail.reason') }}</dt>
+                <dd>{{ a.cancelReason }}</dd>
+              }
+            </dl>
 
-        @if (mode() === 'view' && canWrite()) {
-          <div class="actions">
-            @for (action of actions(); track action) {
-              <ion-button
-                [fill]="action === 'confirm' || action === 'complete' ? 'solid' : 'outline'"
-                [disabled]="busy()"
-                (click)="run(action)"
-              >
-                {{ t('agenda.actions.' + action) }}
-              </ion-button>
+            @if (mode() === 'view' && canWrite()) {
+              <div class="actions">
+                @for (action of actions(); track action) {
+                  <ion-button
+                    [fill]="action === 'confirm' || action === 'complete' ? 'solid' : 'outline'"
+                    [disabled]="busy()"
+                    (click)="run(action)"
+                  >
+                    {{ t('agenda.actions.' + action) }}
+                  </ion-button>
+                }
+              </div>
             }
-          </div>
-        }
 
-        @if (mode() === 'cancel') {
-          <form class="panel" (submit)="$event.preventDefault(); submitCancel()">
-            <label class="field">
-              <span>{{ t('agenda.cancel.reason') }}</span>
-              <textarea
-                rows="3"
-                [value]="reason()"
-                (input)="reason.set($any($event.target).value)"
-              ></textarea>
-            </label>
-            <div class="actions">
-              <ion-button type="submit" color="danger" [disabled]="!reason().trim() || busy()">
-                {{ t('agenda.cancel.submit') }}
-              </ion-button>
-              <ion-button fill="outline" (click)="mode.set('view')">{{
-                t('agenda.cancel.back')
-              }}</ion-button>
-            </div>
-          </form>
-        }
+            @if (mode() === 'cancel') {
+              <form class="panel" (submit)="$event.preventDefault(); submitCancel()">
+                <label class="field">
+                  <span>{{ t('agenda.cancel.reason') }}</span>
+                  <textarea
+                    rows="3"
+                    [value]="reason()"
+                    (input)="reason.set($any($event.target).value)"
+                  ></textarea>
+                </label>
+                <div class="actions">
+                  <ion-button type="submit" color="danger" [disabled]="!reason().trim() || busy()">
+                    {{ t('agenda.cancel.submit') }}
+                  </ion-button>
+                  <ion-button fill="outline" (click)="mode.set('view')">{{
+                    t('agenda.cancel.back')
+                  }}</ion-button>
+                </div>
+              </form>
+            }
 
-        @if (mode() === 'reschedule') {
-          <div class="panel">
-            <label class="field">
-              <span>{{ t('agenda.create.date') }}</span>
-              <input
-                type="date"
-                [value]="date()"
-                (change)="chooseDate($any($event.target).value)"
-              />
-            </label>
-            <fieldset class="field">
-              <legend>{{ t('agenda.create.slot') }}</legend>
-              <app-slot-picker
-                [unitId]="a.unitId"
-                [clinicianId]="a.clinicianId"
-                [serviceId]="a.serviceId"
-                [date]="date()"
-                [selected]="newStart()"
-                [reloadKey]="reloadKey()"
-                (picked)="newStart.set($event)"
-                (loaded)="onLoaded($event)"
-              />
-            </fieldset>
-            <div class="actions">
-              <ion-button [disabled]="!newStart() || busy()" (click)="submitReschedule()">
-                {{ t('agenda.reschedule.submit') }}
-              </ion-button>
-              <ion-button fill="outline" (click)="mode.set('view')">{{
-                t('agenda.cancel.back')
-              }}</ion-button>
-            </div>
-          </div>
-        }
-      }
+            @if (mode() === 'reschedule') {
+              <div class="panel">
+                <label class="field">
+                  <span>{{ t('agenda.create.date') }}</span>
+                  <input
+                    type="date"
+                    [value]="date()"
+                    (change)="chooseDate($any($event.target).value)"
+                  />
+                </label>
+                <fieldset class="field">
+                  <legend>{{ t('agenda.create.slot') }}</legend>
+                  <app-slot-picker
+                    [unitId]="a.unitId"
+                    [clinicianId]="a.clinicianId"
+                    [serviceId]="a.serviceId"
+                    [date]="date()"
+                    [selected]="newStart()"
+                    [reloadKey]="reloadKey()"
+                    (picked)="newStart.set($event)"
+                    (loaded)="onLoaded($event)"
+                  />
+                </fieldset>
+                <div class="actions">
+                  <ion-button [disabled]="!newStart() || busy()" (click)="submitReschedule()">
+                    {{ t('agenda.reschedule.submit') }}
+                  </ion-button>
+                  <ion-button fill="outline" (click)="mode.set('view')">{{
+                    t('agenda.cancel.back')
+                  }}</ion-button>
+                </div>
+              </div>
+            }
+          }
+        </main></ion-content
+      >
     </ng-container>
   `,
 })

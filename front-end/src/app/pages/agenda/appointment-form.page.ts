@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PatientSummary, ServiceResponse } from '../../api/generated/types.gen';
 import { SessionStore } from '../../core/session/session.store';
@@ -27,114 +28,137 @@ const DEBOUNCE_MS = 300;
 @Component({
   selector: 'app-appointment-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoDirective, IonButton, AppAlertBanner, AppInnerHeader, SlotPicker],
+  imports: [
+    RouterLink,
+    TranslocoDirective,
+    IonContent,
+    IonButton,
+    AppAlertBanner,
+    AppInnerHeader,
+    SlotPicker,
+  ],
   styleUrl: './agenda-form.styles.scss',
   template: `
     <ng-container *transloco="let t">
-      <app-inner-header [title]="t('agenda.create.title')" [backLink]="'/app/agenda'" />
-      <form class="form" (submit)="$event.preventDefault(); save()">
-        @if (message(); as text) {
-          <app-alert-banner [tone]="messageTone()" [title]="t(text)" />
-        }
+      <ion-content
+        ><main class="app-page">
+          <app-inner-header [title]="t('agenda.create.title')" [backLink]="'/app/agenda'" />
+          <form class="form" (submit)="$event.preventDefault(); save()">
+            @if (message(); as text) {
+              <app-alert-banner [tone]="messageTone()" [title]="t(text)" />
+            }
 
-        <div class="field">
-          <label for="patient-q"
-            ><span>{{ t('agenda.create.patient') }}</span></label
-          >
-          @if (patient(); as p) {
-            <div class="check">
-              <strong>{{ patientLabel(p) }}</strong>
-              <ion-button size="small" fill="outline" (click)="patient.set(null)">
-                {{ t('agenda.create.changePatient') }}
+            <div class="field">
+              <label for="patient-q"
+                ><span>{{ t('agenda.create.patient') }}</span></label
+              >
+              @if (patient(); as p) {
+                <div class="check">
+                  <strong>{{ patientLabel(p) }}</strong>
+                  <ion-button size="small" fill="outline" (click)="patient.set(null)">
+                    {{ t('agenda.create.changePatient') }}
+                  </ion-button>
+                </div>
+              } @else {
+                <input
+                  id="patient-q"
+                  type="search"
+                  autocomplete="off"
+                  [placeholder]="t('agenda.create.patientHint')"
+                  (input)="onSearch($any($event.target).value)"
+                />
+                @if (searched() && !results().length) {
+                  <p class="hint">{{ t('agenda.create.noPatient') }}</p>
+                }
+                <ul class="results">
+                  @for (r of results(); track r.id) {
+                    <li>
+                      <button type="button" aria-pressed="false" (click)="choosePatient(r)">
+                        {{ patientLabel(r) }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <label class="field">
+              <span>{{ t('agenda.create.service') }}</span>
+              <select (change)="chooseService($any($event.target).value)">
+                <option value="">{{ t('agenda.create.choose') }}</option>
+                @for (s of services(); track s.id) {
+                  <option [value]="s.id" [selected]="s.id === serviceId()">
+                    {{ s.name }} · {{ s.durationMinutes }} min
+                  </option>
+                }
+              </select>
+            </label>
+
+            <label class="field">
+              <span>{{ t('agenda.create.clinician') }}</span>
+              <select
+                [disabled]="!serviceId()"
+                (change)="chooseClinician($any($event.target).value)"
+              >
+                <option value="">{{ t('agenda.create.choose') }}</option>
+                @for (c of clinicianOptions(); track c.id) {
+                  <option [value]="c.id" [selected]="c.id === clinicianId()">{{ c.name }}</option>
+                }
+              </select>
+            </label>
+            @if (serviceId() && !clinicianOptions().length) {
+              <p class="hint">{{ t('agenda.create.noClinician') }}</p>
+            }
+
+            <label class="field">
+              <span>{{ t('agenda.create.date') }}</span>
+              <input
+                type="date"
+                [value]="date()"
+                (change)="chooseDate($any($event.target).value)"
+              />
+            </label>
+
+            @if (ready()) {
+              <fieldset class="field">
+                <legend>{{ t('agenda.create.slot') }}</legend>
+                <app-slot-picker
+                  [unitId]="unitId()!"
+                  [clinicianId]="clinicianId()!"
+                  [serviceId]="serviceId()!"
+                  [date]="date()"
+                  [selected]="startsAt()"
+                  [reloadKey]="reloadKey()"
+                  (picked)="startsAt.set($event)"
+                  (loaded)="onLoaded($event)"
+                />
+              </fieldset>
+            }
+
+            <label class="check">
+              <input
+                type="checkbox"
+                [checked]="confirmed()"
+                (change)="confirmed.set($any($event.target).checked)"
+              />
+              <span>{{ t('agenda.create.alreadyConfirmed') }}</span>
+            </label>
+
+            <div class="actions">
+              <ion-button type="submit" [disabled]="!canSave() || saving()">
+                {{ t('agenda.create.save') }}
+              </ion-button>
+              <ion-button
+                fill="outline"
+                [routerLink]="'/app/agenda'"
+                queryParamsHandling="preserve"
+              >
+                {{ t('common.cancel') }}
               </ion-button>
             </div>
-          } @else {
-            <input
-              id="patient-q"
-              type="search"
-              autocomplete="off"
-              [placeholder]="t('agenda.create.patientHint')"
-              (input)="onSearch($any($event.target).value)"
-            />
-            @if (searched() && !results().length) {
-              <p class="hint">{{ t('agenda.create.noPatient') }}</p>
-            }
-            <ul class="results">
-              @for (r of results(); track r.id) {
-                <li>
-                  <button type="button" aria-pressed="false" (click)="choosePatient(r)">
-                    {{ patientLabel(r) }}
-                  </button>
-                </li>
-              }
-            </ul>
-          }
-        </div>
-
-        <label class="field">
-          <span>{{ t('agenda.create.service') }}</span>
-          <select (change)="chooseService($any($event.target).value)">
-            <option value="">{{ t('agenda.create.choose') }}</option>
-            @for (s of services(); track s.id) {
-              <option [value]="s.id" [selected]="s.id === serviceId()">
-                {{ s.name }} · {{ s.durationMinutes }} min
-              </option>
-            }
-          </select>
-        </label>
-
-        <label class="field">
-          <span>{{ t('agenda.create.clinician') }}</span>
-          <select [disabled]="!serviceId()" (change)="chooseClinician($any($event.target).value)">
-            <option value="">{{ t('agenda.create.choose') }}</option>
-            @for (c of clinicianOptions(); track c.id) {
-              <option [value]="c.id" [selected]="c.id === clinicianId()">{{ c.name }}</option>
-            }
-          </select>
-        </label>
-        @if (serviceId() && !clinicianOptions().length) {
-          <p class="hint">{{ t('agenda.create.noClinician') }}</p>
-        }
-
-        <label class="field">
-          <span>{{ t('agenda.create.date') }}</span>
-          <input type="date" [value]="date()" (change)="chooseDate($any($event.target).value)" />
-        </label>
-
-        @if (ready()) {
-          <fieldset class="field">
-            <legend>{{ t('agenda.create.slot') }}</legend>
-            <app-slot-picker
-              [unitId]="unitId()!"
-              [clinicianId]="clinicianId()!"
-              [serviceId]="serviceId()!"
-              [date]="date()"
-              [selected]="startsAt()"
-              [reloadKey]="reloadKey()"
-              (picked)="startsAt.set($event)"
-              (loaded)="onLoaded($event)"
-            />
-          </fieldset>
-        }
-
-        <label class="check">
-          <input
-            type="checkbox"
-            [checked]="confirmed()"
-            (change)="confirmed.set($any($event.target).checked)"
-          />
-          <span>{{ t('agenda.create.alreadyConfirmed') }}</span>
-        </label>
-
-        <div class="actions">
-          <ion-button type="submit" [disabled]="!canSave() || saving()">
-            {{ t('agenda.create.save') }}
-          </ion-button>
-          <ion-button fill="outline" [routerLink]="'/app/agenda'" queryParamsHandling="preserve">
-            {{ t('common.cancel') }}
-          </ion-button>
-        </div>
-      </form>
+          </form>
+        </main></ion-content
+      >
     </ng-container>
   `,
 })

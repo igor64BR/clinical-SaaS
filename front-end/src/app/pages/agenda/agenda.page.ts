@@ -11,6 +11,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { AppointmentResponse } from '../../api/generated/types.gen';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
@@ -48,6 +49,7 @@ import {
   selector: 'app-agenda',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    IonContent,
     NgTemplateOutlet,
     RouterLink,
     TranslocoDirective,
@@ -62,163 +64,172 @@ import {
   styleUrl: './agenda.page.scss',
   template: `
     <ng-container *transloco="let t">
-      <header class="head">
-        <h1 class="head__title">{{ mine ? t('agenda.mineTitle') : t('agenda.title') }}</h1>
-        <ion-button
-          *hasPermission="'scheduling.write'"
-          [routerLink]="'/app/agenda/nova'"
-          [queryParams]="newParams()"
-        >
-          <app-icon slot="start" name="plus" />
-          {{ t('agenda.new') }}
-        </ion-button>
-      </header>
-
-      <div class="toolbar">
-        <div class="nav" role="group" [attr.aria-label]="t('agenda.navigate')">
-          <button
-            type="button"
-            class="icon-btn"
-            (click)="step(-1)"
-            [attr.aria-label]="t('agenda.previous')"
-          >
-            <app-icon name="chevron-left" />
-          </button>
-          <button type="button" class="today" (click)="today()">{{ t('agenda.today') }}</button>
-          <button
-            type="button"
-            class="icon-btn"
-            (click)="step(1)"
-            [attr.aria-label]="t('agenda.next')"
-          >
-            <app-icon name="chevron-right" />
-          </button>
-        </div>
-        <div class="views" role="group" [attr.aria-label]="t('agenda.viewLabel')">
-          @for (v of views; track v) {
-            <button type="button" [attr.aria-pressed]="view() === v" (click)="go({ v })">
-              {{ t('agenda.views.' + v) }}
-            </button>
-          }
-        </div>
-      </div>
-
-      <p class="period" aria-live="polite">{{ periodLabel() }}</p>
-
-      <div class="filters">
-        @if (!mine && clinicians().length) {
-          <label class="select">
-            <span>{{ t('agenda.clinician') }}</span>
-            <select
-              [value]="clinicianId() ?? ''"
-              (change)="go({ c: $any($event.target).value || null })"
+      <ion-content
+        ><main class="app-page">
+          <header class="head">
+            <h1 class="app-page__title head__title">
+              {{ mine ? t('agenda.mineTitle') : t('agenda.title') }}
+            </h1>
+            <ion-button
+              *hasPermission="'scheduling.write'"
+              [routerLink]="'/app/agenda/nova'"
+              [queryParams]="newParams()"
             >
-              <option value="">{{ t('agenda.allClinicians') }}</option>
-              @for (c of clinicians(); track c.id) {
-                <option [value]="c.id" [selected]="c.id === clinicianId()">{{ c.name }}</option>
-              }
-            </select>
-          </label>
-        }
-        <button
-          type="button"
-          class="chip"
-          [attr.aria-pressed]="showCancelled()"
-          (click)="toggleCancelled()"
-        >
-          {{ t('agenda.showCancelled') }}
-        </button>
-      </div>
+              <app-icon slot="start" name="plus" />
+              {{ t('agenda.new') }}
+            </ion-button>
+          </header>
 
-      @if (zoneDiffers()) {
-        <p class="zone-note">{{ t('agenda.zoneNote', { zone: zone() }) }}</p>
-      }
-
-      @if (failed()) {
-        <app-error-state (retry)="load()" />
-      } @else if (loading()) {
-        <app-skeleton-list [rows]="4" />
-      } @else if (view() === 'mes') {
-        <div class="month" role="grid" [attr.aria-label]="periodLabel()">
-          @for (n of weekdayHeads; track n) {
-            <span class="month__head" role="columnheader">{{ n }}</span>
-          }
-          @for (cell of cells(); track $index) {
-            @if (cell) {
-              <a
-                class="month__day"
-                [class.month__day--today]="cell === todayYmd()"
-                role="gridcell"
-                routerLink="/app/agenda"
-                [queryParams]="{ d: cell, v: 'dia' }"
-                queryParamsHandling="merge"
-                [attr.aria-label]="dayAria(cell, t)"
+          <div class="toolbar">
+            <div class="nav" role="group" [attr.aria-label]="t('agenda.navigate')">
+              <button
+                type="button"
+                class="icon-btn"
+                (click)="step(-1)"
+                [attr.aria-label]="t('agenda.previous')"
               >
-                <span>{{ cell.slice(8) }}</span>
-                @if (count(cell); as n) {
-                  <span class="dot">{{ n }}</span>
-                }
-              </a>
-            } @else {
-              <span role="gridcell"></span>
-            }
-          }
-        </div>
-      } @else if (view() === 'dia') {
-        @if (!visible().length) {
-          <app-empty-state
-            icon="calendar"
-            [title]="t('agenda.emptyDay')"
-            [actionLabel]="canWrite() ? t('agenda.new') : ''"
-            (action)="newAppointment()"
-          />
-        } @else {
-          <ul class="list">
-            @for (a of visible(); track a.id) {
-              <ng-container *ngTemplateOutlet="item; context: { $implicit: a }" />
-            }
-          </ul>
-        }
-      } @else {
-        <div class="week">
-          @for (day of weekDays(); track day) {
-            <section
-              class="week__day"
-              [class.week__day--empty]="!itemsOf(day).length"
-              [attr.aria-label]="dayLong(day)"
-            >
-              <h2 class="week__title" [class.week__title--today]="day === todayYmd()">
-                <span class="week__wd">{{ weekday(day) }}</span> {{ day.slice(8) }}
-              </h2>
-              @if (itemsOf(day).length) {
-                <ul class="list">
-                  @for (a of itemsOf(day); track a.id) {
-                    <ng-container *ngTemplateOutlet="item; context: { $implicit: a }" />
-                  }
-                </ul>
-              } @else {
-                <p class="week__none">{{ t('agenda.emptyShort') }}</p>
+                <app-icon name="chevron-left" />
+              </button>
+              <button type="button" class="today" (click)="today()">{{ t('agenda.today') }}</button>
+              <button
+                type="button"
+                class="icon-btn"
+                (click)="step(1)"
+                [attr.aria-label]="t('agenda.next')"
+              >
+                <app-icon name="chevron-right" />
+              </button>
+            </div>
+            <div class="views" role="group" [attr.aria-label]="t('agenda.viewLabel')">
+              @for (v of views; track v) {
+                <button type="button" [attr.aria-pressed]="view() === v" (click)="go({ v })">
+                  {{ t('agenda.views.' + v) }}
+                </button>
               }
-            </section>
-          }
-        </div>
-        @if (!visible().length) {
-          <p class="week__all-empty">{{ t('agenda.emptyWeek') }}</p>
-        }
-      }
+            </div>
+          </div>
 
-      <ng-template #item let-a>
-        <li class="item" [class.item--cancelled]="cancelled(a)">
-          <a class="item__link" [routerLink]="['/app/agenda', a.id]" queryParamsHandling="preserve">
-            <span class="item__time">{{ time(a) }}</span>
-            <span class="item__body">
-              <span class="item__patient">{{ name(a) }}</span>
-              <span class="item__service">{{ a.serviceName }}</span>
-            </span>
-            <app-status-badge [tone]="tone(a)" [label]="t(statusLabel(a))" />
-          </a>
-        </li>
-      </ng-template>
+          <p class="period" aria-live="polite">{{ periodLabel() }}</p>
+
+          <div class="filters">
+            @if (!mine && clinicians().length) {
+              <label class="select">
+                <span>{{ t('agenda.clinician') }}</span>
+                <select
+                  [value]="clinicianId() ?? ''"
+                  (change)="go({ c: $any($event.target).value || null })"
+                >
+                  <option value="">{{ t('agenda.allClinicians') }}</option>
+                  @for (c of clinicians(); track c.id) {
+                    <option [value]="c.id" [selected]="c.id === clinicianId()">{{ c.name }}</option>
+                  }
+                </select>
+              </label>
+            }
+            <button
+              type="button"
+              class="chip"
+              [attr.aria-pressed]="showCancelled()"
+              (click)="toggleCancelled()"
+            >
+              {{ t('agenda.showCancelled') }}
+            </button>
+          </div>
+
+          @if (zoneDiffers()) {
+            <p class="zone-note">{{ t('agenda.zoneNote', { zone: zone() }) }}</p>
+          }
+
+          @if (failed()) {
+            <app-error-state (retry)="load()" />
+          } @else if (loading()) {
+            <app-skeleton-list [rows]="4" />
+          } @else if (view() === 'mes') {
+            <div class="month" role="grid" [attr.aria-label]="periodLabel()">
+              @for (n of weekdayHeads; track n) {
+                <span class="month__head" role="columnheader">{{ n }}</span>
+              }
+              @for (cell of cells(); track $index) {
+                @if (cell) {
+                  <a
+                    class="month__day"
+                    [class.month__day--today]="cell === todayYmd()"
+                    role="gridcell"
+                    routerLink="/app/agenda"
+                    [queryParams]="{ d: cell, v: 'dia' }"
+                    queryParamsHandling="merge"
+                    [attr.aria-label]="dayAria(cell, t)"
+                  >
+                    <span>{{ cell.slice(8) }}</span>
+                    @if (count(cell); as n) {
+                      <span class="dot">{{ n }}</span>
+                    }
+                  </a>
+                } @else {
+                  <span role="gridcell"></span>
+                }
+              }
+            </div>
+          } @else if (view() === 'dia') {
+            @if (!visible().length) {
+              <app-empty-state
+                icon="calendar"
+                [title]="t('agenda.emptyDay')"
+                [actionLabel]="canWrite() ? t('agenda.new') : ''"
+                (action)="newAppointment()"
+              />
+            } @else {
+              <ul class="list">
+                @for (a of visible(); track a.id) {
+                  <ng-container *ngTemplateOutlet="item; context: { $implicit: a }" />
+                }
+              </ul>
+            }
+          } @else {
+            <div class="week">
+              @for (day of weekDays(); track day) {
+                <section
+                  class="week__day"
+                  [class.week__day--empty]="!itemsOf(day).length"
+                  [attr.aria-label]="dayLong(day)"
+                >
+                  <h2 class="week__title" [class.week__title--today]="day === todayYmd()">
+                    <span class="week__wd">{{ weekday(day) }}</span> {{ day.slice(8) }}
+                  </h2>
+                  @if (itemsOf(day).length) {
+                    <ul class="list">
+                      @for (a of itemsOf(day); track a.id) {
+                        <ng-container *ngTemplateOutlet="item; context: { $implicit: a }" />
+                      }
+                    </ul>
+                  } @else {
+                    <p class="week__none">{{ t('agenda.emptyShort') }}</p>
+                  }
+                </section>
+              }
+            </div>
+            @if (!visible().length) {
+              <p class="week__all-empty">{{ t('agenda.emptyWeek') }}</p>
+            }
+          }
+
+          <ng-template #item let-a>
+            <li class="item" [class.item--cancelled]="cancelled(a)">
+              <a
+                class="item__link"
+                [routerLink]="['/app/agenda', a.id]"
+                queryParamsHandling="preserve"
+              >
+                <span class="item__time">{{ time(a) }}</span>
+                <span class="item__body">
+                  <span class="item__patient">{{ name(a) }}</span>
+                  <span class="item__service">{{ a.serviceName }}</span>
+                </span>
+                <app-status-badge [tone]="tone(a)" [label]="t(statusLabel(a))" />
+              </a>
+            </li>
+          </ng-template></main
+      ></ion-content>
     </ng-container>
   `,
 })

@@ -906,6 +906,21 @@
       "titleOne": "Salvar 1 alteração",
       "titleMany": "Salvar {{count}} alterações"
     },
+    "draft": {
+      "bannerOne": "Você tem 1 marcação não salva de {{when}}.",
+      "bannerMany": "Você tem {{count}} marcações não salvas de {{when}}.",
+      "restore": "Restaurar",
+      "discard": "Descartar",
+      "discardTitle": "Descartar marcações não salvas?",
+      "discardMessage": "As marcações pendentes deste paciente serão apagadas. Não dá para desfazer.",
+      "discardConfirm": "Descartar",
+      "discardCancel": "Cancelar",
+      "alreadyOne": "1 marcação já estava registrada e não voltou para o lote.",
+      "alreadyMany": "{{count}} marcações já estavam registradas e não voltaram para o lote.",
+      "conflict": "Suas marcações foram alteradas em outro aparelho. Mostrando a versão mais recente.",
+      "unsynced": "Não salvo",
+      "close": "Fechar aviso"
+    },
     "leave": {
       "title": "Sair sem salvar?",
       "message": "As alterações pendentes do odontograma serão perdidas.",

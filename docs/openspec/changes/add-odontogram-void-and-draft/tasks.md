@@ -19,12 +19,12 @@
 
 ## 4. Front: rascunho
 
-- [ ] 4.1 Cliente API draft
-- [ ] 4.2 Autosave com debounce 1 s e If-Match; 412 recarrega e avisa
-- [ ] 4.3 Banner restaurar/descartar; conflito "ja registrado"
-- [ ] 4.4 Guard de saida so com pendencia nao sincronizada; indicador "Nao salvo"
+- [x] 4.1 Cliente API draft
+- [x] 4.2 Autosave com debounce 1 s e If-Match; 412 recarrega e avisa
+- [x] 4.3 Banner restaurar/descartar; conflito "ja registrado"
+- [x] 4.4 Guard de saida so com pendencia nao sincronizada; indicador "Nao salvo"
 
 ## 5. Evidencia
 
-- [ ] 5.1 Unit/integration verdes; E2E Playwright: anular, reload restaura lote
-- [ ] 5.2 Prints 360/1280 claro/escuro: dialog de anular, historico com anulado, banner de restauracao
+- [ ] 5.1 Unit/integration verdes; E2E Playwright: anular, reload restaura lote (rascunho: feito; anular fica com o card do void)
+- [ ] 5.2 Prints 360/1280 claro/escuro: dialog de anular, historico com anulado, banner de restauracao (rascunho: feito em `evidence/`, banner e "Nao salvo"; prints do void ficam com o card do void)

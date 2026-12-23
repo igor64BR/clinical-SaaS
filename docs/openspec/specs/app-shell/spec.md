@@ -128,3 +128,13 @@ Destinos Agenda e Minha agenda SHALL aparecer como construidos para quem tem `sc
 - **GIVEN** clinico com `scheduling.read`
 - **WHEN** abre o shell
 - **THEN** menu mostra Agenda e Minha agenda
+
+### Requirement: Destino prontuario por contexto
+
+Shell SHALL expor prontuario so como acao dentro de paciente e consulta, nunca como item de menu global, e so para contexto com `medical-records.read`.
+
+#### Scenario: Clinico na consulta
+
+- **GIVEN** clinico no detalhe da consulta
+- **WHEN** tela carrega
+- **THEN** acao Abrir prontuario leva ao prontuario do paciente com a consulta pre-selecionada para nova evolucao

@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -40,6 +40,7 @@ type Mode = 'view' | 'cancel' | 'reschedule';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent,
+    RouterLink,
     TranslocoDirective,
     IonButton,
     AppAlertBanner,
@@ -100,6 +101,18 @@ type Mode = 'view' | 'cancel' | 'reschedule';
                 <dd>{{ a.cancelReason }}</dd>
               }
             </dl>
+
+            @if (mode() === 'view' && canOpenRecord()) {
+              <div class="actions">
+                <ion-button
+                  fill="outline"
+                  [routerLink]="['/app/pacientes', a.patient.id, 'prontuario']"
+                  [queryParams]="{ appointmentId: a.id }"
+                >
+                  {{ t('medicalRecords.openFromAppointment') }}
+                </ion-button>
+              </div>
+            }
 
             @if (mode() === 'view' && canWrite()) {
               <div class="actions">
@@ -193,6 +206,9 @@ export class AppointmentDetailPage implements OnInit {
   protected readonly messageTone = signal<'critical' | 'warning' | 'success'>('critical');
 
   protected readonly canWrite = computed(() => this.session.hasPermission('scheduling.write'));
+  protected readonly canOpenRecord = computed(() =>
+    this.session.hasPermission('medical-records.read'),
+  );
   protected readonly actions = computed(() => availableActions(this.appointment()?.status ?? ''));
   protected readonly name = computed(() => patientName(this.appointment()!.patient));
   protected readonly tone = computed(() => statusTone(this.appointment()!.status));

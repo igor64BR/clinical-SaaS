@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { NAV_DESTINATIONS } from './core/navigation/nav-destinations';
 import { designRoutes } from './design/design.routes';
+import { medicalRecordsRoutes } from './pages/medical-records/medical-records.routes';
 import {
   authGuard,
   guestGuard,
@@ -75,6 +76,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/patients/patients-layout.page').then((m) => m.PatientsLayoutPage),
         children: [
+          ...medicalRecordsRoutes,
           {
             path: 'novo',
             canActivate: [writeGuard],

@@ -14,7 +14,7 @@ import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { SchedulingService } from './scheduling.service';
-import { addDays, startOfDayUtc, timeInZone } from './scheduling-rules';
+import { timeInZone } from './scheduling-rules';
 
 /** Free slots of one clinician and service on one day, straight from GET /availability. */
 @Component({
@@ -122,8 +122,9 @@ export class SlotPicker {
       this.unitId(),
       this.clinicianId(),
       this.serviceId(),
-      startOfDayUtc(day, zone),
-      startOfDayUtc(addDays(day, 1), zone),
+      // Availability takes local dates (inclusive), not instants.
+      day,
+      day,
     );
     if (result.ok) {
       this.slots.set(result.data.slots);

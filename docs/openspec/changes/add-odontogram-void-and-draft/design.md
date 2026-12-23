@@ -1,6 +1,7 @@
 ## Context
 
 Estado atual levantado:
+
 - Void: `POST /api/dentistry/patients/{patientId}/odontogram/entries/{entryId}/void`, body `{ reason }`. Permissao `dentistry.write` + escopo RN-23. So o autor (outro clinico -> 403 auditado). Motivo trim, obrigatorio, <= 300. Cria entrada append-only `voids_entry_id` + `void_reason`. Reverte item do plano `done` -> `pending` na mesma transacao. Duplicado -> 409 `entry-already-voided`. Auditoria `write`. Historico ja devolve `voided` e `voidReason`.
 - Front: `OdontogramPage.pending = signal<PendingMark[]>`. So memoria. `pendingMarksGuard` + `beforeunload` avisam ao sair. Historico ja recebe `voided`, sem acao.
 - Unico uso de localStorage hoje: tema.
@@ -26,6 +27,7 @@ So o autor do lancamento, como no back. Botao "Anular" so aparece em lancamento 
 ### V3. Confirm-dialog
 
 `confirm-dialog` destrutivo (botao vermelho) com campo de motivo.
+
 - Titulo: "Anular lancamento?"
 - Corpo: "<condicao/procedimento> no dente 36, faces O-D, de 12/03/2026. O lancamento sai do odontograma e fica no historico como anulado. Nao da para desfazer."
 - Campo: "Motivo da anulacao" (obrigatorio, contador 0/300).
@@ -50,14 +52,14 @@ So o autor do lancamento, como no back. Botao "Anular" so aparece em lancamento 
 
 Comparacao:
 
-| Criterio | A: storage local cifrado | B: rascunho no back |
-|---|---|---|
-| LGPD | dado clinico no aparelho; exige cifra e gestao de chave | dado fica no banco com RLS, mesmo regime do prontuario |
-| Chave | derivar da sessao: token sobrevive no aparelho, cifra vira teatro; chave so em memoria perde no reload (que e o problema) | nao aplica |
-| Troca de aparelho | perde | recupera |
-| Mobile | precisa plugin secure storage nativo (D-69 ainda so interface) | igual web |
-| Auditoria | nenhuma | acesso auditado |
-| Custo | so front, mas cifra/TTL/limpeza no logout/aparelho compartilhado | tabela + 3 endpoints + testes A x B |
+| Criterio          | A: storage local cifrado                                                                                                  | B: rascunho no back                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| LGPD              | dado clinico no aparelho; exige cifra e gestao de chave                                                                   | dado fica no banco com RLS, mesmo regime do prontuario |
+| Chave             | derivar da sessao: token sobrevive no aparelho, cifra vira teatro; chave so em memoria perde no reload (que e o problema) | nao aplica                                             |
+| Troca de aparelho | perde                                                                                                                     | recupera                                               |
+| Mobile            | precisa plugin secure storage nativo (D-69 ainda so interface)                                                            | igual web                                              |
+| Auditoria         | nenhuma                                                                                                                   | acesso auditado                                        |
+| Custo             | so front, mas cifra/TTL/limpeza no logout/aparelho compartilhado                                                          | tabela + 3 endpoints + testes A x B                    |
 
 Recomendado: B. A nao resolve o reload com seguranca real: chave que sobrevive ao reload esta no mesmo aparelho que o dado. Aparelho compartilhado na recepcao agrava.
 
@@ -69,11 +71,12 @@ Unico por (`tenant_id`, `patient_id`, `author_id`). RLS ENABLE + FORCE por tenan
 ### P3. Endpoints
 
 Todos `dentistry.write` + escopo RN-23, auditados (`odontogram-draft`, read/write/delete).
+
 - `GET .../odontogram/draft` -> 200 `{ items, version, updatedAt }` ou 404. Expirado = 404 (e apagado).
 - `PUT .../odontogram/draft` body `{ items }`, header `If-Match: <version>` (ausente = criar). 200 com nova versao. Versao diferente -> 412 com versao atual. Lista vazia = apaga.
 - `DELETE .../odontogram/draft` -> 204.
 - `POST .../entries` com sucesso apaga o rascunho do autor na mesma transacao.
-Itens validados com as mesmas regras do lote (dente, faces, codigo), sem exigir evolucao.
+  Itens validados com as mesmas regras do lote (dente, faces, codigo), sem exigir evolucao.
 
 ### P4. Expiracao
 

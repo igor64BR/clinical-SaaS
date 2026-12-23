@@ -21,6 +21,27 @@ public static class Permissions
     /// <summary>Changes the CPF of a patient and verifies guardian documents. Secretary and admin only.</summary>
     public const string PatientsChangeDocument = "patients.change-document";
 
+    /// <summary>Reads the service catalog (not clinical data).</summary>
+    public const string CatalogRead = "catalog.read";
+
+    /// <summary>Creates, edits and deactivates services and sets enabled clinicians. Admin only.</summary>
+    public const string CatalogManage = "catalog.manage";
+
+    /// <summary>Reads the agenda of the active unit: working hours, availability, appointments (no clinical content).</summary>
+    public const string SchedulingRead = "scheduling.read";
+
+    /// <summary>Writes appointments (and, for a clinician, own working hours). Without <see cref="SchedulingWriteUnit"/> only the own agenda.</summary>
+    public const string SchedulingWrite = "scheduling.write";
+
+    /// <summary>Writes the agenda of any clinician of the unit. Secretary and admin.</summary>
+    public const string SchedulingWriteUnit = "scheduling.write-unit";
+
+    /// <summary>Edits working hours and exceptions of any clinician or of the whole unit. Admin only.</summary>
+    public const string SchedulingManageHours = "scheduling.manage-hours";
+
     public static IReadOnlyList<string> All { get; } =
-        [UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument];
+    [
+        UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument, CatalogRead, CatalogManage,
+        SchedulingRead, SchedulingWrite, SchedulingWriteUnit, SchedulingManageHours,
+    ];
 }

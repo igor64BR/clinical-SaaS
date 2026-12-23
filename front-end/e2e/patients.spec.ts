@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type APIRequestContext, type Page, test } from '@playwright/test';
 
 /** Dev seed password (back-end/src/Clinical.DevSeed/README.md). Dev/test only. */
-const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Clinica-Dev-2026';
+const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Password@123';
 const SHOTS = process.env['E2E_SHOTS_DIR'] ?? 'e2e/.results';
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const THEMES = ['light', 'dark'] as const;
@@ -147,7 +147,7 @@ test('secretary registers a minor, registering the guardian on the spot', async 
   const stamp = Date.now();
   const guardianName = `Responsavel E2E ${stamp}`;
   const minorName = `Menor E2E ${stamp}`;
-  await signIn(page, 'secretaria@clinical.test');
+  await signIn(page, 'secretaria@test.com');
   await page.goto('/app/pacientes');
   await page
     .getByRole('link', { name: 'Novo paciente' })
@@ -198,10 +198,10 @@ test('clinician cannot correct CPF; secretary can, with confirmation', async ({
   request,
   browser,
 }) => {
-  const token = await apiToken(request, 'secretaria@clinical.test');
+  const token = await apiToken(request, 'secretaria@test.com');
   const created = await createPatient(request, token, { name: `Cpf E2E ${Date.now()}`, years: 35 });
 
-  await signIn(page, 'clinico@clinical.test');
+  await signIn(page, 'clinico@test.com');
   await page.goto(`/app/pacientes/${created.id}`);
   await expect(page.getByRole('heading', { name: created.name, level: 1 })).toBeVisible();
   // Phone is a link-like trigger: no loose call/WhatsApp icons, no "Corrigir CPF" button.
@@ -218,7 +218,7 @@ test('clinician cannot correct CPF; secretary can, with confirmation', async ({
     viewport: page.viewportSize() ?? undefined,
   });
   const secretary = await secretaryContext.newPage();
-  await signIn(secretary, 'secretaria@clinical.test');
+  await signIn(secretary, 'secretaria@test.com');
   await secretary.goto(`/app/pacientes/${created.id}`);
   const newCpf = cpfFrom(unique());
   await secretary.getByRole('button', { name: 'Corrigir CPF do paciente' }).click();
@@ -235,7 +235,7 @@ test('clinician cannot correct CPF; secretary can, with confirmation', async ({
 });
 
 test('search by name, CPF and phone; term stays in the URL', async ({ page, request }) => {
-  const token = await apiToken(request, 'secretaria@clinical.test');
+  const token = await apiToken(request, 'secretaria@test.com');
   const stamp = Date.now();
   const created = await createPatient(request, token, {
     name: `Busca Zeferino ${stamp}`,
@@ -243,7 +243,7 @@ test('search by name, CPF and phone; term stays in the URL', async ({ page, requ
     social: `Zé ${stamp}`,
   });
 
-  await signIn(page, 'secretaria@clinical.test');
+  await signIn(page, 'secretaria@test.com');
   await page.goto('/app/pacientes');
   // Empty term lists the most recent patients, newest first.
   await expect(page.getByRole('heading', { name: 'Mais recentes' })).toBeVisible();
@@ -280,12 +280,12 @@ test('search by name, CPF and phone; term stays in the URL', async ({ page, requ
 });
 
 test('sees duplicate CPF as a field error without the number', async ({ page, request }) => {
-  const token = await apiToken(request, 'secretaria@clinical.test');
+  const token = await apiToken(request, 'secretaria@test.com');
   const existing = await createPatient(request, token, {
     name: `Dup E2E ${Date.now()}`,
     years: 50,
   });
-  await signIn(page, 'secretaria@clinical.test');
+  await signIn(page, 'secretaria@test.com');
   await page.goto('/app/pacientes/novo');
   await page.getByLabel('Nome completo').fill('Outra Pessoa');
   await page.getByLabel('CPF').first().fill(existing.cpf);
@@ -366,7 +366,7 @@ for (const theme of THEMES) {
     test.slow(); // axe runs several times on a dev server
     await page.emulateMedia({ colorScheme: theme });
     const project = info.project.name;
-    const token = await apiToken(request, 'secretaria@clinical.test');
+    const token = await apiToken(request, 'secretaria@test.com');
     const stamp = Date.now();
     const guardian = await createPatient(request, token, { name: `Mae Axe ${stamp}`, years: 38 });
     const minor = await createPatient(request, token, {
@@ -376,7 +376,7 @@ for (const theme of THEMES) {
       guardianPatientId: guardian.id,
     });
 
-    await signIn(page, 'secretaria@clinical.test');
+    await signIn(page, 'secretaria@test.com');
     await page.goto('/app/pacientes');
     await expect(page.getByRole('heading', { name: 'Pacientes', level: 1 })).toBeVisible();
     await audit(page, 'patients-empty', project, theme);

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 
 /** Dev seed password (back-end/src/Clinical.DevSeed/README.md). Dev/test only. */
-const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Clinica-Dev-2026';
+const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Password@123';
 const THEMES = ['light', 'dark'] as const;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 
@@ -73,13 +73,13 @@ for (const theme of THEMES) {
     });
 
     test('organization picker', async ({ page }, info) => {
-      await signIn(page, 'multiorg@clinical.test');
+      await signIn(page, 'multiorg@test.com');
       await expect(page.getByRole('heading', { name: 'Escolha a organização' })).toBeVisible();
       await audit(page, 'organization', info.project.name, theme);
     });
 
     test('units list, form and 403', async ({ page }, info) => {
-      await signIn(page, 'admin@clinical.test');
+      await signIn(page, 'admin@test.com');
       await expect(page).toHaveURL(/\/app\//);
       await page.goto('/app/unidades');
       await expect(page.getByRole('heading', { name: 'Unidades', level: 1 })).toBeVisible();
@@ -95,7 +95,7 @@ for (const theme of THEMES) {
     });
 
     test('forbidden page', async ({ page }, info) => {
-      await signIn(page, 'secretaria@clinical.test');
+      await signIn(page, 'secretaria@test.com');
       await expect(page).toHaveURL(/\/app\//);
       await page.goto('/app/unidades');
       await expect(page.getByRole('heading', { name: 'Sem acesso' })).toBeVisible();

@@ -63,6 +63,38 @@ public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixt
         Assert.All(hashes, hash => Assert.DoesNotContain(IdentitySeeder.DefaultPassword, hash, StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task Seed_resets_users_created_with_an_older_password()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        var oldHash = new PasswordHasher<AppUser>().HashPassword(new AppUser(), "Old-Password-1");
+        var email = IdentitySeeder.EmailOf("secretaria");
+        await database.QueryAsync<string>(
+            $"UPDATE identity.users SET password_hash = '{oldHash}' WHERE email = '{email}' RETURNING email");
+
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var hash = Assert.Single(await database.QueryAsync<string>($"SELECT password_hash FROM identity.users WHERE email = '{email}'"));
+        Assert.NotEqual(
+            PasswordVerificationResult.Failed,
+            new PasswordHasher<AppUser>().VerifyHashedPassword(new AppUser(), hash, IdentitySeeder.DefaultPassword));
+    }
+
+    [Fact]
+    public async Task Seed_renames_users_seeded_with_an_older_email_domain()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        var id = IdentitySeeder.UserId("clinico");
+        await database.QueryAsync<string>(
+            $"UPDATE identity.users SET email = 'clinico@old.test', normalized_email = 'CLINICO@OLD.TEST', user_name = 'clinico@old.test', normalized_user_name = 'CLINICO@OLD.TEST' WHERE id = '{id}' RETURNING email");
+
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var emails = await database.QueryAsync<string>($"SELECT email || '|' || user_name FROM identity.users WHERE id = '{id}'");
+        Assert.Equal([$"{IdentitySeeder.EmailOf("clinico")}|{IdentitySeeder.EmailOf("clinico")}"], emails);
+        Assert.Equal(8, (await database.QueryAsync<string>("SELECT email FROM identity.users")).Count);
+    }
+
     private async Task<List<string>> MembershipsAsync()
     {
         var sql = MembershipSql

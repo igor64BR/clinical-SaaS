@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 /** Dev seed password (back-end/src/Clinical.DevSeed/README.md). Dev/test only. */
-const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Clinica-Dev-2026';
+const PASSWORD = process.env['E2E_PASSWORD'] ?? 'Password@123';
 
 async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('/');
@@ -28,7 +28,7 @@ async function openUnits(page: Page): Promise<void> {
 test('admin signs in, creates a unit, switches unit and signs out', async ({ page }, info) => {
   const name = `E2E ${info.project.name} ${Date.now()}`;
 
-  await signIn(page, 'admin@clinical.test');
+  await signIn(page, 'admin@test.com');
   await expect(page).toHaveURL(/\/app\//);
 
   await openUnits(page);
@@ -76,7 +76,7 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
 });
 
 test('secretary does not see Unidades and gets the forbidden page by URL', async ({ page }) => {
-  await signIn(page, 'secretaria@clinical.test');
+  await signIn(page, 'secretaria@test.com');
   await expect(page).toHaveURL(/\/app\/pacientes/);
   await expect(page.getByRole('link', { name: 'Unidades' })).toHaveCount(0);
   await page.goto('/app/unidades');
@@ -84,10 +84,10 @@ test('secretary does not see Unidades and gets the forbidden page by URL', async
 });
 
 for (const email of [
-  'paciente@clinical.test',
-  'superadmin@clinical.test',
-  'clinico@clinical.test',
-  'admin@clinical.test',
+  'paciente@test.com',
+  'superadmin@test.com',
+  'clinico@test.com',
+  'admin@test.com',
 ]) {
   test(`${email} lands on the neutral home, never on a 403`, async ({ page }) => {
     await signIn(page, email);
@@ -98,7 +98,7 @@ for (const email of [
 }
 
 test('secretary lands on Pacientes', async ({ page }) => {
-  await signIn(page, 'secretaria@clinical.test');
+  await signIn(page, 'secretaria@test.com');
   await expect(page).toHaveURL(/\/app\/pacientes/);
   await expect(page.getByRole('heading', { name: 'Pacientes', level: 1 })).toBeVisible();
 });

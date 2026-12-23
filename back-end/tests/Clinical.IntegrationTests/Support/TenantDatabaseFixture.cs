@@ -1,8 +1,10 @@
 using Clinical.Audit.Persistence;
+using Clinical.Catalog.Persistence;
 using Clinical.Identity.Persistence;
 using Clinical.Organizations;
 using Clinical.Organizations.Persistence;
 using Clinical.Patients.Persistence;
+using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Persistence;
 using DotNet.Testcontainers.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -124,6 +126,20 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
         await using (var patientsContext = new PatientsDbContext(patients.Options, tenantContext))
         {
             await patientsContext.Database.MigrateAsync();
+        }
+
+        var catalog = new DbContextOptionsBuilder<CatalogDbContext>();
+        catalog.ConfigureModuleDb(MigratorConnectionString, CatalogDbContext.SchemaName);
+        await using (var catalogContext = new CatalogDbContext(catalog.Options, tenantContext))
+        {
+            await catalogContext.Database.MigrateAsync();
+        }
+
+        var scheduling = new DbContextOptionsBuilder<SchedulingDbContext>();
+        scheduling.ConfigureModuleDb(MigratorConnectionString, SchedulingDbContext.SchemaName);
+        await using (var schedulingContext = new SchedulingDbContext(scheduling.Options, tenantContext))
+        {
+            await schedulingContext.Database.MigrateAsync();
         }
 
         var audit = new DbContextOptionsBuilder<AuditDbContext>();

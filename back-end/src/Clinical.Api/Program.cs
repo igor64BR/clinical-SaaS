@@ -1,10 +1,12 @@
 using System.Threading.RateLimiting;
 using Clinical.Api;
 using Clinical.Api.OpenApi;
+using Clinical.Catalog.Services;
 using Clinical.Identity;
 using Clinical.Identity.Endpoints;
 using Clinical.Organizations.Units;
 using Clinical.Patients.Registry;
+using Clinical.Scheduling;
 using Clinical.SharedKernel.Observability;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
@@ -54,6 +56,8 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 app.MapIdentityEndpoints();
 app.MapUnitEndpoints();
 app.MapPatientEndpoints();
+app.MapCatalogEndpoints();
+app.MapSchedulingEndpoints();
 
 await app.RunAsync();
 

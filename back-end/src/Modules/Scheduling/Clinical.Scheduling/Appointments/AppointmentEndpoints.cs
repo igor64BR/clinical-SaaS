@@ -352,7 +352,40 @@ public static class AppointmentEndpoints
         SchedulingResults.Conflict("invalid_transition", $"The action is not allowed while the appointment is {current}.");
 
     /// <summary>The exclusion constraint is the only real overlap guard: it holds under concurrency, so its violation is a 409.</summary>
+    /// <remarks>
+    /// Concurrent inserts checked by the GiST exclusion constraint can deadlock (40P01); the victim is rolled back,
+    /// so the save is retried and then ends either committed or as an exclusion violation (409), never a 500.
+    /// </remarks>
     private static async Task<IResult?> TrySaveAsync(SchedulingDbContext db, CancellationToken cancellationToken)
+    {
+        const int maxAttempts = 5;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                return await SaveOnceAsync(db, cancellationToken);
+            }
+            catch (Exception ex) when (attempt < maxAttempts && IsDeadlock(ex))
+            {
+                await Task.Delay(Random.Shared.Next(10, 50) * attempt, cancellationToken);
+            }
+        }
+    }
+
+    private static bool IsDeadlock(Exception ex)
+    {
+        for (var current = ex; current is not null; current = current.InnerException)
+        {
+            if (current is PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static async Task<IResult?> SaveOnceAsync(SchedulingDbContext db, CancellationToken cancellationToken)
     {
         try
         {

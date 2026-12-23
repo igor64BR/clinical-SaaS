@@ -1,5 +1,9 @@
 :host {
   display: block;
+  height: 100%;
+}
+
+.page {
   max-width: 900px;
   padding: var(--app-space-4);
 }

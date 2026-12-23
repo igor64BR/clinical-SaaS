@@ -11,11 +11,11 @@
 
 ## PR B - Telas
 
-- [ ] 2.1 `MedicalRecordsService`, rotas, guard `medical-records.read`, botao em ficha do paciente e detalhe da consulta
-- [ ] 2.2 Tela prontuario: cabecalho, alertas, resumo anamnese, lista paginada, vazio, 403/404
-- [ ] 2.3 Detalhe evolucao com adendos
-- [ ] 2.4 Nova evolucao (consulta opcional, aviso ao sair)
-- [ ] 2.5 Adendo so do autor (motivo + texto)
+- [x] 2.1 `MedicalRecordsService`, rotas, guard `medical-records.read`, botao em ficha do paciente e detalhe da consulta
+- [x] 2.2 Tela prontuario: cabecalho, alertas, resumo anamnese, lista paginada, vazio, 403/404
+- [x] 2.3 Detalhe evolucao com adendos
+- [x] 2.4 Nova evolucao (consulta opcional, aviso ao sair)
+- [x] 2.5 Adendo so do autor (motivo + texto)
 - [ ] 2.6 Anamnese por template, selo provisoria, historico de versoes, 409
 - [ ] 2.7 Testes unit (Vitest) + E2E Playwright sem mock (clinico feliz, secretario sem botao e 403 na rota direta)
 - [ ] 2.8 Prints 360/1280 claro/escuro; Gate 2; arquivar change

@@ -616,5 +616,83 @@
         "clinician": "Escolha um profissional."
       }
     }
+  },
+  "medicalRecords": {
+    "open": "Prontuário",
+    "openFromAppointment": "Abrir prontuário",
+    "title": "Prontuário",
+    "noAccess": {
+      "title": "Você não tem acesso a este prontuário",
+      "message": "Seu perfil nesta unidade não permite ver registros clínicos.",
+      "back": "Voltar aos pacientes"
+    },
+    "notFound": {
+      "title": "Paciente não encontrado",
+      "message": "Confira o endereço ou busque o paciente na lista."
+    },
+    "loadFailed": "Não foi possível carregar o prontuário.",
+    "alerts": {
+      "title": "Alertas clínicos",
+      "note": "Observação"
+    },
+    "anamnesis": {
+      "title": "Anamnese",
+      "fields": {
+        "chief-complaint": "Queixa principal",
+        "allergies": "Alergias",
+        "medications": "Medicamentos em uso",
+        "systemic-conditions": "Condições sistêmicas",
+        "uses-anticoagulant": "Usa anticoagulante",
+        "anesthesia-complication": "Já teve complicação com anestesia",
+        "smoker": "Fumante",
+        "last-dental-visit": "Última visita ao dentista"
+      }
+    },
+    "evolutions": {
+      "title": "Evoluções",
+      "new": "Nova evolução",
+      "empty": "Nenhum registro clínico ainda",
+      "emptyHint": "Registre a primeira evolução deste paciente.",
+      "more": "Carregar mais",
+      "loadingMore": "Carregando…",
+      "addendaOne": "1 adendo",
+      "addendaMany": "{{count}} adendos"
+    },
+    "detail": {
+      "title": "Evolução",
+      "loadFailed": "Não foi possível abrir a evolução.",
+      "notFound": "Evolução não encontrada.",
+      "linkedAppointment": "Consulta vinculada",
+      "openAppointment": "Ver consulta",
+      "addenda": "Adendos",
+      "noAddenda": "Nenhum adendo.",
+      "reason": "Motivo"
+    },
+    "form": {
+      "title": "Nova evolução",
+      "text": "Evolução",
+      "textRequired": "Descreva a evolução",
+      "appointment": "Consulta do dia (opcional)",
+      "noAppointment": "Sem consulta vinculada",
+      "save": "Salvar evolução",
+      "saving": "Salvando…",
+      "saveFailed": "Não foi possível salvar. O texto continua aqui; tente de novo.",
+      "leaveTitle": "Sair sem salvar?",
+      "leaveMessage": "O texto digitado será perdido.",
+      "leaveConfirm": "Sair sem salvar",
+      "leaveStay": "Continuar editando",
+      "immutable": "Depois de salva, a evolução não pode ser editada. Correções entram como adendo."
+    },
+    "addendum": {
+      "add": "Adicionar adendo",
+      "hint": "A evolução original não muda. O adendo aparece abaixo dela.",
+      "reason": "Motivo",
+      "reasonRequired": "Informe o motivo",
+      "text": "Texto do adendo",
+      "textRequired": "Descreva o adendo",
+      "submit": "Salvar adendo",
+      "saving": "Salvando…",
+      "failed": "Não foi possível salvar o adendo. Tente de novo."
+    }
   }
 }

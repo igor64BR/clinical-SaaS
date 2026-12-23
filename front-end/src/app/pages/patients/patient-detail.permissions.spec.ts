@@ -7,7 +7,7 @@ import { translocoTesting } from '../../i18n/testing';
 import { PatientDetailPage } from './patient-detail.page';
 import { PatientsService } from './patients.service';
 
-async function render(permissions: string[]) {
+async function mount(permissions: string[]) {
   TestBed.configureTestingModule({
     imports: [PatientDetailPage, translocoTesting()],
     providers: [
@@ -24,7 +24,11 @@ async function render(permissions: string[]) {
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
-  const el = fixture.nativeElement as HTMLElement;
+  return fixture.nativeElement as HTMLElement;
+}
+
+async function render(permissions: string[]) {
+  const el = await mount(permissions);
   return [...el.querySelectorAll<HTMLElement>('.edit')].map((e) => ({
     tag: e.tagName,
     href: e.getAttribute('href'),
@@ -50,5 +54,13 @@ describe('PatientDetailPage pencils by permission', () => {
 
   it('both permissions give the three pencils', async () => {
     expect(await render(['patients.write', 'patients.change-document'])).toHaveLength(3);
+  });
+
+  it('shows the medical record button only with medical-records.read', async () => {
+    expect((await mount(['patients.write'])).querySelector('.record-button')).toBeNull();
+    TestBed.resetTestingModule();
+    const button = (await mount(['medical-records.read'])).querySelector('.record-button');
+    expect(button?.textContent).toContain('Prontuário');
+    expect(button?.getAttribute('href')).toContain('/prontuario');
   });
 });

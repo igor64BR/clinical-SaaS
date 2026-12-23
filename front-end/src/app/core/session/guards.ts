@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { type CanActivateFn, Router } from '@angular/router';
+import { type CanActivateFn, type CanMatchFn, Router } from '@angular/router';
 import { findDestination, homePathFor, isVisible } from '../navigation/nav-destinations';
 import { SessionStore } from './session.store';
 
@@ -53,3 +53,12 @@ export const guestGuard: CanActivateFn = () => {
     ? inject(Router).createUrlTree(['/app'])
     : true;
 };
+
+/**
+ * Route variant that only matches with the permission. Put a fallback route (same path) after it
+ * to show an in-place "no access" screen instead of redirecting. The server still decides.
+ */
+export const permissionMatch =
+  (permission: string): CanMatchFn =>
+  () =>
+    inject(SessionStore).hasPermission(permission);

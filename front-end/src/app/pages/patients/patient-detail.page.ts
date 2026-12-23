@@ -68,6 +68,9 @@ const PENDING = 'pending_document';
       display: block;
       margin-bottom: var(--app-space-4);
     }
+    .record-button {
+      margin: 0 0 var(--app-space-4);
+    }
     .subtitle {
       margin: calc(var(--app-space-2) * -1) 0 var(--app-space-4);
       color: var(--app-color-text-muted);
@@ -157,6 +160,15 @@ const PENDING = 'pending_document';
         @if (message(); as text) {
           <app-alert-banner [tone]="messageTone()" [title]="t(text)" />
         }
+        <ion-button
+          *hasPermission="'medical-records.read'"
+          class="record-button"
+          fill="outline"
+          [routerLink]="['/app/pacientes', p.id, 'prontuario']"
+        >
+          <app-icon slot="start" name="file-text" />
+          {{ t('medicalRecords.open') }}
+        </ion-button>
         @if (p.socialName) {
           <p class="subtitle">{{ t('patients.civilName', { name: p.fullName }) }}</p>
         }

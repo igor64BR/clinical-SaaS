@@ -216,8 +216,24 @@
       padding: var(--app-space-2);
     }
 
+    &__day,
+    .item,
+    .item__link {
+      min-width: 0;
+    }
+
     .item__body {
       flex-basis: 100%;
+    }
+
+    .item__patient,
+    .item__service,
+    app-status-badge {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow-wrap: normal;
     }
   }
 }

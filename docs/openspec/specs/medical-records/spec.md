@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-medical-records-ui. Update Purpose after archive.
+Prontuario clinico por paciente: evolucao append-only, adendo do autor, anamnese versionada. So papel clinico da unidade le. Todo 403 auditado.
 
 ## Requirements
 

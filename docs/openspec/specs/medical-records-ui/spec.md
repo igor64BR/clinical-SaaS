@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-medical-records-ui. Update Purpose after archive.
+Telas do prontuario (Angular + Ionic, 360 px primeiro): lista, evolucao, adendo, anamnese. Acao so para papel clinico. 403 vira tela sem acesso, sem vazar dado.
 
 ## Requirements
 

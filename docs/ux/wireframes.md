@@ -486,7 +486,8 @@ Notas por tela: heuristica de Nielsen (N1..N10), acessibilidade (A11y) e regra d
 ```
 
 - Lista inclui servico oculto (RF-CAT-02). Horarios ja descontam calendario externo (RF-AGE-03).
-- Data em dd/mm/aaaa (seletor do DS). Horario em roda de hora e minuto: so horarios livres existem na roda. Servico e Profissional em select do DS; caixa de marcar do DS.
+- Data em dd/mm/aaaa (seletor do DS). Horario em roda de hora e minuto (so celular/tablet): so horarios livres existem na roda. Servico e Profissional em select do DS; caixa de marcar do DS.
+- Acoes (Cancelar, Agendar) em barra fixa acima da tab bar, com safe-area.
 
 ### W-PAG-02 Cobranca
 
@@ -718,6 +719,28 @@ Entradas curtas geradas com o desenho. Desenho em `docs/wireframes/mvp.excalidra
 - Arquivo: secretario.excalidraw. Requisitos: RF-AGE-10.
 - Cobre as telas mobile: W-AGE-09.
 - Regras: Dialogo de novo agendamento.
+
+```
++------------------------------------------------------+
+| Paciente                                             |
+| Camila Souza                              ( Trocar ) |
+| Servico                                              |
+| Limpeza . 40 min . R$ 180                         v  |
+| Profissional                                         |
+| Dra. Helena                                       v  |
+| Data                                                 |
+| [cal] 09/12/2026                                     |
+| Horario                                              |
+| [ 09:30      ]  <- digita HH:mm                      |
+| | 09:00      |  lista so horarios livres             |
+| | 09:30  *   |                                       |
+| | 10:00      |                                       |
+| [x] Ja confirmada com o paciente                     |
+| ( Cancelar )  [ Marcar consulta ]                    |
++------------------------------------------------------+
+```
+
+- Horario no desktop (>= 992 px) = campo HH:mm com mascara, nao roda. Lista = mesmos horarios livres da roda. Fora da lista: "Horário indisponível", valor anterior fica.
 
 ### D-PAG-02 Cobranca (dialogo) (desktop)
 
@@ -1941,4 +1964,5 @@ Entradas curtas geradas com o desenho. Desenho em `docs/wireframes/mvp.excalidra
 ### Variantes de tema escuro
 
 - `W-HOME-01-DARK`, `W-REC-01-DARK`, `W-CLI-02-DARK`, `W-IND-01-DARK`: mesma estrutura das telas claras, tokens escuros de `design-system.md` (D-66). Nenhuma regra nova.
+
 <!-- gen:fim -->

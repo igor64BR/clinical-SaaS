@@ -15,6 +15,7 @@ import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PatientSummary, ServiceResponse } from '../../api/generated/types.gen';
 import { SessionStore } from '../../core/session/session.store';
+import { AppActionBar } from '../../ui/action-bar/action-bar.component';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppDateTimePicker } from '../../ui/date-time-picker/date-time-picker.component';
 import { pickerLabels } from '../../ui/date-time-picker/picker-labels';
@@ -44,6 +45,7 @@ const DEBOUNCE_MS = 300;
     IonSelectOption,
     AppDateTimePicker,
     AppField,
+    AppActionBar,
     AppAlertBanner,
     AppInnerHeader,
     SlotPicker,
@@ -163,22 +165,17 @@ const DEBOUNCE_MS = 300;
               (ionChange)="confirmed.set($event.detail.checked)"
               >{{ t('agenda.create.alreadyConfirmed') }}</ion-checkbox
             >
-
-            <div class="actions">
-              <ion-button type="submit" [disabled]="!canSave() || saving()">
-                {{ t('agenda.create.save') }}
-              </ion-button>
-              <ion-button
-                fill="outline"
-                [routerLink]="'/app/agenda'"
-                queryParamsHandling="preserve"
-              >
-                {{ t('common.cancel') }}
-              </ion-button>
-            </div>
           </form>
         </main></ion-content
       >
+      <app-action-bar [ariaLabel]="t('agenda.create.actions')">
+        <ion-button fill="outline" [routerLink]="'/app/agenda'" queryParamsHandling="preserve">
+          {{ t('common.cancel') }}
+        </ion-button>
+        <ion-button [disabled]="!canSave() || saving()" (click)="save()">
+          {{ t('agenda.create.save') }}
+        </ion-button>
+      </app-action-bar>
     </ng-container>
   `,
 })

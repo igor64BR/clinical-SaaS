@@ -31,6 +31,8 @@ import { AppDateTimePicker } from '../ui/date-time-picker/date-time-picker.compo
 import { AppContactMenu } from '../ui/contact-menu/contact-menu.component';
 import { AppSegmented } from '../ui/segmented/segmented.component';
 import { AppTimeWheel } from '../ui/time-wheel/time-wheel.component';
+import { AppTimeInput } from '../ui/time-input/time-input.component';
+import { AppTimeField } from '../ui/time-field/time-field.component';
 import { AppTabPanel, AppTabs } from '../ui/tabs/tabs.component';
 import { AppTextField } from '../ui/text-field/text-field.component';
 import { AppMask } from '../ui/mask/mask.directive';
@@ -105,6 +107,8 @@ interface SampleRow {
     AppTabs,
     AppTabPanel,
     AppTimeWheel,
+    AppTimeInput,
+    AppTimeField,
     AppSegmented,
     AppContactMenu,
   ],
@@ -478,6 +482,24 @@ interface SampleRow {
               [ariaLabel]="t('design.wheel.aria')"
             />
             <p>{{ t('design.wheel.selected', { time: wheelValue() ?? '' }) }}</p>
+            <h3 class="t-section">{{ t('design.wheel.input') }}</h3>
+            <app-time-input
+              [times]="wheelTimes"
+              [(value)]="wheelValue"
+              [ariaLabel]="t('design.wheel.aria')"
+              [listLabel]="t('agenda.slots.label')"
+              [invalidLabel]="t('agenda.slots.unavailable')"
+            />
+            <h3 class="t-section">{{ t('design.wheel.field') }}</h3>
+            <app-time-field
+              [times]="wheelTimes"
+              [(value)]="wheelValue"
+              [ariaLabel]="t('design.wheel.aria')"
+              [hourLabel]="t('agenda.slots.hour')"
+              [minuteLabel]="t('agenda.slots.minute')"
+              [listLabel]="t('agenda.slots.label')"
+              [invalidLabel]="t('agenda.slots.unavailable')"
+            />
             <h3 class="t-section">{{ t('design.wheel.segmented') }}</h3>
             <app-segmented
               [options]="segmentedOptions(t)"

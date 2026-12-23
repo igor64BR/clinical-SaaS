@@ -274,6 +274,7 @@ type ViewMode = 'chart' | 'list';
         [isOpen]="selected() !== null"
         [breakpoints]="[0, 0.7, 1]"
         [initialBreakpoint]="0.7"
+        [expandToScroll]="false"
         (didDismiss)="selected.set(null)"
       >
         <ng-template>

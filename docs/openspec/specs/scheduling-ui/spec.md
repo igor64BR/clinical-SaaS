@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-scheduling-ui. Update Purpose after archive.
+Telas da agenda para equipe: calendario, marcar, remarcar, cancelar, expediente e excecoes, sem dado clinico.
 
 ## Requirements
 

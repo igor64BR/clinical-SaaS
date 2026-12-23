@@ -1,5 +1,8 @@
 import {
+  answerEntries,
   canAddAddendum,
+  cleanAnswers,
+  fieldErrors,
   failureOf,
   formatDateTime,
   validateAddendum,
@@ -31,5 +34,39 @@ describe('medical records rules', () => {
       text: 'medicalRecords.addendum.textRequired',
     });
     expect(validateAddendum('Typo', 'Fixed dose')).toEqual({});
+  });
+});
+
+describe('anamnesis answers', () => {
+  it('keeps only answered fields in the summary, in template order first', () => {
+    const answers = {
+      allergies: 'Penicillin',
+      smoker: false,
+      medications: '  ',
+      'systemic-conditions': ['hiv'],
+      x: [],
+    };
+    const entries = answerEntries(answers, ['smoker', 'allergies']);
+    expect(entries.map((e) => e.key)).toEqual(['smoker', 'allergies', 'systemic-conditions']);
+    expect(entries[0].view).toEqual({ kind: 'boolean', value: false });
+    expect(answerEntries(null)).toEqual([]);
+    expect(answerEntries([1])).toEqual([]);
+  });
+
+  it('drops blanks but keeps false when cleaning answers to send', () => {
+    expect(cleanAnswers({ a: ' x ', b: '  ', c: [], d: ['o'], e: false, f: null })).toEqual({
+      a: 'x',
+      d: ['o'],
+      e: false,
+    });
+  });
+
+  it('maps server errors to field keys', () => {
+    expect(
+      fieldErrors({ 'answers.allergies': ['Must be text.'], alertNote: ['Too long'] }),
+    ).toEqual({
+      allergies: 'Must be text.',
+      alertNote: 'Too long',
+    });
   });
 });

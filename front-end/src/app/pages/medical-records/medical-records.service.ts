@@ -2,13 +2,19 @@ import { inject, Injectable } from '@angular/core';
 import {
   getApiMedicalRecordsByPatientId,
   getApiMedicalRecordsByPatientIdEvolutions,
+  getApiMedicalRecordsByPatientIdAnamnesisVersions,
   getApiMedicalRecordsByPatientIdEvolutionsByEvolutionId,
+  getApiMedicalRecordsTemplatesAnamnesis,
+  postApiMedicalRecordsByPatientIdAnamnesis,
   postApiMedicalRecordsByPatientIdEvolutions,
   postApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddenda,
 } from '../../api/generated/sdk.gen';
 import type {
   AddendumRequest,
   AddendumResponse,
+  AnamnesisRequest,
+  AnamnesisTemplateResponse,
+  AnamnesisVersionResponse,
   EvolutionPage,
   EvolutionRequest,
   EvolutionResponse,
@@ -64,5 +70,20 @@ export class MedicalRecordsService {
         body,
       }),
     );
+  }
+
+  template(): Promise<Outcome<AnamnesisTemplateResponse>> {
+    return guarded(() => getApiMedicalRecordsTemplatesAnamnesis());
+  }
+
+  anamnesisVersions(patientId: string): Promise<Outcome<AnamnesisVersionResponse[]>> {
+    return guarded(() => getApiMedicalRecordsByPatientIdAnamnesisVersions({ path: { patientId } }));
+  }
+
+  saveAnamnesis(
+    patientId: string,
+    body: AnamnesisRequest,
+  ): Promise<Outcome<AnamnesisVersionResponse>> {
+    return guarded(() => postApiMedicalRecordsByPatientIdAnamnesis({ path: { patientId }, body }));
   }
 }

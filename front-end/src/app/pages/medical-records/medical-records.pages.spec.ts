@@ -126,6 +126,28 @@ describe('MedicalRecordPage', () => {
     expect(el.querySelector('.card')!.textContent).toContain('23/12/2026 12:00');
   });
 
+  it('summarises the current anamnesis, or offers to fill it', async () => {
+    const anamnesis = {
+      id: 'v-1',
+      version: 2,
+      templateSpecialty: 'dentistry',
+      templateVersion: 'provisional-1',
+      answers: { allergies: 'Latex', smoker: false, 'systemic-conditions': ['hiv'] },
+      alertNote: null,
+      authorUserId: 'u-author',
+      unitId: 'unit-1',
+      createdAt: '2026-12-23T15:00:00Z',
+    };
+    setup({ record: ok(record({ anamnesis })) });
+    const { el } = await render(MedicalRecordPage, { id: 'p-1' });
+    expect(el.textContent).toContain('Versão 2 · 23/12/2026 12:00');
+    expect(el.textContent).toContain('Latex');
+    expect(el.textContent).toContain('Atualizar anamnese');
+    TestBed.resetTestingModule();
+    setup({ record: ok(record()) });
+    expect(await text(MedicalRecordPage, { id: 'p-1' })).toContain('Preencher anamnese');
+  });
+
   it('shows the empty state for a patient without records', async () => {
     setup({ record: ok(record()) });
     expect(await text(MedicalRecordPage, { id: 'p-1' })).toContain('Nenhum registro clínico ainda');

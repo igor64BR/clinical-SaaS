@@ -13,7 +13,7 @@ Non-Goals: editar lancamento; anular lote inteiro de uma vez; anular por outro c
 
 ## Decisions
 
-Status: propostas. Igor aprova no Gate 1. Cada item tem recomendacao.
+Status: APROVADAS no Gate 1 (2026-12-23, supervisor por delegacao do Igor). V1-V5 e P1-P6 conforme recomendacao.
 
 ### V1. Motivo obrigatorio, 5 a 300 caracteres
 
@@ -106,4 +106,4 @@ Migration EF nova (tabela + RLS + GRANT por helper). Sem dado existente. Rollbac
 
 ## Open Questions
 
-Decisoes V1-V5 e P1-P6 pendentes de aprovacao do Igor no Gate 1.
+Gate 1 aprovado em 2026-12-23: V1-V5 e P1-P6 aceitas sem ajuste. Opcao B (rascunho no servidor), motivo 5-300. Rascunho com tenant_id + RLS ENABLE+FORCE + teste de isolamento A x B; motivo da anulacao auditado.

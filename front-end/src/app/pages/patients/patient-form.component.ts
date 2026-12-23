@@ -211,7 +211,7 @@ const SERVER_FIELD: Record<string, Field | 'guardian'> = {
                 [requiredLabel]="t('patients.required')"
                 [error]="invalid('birthDate') ? t(errorKey('birthDate')) : ''"
               >
-                <input formControlName="birthDate" appMask="date" />
+                <input formControlName="birthDate" appMask="date" autocomplete="bday" />
               </app-text-field>
             </div>
             <div class="row">

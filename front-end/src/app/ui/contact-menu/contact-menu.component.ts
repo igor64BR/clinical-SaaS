@@ -207,9 +207,8 @@ export class AppContactMenu {
         const menu = this.host.nativeElement.querySelector<HTMLElement>('.menu');
         if (!menu) return;
         const box = menu.getBoundingClientRect();
-        const overflow = box.right - (window.innerWidth - VIEWPORT_GAP);
-        const underflow = VIEWPORT_GAP - (box.left - (overflow > 0 ? overflow : 0));
-        const shift = (overflow > 0 ? overflow : 0) - (underflow > 0 ? underflow : 0);
+        let shift = Math.max(0, box.right - (window.innerWidth - VIEWPORT_GAP));
+        if (box.left - shift < VIEWPORT_GAP) shift = box.left - VIEWPORT_GAP;
         if (shift !== 0) this.position.update((p) => ({ ...p, left: p.left - shift }));
       },
       { injector: this.injector },

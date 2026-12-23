@@ -13,7 +13,7 @@ export class AppMask {
   constructor() {
     afterNextRender(() => {
       this.host.setAttribute('inputmode', this.appMask() === 'phone' ? 'tel' : 'numeric');
-      this.host.setAttribute('autocomplete', 'off');
+      if (!this.host.hasAttribute('autocomplete')) this.host.setAttribute('autocomplete', 'off');
     });
   }
 

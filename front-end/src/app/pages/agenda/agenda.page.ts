@@ -83,7 +83,7 @@ import {
     AppSkeletonList,
     AppStatusBadge,
   ],
-  styleUrl: './agenda.page.scss',
+  styleUrls: ['./agenda.page.scss', './agenda-month.styles.scss'],
   template: `
     <ng-container *transloco="let t">
       <ion-content

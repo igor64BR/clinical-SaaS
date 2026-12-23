@@ -64,7 +64,7 @@ const DEBOUNCE_MS = 300;
                 ><span>{{ t('agenda.create.patient') }}</span></label
               >
               @if (patient(); as p) {
-                <div class="check">
+                <div class="check patient">
                   <strong>{{ patientLabel(p) }}</strong>
                   <ion-button size="small" fill="outline" (click)="patient.set(null)">
                     {{ t('agenda.create.changePatient') }}

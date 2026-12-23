@@ -101,3 +101,26 @@ describe('homePathFor', () => {
     expect(homeDestinationFor(context({ accountKind: 'patient', roles: [] }))).toBeNull();
   });
 });
+
+describe('agenda destinations', () => {
+  const team = (roles: string[]) =>
+    context({ roles, permissions: ['scheduling.read', 'patients.read'] });
+
+  it('clinician sees Agenda and Minha agenda', () => {
+    const all = ids(layoutFor(team(['clinician'])).all);
+    expect(all).toContain('agenda');
+    expect(all).toContain('minha-agenda');
+  });
+
+  it('secretary sees Agenda but never Minha agenda', () => {
+    const all = ids(layoutFor(team(['secretary'])).all);
+    expect(all).toContain('agenda');
+    expect(all).not.toContain('minha-agenda');
+  });
+
+  it('hides both without scheduling.read', () => {
+    const all = ids(layoutFor(context({ roles: ['clinician'], permissions: [] })).all);
+    expect(all).not.toContain('agenda');
+    expect(all).not.toContain('minha-agenda');
+  });
+});

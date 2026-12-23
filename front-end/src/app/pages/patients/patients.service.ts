@@ -22,7 +22,7 @@ export type Outcome<T> =
   | { ok: true; data: T }
   | { ok: false; status: number; errors: Record<string, string[]> };
 
-interface RawResult<T> {
+export interface RawResult<T> {
   data?: T;
   error?: unknown;
   response?: Response;
@@ -35,7 +35,10 @@ function outcome<T>(result: RawResult<T>, fallback?: T): Outcome<T> {
   return { ok: false, status, errors: errors ?? {} };
 }
 
-async function guarded<T>(call: () => Promise<RawResult<T>>, fallback?: T): Promise<Outcome<T>> {
+export async function guarded<T>(
+  call: () => Promise<RawResult<T>>,
+  fallback?: T,
+): Promise<Outcome<T>> {
   try {
     return outcome(await call(), fallback);
   } catch {

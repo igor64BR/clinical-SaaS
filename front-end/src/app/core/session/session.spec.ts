@@ -175,7 +175,7 @@ describe('guards', () => {
     );
     expect(url(result)).toBe('/app/sem-permissao');
     expect(
-      run(() => permissionGuard({ data: { destination: 'agenda' } } as never, {} as never)),
+      run(() => permissionGuard({ data: { destination: 'servicos' } } as never, {} as never)),
     ).toBe(true);
   });
 

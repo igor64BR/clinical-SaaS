@@ -11,6 +11,7 @@ import {
 } from './core/session/guards';
 
 const writeGuard = permissionsGuard('patients.write');
+const schedulingWriteGuard = permissionsGuard('scheduling.write');
 
 const destinationRoutes: Routes = NAV_DESTINATIONS.filter((dest) => !dest.built).map((dest) => ({
   path: dest.path,
@@ -92,6 +93,34 @@ export const routes: Routes = [
               import('./pages/patients/patient-detail.page').then((m) => m.PatientDetailPage),
           },
         ],
+      },
+      {
+        path: 'agenda',
+        canActivate: [permissionGuard],
+        data: { destination: 'agenda' },
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/agenda/agenda.page').then((m) => m.AgendaPage),
+          },
+          {
+            path: 'nova',
+            canActivate: [schedulingWriteGuard],
+            loadComponent: () =>
+              import('./pages/agenda/appointment-form.page').then((m) => m.AppointmentFormPage),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./pages/agenda/appointment-detail.page').then((m) => m.AppointmentDetailPage),
+          },
+        ],
+      },
+      {
+        path: 'minha-agenda',
+        canActivate: [permissionGuard],
+        data: { destination: 'minha-agenda', mine: true },
+        loadComponent: () => import('./pages/agenda/agenda.page').then((m) => m.AgendaPage),
       },
       ...destinationRoutes,
     ],

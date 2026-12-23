@@ -82,11 +82,7 @@ test('secretary does not see Unidades and gets the forbidden page by URL', async
   await expect(page.getByRole('heading', { name: 'Sem acesso' })).toBeVisible();
 });
 
-for (const email of [
-  'paciente@test.com',
-  'superadmin@test.com',
-  'admin@test.com',
-]) {
+for (const email of ['paciente@test.com', 'superadmin@test.com', 'admin@test.com']) {
   test(`${email} lands on the neutral home, never on a 403`, async ({ page }) => {
     await signIn(page, email);
     await expect(page).toHaveURL(/\/app\/inicio/);

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-dentistry. Update Purpose after archive.
+Telas Odonto (Angular + Ionic, 360 px primeiro): odontograma, modo lista, folha do dente, salvar lote com evolucao, ver em data passada, plano de tratamento. Acao so com dentistry.write. 403 vira tela sem acesso, sem vazar dado.
 
 ## Requirements
 

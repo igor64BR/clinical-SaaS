@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-dentistry. Update Purpose after archive.
+Modulo Odontologia (especialidade plugavel): odontograma append-only por dente/face, catalogo de procedimentos, plano de tratamento versionado (rascunho, ativo, substituido). So papel clinico da unidade le e grava. Todo acesso e todo 403 auditados.
 
 ## Requirements
 

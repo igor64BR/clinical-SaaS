@@ -110,6 +110,11 @@ export const routes: Routes = [
               import('./pages/agenda/appointment-form.page').then((m) => m.AppointmentFormPage),
           },
           {
+            path: 'expediente',
+            loadComponent: () =>
+              import('./pages/agenda/expediente.page').then((m) => m.ExpedientePage),
+          },
+          {
             path: ':id',
             loadComponent: () =>
               import('./pages/agenda/appointment-detail.page').then((m) => m.AppointmentDetailPage),

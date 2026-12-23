@@ -108,3 +108,90 @@ describe('SchedulingService', () => {
     expect(body).toEqual({ cancelledBy: 'clinic', reason: 'Paciente avisou' });
   });
 });
+
+describe('SchedulingService hours and exceptions', () => {
+  it('reads the weekly hours of a clinician', async () => {
+    let url: URL | null = null;
+    server.use(
+      http.get(`${API}/api/scheduling/working-hours`, ({ request }) => {
+        url = new URL(request.url);
+        return HttpResponse.json({
+          unitId: 'unit-1',
+          clinicianId: 'c-1',
+          ranges: [{ dayOfWeek: 1, start: '08:00', end: '12:00' }],
+        });
+      }),
+    );
+    const result = await service().hours('unit-1', 'c-1');
+    expect(result.ok && result.data.ranges.length).toBe(1);
+    expect(url!.searchParams.get('clinicianId')).toBe('c-1');
+  });
+
+  it('puts the whole week and reports a 400 with its errors', async () => {
+    let body: unknown;
+    server.use(
+      http.put(`${API}/api/scheduling/working-hours`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(
+          { errors: { ranges: ['Ranges of the same day must not overlap.'] } },
+          { status: 400 },
+        );
+      }),
+    );
+    const result = await service().saveHours('unit-1', 'c-1', [
+      { dayOfWeek: 1, start: '08:00', end: '12:00' },
+    ]);
+    expect(body).toEqual({
+      unitId: 'unit-1',
+      clinicianId: 'c-1',
+      ranges: [{ dayOfWeek: 1, start: '08:00', end: '12:00' }],
+    });
+    expect(!result.ok && result.status).toBe(400);
+    expect(!result.ok && result.errors['ranges']).toBeTruthy();
+  });
+
+  it('lists, creates and deletes exceptions', async () => {
+    const calls: string[] = [];
+    server.use(
+      http.get(`${API}/api/scheduling/exceptions`, ({ request }) => {
+        calls.push(`list ${new URL(request.url).searchParams.get('from')}`);
+        return HttpResponse.json([]);
+      }),
+      http.post(`${API}/api/scheduling/exceptions`, () => {
+        calls.push('create');
+        return HttpResponse.json(
+          {
+            id: 'e-1',
+            unitId: 'unit-1',
+            clinicianId: null,
+            date: '2026-12-25',
+            start: null,
+            end: null,
+            reason: null,
+          },
+          { status: 201 },
+        );
+      }),
+      http.delete(`${API}/api/scheduling/exceptions/e-1`, () => {
+        calls.push('delete');
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const svc = service();
+    expect((await svc.exceptions('unit-1', '2026-12-23', '2027-12-23')).ok).toBe(true);
+    expect(
+      (
+        await svc.createException({
+          unitId: 'unit-1',
+          clinicianId: null,
+          date: '2026-12-25',
+          start: null,
+          end: null,
+          reason: null,
+        })
+      ).ok,
+    ).toBe(true);
+    expect((await svc.deleteException('e-1')).ok).toBe(true);
+    expect(calls).toEqual(['list 2026-12-23', 'create', 'delete']);
+  });
+});

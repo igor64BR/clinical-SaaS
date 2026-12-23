@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   signal,
@@ -11,11 +12,21 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { IonContent } from '@ionic/angular/ion-content';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonPopover } from '@ionic/angular/ion-popover';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { AppointmentResponse } from '../../api/generated/types.gen';
+import { Viewport } from '../../core/navigation/viewport';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
 import { SessionStore } from '../../core/session/session.store';
+import { AppField } from '../../ui/field/field.component';
+import { AppSegmented } from '../../ui/segmented/segmented.component';
 import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppIcon } from '../../ui/icon/icon.component';
@@ -29,7 +40,9 @@ import {
   VIEWS,
   daysBetween,
   formatDayLong,
+  formatDayShort,
   formatMonth,
+  isNow,
   formatWeekday,
   groupByDay,
   isCancelled,
@@ -50,6 +63,15 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonContent,
+    IonCheckbox,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonPopover,
+    IonSelect,
+    IonSelectOption,
+    AppField,
+    AppSegmented,
     NgTemplateOutlet,
     RouterLink,
     TranslocoDirective,
@@ -66,22 +88,54 @@ import {
     <ng-container *transloco="let t">
       <ion-content
         ><main class="app-page">
-          <header class="head">
-            <h1 class="app-page__title head__title">
-              {{ mine ? t('agenda.mineTitle') : t('agenda.title') }}
-            </h1>
-            <ion-button fill="outline" routerLink="/app/agenda/expediente">
-              <app-icon slot="start" name="clock" />
-              {{ t('agenda.hours') }}
-            </ion-button>
-            <ion-button
-              *hasPermission="'scheduling.write'"
-              [routerLink]="'/app/agenda/nova'"
-              [queryParams]="newParams()"
-            >
-              <app-icon slot="start" name="plus" />
-              {{ t('agenda.new') }}
-            </ion-button>
+          <header class="app-page__head">
+            <h1 class="app-page__title">{{ title(t) }}</h1>
+            <div class="app-page__actions">
+              @if (viewport.desktop()) {
+                <ion-button fill="outline" routerLink="/app/agenda/expediente">
+                  <app-icon slot="start" name="clock" />
+                  {{ t('agenda.hours') }}
+                </ion-button>
+              }
+              <ion-button
+                *hasPermission="'scheduling.write'"
+                class="new"
+                [routerLink]="'/app/agenda/nova'"
+                [queryParams]="newParams()"
+              >
+                <app-icon slot="start" name="plus" />
+                {{ t('agenda.new') }}
+              </ion-button>
+              <ion-button
+                id="agenda-more"
+                fill="clear"
+                class="more"
+                [attr.aria-label]="t('agenda.more')"
+              >
+                <app-icon slot="icon-only" name="ellipsis" [size]="24" />
+              </ion-button>
+              <ion-popover trigger="agenda-more" triggerAction="click" dismissOnSelect="false">
+                <ng-template>
+                  <ion-list lines="none" class="more-menu">
+                    @if (!viewport.desktop()) {
+                      <ion-item button [detail]="false" routerLink="/app/agenda/expediente">
+                        <app-icon slot="start" name="clock" />
+                        <ion-label>{{ t('agenda.hours') }}</ion-label>
+                      </ion-item>
+                    }
+                    <ion-item>
+                      <ion-checkbox
+                        labelPlacement="end"
+                        justify="start"
+                        [checked]="showCancelled()"
+                        (ionChange)="setCancelled($event.detail.checked)"
+                        >{{ t('agenda.showCancelled') }}</ion-checkbox
+                      >
+                    </ion-item>
+                  </ion-list>
+                </ng-template>
+              </ion-popover>
+            </div>
           </header>
 
           <div class="toolbar">
@@ -104,41 +158,35 @@ import {
                 <app-icon name="chevron-right" />
               </button>
             </div>
-            <div class="views" role="group" [attr.aria-label]="t('agenda.viewLabel')">
-              @for (v of views; track v) {
-                <button type="button" [attr.aria-pressed]="view() === v" (click)="go({ v })">
-                  {{ t('agenda.views.' + v) }}
-                </button>
-              }
-            </div>
+            <app-segmented
+              class="views"
+              [options]="viewOptions(t)"
+              [value]="view()"
+              (valueChange)="go({ v: $event })"
+              [ariaLabel]="t('agenda.viewLabel')"
+            />
           </div>
 
-          <p class="period" aria-live="polite">{{ periodLabel() }}</p>
+          @if (showPeriod()) {
+            <p class="period" aria-live="polite">{{ periodLabel() }}</p>
+          }
 
-          <div class="filters">
-            @if (!mine && clinicians().length) {
-              <label class="select">
-                <span>{{ t('agenda.clinician') }}</span>
-                <select
+          @if (!mine && clinicians().length) {
+            <div class="filters">
+              <app-field [label]="t('agenda.clinician')">
+                <ion-select
+                  interface="popover"
                   [value]="clinicianId() ?? ''"
-                  (change)="go({ c: $any($event.target).value || null })"
+                  (ionChange)="go({ c: $event.detail.value || null })"
                 >
-                  <option value="">{{ t('agenda.allClinicians') }}</option>
+                  <ion-select-option value="">{{ t('agenda.allClinicians') }}</ion-select-option>
                   @for (c of clinicians(); track c.id) {
-                    <option [value]="c.id" [selected]="c.id === clinicianId()">{{ c.name }}</option>
+                    <ion-select-option [value]="c.id">{{ c.name }}</ion-select-option>
                   }
-                </select>
-              </label>
-            }
-            <button
-              type="button"
-              class="chip"
-              [attr.aria-pressed]="showCancelled()"
-              (click)="toggleCancelled()"
-            >
-              {{ t('agenda.showCancelled') }}
-            </button>
-          </div>
+                </ion-select>
+              </app-field>
+            </div>
+          }
 
           @if (zoneDiffers()) {
             <p class="zone-note">{{ t('agenda.zoneNote', { zone: zone() }) }}</p>
@@ -218,7 +266,11 @@ import {
           }
 
           <ng-template #item let-a>
-            <li class="item" [class.item--cancelled]="cancelled(a)">
+            <li
+              class="item"
+              [class.item--cancelled]="cancelled(a)"
+              [class.item--now]="isCurrent(a)"
+            >
               <a
                 class="item__link"
                 [routerLink]="['/app/agenda', a.id]"
@@ -226,10 +278,14 @@ import {
               >
                 <span class="item__time">{{ time(a) }}</span>
                 <span class="item__body">
+                  @if (isCurrent(a)) {
+                    <span class="item__now">{{ t('agenda.now') }}</span>
+                  }
                   <span class="item__patient">{{ name(a) }}</span>
                   <span class="item__service">{{ a.serviceName }}</span>
+                  <app-status-badge [tone]="tone(a)" [label]="t(statusLabel(a))" />
                 </span>
-                <app-status-badge [tone]="tone(a)" [label]="t(statusLabel(a))" />
+                <app-icon class="item__chevron" name="chevron-right" />
               </a>
             </li>
           </ng-template></main
@@ -243,6 +299,7 @@ export class AgendaPage {
   private readonly session = inject(SessionStore);
   private readonly scheduling = inject(SchedulingService);
   private readonly directory = inject(ClinicianDirectory);
+  protected readonly viewport = inject(Viewport);
 
   protected readonly views = VIEWS;
   protected readonly weekdayHeads = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
@@ -253,6 +310,8 @@ export class AgendaPage {
   protected readonly zone = signal(FALLBACK_TIME_ZONE);
   protected readonly appointments = signal<AppointmentResponse[]>([]);
   protected readonly clinicians = signal<ClinicianOption[]>([]);
+  /** Wall clock, refreshed every minute, drives the "Agora" marker. */
+  protected readonly now = signal(new Date());
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
   protected readonly showCancelled = signal(false);
@@ -299,6 +358,8 @@ export class AgendaPage {
   });
 
   constructor() {
+    const tick = setInterval(() => this.now.set(new Date()), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(tick));
     effect(() => {
       const unit = this.unitId();
       if (unit)
@@ -357,8 +418,26 @@ export class AgendaPage {
     this.go({ d: this.todayYmd() });
   }
 
-  protected toggleCancelled(): void {
-    this.showCancelled.update((v) => !v);
+  protected setCancelled(value: boolean): void {
+    this.showCancelled.set(value);
+  }
+
+  /** "Minha agenda · Qua, 23 dez": the day goes in the title, so the day view needs no extra line. */
+  protected title(t: (key: string) => string): string {
+    if (!this.mine) return t('agenda.title');
+    return this.view() === 'dia'
+      ? `${t('agenda.mineTitle')} · ${formatDayShort(this.day())}`
+      : t('agenda.mineTitle');
+  }
+
+  protected readonly showPeriod = computed(() => !(this.mine && this.view() === 'dia'));
+
+  protected viewOptions(t: (key: string) => string) {
+    return this.views.map((v) => ({ value: v, label: t(`agenda.views.${v}`) }));
+  }
+
+  protected isCurrent(a: AppointmentResponse): boolean {
+    return this.day() === this.todayYmd() && this.view() === 'dia' && isNow(a, this.now());
   }
 
   protected newAppointment(): void {

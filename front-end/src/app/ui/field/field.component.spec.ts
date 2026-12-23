@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AppField } from './field.component';
 
@@ -67,5 +67,23 @@ describe('AppField', () => {
   it('marks read-only controls', () => {
     const el = render({ readonly: true });
     expect(el.querySelector('.control')!.hasAttribute('readonly')).toBe(true);
+  });
+
+  it('names an ion-select by its host, not by the hidden aux input', () => {
+    @Component({
+      imports: [AppField],
+      template: `
+        <app-field label="Serviço">
+          <ion-select class="sel"><input type="hidden" class="aux" /></ion-select>
+        </app-field>
+      `,
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    })
+    class SelectHost {}
+    const fixture = TestBed.createComponent(SelectHost);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.sel')!.getAttribute('aria-label')).toBe('Serviço');
+    expect(el.querySelector('.aux')!.hasAttribute('aria-label')).toBe(false);
   });
 });

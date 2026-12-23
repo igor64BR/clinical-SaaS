@@ -27,6 +27,18 @@ export function availableActions(status: string): AppointmentAction[] {
   }
 }
 
+/** Clinical actions on the day (RF-AGE-14): only a confirmed appointment can be completed or marked as no-show. */
+export function clinicalActions(status: string): AppointmentAction[] {
+  const allowed = availableActions(status);
+  return (['noShow', 'complete'] as const).filter((a) => allowed.includes(a));
+}
+
+/** True while the appointment is running; end is exclusive. */
+export function isNow(a: { startsAt: string; endsAt: string }, now: Date = new Date()): boolean {
+  const t = now.getTime();
+  return t >= new Date(a.startsAt).getTime() && t < new Date(a.endsAt).getTime();
+}
+
 export function statusTone(status: string): StatusTone {
   switch (status) {
     case 'Confirmed':
@@ -205,6 +217,19 @@ export function formatDayLong(ymd: string): string {
     day: 'numeric',
     month: 'long',
   }).format(new Date(`${ymd}T00:00:00Z`));
+}
+
+/** "Qua, 23 dez" */
+export function formatDayShort(ymd: string): string {
+  const parts = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).formatToParts(new Date(`${ymd}T00:00:00Z`));
+  const get = (type: string) => (parts.find((x) => x.type === type)?.value ?? '').replace('.', '');
+  const weekday = get('weekday');
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${get('day')} ${get('month')}`;
 }
 
 export function formatMonth(ymd: string): string {

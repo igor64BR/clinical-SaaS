@@ -8,7 +8,8 @@
     "save": "Salvar",
     "retry": "Tentar de novo",
     "back": "Voltar",
-    "dateHint": "Formato dd/mm/aaaa"
+    "dateHint": "Formato dd/mm/aaaa",
+    "done": "OK"
   },
   "contactMenu": {
     "label": "Contato",
@@ -353,6 +354,12 @@
     },
     "contact": {
       "title": "Menu de contato (toque abre folha de ações; desktop abre menu ancorado)"
+    },
+    "wheel": {
+      "title": "Roda de horário e controle segmentado",
+      "aria": "Horário da consulta",
+      "selected": "Horário escolhido: {{ time }}",
+      "segmented": "Controle segmentado"
     }
   },
   "patients": {
@@ -502,7 +509,9 @@
     },
     "slots": {
       "label": "Horários livres",
-      "empty": "Sem horários livres neste dia"
+      "empty": "Sem horários livres neste dia",
+      "hour": "Hora",
+      "minute": "Minuto"
     },
     "create": {
       "title": "Nova consulta",
@@ -520,7 +529,8 @@
       "save": "Marcar consulta",
       "loadFailed": "Não foi possível carregar os serviços. Tente de novo.",
       "conflict": "Esse horário acabou de ser ocupado. Escolha outro da lista atualizada.",
-      "saveFailed": "Não foi possível marcar a consulta. Tente de novo."
+      "saveFailed": "Não foi possível marcar a consulta. Tente de novo.",
+      "datePlaceholder": "dd/mm/aaaa"
     },
     "detail": {
       "title": "Consulta",
@@ -531,7 +541,11 @@
       "reason": "Motivo do cancelamento",
       "loadFailed": "Não foi possível carregar a consulta.",
       "conflict": "A situação da consulta mudou. Veja os dados atualizados.",
-      "actionFailed": "Não foi possível concluir a ação. Se a consulta ainda não começou, ela não pode ser marcada como realizada ou falta."
+      "actionFailed": "Não foi possível concluir a ação. Se a consulta ainda não começou, ela não pode ser marcada como realizada ou falta.",
+      "context": "Dados da consulta",
+      "clinicalLinks": "Registros clínicos",
+      "evolution": "Evolução desta consulta",
+      "actions": "Ações da consulta"
     },
     "actions": {
       "confirm": "Confirmar",
@@ -543,7 +557,10 @@
     "cancel": {
       "reason": "Motivo do cancelamento",
       "submit": "Cancelar consulta",
-      "back": "Voltar"
+      "back": "Voltar",
+      "confirmTitle": "Cancelar esta consulta?",
+      "confirmMessage": "O horário volta a ficar livre. Você informa o motivo no próximo passo.",
+      "confirmAction": "Sim, cancelar"
     },
     "reschedule": {
       "submit": "Remarcar"
@@ -555,7 +572,16 @@
       "cancel": "Consulta cancelada.",
       "reschedule": "Consulta remarcada."
     },
-    "hours": "Expediente"
+    "hours": "Expediente",
+    "more": "Mais opções",
+    "now": "Agora",
+    "bar": {
+      "confirm": "Confirmar",
+      "reschedule": "Remarcar",
+      "cancel": "Cancelar",
+      "complete": "Marcar realizada",
+      "noShow": "Falta"
+    }
   },
   "expediente": {
     "title": "Expediente e exceções",

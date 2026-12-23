@@ -26,5 +26,5 @@
 
 ## 5. Evidencia
 
-- [ ] 5.1 Unit/integration verdes; E2E Playwright: anular, reload restaura lote (rascunho: feito; anular fica com o card do void)
-- [ ] 5.2 Prints 360/1280 claro/escuro: dialog de anular, historico com anulado, banner de restauracao (rascunho: feito em `evidence/`, banner e "Nao salvo"; prints do void ficam com o card do void)
+- [x] 5.1 Unit/integration verdes; E2E Playwright: anular, reload restaura lote
+- [x] 5.2 Prints 360/1280 claro/escuro: dialog de anular, historico com anulado, banner de restauracao (`evidence/`, roteiro em `evidence/roteiro-manual.md`)

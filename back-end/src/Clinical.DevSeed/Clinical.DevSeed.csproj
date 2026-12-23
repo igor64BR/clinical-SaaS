@@ -13,5 +13,6 @@
     <ProjectReference Include="../Modules/Patients/Clinical.Patients/Clinical.Patients.csproj" />
     <ProjectReference Include="../Modules/Catalog/Clinical.Catalog/Clinical.Catalog.csproj" />
     <ProjectReference Include="../Modules/Scheduling/Clinical.Scheduling/Clinical.Scheduling.csproj" />
+    <ProjectReference Include="../Modules/MedicalRecords/Clinical.MedicalRecords/Clinical.MedicalRecords.csproj" />
   </ItemGroup>
 </Project>

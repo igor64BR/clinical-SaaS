@@ -1,3 +1,5 @@
+using Clinical.Scheduling.Appointments;
+using Clinical.Scheduling.Contracts;
 using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
@@ -15,6 +17,7 @@ public static class SchedulingModule
         services.AddModuleDbContext<SchedulingDbContext>(SchedulingDbContext.SchemaName);
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<SchedulingAccess>();
+        services.AddScoped<IAppointmentDirectory, AppointmentDirectory>();
         return services;
     }
 }

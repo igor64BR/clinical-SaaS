@@ -6,6 +6,7 @@ using Clinical.Identity;
 using Clinical.Identity.Endpoints;
 using Clinical.Organizations.Units;
 using Clinical.Patients.Registry;
+using Clinical.MedicalRecords;
 using Clinical.Scheduling;
 using Clinical.SharedKernel.Observability;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -58,6 +59,7 @@ app.MapUnitEndpoints();
 app.MapPatientEndpoints();
 app.MapCatalogEndpoints();
 app.MapSchedulingEndpoints();
+app.MapMedicalRecordEndpoints();
 
 await app.RunAsync();
 

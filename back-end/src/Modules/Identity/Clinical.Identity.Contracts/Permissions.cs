@@ -39,9 +39,16 @@ public static class Permissions
     /// <summary>Edits working hours and exceptions of any clinician or of the whole unit. Admin only.</summary>
     public const string SchedulingManageHours = "scheduling.manage-hours";
 
+    /// <summary>Reads the medical record (anamnesis, evolutions, alerts) of a patient of the active unit. Clinician only.</summary>
+    public const string MedicalRecordsRead = "medical-records.read";
+
+    /// <summary>Writes anamnesis, evolutions and addenda. Clinician only.</summary>
+    public const string MedicalRecordsWrite = "medical-records.write";
+
     public static IReadOnlyList<string> All { get; } =
     [
         UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument, CatalogRead, CatalogManage,
         SchedulingRead, SchedulingWrite, SchedulingWriteUnit, SchedulingManageHours,
+        MedicalRecordsRead, MedicalRecordsWrite,
     ];
 }

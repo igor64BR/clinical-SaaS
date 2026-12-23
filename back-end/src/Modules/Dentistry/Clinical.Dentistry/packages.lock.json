@@ -215,6 +215,9 @@
       "clinical.dentistry.contracts": {
         "type": "Project"
       },
+      "clinical.medicalrecords.contracts": {
+        "type": "Project"
+      },
       "clinical.sharedkernel": {
         "type": "Project",
         "dependencies": {

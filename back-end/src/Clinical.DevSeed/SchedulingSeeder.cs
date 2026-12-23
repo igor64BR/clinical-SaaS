@@ -11,6 +11,9 @@ public sealed class SchedulingSeeder : IDevSeeder
 {
     public static Guid HourId(int weekday, int block) => DeterministicGuid.Create($"scheduling:tenant:1:clinico:hour:{weekday}:{block}");
 
+    /// <summary>Past completed appointment of the seeded patient: the medical record scope (RN-23) needs one.</summary>
+    public static Guid AppointmentId { get; } = DeterministicGuid.Create("scheduling:tenant:1:clinico:appointment:completed");
+
     public string Name => "scheduling";
 
     public int Order => 500;
@@ -47,6 +50,26 @@ public sealed class SchedulingSeeder : IDevSeeder
                     EndTime = blocks[block].End,
                 });
             }
+        }
+
+        if (!await context.Appointments.AnyAsync(appointment => appointment.Id == AppointmentId, cancellationToken))
+        {
+            var startsAt = new DateTimeOffset(2026, 1, 5, 12, 0, 0, TimeSpan.Zero);
+            context.Appointments.Add(new Appointment
+            {
+                Id = AppointmentId,
+                TenantId = tenantId,
+                UnitId = unitId,
+                ClinicianUserId = clinician,
+                PatientId = PatientsSeeder.PatientId(1, "adult1"),
+                ServiceId = CatalogSeeder.ServiceId(1, "evaluation"),
+                ServiceName = "Avaliação odontológica",
+                StartsAt = startsAt,
+                EndsAt = startsAt.AddMinutes(30),
+                Status = AppointmentStatus.Completed,
+                CreatedAt = startsAt.AddDays(-7),
+                CreatedBy = clinician,
+            });
         }
 
         await context.SaveChangesAsync(cancellationToken);

@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../../../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
     <ProjectReference Include="../Clinical.Dentistry.Contracts/Clinical.Dentistry.Contracts.csproj" />
+    <ProjectReference Include="../../MedicalRecords/Clinical.MedicalRecords.Contracts/Clinical.MedicalRecords.Contracts.csproj" />
   </ItemGroup>
 </Project>

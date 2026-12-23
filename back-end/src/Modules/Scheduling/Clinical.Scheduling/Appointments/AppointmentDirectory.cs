@@ -1,0 +1,52 @@
+using Clinical.Scheduling.Contracts;
+using Clinical.Scheduling.Persistence;
+using Clinical.SharedKernel.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Clinical.Scheduling.Appointments;
+
+/// <summary>Cross-module appointment lookup. Runs in its own scope bound to the requested tenant, so RLS applies.</summary>
+internal sealed class AppointmentDirectory(IServiceScopeFactory scopes) : IAppointmentDirectory
+{
+    private static readonly AppointmentStatus[] NotCounted =
+        [AppointmentStatus.CancelledByPatient, AppointmentStatus.CancelledByClinic, AppointmentStatus.Expired];
+
+    public async Task<bool> HasAppointmentInUnitsAsync(
+        Guid tenantId,
+        Guid patientId,
+        IReadOnlyCollection<Guid> unitIds,
+        CancellationToken cancellationToken)
+    {
+        if (unitIds.Count == 0)
+        {
+            return false;
+        }
+
+        await using var scope = Bind(tenantId);
+        var db = scope.ServiceProvider.GetRequiredService<SchedulingDbContext>();
+        var units = unitIds.ToList();
+        return await db.Appointments.AsNoTracking()
+            .AnyAsync(a => a.TenantId == tenantId && a.PatientId == patientId && units.Contains(a.UnitId) && !NotCounted.Contains(a.Status), cancellationToken);
+    }
+
+    public async Task<bool> IsLiveAppointmentOfPatientAsync(
+        Guid tenantId,
+        Guid appointmentId,
+        Guid patientId,
+        Guid unitId,
+        CancellationToken cancellationToken)
+    {
+        await using var scope = Bind(tenantId);
+        var db = scope.ServiceProvider.GetRequiredService<SchedulingDbContext>();
+        return await db.Appointments.AsNoTracking()
+            .AnyAsync(a => a.Id == appointmentId && a.TenantId == tenantId && a.PatientId == patientId && a.UnitId == unitId && !NotCounted.Contains(a.Status), cancellationToken);
+    }
+
+    private AsyncServiceScope Bind(Guid tenantId)
+    {
+        var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().TenantId = tenantId;
+        return scope;
+    }
+}

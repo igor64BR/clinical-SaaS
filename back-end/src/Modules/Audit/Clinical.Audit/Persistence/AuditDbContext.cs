@@ -12,6 +12,8 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options, ITe
 
     public DbSet<PatientChangedEvent> PatientChangedEvents => Set<PatientChangedEvent>();
 
+    public DbSet<ClinicalAccessEvent> ClinicalAccessEvents => Set<ClinicalAccessEvent>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -22,6 +24,15 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options, ITe
             entity.HasKey(row => row.Id);
             entity.Property(row => row.Action).HasMaxLength(40).IsRequired();
             entity.Property(row => row.ChangedFields).HasMaxLength(300).IsRequired();
+            entity.HasIndex(row => new { row.TenantId, row.PatientId, row.OccurredAt });
+        });
+
+        modelBuilder.Entity<ClinicalAccessEvent>(entity =>
+        {
+            entity.ToTable("clinical_access_events");
+            entity.HasKey(row => row.Id);
+            entity.Property(row => row.Resource).HasMaxLength(40).IsRequired();
+            entity.Property(row => row.Action).HasMaxLength(20).IsRequired();
             entity.HasIndex(row => new { row.TenantId, row.PatientId, row.OccurredAt });
         });
 

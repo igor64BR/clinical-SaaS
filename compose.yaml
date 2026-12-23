@@ -80,7 +80,13 @@ services:
       --project src/Modules/Scheduling/Clinical.Scheduling
       --startup-project src/Modules/Scheduling/Clinical.Scheduling
       --output .container/bundles/scheduling &&
-      .container/bundles/scheduling --connection "$$MIGRATOR_CONNECTION"'
+      .container/bundles/scheduling --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/MedicalRecords/Clinical.MedicalRecords --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/MedicalRecords/Clinical.MedicalRecords
+      --startup-project src/Modules/MedicalRecords/Clinical.MedicalRecords
+      --output .container/bundles/medical-records &&
+      .container/bundles/medical-records --connection "$$MIGRATOR_CONNECTION"'
     environment:
       HOME: /src/.container/home
       NUGET_PACKAGES: /src/.container/nuget

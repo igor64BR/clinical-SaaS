@@ -1,5 +1,8 @@
+using Clinical.MedicalRecords.Persistence;
 using Clinical.SharedKernel.Modules;
+using Clinical.SharedKernel.Persistence;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Clinical.MedicalRecords;
 
@@ -9,6 +12,9 @@ public static class MedicalRecordsModule
     public static IServiceCollection AddMedicalRecordsModule(this IServiceCollection services)
     {
         services.AddSingleton(new ModuleDescriptor("PRO", IsSpecialty: false));
+        services.AddModuleDbContext<MedicalRecordsDbContext>(MedicalRecordsDbContext.SchemaName);
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<MedicalRecordAccess>();
         return services;
     }
 }

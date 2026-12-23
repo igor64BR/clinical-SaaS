@@ -448,3 +448,18 @@ ion-list-header {
 ion-input-password-toggle {
   --color: var(--app-color-text-muted);
 }
+
+/* Icon + label: one gap token for every button (start slot). */
+ion-button app-icon[slot='start'] {
+  margin-inline-end: var(--app-button-icon-gap);
+}
+
+ion-button app-icon[slot='end'] {
+  margin-inline-start: var(--app-button-icon-gap);
+}
+
+/* Destructive outline (Cancelar in the action bar): critical text and border, readable in both themes. */
+ion-button.btn-danger[fill='outline'] {
+  --color: var(--app-status-critical-fg);
+  --border-color: var(--app-status-critical-fg);
+}

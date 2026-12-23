@@ -1,6 +1,8 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -12,6 +14,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { SlotResponse } from '../../api/generated/types.gen';
 import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
+import { AppTimeWheel } from '../../ui/time-wheel/time-wheel.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { SchedulingService } from './scheduling.service';
 import { timeInZone } from './scheduling-rules';
@@ -20,7 +23,7 @@ import { timeInZone } from './scheduling-rules';
 @Component({
   selector: 'app-slot-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, AppEmptyState, AppErrorState, AppSkeletonList],
+  imports: [TranslocoDirective, AppEmptyState, AppErrorState, AppSkeletonList, AppTimeWheel],
   styles: `
     .slots {
       display: grid;
@@ -59,6 +62,15 @@ import { timeInZone } from './scheduling-rules';
         <app-skeleton-list [rows]="2" />
       } @else if (!slots().length) {
         <app-empty-state icon="clock" [title]="t('agenda.slots.empty')" />
+      } @else if (wheel()) {
+        <app-time-wheel
+          [times]="times()"
+          [value]="selectedTime()"
+          [hourLabel]="t('agenda.slots.hour')"
+          [minuteLabel]="t('agenda.slots.minute')"
+          [ariaLabel]="t('agenda.slots.label')"
+          (valueChange)="pickTime($event)"
+        />
       } @else {
         <ul class="slots" [attr.aria-label]="t('agenda.slots.label')">
           @for (slot of slots(); track slot.startsAt) {
@@ -86,6 +98,8 @@ export class SlotPicker {
   /** yyyy-MM-dd in the unit time zone. */
   readonly date = input.required<string>();
   readonly selected = input<string | null>(null);
+  /** Roller (hour and minute columns) instead of a button grid. Only free times exist in it. */
+  readonly wheel = input(false, { transform: booleanAttribute });
   /** Bump to force a reload (after a 409). */
   readonly reloadKey = input(0);
   readonly picked = output<string>();
@@ -95,7 +109,7 @@ export class SlotPicker {
   protected readonly slots = signal<SlotResponse[]>([]);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
-  private zone = 'America/Sao_Paulo';
+  private readonly zone = signal('America/Sao_Paulo');
 
   constructor() {
     effect(() => {
@@ -108,15 +122,27 @@ export class SlotPicker {
     });
   }
 
+  /** Free times as `HH:mm` in the unit zone. */
+  protected readonly times = computed(() => this.slots().map((s) => this.time(s)));
+  protected readonly selectedTime = computed(() => {
+    const current = this.slots().find((s) => s.startsAt === this.selected());
+    return current ? this.time(current) : null;
+  });
+
+  protected pickTime(time: string | null): void {
+    const slot = this.slots().find((s) => this.time(s) === time);
+    if (slot) this.picked.emit(slot.startsAt);
+  }
+
   protected time(slot: SlotResponse): string {
-    return timeInZone(slot.startsAt, this.zone);
+    return timeInZone(slot.startsAt, this.zone());
   }
 
   async load(): Promise<void> {
     this.loading.set(true);
     this.failed.set(false);
     const zone = await this.scheduling.timeZoneOf(this.unitId());
-    this.zone = zone;
+    this.zone.set(zone);
     const day = this.date();
     const result = await this.scheduling.availability(
       this.unitId(),
@@ -129,6 +155,10 @@ export class SlotPicker {
     if (result.ok) {
       this.slots.set(result.data.slots);
       this.loaded.emit(result.data.slots.map((s) => s.startsAt));
+      // A roller always shows a value: start on the first free time so the screen never reads blank.
+      const first = result.data.slots[0];
+      if (this.wheel() && first && !result.data.slots.some((s) => s.startsAt === this.selected()))
+        this.picked.emit(first.startsAt);
     } else {
       this.failed.set(true);
     }

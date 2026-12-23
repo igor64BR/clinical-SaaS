@@ -8,11 +8,17 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { IonContent } from '@ionic/angular/ion-content';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PatientSummary, ServiceResponse } from '../../api/generated/types.gen';
 import { SessionStore } from '../../core/session/session.store';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
+import { AppDateTimePicker } from '../../ui/date-time-picker/date-time-picker.component';
+import { pickerLabels } from '../../ui/date-time-picker/picker-labels';
+import { AppField } from '../../ui/field/field.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { displayName } from '../patients/patient-rules';
 import { PatientsService } from '../patients/patients.service';
@@ -33,6 +39,11 @@ const DEBOUNCE_MS = 300;
     TranslocoDirective,
     IonContent,
     IonButton,
+    IonCheckbox,
+    IonSelect,
+    IonSelectOption,
+    AppDateTimePicker,
+    AppField,
     AppAlertBanner,
     AppInnerHeader,
     SlotPicker,
@@ -82,47 +93,57 @@ const DEBOUNCE_MS = 300;
               }
             </div>
 
-            <label class="field">
-              <span>{{ t('agenda.create.service') }}</span>
-              <select (change)="chooseService($any($event.target).value)">
-                <option value="">{{ t('agenda.create.choose') }}</option>
-                @for (s of services(); track s.id) {
-                  <option [value]="s.id" [selected]="s.id === serviceId()">
-                    {{ s.name }} · {{ s.durationMinutes }} min
-                  </option>
-                }
-              </select>
-            </label>
-
-            <label class="field">
-              <span>{{ t('agenda.create.clinician') }}</span>
-              <select
-                [disabled]="!serviceId()"
-                (change)="chooseClinician($any($event.target).value)"
+            <app-field [label]="t('agenda.create.service')">
+              <ion-select
+                interface="popover"
+                [placeholder]="t('agenda.create.choose')"
+                [value]="serviceId()"
+                (ionChange)="chooseService($event.detail.value)"
               >
-                <option value="">{{ t('agenda.create.choose') }}</option>
-                @for (c of clinicianOptions(); track c.id) {
-                  <option [value]="c.id" [selected]="c.id === clinicianId()">{{ c.name }}</option>
+                @for (s of services(); track s.id) {
+                  <ion-select-option [value]="s.id"
+                    >{{ s.name }} · {{ s.durationMinutes }} min</ion-select-option
+                  >
                 }
-              </select>
-            </label>
+              </ion-select>
+            </app-field>
+
+            <app-field [label]="t('agenda.create.clinician')">
+              <ion-select
+                interface="popover"
+                [placeholder]="t('agenda.create.choose')"
+                [disabled]="!serviceId()"
+                [value]="clinicianId()"
+                (ionChange)="chooseClinician($event.detail.value)"
+              >
+                @for (c of clinicianOptions(); track c.id) {
+                  <ion-select-option [value]="c.id">{{ c.name }}</ion-select-option>
+                }
+              </ion-select>
+            </app-field>
             @if (serviceId() && !clinicianOptions().length) {
               <p class="hint">{{ t('agenda.create.noClinician') }}</p>
             }
 
-            <label class="field">
-              <span>{{ t('agenda.create.date') }}</span>
-              <input
-                type="date"
-                [value]="date()"
-                (change)="chooseDate($any($event.target).value)"
+            <div class="field">
+              <span id="date-label">{{ t('agenda.create.date') }}</span>
+              <app-date-time-picker
+                dateOnly
+                [labels]="pickerLabels(t)"
+                [placeholder]="t('agenda.create.datePlaceholder')"
+                [ariaLabel]="t('agenda.create.date')"
+                [doneLabel]="t('common.done')"
+                [min]="today()"
+                [date]="date()"
+                (dateChange)="chooseDate($event ?? '')"
               />
-            </label>
+            </div>
 
             @if (ready()) {
               <fieldset class="field">
                 <legend>{{ t('agenda.create.slot') }}</legend>
                 <app-slot-picker
+                  wheel
                   [unitId]="unitId()!"
                   [clinicianId]="clinicianId()!"
                   [serviceId]="serviceId()!"
@@ -135,14 +156,13 @@ const DEBOUNCE_MS = 300;
               </fieldset>
             }
 
-            <label class="check">
-              <input
-                type="checkbox"
-                [checked]="confirmed()"
-                (change)="confirmed.set($any($event.target).checked)"
-              />
-              <span>{{ t('agenda.create.alreadyConfirmed') }}</span>
-            </label>
+            <ion-checkbox
+              labelPlacement="end"
+              justify="start"
+              [checked]="confirmed()"
+              (ionChange)="confirmed.set($event.detail.checked)"
+              >{{ t('agenda.create.alreadyConfirmed') }}</ion-checkbox
+            >
 
             <div class="actions">
               <ion-button type="submit" [disabled]="!canSave() || saving()">
@@ -170,6 +190,8 @@ export class AppointmentFormPage implements OnInit {
   private readonly scheduling = inject(SchedulingService);
   private readonly directory = inject(ClinicianDirectory);
 
+  protected readonly pickerLabels = pickerLabels;
+  protected readonly today = computed(() => todayInZone('America/Sao_Paulo'));
   protected readonly unitId = computed(() => this.session.activeUnit()?.id ?? null);
   protected readonly patient = signal<PatientSummary | null>(null);
   protected readonly results = signal<PatientSummary[]>([]);
@@ -243,14 +265,16 @@ export class AppointmentFormPage implements OnInit {
     this.results.set([]);
   }
 
-  protected chooseService(id: string): void {
+  protected chooseService(id: string | null): void {
+    if ((id || null) === this.serviceId()) return;
     this.serviceId.set(id || null);
     if (!this.clinicianOptions().some((c) => c.id === this.clinicianId()))
       this.clinicianId.set(null);
     this.startsAt.set(null);
   }
 
-  protected chooseClinician(id: string): void {
+  protected chooseClinician(id: string | null): void {
+    if ((id || null) === this.clinicianId()) return;
     this.clinicianId.set(id || null);
     this.startsAt.set(null);
   }

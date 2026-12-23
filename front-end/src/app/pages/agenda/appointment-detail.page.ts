@@ -9,10 +9,15 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { AppointmentResponse } from '../../api/generated/types.gen';
 import { SessionStore } from '../../core/session/session.store';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
+import { AppActionBar } from '../../ui/action-bar/action-bar.component';
+import { AppDateTimePicker } from '../../ui/date-time-picker/date-time-picker.component';
+import { pickerLabels } from '../../ui/date-time-picker/picker-labels';
+import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
+import { AppIcon } from '../../ui/icon/icon.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { AppStatusBadge } from '../../ui/status-badge/status-badge.component';
@@ -23,6 +28,7 @@ import {
   AppointmentAction,
   FALLBACK_TIME_ZONE,
   availableActions,
+  clinicalActions,
   formatDayLong,
   parseYmd,
   patientName,
@@ -43,7 +49,10 @@ type Mode = 'view' | 'cancel' | 'reschedule';
     RouterLink,
     TranslocoDirective,
     IonButton,
+    AppActionBar,
     AppAlertBanner,
+    AppDateTimePicker,
+    AppIcon,
     AppInnerHeader,
     AppSkeletonList,
     AppStatusBadge,
@@ -54,18 +63,52 @@ type Mode = 'view' | 'cancel' | 'reschedule';
     .app-page {
       max-width: 560px;
     }
-    dl {
+    .context {
       display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: var(--app-space-2) var(--app-space-4);
-      margin: 0 0 var(--app-space-4);
+      gap: var(--app-space-1);
+      margin-bottom: var(--app-space-5);
     }
-    dt {
+    .context h2 {
+      margin: 0;
+      font-size: var(--app-font-title);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .context p {
+      margin: 0;
       color: var(--app-color-text-muted);
     }
-    dd {
-      margin: 0;
-      overflow-wrap: anywhere;
+    .context app-status-badge {
+      justify-self: start;
+      margin-top: var(--app-space-2);
+    }
+    .links {
+      display: grid;
+      margin: 0 0 var(--app-space-4);
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--app-color-border);
+      border-radius: var(--app-radius-md);
+    }
+    .links li + li {
+      border-top: 1px solid var(--app-color-border);
+    }
+    .links a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--app-space-3);
+      min-height: 48px;
+      padding: 0 var(--app-space-3);
+      color: inherit;
+      text-decoration: none;
+    }
+    .links a:focus-visible {
+      outline: var(--app-focus-ring);
+      outline-offset: -2px;
+    }
+    .links app-icon {
+      color: var(--app-color-text-muted);
     }
     .panel {
       display: grid;
@@ -87,41 +130,50 @@ type Mode = 'view' | 'cancel' | 'reschedule';
             <app-skeleton-list [rows]="4" />
           } @else {
             @let a = appointment()!;
-            <dl>
-              <dt>{{ t('agenda.detail.patient') }}</dt>
-              <dd>{{ name() }}</dd>
-              <dt>{{ t('agenda.detail.service') }}</dt>
-              <dd>{{ a.serviceName }}</dd>
-              <dt>{{ t('agenda.detail.when') }}</dt>
-              <dd>{{ when() }}</dd>
-              <dt>{{ t('agenda.detail.status') }}</dt>
-              <dd><app-status-badge [tone]="tone()" [label]="t(statusLabel())" /></dd>
+            <section class="context" [attr.aria-label]="t('agenda.detail.context')">
+              <h2>{{ name() }}</h2>
+              <p>{{ whenDay() }}</p>
+              <p>{{ whenTime() }}</p>
+              <p>{{ a.serviceName }}</p>
+              <app-status-badge [tone]="tone()" [label]="t(statusLabel())" />
               @if (a.cancelReason) {
-                <dt>{{ t('agenda.detail.reason') }}</dt>
-                <dd>{{ a.cancelReason }}</dd>
+                <p>{{ t('agenda.detail.reason') }}: {{ a.cancelReason }}</p>
               }
-            </dl>
+            </section>
 
             @if (mode() === 'view' && canOpenRecord()) {
-              <div class="actions">
-                <ion-button
-                  fill="outline"
-                  [routerLink]="['/app/pacientes', a.patient.id, 'prontuario']"
-                  [queryParams]="{ appointmentId: a.id }"
-                >
-                  {{ t('medicalRecords.openFromAppointment') }}
-                </ion-button>
-              </div>
+              <ul class="links" [attr.aria-label]="t('agenda.detail.clinicalLinks')">
+                <li>
+                  <a
+                    [routerLink]="['/app/pacientes', a.patient.id, 'prontuario']"
+                    [queryParams]="{ appointmentId: a.id }"
+                  >
+                    {{ t('medicalRecords.open') }}
+                    <app-icon name="chevron-right" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    [routerLink]="[
+                      '/app/pacientes',
+                      a.patient.id,
+                      'prontuario',
+                      'evolucoes',
+                      'nova',
+                    ]"
+                    [queryParams]="{ appointmentId: a.id }"
+                  >
+                    {{ t('agenda.detail.evolution') }}
+                    <app-icon name="chevron-right" />
+                  </a>
+                </li>
+              </ul>
             }
 
-            @if (mode() === 'view' && canWrite()) {
+            @if (mode() === 'view' && secondary().length) {
               <div class="actions">
-                @for (action of actions(); track action) {
-                  <ion-button
-                    [fill]="action === 'confirm' || action === 'complete' ? 'solid' : 'outline'"
-                    [disabled]="busy()"
-                    (click)="run(action)"
-                  >
+                @for (action of secondary(); track action) {
+                  <ion-button fill="outline" [disabled]="busy()" (click)="run(action)">
                     {{ t('agenda.actions.' + action) }}
                   </ion-button>
                 }
@@ -151,14 +203,18 @@ type Mode = 'view' | 'cancel' | 'reschedule';
 
             @if (mode() === 'reschedule') {
               <div class="panel">
-                <label class="field">
-                  <span>{{ t('agenda.create.date') }}</span>
-                  <input
-                    type="date"
-                    [value]="date()"
-                    (change)="chooseDate($any($event.target).value)"
+                <div class="field">
+                  <span id="resched-date">{{ t('agenda.create.date') }}</span>
+                  <app-date-time-picker
+                    dateOnly
+                    [labels]="pickerLabels(t)"
+                    [placeholder]="t('agenda.create.datePlaceholder')"
+                    [ariaLabel]="t('agenda.create.date')"
+                    [doneLabel]="t('common.done')"
+                    [date]="date()"
+                    (dateChange)="chooseDate($event ?? '')"
                   />
-                </label>
+                </div>
                 <fieldset class="field">
                   <legend>{{ t('agenda.create.slot') }}</legend>
                   <app-slot-picker
@@ -185,6 +241,20 @@ type Mode = 'view' | 'cancel' | 'reschedule';
           }
         </main></ion-content
       >
+      @if (mode() === 'view' && primary().length) {
+        <app-action-bar [ariaLabel]="t('agenda.detail.actions')">
+          @for (action of primary(); track action) {
+            <ion-button
+              [fill]="isMain(action) ? 'solid' : 'outline'"
+              [class.btn-danger]="action === 'cancel'"
+              [disabled]="busy()"
+              (click)="run(action)"
+            >
+              {{ t('agenda.bar.' + action) }}
+            </ion-button>
+          }
+        </app-action-bar>
+      }
     </ng-container>
   `,
 })
@@ -192,6 +262,9 @@ export class AppointmentDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly scheduling = inject(SchedulingService);
   private readonly session = inject(SessionStore);
+  private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly transloco = inject(TranslocoService);
+  protected readonly pickerLabels = pickerLabels;
 
   protected readonly appointment = signal<AppointmentResponse | null>(null);
   protected readonly zone = signal(FALLBACK_TIME_ZONE);
@@ -209,14 +282,34 @@ export class AppointmentDetailPage implements OnInit {
   protected readonly canOpenRecord = computed(() =>
     this.session.hasPermission('medical-records.read'),
   );
-  protected readonly actions = computed(() => availableActions(this.appointment()?.status ?? ''));
+  private readonly actions = computed(() => availableActions(this.appointment()?.status ?? ''));
+  /**
+   * Bottom bar (W-CLI-02). Clinical role: Falta + Marcar realizada. Front desk: Confirmar,
+   * Remarcar, Cancelar. Nothing without `scheduling.write`.
+   */
+  protected readonly primary = computed<AppointmentAction[]>(() => {
+    if (!this.canWrite()) return [];
+    const status = this.appointment()?.status ?? '';
+    if (this.canOpenRecord()) return clinicalActions(status);
+    return this.actions().filter((a) => a === 'confirm' || a === 'reschedule' || a === 'cancel');
+  });
+  /** Clinician reschedule/cancel stay available, one level down. */
+  protected readonly secondary = computed<AppointmentAction[]>(() =>
+    this.canWrite() && this.canOpenRecord()
+      ? this.actions().filter((a) => a === 'reschedule' || a === 'cancel')
+      : [],
+  );
   protected readonly name = computed(() => patientName(this.appointment()!.patient));
   protected readonly tone = computed(() => statusTone(this.appointment()!.status));
   protected readonly statusLabel = computed(() => statusKey(this.appointment()!.status));
-  protected readonly when = computed(() => {
+  protected readonly whenDay = computed(() => {
+    const a = this.appointment()!;
+    return formatDayLong(ymdInZone(a.startsAt, this.zone()));
+  });
+  protected readonly whenTime = computed(() => {
     const a = this.appointment()!;
     const zone = this.zone();
-    return `${formatDayLong(ymdInZone(a.startsAt, zone))}, ${timeInZone(a.startsAt, zone)}–${timeInZone(a.endsAt, zone)}`;
+    return `${timeInZone(a.startsAt, zone)}–${timeInZone(a.endsAt, zone)}`;
   });
 
   ngOnInit(): Promise<void> {
@@ -238,8 +331,22 @@ export class AppointmentDetailPage implements OnInit {
     this.date.set(ymdInZone(result.data.startsAt, this.zone()));
   }
 
+  protected isMain(action: AppointmentAction): boolean {
+    return action === 'confirm' || action === 'complete';
+  }
+
   protected async run(action: AppointmentAction): Promise<void> {
-    if (action === 'cancel') return this.mode.set('cancel');
+    if (action === 'cancel') {
+      const t = (key: string) => this.transloco.translate(key);
+      const ok = await this.confirmDialog.confirm({
+        title: t('agenda.cancel.confirmTitle'),
+        consequence: t('agenda.cancel.confirmMessage'),
+        confirmLabel: t('agenda.cancel.confirmAction'),
+        cancelLabel: t('agenda.cancel.back'),
+      });
+      if (ok) this.mode.set('cancel');
+      return;
+    }
     if (action === 'reschedule') return this.mode.set('reschedule');
     const id = this.id;
     const call = {

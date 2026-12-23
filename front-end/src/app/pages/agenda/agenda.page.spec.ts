@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -18,7 +18,13 @@ beforeAll(() => server.listen());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-async function render(query: Record<string, string>, list: () => Response | Promise<Response>) {
+let lastFixture: ComponentFixture<AgendaPage>;
+
+async function render(
+  query: Record<string, string>,
+  list: () => Response | Promise<Response>,
+  mine = false,
+) {
   client.setConfig({ baseUrl: API, fetch: (...a) => globalThis.fetch(...a) });
   server.use(
     http.get(`${API}/api/units/unit-1`, () =>
@@ -33,7 +39,7 @@ async function render(query: Record<string, string>, list: () => Response | Prom
       {
         provide: ActivatedRoute,
         useValue: {
-          snapshot: { data: {} },
+          snapshot: { data: { mine } },
           queryParamMap: new BehaviorSubject(convertToParamMap(query)),
         },
       },
@@ -53,6 +59,7 @@ async function render(query: Record<string, string>, list: () => Response | Prom
     ],
   });
   const fixture = TestBed.createComponent(AgendaPage);
+  lastFixture = fixture;
   fixture.detectChanges();
   await fixture.whenStable();
   await new Promise((r) => setTimeout(r, 250));
@@ -93,17 +100,19 @@ describe('AgendaPage', () => {
     expect(el.querySelector('app-error-state [role=alert]')).not.toBeNull();
   });
 
-  it('hides cancelled by default is requested from the API', async () => {
+  it('asks the API for cancelled appointments once the option is on', async () => {
     let flag: string | null = 'unset';
-    const el = await render({ d: '2026-12-22', v: 'dia' }, () => HttpResponse.json([]));
-    expect(el.querySelector('.chip')?.getAttribute('aria-pressed')).toBe('false');
+    await render({ d: '2026-12-22', v: 'dia' }, () => HttpResponse.json([]));
     server.use(
       http.get(`${API}/api/scheduling/appointments`, ({ request }) => {
         flag = new URL(request.url).searchParams.get('includeCancelled');
         return HttpResponse.json([]);
       }),
     );
-    (el.querySelector('.chip') as HTMLButtonElement).click();
+    // The checkbox lives in the options popover; its handler is what the menu calls.
+    (lastFixture.componentInstance as unknown as { setCancelled(v: boolean): void }).setCancelled(
+      true,
+    );
     await new Promise((r) => setTimeout(r, 250));
     expect(flag).toBe('true');
   });
@@ -129,5 +138,24 @@ describe('AgendaPage', () => {
     );
     expect(el.querySelectorAll('.month__day')).toHaveLength(31);
     expect(el.querySelector('.dot')?.textContent?.trim()).toBe('2');
+  });
+
+  it('puts the day in the title of "Minha agenda" and drops the period line', async () => {
+    const el = await render({ d: '2026-12-23', v: 'dia' }, () => HttpResponse.json([]), true);
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Minha agenda · Qua, 23 dez');
+    expect(el.querySelector('.period')).toBeNull();
+  });
+
+  it('shows the view switch as a radiogroup with the current view checked', async () => {
+    const el = await render({ d: '2026-12-22', v: 'semana' }, () => HttpResponse.json([]));
+    const checked = el.querySelector('[role="radio"][aria-checked="true"]');
+    expect(checked?.textContent?.trim()).toBe('Semana');
+  });
+
+  it('gives every row a chevron', async () => {
+    const el = await render({ d: '2026-12-22', v: 'dia' }, () =>
+      HttpResponse.json([appointment()]),
+    );
+    expect(el.querySelector('.item__chevron')).not.toBeNull();
   });
 });

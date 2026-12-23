@@ -1,18 +1,39 @@
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--app-space-3);
+.app-page__head ion-button {
+  margin: 0;
+}
+
+.app-page__head {
+  flex-wrap: nowrap;
+}
+
+.app-page__title {
+  min-width: 0;
+}
+
+.app-page__actions {
   flex-wrap: wrap;
-  margin-bottom: var(--app-space-3);
+  justify-content: flex-end;
+}
 
-  &__title {
-    margin: 0;
+/* 360: the new-appointment button drops to its own row under the title. */
+@media (width < 576px) {
+  .app-page__head {
+    flex-wrap: wrap;
   }
 
-  ion-button {
-    margin: 0;
+  .app-page__actions {
+    width: 100%;
+    justify-content: space-between;
+    order: 2;
   }
+
+  .app-page__actions .new {
+    flex: 1 1 auto;
+  }
+}
+
+.more-menu app-icon {
+  margin-inline-end: var(--app-space-3);
 }
 
 .toolbar {
@@ -23,17 +44,14 @@
   gap: var(--app-space-2);
 }
 
-.nav,
-.views {
+.nav {
   display: inline-flex;
   align-items: center;
   gap: var(--app-space-1);
 }
 
 .icon-btn,
-.today,
-.views button,
-.chip {
+.today {
   min-width: 44px;
   min-height: 44px;
   padding: 0 var(--app-space-3);
@@ -57,11 +75,9 @@
   padding: 0;
 }
 
-.views button[aria-pressed='true'],
-.chip[aria-pressed='true'] {
-  border-color: var(--app-color-accent);
-  background: var(--app-color-primary-subtle);
-  font-weight: 600;
+.views {
+  flex: 1 1 200px;
+  max-width: 320px;
 }
 
 .period {
@@ -81,19 +97,8 @@
   margin-bottom: var(--app-space-3);
 }
 
-.select {
-  display: grid;
-  gap: var(--app-space-1);
-  color: var(--app-color-text-muted);
-
-  select {
-    min-height: 44px;
-    padding: 0 var(--app-space-3);
-    border: 1px solid var(--app-color-border);
-    border-radius: var(--app-radius-md);
-    color: var(--app-color-text);
-    font: inherit;
-  }
+.filters app-field {
+  min-width: 220px;
 }
 
 .zone-note {
@@ -116,7 +121,7 @@
 
   &__link {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--app-space-3);
     min-height: 44px;
@@ -130,6 +135,24 @@
     }
   }
 
+  &__chevron {
+    flex: none;
+    color: var(--app-color-text-muted);
+  }
+
+  &__now {
+    color: var(--app-color-accent);
+    font-size: var(--app-font-caption);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &--now {
+    border-inline-start: 3px solid var(--app-color-accent);
+    background: var(--app-color-primary-subtle);
+  }
+
   &__time {
     min-width: 3.5ch;
     font-variant-numeric: tabular-nums;
@@ -138,7 +161,9 @@
 
   &__body {
     display: grid;
-    flex: 1 1 140px;
+    flex: 1 1 0;
+    gap: var(--app-space-1);
+    justify-items: start;
     min-width: 0;
   }
 

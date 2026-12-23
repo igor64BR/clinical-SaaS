@@ -9,9 +9,12 @@
   gap: var(--app-space-1);
 
   > span,
+  > label,
   legend {
-    color: var(--app-color-text-muted);
+    color: var(--app-color-text);
+    font-size: var(--app-font-label);
     font-weight: 500;
+    line-height: var(--app-line-small);
   }
 
   input[type='text'],

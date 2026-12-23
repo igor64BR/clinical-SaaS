@@ -14,6 +14,9 @@ import {
   weekStart,
   windowFor,
   ymdInZone,
+  clinicalActions,
+  formatDayShort,
+  isNow,
 } from './scheduling-rules';
 
 const SP = 'America/Sao_Paulo';
@@ -95,5 +98,32 @@ describe('date helpers', () => {
     expect(map.get('2026-12-22')).toHaveLength(2);
     expect(patientName({ fullName: 'Ana Lima', socialName: 'Ani' })).toBe('Ani');
     expect(patientName({ fullName: 'Ana Lima', socialName: null })).toBe('Ana Lima');
+  });
+});
+
+describe('formatDayShort', () => {
+  it('writes weekday and month short, pt-BR', () => {
+    expect(formatDayShort('2026-12-23')).toBe('Qua, 23 dez');
+  });
+});
+
+describe('isNow', () => {
+  const a = { startsAt: '2026-12-23T12:00:00Z', endsAt: '2026-12-23T12:30:00Z' };
+  it('is true while the appointment runs', () => {
+    expect(isNow(a, new Date('2026-12-23T12:10:00Z'))).toBe(true);
+    expect(isNow(a, new Date('2026-12-23T12:00:00Z'))).toBe(true);
+  });
+  it('is false before and after (end is exclusive)', () => {
+    expect(isNow(a, new Date('2026-12-23T11:59:00Z'))).toBe(false);
+    expect(isNow(a, new Date('2026-12-23T12:30:00Z'))).toBe(false);
+  });
+});
+
+describe('clinicalActions', () => {
+  it('gives the clinician only no-show and complete', () => {
+    expect(clinicalActions('Confirmed')).toEqual(['noShow', 'complete']);
+  });
+  it('gives nothing before confirmation', () => {
+    expect(clinicalActions('AwaitingConfirmation')).toEqual([]);
   });
 });

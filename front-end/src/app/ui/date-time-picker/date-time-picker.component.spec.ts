@@ -33,4 +33,40 @@ describe('AppDateTimePicker trigger', () => {
     expect(button.textContent).toContain('14:30');
     expect(button.getAttribute('aria-haspopup')).toBe('dialog');
   });
+
+  it('dateOnly shows dd/mm/aaaa without the time', () => {
+    const fixture = TestBed.createComponent(AppDateTimePicker);
+    fixture.componentRef.setInput('labels', {
+      calendar: 'c',
+      slots: 's',
+      prevMonth: 'p',
+      nextMonth: 'n',
+      busy: 'b',
+      blocked: 'k',
+      today: 't',
+    });
+    fixture.componentRef.setInput('dateOnly', true);
+    fixture.componentRef.setInput('date', '2027-10-28');
+    fixture.componentRef.setInput('time', '14:30');
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button.trigger')!;
+    expect(button.textContent?.trim()).toBe('28/10/2027');
+  });
+
+  it('dateOnly closes after a day is chosen; with time it stays open for the slot', () => {
+    const fixture = TestBed.createComponent(AppDateTimePicker);
+    const picker = fixture.componentInstance as unknown as {
+      open: { set(v: boolean): void; (): boolean };
+      onDate(v: string): void;
+    };
+    fixture.componentRef.setInput('labels', {});
+    fixture.componentRef.setInput('dateOnly', true);
+    picker.open.set(true);
+    picker.onDate('2027-10-28');
+    expect(picker.open()).toBe(false);
+    fixture.componentRef.setInput('dateOnly', false);
+    picker.open.set(true);
+    picker.onDate('2027-10-29');
+    expect(picker.open()).toBe(true);
+  });
 });

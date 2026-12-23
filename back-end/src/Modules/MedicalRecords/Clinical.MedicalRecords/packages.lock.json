@@ -219,7 +219,11 @@
         "type": "Project"
       },
       "clinical.medicalrecords.contracts": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Clinical.Audit.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )"
+        }
       },
       "clinical.patients.contracts": {
         "type": "Project"

@@ -45,10 +45,20 @@ public static class Permissions
     /// <summary>Writes anamnesis, evolutions and addenda. Clinician only.</summary>
     public const string MedicalRecordsWrite = "medical-records.write";
 
+    /// <summary>Reads the odontogram and treatment plans of a patient of the active unit. Clinician only.</summary>
+    public const string DentistryRead = "dentistry.read";
+
+    /// <summary>Writes odontogram entries and treatment plans. Clinician only.</summary>
+    public const string DentistryWrite = "dentistry.write";
+
+    /// <summary>Creates, edits and deactivates the procedure catalog of the active unit. Unit admin only (not clinical data).</summary>
+    public const string DentistryCatalogManage = "dentistry.catalog.manage";
+
     public static IReadOnlyList<string> All { get; } =
     [
         UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument, CatalogRead, CatalogManage,
         SchedulingRead, SchedulingWrite, SchedulingWriteUnit, SchedulingManageHours,
         MedicalRecordsRead, MedicalRecordsWrite,
+        DentistryRead, DentistryWrite, DentistryCatalogManage,
     ];
 }

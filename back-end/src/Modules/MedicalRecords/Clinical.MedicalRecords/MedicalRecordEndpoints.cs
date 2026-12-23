@@ -119,7 +119,7 @@ public static class MedicalRecordEndpoints
         IClinicalAccessRecorder audit,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, MedicalRecordAccess.RecordResource, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -165,7 +165,7 @@ public static class MedicalRecordEndpoints
         IClinicalAccessRecorder audit,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, MedicalRecordAccess.RecordResource, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -191,7 +191,7 @@ public static class MedicalRecordEndpoints
         IClinicalAccessRecorder audit,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, MedicalRecordAccess.RecordResource, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -217,7 +217,7 @@ public static class MedicalRecordEndpoints
         IClinicalAccessRecorder audit,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, MedicalRecordAccess.RecordResource, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -241,7 +241,7 @@ public static class MedicalRecordEndpoints
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, MedicalRecordAccess.RecordResource, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -305,7 +305,7 @@ public static class MedicalRecordEndpoints
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, MedicalRecordAccess.RecordResource, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -378,7 +378,7 @@ public static class MedicalRecordEndpoints
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, MedicalRecordAccess.RecordResource, cancellationToken);
         if (scope is null)
         {
             return failure!;

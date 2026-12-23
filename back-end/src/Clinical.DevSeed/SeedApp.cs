@@ -1,11 +1,11 @@
 using Clinical.Catalog.Persistence;
 using Clinical.Identity;
 using Clinical.Identity.Persistence;
+using Clinical.MedicalRecords.Persistence;
 using Clinical.Organizations.Persistence;
 using Clinical.Patients;
 using Clinical.Patients.Persistence;
 using Clinical.Patients.Security;
-using Clinical.MedicalRecords.Persistence;
 using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Persistence;
 using Microsoft.Extensions.Configuration;

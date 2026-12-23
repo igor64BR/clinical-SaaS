@@ -229,6 +229,13 @@ public static class OdontogramEndpoints
             planItem.DoneEntryId = row.Id;
         }
 
+        // The author's draft goes away in the same SaveChanges (one transaction) as the entries it became.
+        var draft = await db.OdontogramDrafts.FirstOrDefaultAsync(d => d.PatientId == patientId && d.AuthorId == scope.UserId, cancellationToken);
+        if (draft is not null)
+        {
+            db.OdontogramDrafts.Remove(draft);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         await audit.RecordAsync(new ClinicalAccessEntry(scope.TenantId, scope.UserId, scope.UnitId, patientId, Resource, "create"), cancellationToken);
         var names = await members.FindNamesAsync(scope.TenantId, [scope.UserId], cancellationToken);

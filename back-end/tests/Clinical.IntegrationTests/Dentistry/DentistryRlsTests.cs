@@ -12,7 +12,7 @@ public sealed class DentistryRlsTests(TenantDatabaseFixture database) : IClassFi
 
     private static Guid TenantB => TenantDatabaseFixture.TenantB;
 
-    private static readonly string[] Tables = ["procedures", "odontogram_entries", "treatment_plans", "treatment_plan_items"];
+    private static readonly string[] Tables = ["procedures", "odontogram_entries", "treatment_plans", "treatment_plan_items", "odontogram_drafts"];
 
     private async Task<NpgsqlConnection> OpenAsAsync(Guid? tenant)
     {
@@ -43,6 +43,7 @@ public sealed class DentistryRlsTests(TenantDatabaseFixture database) : IClassFi
         await ExecuteAsync(connection, "INSERT INTO dentistry.procedures (id, tenant_id, unit_id, code, name, default_price, active, created_at) VALUES (@p, @t, gen_random_uuid(), @c, 'x', 10, true, now())", ("p", procedure), ("t", tenant), ("c", $"C-{procedure:N}"[..20]));
         await ExecuteAsync(connection, "INSERT INTO dentistry.treatment_plans (id, tenant_id, unit_id, patient_id, version, status, author_id, created_at, revision) VALUES (@l, @t, gen_random_uuid(), gen_random_uuid(), 1, 'draft', gen_random_uuid(), now(), 0)", ("l", plan), ("t", tenant));
         await ExecuteAsync(connection, "INSERT INTO dentistry.treatment_plan_items (id, tenant_id, plan_id, procedure_id, faces, quantity, unit_price, stage, position, status) VALUES (@i, @t, @l, @p, '{}', 1, 10, 1, 1, 'pending')", ("i", item), ("t", tenant), ("l", plan), ("p", procedure));
+        await ExecuteAsync(connection, "INSERT INTO dentistry.odontogram_drafts (id, tenant_id, unit_id, patient_id, author_id, items, version, updated_at, expires_at) VALUES (gen_random_uuid(), @t, gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), '[]', 1, now(), now() + interval '7 days')", ("t", tenant));
         await ExecuteAsync(connection, "INSERT INTO dentistry.odontogram_entries (id, tenant_id, unit_id, patient_id, tooth, faces, kind, code, status, evolution_id, author_id, recorded_at) VALUES (gen_random_uuid(), @t, gen_random_uuid(), gen_random_uuid(), 36, '{O}', 'condition', 'caries', NULL, gen_random_uuid(), gen_random_uuid(), now())", ("t", tenant));
     }
 
@@ -54,7 +55,7 @@ public sealed class DentistryRlsTests(TenantDatabaseFixture database) : IClassFi
     {
         await using var connection = await OpenAsAsync(TenantA);
         await InsertChainAsync(connection, TenantA);
-        Assert.True(await CountAllAsync(connection) >= 4);
+        Assert.True(await CountAllAsync(connection) >= 5);
 
         await ExecuteAsync(connection, "SELECT set_config('app.tenant_id', @t, false)", ("t", TenantB.ToString()));
         Assert.Equal(0L, await CountAllAsync(connection));
@@ -97,6 +98,21 @@ public sealed class DentistryRlsTests(TenantDatabaseFixture database) : IClassFi
         var error = await Assert.ThrowsAsync<PostgresException>(() => ExecuteAsync(connection, sql));
 
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
+    }
+
+    [Fact]
+    public async Task Drafts_can_be_deleted_by_the_runtime_role_only_inside_their_tenant()
+    {
+        await using var connection = await OpenAsAsync(TenantA);
+        await InsertChainAsync(connection, TenantA);
+
+        await ExecuteAsync(connection, "SELECT set_config('app.tenant_id', @t, false)", ("t", TenantB.ToString()));
+        await ExecuteAsync(connection, "DELETE FROM dentistry.odontogram_drafts");
+        await ExecuteAsync(connection, "SELECT set_config('app.tenant_id', @t, false)", ("t", TenantA.ToString()));
+        Assert.True(await ScalarLongAsync(connection, "SELECT count(*) FROM dentistry.odontogram_drafts") >= 1);
+
+        await ExecuteAsync(connection, "DELETE FROM dentistry.odontogram_drafts");
+        Assert.Equal(0L, await ScalarLongAsync(connection, "SELECT count(*) FROM dentistry.odontogram_drafts"));
     }
 
     [Fact]

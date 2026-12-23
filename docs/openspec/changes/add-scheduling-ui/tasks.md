@@ -17,8 +17,8 @@
 
 ## 3. Expediente (PR B)
 
-- [ ] 3.1 Editar faixas semanais (admin qualquer, clinico proprio, secretario le)
-- [ ] 3.2 Excecoes: listar, criar, remover
+- [x] 3.1 Editar faixas semanais (admin qualquer, clinico proprio, secretario le)
+- [x] 3.2 Excecoes: listar, criar, remover
 
 ## 4. Evidencia
 

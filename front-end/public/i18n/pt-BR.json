@@ -523,6 +523,67 @@
       "noShow": "Falta registrada.",
       "cancel": "Consulta cancelada.",
       "reschedule": "Consulta remarcada."
+    },
+    "hours": "Expediente"
+  },
+  "expediente": {
+    "title": "Expediente e exceções",
+    "clinician": "Profissional",
+    "noClinician": "Nenhum profissional nesta unidade.",
+    "readOnly": "Você pode consultar o expediente, mas não alterar.",
+    "saving": "Salvando…",
+    "forbidden": "Você não tem permissão para alterar este expediente.",
+    "days": {
+      "0": "Domingo",
+      "1": "Segunda-feira",
+      "2": "Terça-feira",
+      "3": "Quarta-feira",
+      "4": "Quinta-feira",
+      "5": "Sexta-feira",
+      "6": "Sábado"
+    },
+    "hours": {
+      "title": "Horário semanal",
+      "zone": "Horários no fuso da unidade ({{zone}}).",
+      "start": "Início",
+      "end": "Fim",
+      "add": "Adicionar faixa",
+      "remove": "Remover",
+      "removeRange": "Remover faixa de {{day}}",
+      "closed": "Sem atendimento",
+      "invalid": "Corrija as faixas marcadas antes de salvar.",
+      "saved": "Expediente salvo.",
+      "saveFailed": "Não foi possível salvar o expediente. Tente de novo.",
+      "issue": {
+        "incomplete": "Preencha início e fim.",
+        "order": "O fim precisa ser depois do início.",
+        "overlap": "Esta faixa se sobrepõe a outra do mesmo dia."
+      }
+    },
+    "exceptions": {
+      "title": "Exceções",
+      "empty": "Nenhuma exceção marcada.",
+      "emptyHint": "Use exceções para folgas, feriados e compromissos que bloqueiam a agenda.",
+      "wholeDay": "Dia inteiro",
+      "wholeUnit": "Toda a unidade",
+      "wholeUnitOption": "Bloquear a unidade inteira",
+      "new": "Nova exceção",
+      "create": "Criar exceção",
+      "date": "Data",
+      "reason": "Motivo (opcional)",
+      "remove": "Remover",
+      "removeTitle": "Remover exceção de {{date}}?",
+      "removeMessage": "O horário volta a ficar livre para novas consultas.",
+      "created": "Exceção criada.",
+      "removed": "Exceção removida.",
+      "createFailed": "Não foi possível criar a exceção. Tente de novo.",
+      "removeFailed": "Não foi possível remover a exceção. Tente de novo.",
+      "issue": {
+        "date": "Informe a data.",
+        "time": "Informe início e fim.",
+        "order": "O fim precisa ser depois do início.",
+        "clinician": "Escolha um profissional."
+      }
     }
   }
 }

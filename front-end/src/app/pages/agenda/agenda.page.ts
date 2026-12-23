@@ -70,6 +70,10 @@ import {
             <h1 class="app-page__title head__title">
               {{ mine ? t('agenda.mineTitle') : t('agenda.title') }}
             </h1>
+            <ion-button fill="outline" routerLink="/app/agenda/expediente">
+              <app-icon slot="start" name="clock" />
+              {{ t('agenda.hours') }}
+            </ion-button>
             <ion-button
               *hasPermission="'scheduling.write'"
               [routerLink]="'/app/agenda/nova'"

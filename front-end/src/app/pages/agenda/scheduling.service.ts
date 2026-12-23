@@ -4,7 +4,12 @@ import {
   getApiSchedulingAppointmentsById,
   getApiSchedulingAvailability,
   getApiCatalogServices,
+  getApiSchedulingExceptions,
+  getApiSchedulingWorkingHours,
   getApiUnitsById,
+  deleteApiSchedulingExceptionsById,
+  postApiSchedulingExceptions,
+  putApiSchedulingWorkingHours,
   postApiSchedulingAppointments,
   postApiSchedulingAppointmentsByIdCancel,
   postApiSchedulingAppointmentsByIdComplete,
@@ -16,6 +21,10 @@ import type {
   AppointmentResponse,
   AvailabilityResponse,
   CreateAppointmentRequest,
+  ExceptionRequest,
+  ExceptionResponse,
+  WorkingHoursResponse,
+  WorkingRange,
   ServiceResponse,
 } from '../../api/generated/types.gen';
 import { Outcome, guarded } from '../patients/patients.service';
@@ -114,6 +123,39 @@ export class SchedulingService {
         body: { cancelledBy: 'clinic', reason },
       }),
     );
+  }
+
+  hours(unitId: string, clinicianId: string): Promise<Outcome<WorkingHoursResponse>> {
+    return guarded(() => getApiSchedulingWorkingHours({ query: { unitId, clinicianId } }));
+  }
+
+  saveHours(
+    unitId: string,
+    clinicianId: string,
+    ranges: WorkingRange[],
+  ): Promise<Outcome<WorkingHoursResponse>> {
+    return guarded(() => putApiSchedulingWorkingHours({ body: { unitId, clinicianId, ranges } }));
+  }
+
+  exceptions(
+    unitId: string,
+    from: string,
+    to: string,
+    clinicianId?: string | null,
+  ): Promise<Outcome<ExceptionResponse[]>> {
+    return guarded(() =>
+      getApiSchedulingExceptions({
+        query: { unitId, from, to, clinicianId: clinicianId || undefined },
+      }),
+    );
+  }
+
+  createException(body: ExceptionRequest): Promise<Outcome<ExceptionResponse>> {
+    return guarded(() => postApiSchedulingExceptions({ body }));
+  }
+
+  deleteException(id: string): Promise<Outcome<void>> {
+    return guarded(() => deleteApiSchedulingExceptionsById({ path: { id } }));
   }
 }
 

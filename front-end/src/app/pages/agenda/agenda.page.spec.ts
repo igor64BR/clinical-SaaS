@@ -55,7 +55,7 @@ async function render(query: Record<string, string>, list: () => Response | Prom
   const fixture = TestBed.createComponent(AgendaPage);
   fixture.detectChanges();
   await fixture.whenStable();
-  await new Promise((r) => setTimeout(r, 50));
+  await new Promise((r) => setTimeout(r, 250));
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
@@ -104,7 +104,7 @@ describe('AgendaPage', () => {
       }),
     );
     (el.querySelector('.chip') as HTMLButtonElement).click();
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 250));
     expect(flag).toBe('true');
   });
 

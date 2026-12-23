@@ -356,7 +356,9 @@
       "title": "Menu de contato (toque abre folha de ações; desktop abre menu ancorado)"
     },
     "wheel": {
-      "title": "Roda de horário e controle segmentado",
+      "title": "Horário (roda, campo) e controle segmentado",
+      "input": "Campo de horário (desktop)",
+      "field": "Horário por tela: roda no celular, campo no desktop",
       "aria": "Horário da consulta",
       "selected": "Horário escolhido: {{ time }}",
       "segmented": "Controle segmentado"
@@ -511,9 +513,12 @@
       "label": "Horários livres",
       "empty": "Sem horários livres neste dia",
       "hour": "Hora",
-      "minute": "Minuto"
+      "minute": "Minuto",
+      "time": "Horário",
+      "unavailable": "Horário indisponível. Escolha um da lista."
     },
     "create": {
+      "actions": "Ações da consulta",
       "title": "Nova consulta",
       "patient": "Paciente",
       "patientHint": "Busque pelo nome (3 letras ou mais)",

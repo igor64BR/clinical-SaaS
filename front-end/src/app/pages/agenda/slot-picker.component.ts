@@ -14,7 +14,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { SlotResponse } from '../../api/generated/types.gen';
 import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
-import { AppTimeWheel } from '../../ui/time-wheel/time-wheel.component';
+import { AppTimeField } from '../../ui/time-field/time-field.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { SchedulingService } from './scheduling.service';
 import { timeInZone } from './scheduling-rules';
@@ -23,7 +23,7 @@ import { timeInZone } from './scheduling-rules';
 @Component({
   selector: 'app-slot-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, AppEmptyState, AppErrorState, AppSkeletonList, AppTimeWheel],
+  imports: [TranslocoDirective, AppEmptyState, AppErrorState, AppSkeletonList, AppTimeField],
   styles: `
     .slots {
       display: grid;
@@ -63,12 +63,14 @@ import { timeInZone } from './scheduling-rules';
       } @else if (!slots().length) {
         <app-empty-state icon="clock" [title]="t('agenda.slots.empty')" />
       } @else if (wheel()) {
-        <app-time-wheel
+        <app-time-field
           [times]="times()"
           [value]="selectedTime()"
           [hourLabel]="t('agenda.slots.hour')"
           [minuteLabel]="t('agenda.slots.minute')"
-          [ariaLabel]="t('agenda.slots.label')"
+          [ariaLabel]="t('agenda.slots.time')"
+          [listLabel]="t('agenda.slots.label')"
+          [invalidLabel]="t('agenda.slots.unavailable')"
           (valueChange)="pickTime($event)"
         />
       } @else {
@@ -98,7 +100,7 @@ export class SlotPicker {
   /** yyyy-MM-dd in the unit time zone. */
   readonly date = input.required<string>();
   readonly selected = input<string | null>(null);
-  /** Roller (hour and minute columns) instead of a button grid. Only free times exist in it. */
+  /** Time field (roller on phones, typed HH:mm on desktop) instead of a button grid. Only free times are accepted. */
   readonly wheel = input(false, { transform: booleanAttribute });
   /** Bump to force a reload (after a 409). */
   readonly reloadKey = input(0);

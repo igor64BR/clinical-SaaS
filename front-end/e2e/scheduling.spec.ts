@@ -220,13 +220,23 @@ test.describe('Agenda ponta a ponta', () => {
     );
     await pickDate(page, 'Data', f.day);
     await daySlots;
-    const hour = page.getByRole('listbox', { name: 'Hora' });
-    await expect(hour.getByRole('option', { selected: true })).toHaveText('08');
-    await hour.focus();
-    await page.keyboard.press('ArrowDown');
-    await expect(hour.getByRole('option', { selected: true })).toHaveText('09');
+    if (info.project.name === 'mobile-360') {
+      const hour = page.getByRole('listbox', { name: 'Hora' });
+      await expect(hour.getByRole('option', { selected: true })).toHaveText('08');
+      await hour.focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(hour.getByRole('option', { selected: true })).toHaveText('09');
+    } else {
+      const time = page.getByRole('combobox', { name: 'Horário' });
+      await expect(time).toHaveValue('08:00');
+      await time.fill('0900');
+      await expect(time).toHaveValue('09:00');
+    }
     await audit(page, 'nova', info.project.name);
-    await page.getByRole('button', { name: 'Marcar consulta' }).click();
+    if (info.project.name === 'mobile-360')
+      await page.getByRole('button', { name: 'Marcar consulta' }).click();
+    // Desktop: Enter in the time field submits the form (button lives in the footer).
+    else await page.getByRole('combobox', { name: 'Horário' }).press('Enter');
 
     await expect(page).toHaveURL(/\/app\/agenda\/[0-9a-f-]{36}/);
     const id = page.url().split('/').pop()!.split('?')[0];
@@ -355,6 +365,22 @@ test.describe('Agenda ponta a ponta', () => {
     // Free times come straight from the API: hours 08..11, half-hour steps.
     const free = (await slots(request, f, f.day)).length;
     expect(free).toBeGreaterThan(0);
+    if (info.project.name !== 'mobile-360') {
+      // Desktop: typed HH:mm with the same free times as a list, never a roller.
+      await expect(page.getByRole('listbox', { name: 'Hora' })).toHaveCount(0);
+      const time = page.getByRole('combobox', { name: 'Horário' });
+      await time.fill('');
+      await expect(
+        page.getByRole('listbox', { name: 'Horários livres' }).getByRole('option'),
+      ).toHaveCount(free);
+      await time.fill('0745');
+      await expect(page.getByRole('alert')).toContainText('Horário indisponível');
+      await time.fill('1030');
+      await expect(time).toHaveValue('10:30');
+      await expect(time).toHaveAttribute('aria-invalid', 'false');
+      await audit(page, 'campo-hora', info.project.name);
+      return;
+    }
     const hours = page.getByRole('listbox', { name: 'Hora' }).getByRole('option');
     await expect(hours).toHaveText(['08', '09', '10', '11']);
     await expect(page.getByRole('listbox', { name: 'Minuto' }).getByRole('option')).toHaveText([
@@ -394,10 +420,7 @@ test.describe('Agenda ponta a ponta', () => {
     expect(seg!.width).toBeGreaterThan(main!.width - 2 * pad - 2);
   });
 
-  test('nova consulta 360: Trocar na borda direita, chevron do select na direita', async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name !== 'mobile-360', 'phone layout');
+  test('nova consulta: Trocar na borda direita, chevron do select na direita', async ({ page }) => {
     await signIn(page, 'secretaria@test.com');
     await page.goto('/app/agenda/nova');
     await page.locator('#patient-q').fill(f.patientName.slice(0, 20));
@@ -417,5 +440,21 @@ test.describe('Agenda ponta a ponta', () => {
       return r.x + r.width;
     });
     expect(box!.x + box!.width - icon).toBeLessThan(24);
+  });
+
+  test('nova consulta 360: acoes visiveis acima da tab bar', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-360', 'tab bar exists below 992 px');
+    await signIn(page, 'secretaria@test.com');
+    await page.goto('/app/agenda/nova');
+    const save = page.getByRole('button', { name: 'Marcar consulta' });
+    const cancel = page
+      .getByRole('link', { name: 'Cancelar' })
+      .or(page.getByRole('button', { name: 'Cancelar' }));
+    await expect(save).toBeVisible();
+    const tabs = await page.locator('ion-tab-bar').boundingBox();
+    for (const b of [await save.boundingBox(), await cancel.first().boundingBox()]) {
+      expect(b!.height).toBeGreaterThanOrEqual(44);
+      expect(b!.y + b!.height).toBeLessThanOrEqual(tabs!.y + 1);
+    }
   });
 });

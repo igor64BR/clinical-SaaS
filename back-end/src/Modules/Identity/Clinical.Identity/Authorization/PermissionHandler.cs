@@ -25,7 +25,7 @@ internal sealed class PermissionHandler(IUserAccess access) : AuthorizationHandl
         }
 
         var permissions = await access.GetPermissionsAsync(httpContext?.RequestAborted ?? CancellationToken.None);
-        if (permissions.Contains(requirement.Permission))
+        if (requirement.Permission.Split(PermissionEndpointExtensions.AnyOfSeparator).Any(permissions.Contains))
         {
             context.Succeed(requirement);
         }

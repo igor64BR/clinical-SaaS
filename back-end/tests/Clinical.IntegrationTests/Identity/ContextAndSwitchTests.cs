@@ -167,7 +167,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         var context = await ContextAsync(session.AccessToken);
 
         Assert.Equal(["admin", "clinician"], context.Roles.Order());
-        Assert.Equal([Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
+        Assert.Equal([Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.DentistryCatalogManage, Permissions.DentistryRead, Permissions.DentistryWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
     }
 
     [Fact]
@@ -275,6 +275,20 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         Assert.Contains(Permissions.MedicalRecordsWrite, RolePermissionMap.For(TeamRole.Clinician));
         Assert.Equal(SecretaryPermissions, RolePermissionMap.For(TeamRole.Secretary));
         await Task.CompletedTask;
+    }
+
+    [Fact]
+    public void Dentistry_permissions_follow_the_role_split()
+    {
+        Assert.Contains(Permissions.DentistryRead, RolePermissionMap.For(TeamRole.Clinician));
+        Assert.Contains(Permissions.DentistryWrite, RolePermissionMap.For(TeamRole.Clinician));
+        Assert.DoesNotContain(Permissions.DentistryCatalogManage, RolePermissionMap.For(TeamRole.Clinician));
+        Assert.Contains(Permissions.DentistryCatalogManage, RolePermissionMap.For(TeamRole.Admin));
+        Assert.DoesNotContain(Permissions.DentistryRead, RolePermissionMap.For(TeamRole.Admin));
+        Assert.DoesNotContain(Permissions.DentistryWrite, RolePermissionMap.For(TeamRole.Admin));
+        Assert.DoesNotContain(Permissions.DentistryRead, RolePermissionMap.For(TeamRole.Secretary));
+        Assert.DoesNotContain(Permissions.DentistryWrite, RolePermissionMap.For(TeamRole.Secretary));
+        Assert.DoesNotContain(Permissions.DentistryCatalogManage, RolePermissionMap.For(TeamRole.Secretary));
     }
 
     [Fact]

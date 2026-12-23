@@ -1,3 +1,4 @@
+using Clinical.MedicalRecords.Contracts;
 using Clinical.MedicalRecords.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
@@ -15,6 +16,8 @@ public static class MedicalRecordsModule
         services.AddModuleDbContext<MedicalRecordsDbContext>(MedicalRecordsDbContext.SchemaName);
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<MedicalRecordAccess>();
+        services.AddScoped<IClinicalScopeGuard>(sp => sp.GetRequiredService<MedicalRecordAccess>());
+        services.AddScoped<IEvolutionDirectory, EvolutionDirectory>();
         return services;
     }
 }

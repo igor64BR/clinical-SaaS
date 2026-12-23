@@ -6,7 +6,7 @@ Nucleo PRO em `main`: `MedicalRecordAccess` (escopo RN-23, 403 duplo auditado), 
 
 ### D1. Guard de escopo como contrato
 
-`IClinicalScopeGuard.AuthorizeAsync(http, patientId, permission, resource, ct)` em `MedicalRecords.Contracts`. Implementacao = `MedicalRecordAccess` atual, com `resource` parametro. Prontuario e Odonto usam o mesmo caminho: mesma regra, mesma auditoria. Evita duplicar regra LGPD.
+`IClinicalScopeGuard.AuthorizeAsync(http, patientId, permission, resource, ct)` em `MedicalRecords.Contracts`. Implementacao = `MedicalRecordAccess` atual, com `resource` parametro. Assinatura final: `AuthorizeAsync(patientId, resource, ct)` (permissao ja vem da policy do endpoint; usuario vem de `ICurrentUser`) e `DenyAsync(patientId, resource, ct)` para 403 decidido pela rota (autor). `DeniedResponseAuditFilter` passa a ser publico em `MedicalRecords.Contracts` e e reusado. Prontuario e Odonto usam o mesmo caminho: mesma regra, mesma auditoria. Evita duplicar regra LGPD.
 
 ### D2. Odontograma como livro de lancamentos
 

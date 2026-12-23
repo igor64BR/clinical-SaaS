@@ -9,8 +9,8 @@ public static class RolePermissionMap
         new()
         {
             [TeamRole.Secretary] = new HashSet<string> { Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit },
-            [TeamRole.Clinician] = new HashSet<string> { Permissions.UnitsRead, Permissions.ClinicalRecordsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.CatalogRead, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite },
-            [TeamRole.Admin] = new HashSet<string> { Permissions.UnitsRead, Permissions.UnitsManage, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead, Permissions.CatalogManage, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.SchedulingManageHours },
+            [TeamRole.Clinician] = new HashSet<string> { Permissions.UnitsRead, Permissions.ClinicalRecordsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.CatalogRead, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.DentistryRead, Permissions.DentistryWrite },
+            [TeamRole.Admin] = new HashSet<string> { Permissions.UnitsRead, Permissions.UnitsManage, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead, Permissions.CatalogManage, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.SchedulingManageHours, Permissions.DentistryCatalogManage },
         };
 
     public static IReadOnlySet<string> For(TeamRole role) => Map[role];

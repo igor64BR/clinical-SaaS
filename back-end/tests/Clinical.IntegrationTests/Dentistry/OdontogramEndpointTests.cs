@@ -145,6 +145,7 @@ public sealed class OdontogramEndpointTests(ApiFixture api) : DentistryTestBase(
 
         var foreign = await PostJsonAsync(colleague.Token, url, new { reason = "Mine now" });
         var noReason = await PostJsonAsync(scene.Clinician.Token, url, new { reason = " " });
+        var shortReason = await PostJsonAsync(scene.Clinician.Token, url, new { reason = "  erro  " });
         var first = await PostJsonAsync(scene.Clinician.Token, url, new { reason = "Wrong" });
         var second = await PostJsonAsync(scene.Clinician.Token, url, new { reason = "Again" });
 
@@ -152,6 +153,8 @@ public sealed class OdontogramEndpointTests(ApiFixture api) : DentistryTestBase(
         Assert.Equal(1L, await DeniedCountAsync(colleague.UserId));
         Assert.Equal(1L, await ClinicalEventsAsync(colleague.UserId, "denied", scene.PatientId));
         Assert.Equal(HttpStatusCode.BadRequest, noReason.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, shortReason.StatusCode);
+        Assert.Contains("reason", await shortReason.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await PostJsonAsync(scene.Clinician.Token, OdontogramUrl(scene, $"/entries/{Guid.NewGuid()}/void"), new { reason = "x" })).StatusCode);

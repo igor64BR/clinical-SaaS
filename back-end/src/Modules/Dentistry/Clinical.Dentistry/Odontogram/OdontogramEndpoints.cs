@@ -15,6 +15,7 @@ public static class OdontogramEndpoints
 {
     public const string Resource = "odontogram";
 
+    public const int MinReasonLength = 5;
     private const string UnknownAuthor = "Unknown author";
     private const string Permanent = "permanent";
     private const string Deciduous = "deciduous";
@@ -266,9 +267,9 @@ public static class OdontogramEndpoints
         }
 
         var reason = request.Reason?.Trim();
-        if (string.IsNullOrEmpty(reason) || reason.Length > DentistryDbContext.MaxReasonLength)
+        if (reason is null || reason.Length < MinReasonLength || reason.Length > DentistryDbContext.MaxReasonLength)
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["reason"] = [$"Reason is required, up to {DentistryDbContext.MaxReasonLength} characters."] });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["reason"] = [$"Reason is required, {MinReasonLength} to {DentistryDbContext.MaxReasonLength} characters."] });
         }
 
         var voidEntry = new OdontogramEntry

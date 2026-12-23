@@ -1,6 +1,6 @@
 ## 1. Back: void
 
-- [ ] 1.1 Motivo minimo 5 apos trim no void (TDD: 4 chars -> 400, 5 -> 201)
+- [x] 1.1 Motivo minimo 5 apos trim no void (TDD: 4 chars -> 400, 5 -> 201)
 
 ## 2. Back: rascunho
 
@@ -12,10 +12,10 @@
 
 ## 3. Front: void
 
-- [ ] 3.1 Cliente API `voidEntry`
-- [ ] 3.2 Acao Anular no historico (so autor, nao anulado, fora do ver em) + confirm-dialog com motivo
-- [ ] 3.3 Anulado riscado + badge + motivo/autor/data no historico; lista acessivel anuncia "anulado"
-- [ ] 3.4 Tratamento 400/403/404/409/rede; i18n pt-BR
+- [x] 3.1 Cliente API `voidEntry`
+- [x] 3.2 Acao Anular no historico (so autor, nao anulado, fora do ver em) + confirm-dialog com motivo
+- [x] 3.3 Anulado riscado + badge + motivo/autor/data no historico; lista acessivel anuncia "anulado"
+- [x] 3.4 Tratamento 400/403/404/409/rede; i18n pt-BR
 
 ## 4. Front: rascunho
 

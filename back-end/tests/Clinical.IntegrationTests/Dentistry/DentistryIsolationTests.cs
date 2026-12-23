@@ -30,6 +30,45 @@ public sealed class DentistryIsolationTests(ApiFixture api) : DentistryTestBase(
     }
 
     [Fact]
+    public async Task Clinician_of_another_org_gets_404_on_every_plan_route_and_changes_nothing()
+    {
+        var (victim, _) = await NewScopedSceneAsync(TenantB);
+        var (attacker, _) = await NewScopedSceneAsync(TenantA);
+        var procedure = await CreateProcedureOkAsync(victim.Admin);
+        var plan = await ActivatedPlanAsync(victim, procedure.Id);
+        var token = attacker.Clinician.Token;
+
+        var responses = new[]
+        {
+            await GetAsync(token, PlansUrl(victim)),
+            await GetAsync(token, PlansUrl(victim, $"/{plan.Plan.Id}")),
+            await PostJsonAsync(token, PlansUrl(victim), new { basedOn = plan.Plan.Id }),
+            await PutItemsAsync(token, victim, plan.Plan.Id, plan.Plan.Revision, PlanItem(procedure.Id, 36, 1)),
+            await PostJsonAsync(token, PlansUrl(victim, $"/{plan.Plan.Id}/activate"), new { }),
+        };
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.NotFound, r.StatusCode));
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM dentistry.treatment_plans WHERE patient_id = @p", ("p", victim.PatientId)));
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM dentistry.treatment_plan_items WHERE plan_id = @p", ("p", plan.Plan.Id)));
+    }
+
+    [Fact]
+    public async Task Plan_item_of_another_org_cannot_be_completed()
+    {
+        var (victim, _) = await NewScopedSceneAsync(TenantB);
+        var (attacker, _) = await NewScopedSceneAsync(TenantA);
+        var foreignProcedure = await CreateProcedureOkAsync(victim.Admin);
+        var foreignPlan = await ActivatedPlanAsync(victim, foreignProcedure.Id);
+        var ownProcedure = await CreateProcedureOkAsync(attacker.Admin);
+        var evolution = await EvolutionOkAsync(attacker.Clinician.Token, attacker);
+
+        var response = await PostJsonAsync(attacker.Clinician.Token, OdontogramUrl(attacker, "/entries"), Batch(evolution.Id, new { tooth = 36, kind = "procedure", procedureId = ownProcedure.Id, status = "done", planItemId = foreignPlan.Items[0].Id }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("pending", await ScalarAsync<string>("SELECT status FROM dentistry.treatment_plan_items WHERE id = @i", ("i", foreignPlan.Items[0].Id)));
+    }
+
+    [Fact]
     public async Task Each_org_reads_only_its_own_catalog_with_the_shared_assertion()
     {
         var sceneA = await NewSceneAsync(TenantA);

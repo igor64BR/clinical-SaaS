@@ -110,7 +110,22 @@ public static class OdontogramEndpoints
         var teeth = live.GroupBy(e => (int)e.Tooth).OrderBy(g => g.Key)
             .Select(g => new ToothResponse(g.Key, [.. g.Select(e => ToResponse(e, names, voided: false))]))
             .ToList();
-        return Results.Ok(new OdontogramResponse(moment!.Value, kind, teeth));
+        var planned = string.IsNullOrWhiteSpace(at) ? await PlannedAsync(db, patientId, inDentition, cancellationToken) : [];
+        return Results.Ok(new OdontogramResponse(moment!.Value, kind, teeth, planned));
+    }
+
+    /// <summary>Pending items of the active plan with a tooth, as planned marks. No ledger entry backs them.</summary>
+    private static async Task<List<PlannedMark>> PlannedAsync(DentistryDbContext db, Guid patientId, Func<int, bool> inDentition, CancellationToken cancellationToken)
+    {
+        var rows = await (
+            from item in db.TreatmentPlanItems.AsNoTracking()
+            join plan in db.TreatmentPlans.AsNoTracking() on item.PlanId equals plan.Id
+            join procedure in db.Procedures.AsNoTracking() on item.ProcedureId equals procedure.Id
+            where plan.PatientId == patientId && plan.Status == PlanStatuses.Active && item.Status == PlanItemStatuses.Pending && item.Tooth != null
+            orderby item.Stage, item.Position
+            select new { item.Id, Tooth = item.Tooth!.Value, item.Faces, item.ProcedureId, procedure.Code })
+            .ToListAsync(cancellationToken);
+        return [.. rows.Where(row => inDentition(row.Tooth)).Select(row => new PlannedMark(row.Id, row.Tooth, row.Faces, row.ProcedureId, row.Code))];
     }
 
     private static async Task<IResult> HistoryAsync(
@@ -164,7 +179,19 @@ public static class OdontogramEndpoints
         var procedures = await db.Procedures.AsNoTracking()
             .Where(p => p.UnitId == scope.UnitId && p.Active && wanted.Contains(p.Id))
             .ToDictionaryAsync(p => p.Id, cancellationToken);
-        var errors = EntryBatchValidator.Validate(request, procedures.Keys.ToHashSet());
+        var wantedPlanItems = (request.Items ?? []).Where(i => i.PlanItemId is not null).Select(i => i.PlanItemId!.Value).Distinct().ToList();
+        Dictionary<Guid, TreatmentPlanItem> planItems = wantedPlanItems.Count == 0
+            ? []
+            : await (
+                from item in db.TreatmentPlanItems
+                join plan in db.TreatmentPlans on item.PlanId equals plan.Id
+                where plan.PatientId == patientId && plan.Status == PlanStatuses.Active && item.Status == PlanItemStatuses.Pending && wantedPlanItems.Contains(item.Id)
+                select item)
+                .ToDictionaryAsync(item => item.Id, cancellationToken);
+        var errors = EntryBatchValidator.Validate(
+            request,
+            procedures.Keys.ToHashSet(),
+            planItems.ToDictionary(pair => pair.Key, pair => new EntryBatchValidator.PendingPlanItem(pair.Value.ProcedureId, pair.Value.Tooth)));
         if (!errors.ContainsKey("evolutionId") && !await evolutions.BelongsToAsync(scope.TenantId, request.EvolutionId!.Value, patientId, scope.UserId, cancellationToken))
         {
             errors["evolutionId"] = ["Not an evolution of this patient written by you."];
@@ -188,11 +215,20 @@ public static class OdontogramEndpoints
             Code = item.Kind == EntryKinds.Condition ? item.Code! : procedures[item.ProcedureId!.Value].Code,
             Status = item.Kind == EntryKinds.Procedure ? item.Status : null,
             ProcedureId = item.ProcedureId,
+            PlanItemId = item.PlanItemId,
             EvolutionId = request.EvolutionId!.Value,
             AuthorId = scope.UserId,
             RecordedAt = now,
         }).ToList();
         db.OdontogramEntries.AddRange(rows);
+        foreach (var row in rows.Where(row => row.PlanItemId is not null))
+        {
+            // Same SaveChanges, so the entry and the baixa of the plan item are one transaction.
+            var planItem = planItems[row.PlanItemId!.Value];
+            planItem.Status = PlanItemStatuses.Done;
+            planItem.DoneEntryId = row.Id;
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         await audit.RecordAsync(new ClinicalAccessEntry(scope.TenantId, scope.UserId, scope.UnitId, patientId, Resource, "create"), cancellationToken);
         var names = await members.FindNamesAsync(scope.TenantId, [scope.UserId], cancellationToken);
@@ -255,6 +291,14 @@ public static class OdontogramEndpoints
             VoidReason = reason,
         };
         db.OdontogramEntries.Add(voidEntry);
+        if (original.PlanItemId is { } planItemId
+            && await db.TreatmentPlanItems.FirstOrDefaultAsync(item => item.Id == planItemId && item.DoneEntryId == original.Id, cancellationToken) is { } doneItem)
+        {
+            // Voiding the completion puts the item back to pending, in the same transaction.
+            doneItem.Status = PlanItemStatuses.Pending;
+            doneItem.DoneEntryId = null;
+        }
+
         try
         {
             await db.SaveChangesAsync(cancellationToken);
@@ -299,6 +343,7 @@ public static class OdontogramEndpoints
             e.Code,
             e.Status,
             e.ProcedureId,
+            e.PlanItemId,
             e.EvolutionId,
             e.AuthorId,
             names.GetValueOrDefault(e.AuthorId, UnknownAuthor),

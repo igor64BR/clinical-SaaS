@@ -5,8 +5,18 @@ public static class EntryBatchValidator
 {
     public const int MaxItems = 100;
 
-    /// <summary>Catalog procedures of the active unit that the batch may use, by id.</summary>
-    public static Dictionary<string, string[]> Validate(EntryBatchRequest request, IReadOnlySet<Guid> activeProcedureIds)
+    private static readonly Dictionary<Guid, PendingPlanItem> EmptyPlan = [];
+
+    /// <summary>Pending item of the active plan that a done procedure may complete.</summary>
+    public sealed record PendingPlanItem(Guid ProcedureId, int? Tooth);
+
+    /// <param name="request">The batch.</param>
+    /// <param name="activeProcedureIds">Catalog procedures of the active unit that the batch may use.</param>
+    /// <param name="pendingPlanItems">Pending items of the active plan of the patient, by id. Null means none.</param>
+    public static Dictionary<string, string[]> Validate(
+        EntryBatchRequest request,
+        IReadOnlySet<Guid> activeProcedureIds,
+        IReadOnlyDictionary<Guid, PendingPlanItem>? pendingPlanItems = null)
     {
         var errors = new Dictionary<string, string[]>();
         if (request.EvolutionId is null || request.EvolutionId == Guid.Empty)
@@ -28,7 +38,12 @@ public static class EntryBatchValidator
 
         for (var index = 0; index < request.Items.Count; index++)
         {
-            ValidateItem(request.Items[index], $"items[{index}]", activeProcedureIds, errors);
+            ValidateItem(request.Items[index], $"items[{index}]", activeProcedureIds, pendingPlanItems ?? EmptyPlan, errors);
+        }
+
+        foreach (var duplicate in request.Items.Select((item, index) => (item.PlanItemId, index)).Where(x => x.PlanItemId is not null).GroupBy(x => x.PlanItemId).Where(g => g.Count() > 1).SelectMany(g => g.Skip(1)))
+        {
+            errors[$"items[{duplicate.index}].planItemId"] = ["A plan item can be completed once per batch."];
         }
 
         return errors;
@@ -45,7 +60,12 @@ public static class EntryBatchValidator
     public static string[] Normalize(IReadOnlyList<string>? faces) =>
         [.. DentistryLegend.Faces.Where(face => faces?.Any(given => string.Equals(given, face, StringComparison.OrdinalIgnoreCase)) == true)];
 
-    private static void ValidateItem(EntryItemRequest item, string path, IReadOnlySet<Guid> activeProcedureIds, Dictionary<string, string[]> errors)
+    private static void ValidateItem(
+        EntryItemRequest item,
+        string path,
+        IReadOnlySet<Guid> activeProcedureIds,
+        IReadOnlyDictionary<Guid, PendingPlanItem> pendingPlanItems,
+        Dictionary<string, string[]> errors)
     {
         ValidateToothAndFaces(item.Tooth, item.Faces, path, errors);
         switch (item.Kind)
@@ -60,7 +80,7 @@ public static class EntryBatchValidator
                     errors[$"{path}.faces"] = ["This condition applies to the whole tooth."];
                 }
 
-                if (item.ProcedureId is not null || item.Status is not null)
+                if (item.ProcedureId is not null || item.Status is not null || item.PlanItemId is not null)
                 {
                     errors[$"{path}.kind"] = ["A condition has neither procedure nor status."];
                 }
@@ -75,6 +95,18 @@ public static class EntryBatchValidator
                 if (item.Status != EntryStatuses.Done)
                 {
                     errors[$"{path}.status"] = ["Only done procedures are recorded here; planned ones come from the treatment plan."];
+                }
+
+                if (item.PlanItemId is { } planItemId)
+                {
+                    if (!pendingPlanItems.TryGetValue(planItemId, out var planned))
+                    {
+                        errors[$"{path}.planItemId"] = ["Not a pending item of the active plan of this patient."];
+                    }
+                    else if (planned.ProcedureId != item.ProcedureId || (planned.Tooth is { } plannedTooth && plannedTooth != item.Tooth))
+                    {
+                        errors[$"{path}.planItemId"] = ["The procedure and tooth must match the plan item."];
+                    }
                 }
 
                 break;

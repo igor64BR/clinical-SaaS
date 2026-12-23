@@ -18,6 +18,8 @@ public sealed class DentistrySeeder : IDevSeeder
     public static Guid ProcedureId(int tenantIndex, int unitIndex, string code) =>
         DeterministicGuid.Create($"dentistry:tenant:{tenantIndex}:unit:{unitIndex}:procedure:{code}");
 
+    public static Guid PlanId { get; } = DeterministicGuid.Create("dentistry:tenant:1:plan:adult1:1");
+
     public static Guid EntryId(string key) => DeterministicGuid.Create($"dentistry:tenant:1:entry:{key}");
 
     public string Name => "dentistry";
@@ -37,6 +39,7 @@ public sealed class DentistrySeeder : IDevSeeder
             if (tenantIndex == 1)
             {
                 await SeedOdontogramAsync(context, tenantId, cancellationToken);
+                await SeedPlanAsync(context, tenantId, cancellationToken);
             }
 
             await context.SaveChangesAsync(cancellationToken);
@@ -63,6 +66,46 @@ public sealed class DentistrySeeder : IDevSeeder
                 });
             }
         }
+    }
+
+    /// <summary>Active plan v1 of <c>adult1</c>: restoration of 36-O in stage 1, cleaning in stage 2. Plan rows are frozen once active, so seed once.</summary>
+    private static async Task SeedPlanAsync(DentistryDbContext context, Guid tenantId, CancellationToken cancellationToken)
+    {
+        if (await context.TreatmentPlans.AnyAsync(plan => plan.Id == PlanId, cancellationToken))
+        {
+            return;
+        }
+
+        var unitId = OrganizationsSeeder.UnitId(1, 1);
+        context.TreatmentPlans.Add(new TreatmentPlan
+        {
+            Id = PlanId,
+            TenantId = tenantId,
+            UnitId = unitId,
+            PatientId = PatientsSeeder.PatientId(1, "adult1"),
+            Version = 1,
+            Status = PlanStatuses.Active,
+            AuthorId = IdentitySeeder.UserId("clinico"),
+            CreatedAt = SeedMoment,
+            Revision = 1,
+        });
+        context.TreatmentPlanItems.AddRange(
+            Item("rest-1f", "REST-1F", 36, ["O"], 1, 1),
+            Item("prophy", "PROPHY", null, [], 2, 2));
+
+        TreatmentPlanItem Item(string key, string code, short? tooth, string[] faces, short stage, short position) => new()
+        {
+            Id = DeterministicGuid.Create($"dentistry:tenant:1:plan:adult1:1:item:{key}"),
+            TenantId = tenantId,
+            PlanId = PlanId,
+            ProcedureId = ProcedureId(1, 1, code),
+            Tooth = tooth,
+            Faces = faces,
+            Quantity = 1,
+            UnitPrice = DefaultProcedureCatalog.Items.Single(item => item.Code == code).DefaultPrice,
+            Stage = stage,
+            Position = position,
+        };
     }
 
     private static async Task SeedOdontogramAsync(DentistryDbContext context, Guid tenantId, CancellationToken cancellationToken)

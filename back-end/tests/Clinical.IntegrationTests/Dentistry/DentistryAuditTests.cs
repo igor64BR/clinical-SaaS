@@ -36,4 +36,26 @@ public sealed class DentistryAuditTests(ApiFixture api) : DentistryTestBase(api)
         Assert.Equal(0L, await EventsAsync(scene.Clinician.UserId, "create"));
         Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM audit.clinical_access_events WHERE user_id = @u AND resource ILIKE '%caries%'", ("u", scene.Clinician.UserId)));
     }
+
+    private Task<long> PlanEventsAsync(Guid user, string action) =>
+        ScalarAsync<long>("SELECT count(*) FROM audit.clinical_access_events WHERE user_id = @u AND action = @a AND resource = 'treatment-plan'", ("u", user), ("a", action));
+
+    [Fact]
+    public async Task Plan_create_replace_activate_and_read_each_write_an_event()
+    {
+        var (scene, _) = await NewScopedSceneAsync();
+        var procedure = await CreateProcedureOkAsync(scene.Admin);
+        var user = scene.Clinician.UserId;
+
+        var draft = await CreatePlanOkAsync(scene.Clinician.Token, scene);
+        Assert.Equal(1L, await PlanEventsAsync(user, "create"));
+
+        (await PutItemsAsync(scene.Clinician.Token, scene, draft.Plan.Id, draft.Plan.Revision, PlanItem(procedure.Id, 36, 1))).EnsureSuccessStatusCode();
+        (await PostJsonAsync(scene.Clinician.Token, PlansUrl(scene, $"/{draft.Plan.Id}/activate"), new { })).EnsureSuccessStatusCode();
+        Assert.Equal(2L, await PlanEventsAsync(user, "write"));
+
+        (await GetAsync(scene.Clinician.Token, PlansUrl(scene))).EnsureSuccessStatusCode();
+        (await GetAsync(scene.Clinician.Token, PlansUrl(scene, $"/{draft.Plan.Id}"))).EnsureSuccessStatusCode();
+        Assert.Equal(2L, await PlanEventsAsync(user, "read"));
+    }
 }

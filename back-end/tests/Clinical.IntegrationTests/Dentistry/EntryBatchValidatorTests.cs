@@ -117,4 +117,18 @@ public sealed class EntryBatchValidatorTests
         Assert.Equal(["M", "O", "L"], EntryBatchValidator.Normalize(["l", "O", "m", "o"]));
         Assert.Empty(EntryBatchValidator.Normalize(null));
     }
+
+    [Fact]
+    public void Plan_item_must_be_pending_in_the_active_plan_and_match_procedure_and_tooth()
+    {
+        var planItem = Guid.NewGuid();
+        var pending = new Dictionary<Guid, EntryBatchValidator.PendingPlanItem> { [planItem] = new(Procedure, 36) };
+        var item = new EntryItemRequest(36, ["O"], "procedure", null, Procedure, "done", planItem);
+
+        Assert.Empty(EntryBatchValidator.Validate(Batch(item), Active, pending));
+        Assert.Contains("items[0].planItemId", EntryBatchValidator.Validate(Batch(item), Active).Keys);
+        Assert.Contains("items[0].planItemId", EntryBatchValidator.Validate(Batch(item with { Tooth = 37 }), Active, pending).Keys);
+        Assert.Contains("items[0].planItemId", EntryBatchValidator.Validate(Batch(item with { ProcedureId = Guid.NewGuid() }), Active, pending).Keys);
+        Assert.Contains("items[1].planItemId", EntryBatchValidator.Validate(Batch(item, item), Active, pending).Keys);
+    }
 }

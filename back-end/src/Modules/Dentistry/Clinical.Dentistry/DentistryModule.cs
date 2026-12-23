@@ -2,6 +2,7 @@ using Clinical.Dentistry.Anamnesis;
 using Clinical.Dentistry.Odontogram;
 using Clinical.Dentistry.Persistence;
 using Clinical.Dentistry.Procedures;
+using Clinical.Dentistry.Treatment;
 using Clinical.MedicalRecords.Contracts;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
@@ -24,5 +25,5 @@ public static class DentistryModule
     }
 
     public static IEndpointRouteBuilder MapDentistryEndpoints(this IEndpointRouteBuilder routes) =>
-        routes.MapProcedureEndpoints().MapOdontogramEndpoints();
+        routes.MapProcedureEndpoints().MapOdontogramEndpoints().MapTreatmentPlanEndpoints();
 }

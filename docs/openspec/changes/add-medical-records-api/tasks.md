@@ -25,3 +25,8 @@
 ## 5. Fechamento
 
 - [ ] 5.1 Seed, OpenAPI, cliente TS, CI verde
+
+## 6. Follow-ups (fora desta change)
+
+- [ ] 6.1 RN-22: validar CRO ativo do clinico (hoje so papel clinico)
+- [ ] 6.2 P-05: substituir anamnese odonto provisoria apos decisao

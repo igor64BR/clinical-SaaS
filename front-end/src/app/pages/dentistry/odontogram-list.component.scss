@@ -1,0 +1,72 @@
+.jump {
+  display: flex;
+  align-items: end;
+  gap: var(--app-space-2);
+  margin-bottom: var(--app-space-3);
+}
+
+.jump label {
+  display: grid;
+  gap: var(--app-space-1);
+}
+
+.jump select {
+  min-height: 44px;
+  padding: 0 var(--app-space-3);
+  border: 1px solid var(--app-color-border-strong);
+  border-radius: var(--app-radius-md);
+  background: var(--app-color-bg);
+  color: var(--app-color-text);
+  font: inherit;
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--app-font-small, 14px);
+}
+
+th,
+td {
+  padding: var(--app-space-2) var(--app-space-3);
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+thead th {
+  color: var(--app-color-text-muted);
+  font-weight: 600;
+}
+
+.open {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--app-color-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.open:focus-visible {
+  outline: 3px solid var(--app-color-focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,206 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { SessionStore } from '../../core/session/session.store';
+import { translocoTesting } from '../../i18n/testing';
+import { SchedulingService } from '../agenda/scheduling.service';
+import { MedicalRecordsService } from '../medical-records/medical-records.service';
+import type { PendingMark } from './dentistry-rules';
+import { DentistryService } from './dentistry.service';
+import { OdontogramPage } from './odontogram.page';
+
+const ok = (data: unknown) => async () => ({ ok: true, data });
+const fail = (status: number) => async () => ({ ok: false, status, errors: {} });
+const legend = {
+  conditions: ['caries', 'missing'],
+  wholeToothOnly: ['missing'],
+  faces: ['M', 'D', 'O', 'V', 'L'],
+  permanentTeeth: [],
+  deciduousTeeth: [],
+  isProvisional: true,
+};
+const entry = {
+  id: 'e-1',
+  tooth: 36,
+  faces: ['O'],
+  kind: 'condition',
+  code: 'caries',
+  status: null,
+  procedureId: null,
+  planItemId: null,
+  evolutionId: 'ev-1',
+  authorUserId: 'u-1',
+  authorName: 'Dr. Ana',
+  recordedAt: '2026-03-05T13:00:00Z',
+  voidsEntryId: null,
+  voidReason: null,
+  voided: false,
+};
+const odontogram = {
+  at: '',
+  dentition: 'permanent',
+  teeth: [{ tooth: 36, marks: [entry] }],
+  planned: [],
+};
+const pendingMark: PendingMark = {
+  id: 1,
+  tooth: 18,
+  faces: [],
+  kind: 'condition',
+  code: 'missing',
+  procedureId: null,
+  name: 'Dente ausente',
+  abbr: 'Aus',
+};
+
+async function settle(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
+  await new Promise((resolve) => setTimeout(resolve));
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+type Mocks = Partial<Record<keyof DentistryService, unknown>>;
+async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dentistry.write']) {
+  const unit = { id: 'unit-1', name: 'Centro', isActive: true };
+  const calls = { createEvolution: 0 };
+  TestBed.configureTestingModule({
+    imports: [translocoTesting()],
+    providers: [
+      provideRouter([{ path: '**', children: [] }]),
+      {
+        provide: SessionStore,
+        useValue: {
+          permissions: signal(new Set(permissions)),
+          activeUnit: signal(unit),
+          context: signal({ units: [unit] }),
+        },
+      },
+      { provide: SchedulingService, useValue: { timeZoneOf: async () => 'America/Sao_Paulo' } },
+      {
+        provide: MedicalRecordsService,
+        useValue: {
+          createEvolution: async () => {
+            calls.createEvolution++;
+            return { ok: true, data: { id: 'ev-9' } };
+          },
+        },
+      },
+      {
+        provide: DentistryService,
+        useValue: {
+          legend: ok(legend),
+          procedures: ok([]),
+          odontogram: ok(odontogram),
+          history: ok({ tooth: 36, entries: [entry] }),
+          saveEntries: ok([]),
+          ...service,
+        },
+      },
+    ],
+  });
+  const fixture = TestBed.createComponent(OdontogramPage);
+  fixture.componentRef.setInput('id', 'p-1');
+  fixture.detectChanges();
+  await settle(fixture);
+  const page = fixture.componentInstance as unknown as {
+    pending: { set(v: PendingMark[]): void; (): PendingMark[] };
+    save(text: string): Promise<void>;
+    atDate: { set(v: string | null): void };
+    dentition: { set(v: string): void };
+  };
+  const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+  return { fixture, page, text, calls };
+}
+
+describe('OdontogramPage', () => {
+  it('draws the odontogram with the saved mark in text', async () => {
+    const { fixture, text } = await mount();
+    expect(text()).toContain('Odontograma');
+    expect(text()).toContain('Legenda provisória');
+    const label = [...fixture.nativeElement.querySelectorAll('[role=button]')]
+      .map((e: Element) => e.getAttribute('aria-label'))
+      .find((l) => l?.startsWith('Dente 36'));
+    expect(label).toContain('Cárie');
+  });
+
+  it('shows the friendly no-access screen on 403, without clinical data', async () => {
+    const { text } = await mount({ odontogram: fail(403) });
+    expect(text()).toContain('Você não tem acesso a este prontuário');
+    expect(text()).not.toContain('Cárie');
+  });
+
+  it('offers retry on a load error', async () => {
+    const { text } = await mount({ odontogram: fail(500) });
+    expect(text()).toContain('Não foi possível carregar o odontograma');
+  });
+
+  it('is read only in a past date: banner shown, pending hidden', async () => {
+    const { fixture, page, text } = await mount();
+    page.pending.set([pendingMark]);
+    page.atDate.set('2026-03-05');
+    await settle(fixture);
+    expect(text()).toContain('Nesta visão não dá para editar');
+    expect(text()).not.toContain('alterações pendentes');
+  });
+
+  it('is read only without dentistry.write', async () => {
+    const { page, fixture, text } = await mount({}, ['dentistry.read']);
+    page.pending.set([pendingMark]);
+    fixture.detectChanges();
+    expect(text()).toContain('Nesta visão não dá para editar');
+  });
+
+  it('shows the pending bar, then saves with one evolution and clears the marks', async () => {
+    const saved: unknown[] = [];
+    const { fixture, page, text, calls } = await mount({
+      saveEntries: async (_id: string, body: unknown) => {
+        saved.push(body);
+        return { ok: true, data: [] };
+      },
+    });
+    page.pending.set([pendingMark]);
+    fixture.detectChanges();
+    expect(text()).toContain('1 alteração pendente');
+    await page.save('Cavity found');
+    expect(calls.createEvolution).toBe(1);
+    expect(saved).toEqual([
+      {
+        evolutionId: 'ev-9',
+        items: [
+          {
+            tooth: 18,
+            faces: [],
+            kind: 'condition',
+            code: 'missing',
+            procedureId: null,
+            status: null,
+          },
+        ],
+      },
+    ]);
+    expect(page.pending()).toEqual([]);
+  });
+
+  it('keeps the marks pending on a failed batch and retries without a second evolution', async () => {
+    let attempts = 0;
+    const { page, calls } = await mount({
+      saveEntries: async () =>
+        ++attempts === 1 ? { ok: false, status: 0, errors: {} } : { ok: true, data: [] },
+    });
+    page.pending.set([pendingMark]);
+    await page.save('Cavity found');
+    expect(page.pending()).toHaveLength(1);
+    await page.save('Cavity found');
+    expect(page.pending()).toEqual([]);
+    expect(calls.createEvolution).toBe(1);
+  });
+
+  it('keeps the pending marks when the save is denied with 403 and shows no access', async () => {
+    const { page, text, fixture } = await mount({ saveEntries: fail(403) });
+    page.pending.set([pendingMark]);
+    await page.save('x');
+    fixture.detectChanges();
+    expect(text()).toContain('Você não tem acesso a este prontuário');
+    expect(page.pending()).toHaveLength(1);
+  });
+});

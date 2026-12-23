@@ -754,5 +754,163 @@
       "saving": "Salvando…",
       "failed": "Não foi possível salvar o adendo. Tente de novo."
     }
+  },
+  "dentistry": {
+    "open": "Odonto",
+    "title": "Odontograma",
+    "notFound": "Paciente não encontrado.",
+    "loadFailed": "Não foi possível carregar o odontograma.",
+    "procedureAbbr": "Proc",
+    "conditions": {
+      "caries": {
+        "name": "Cárie",
+        "abbr": "Cár"
+      },
+      "restoration": {
+        "name": "Restauração",
+        "abbr": "Rest"
+      },
+      "missing": {
+        "name": "Dente ausente",
+        "abbr": "Aus"
+      },
+      "crown": {
+        "name": "Coroa",
+        "abbr": "Cor"
+      },
+      "root-canal": {
+        "name": "Tratamento de canal",
+        "abbr": "Can"
+      },
+      "implant": {
+        "name": "Implante",
+        "abbr": "Imp"
+      },
+      "fracture": {
+        "name": "Fratura",
+        "abbr": "Fra"
+      },
+      "sealant": {
+        "name": "Selante",
+        "abbr": "Sel"
+      },
+      "prosthesis": {
+        "name": "Prótese",
+        "abbr": "Pró"
+      },
+      "extraction-indicated": {
+        "name": "Extração indicada",
+        "abbr": "Ext"
+      }
+    },
+    "faces": {
+      "M": "Mesial",
+      "D": "Distal",
+      "O": "Oclusal",
+      "I": "Incisal",
+      "V": "Vestibular",
+      "L": "Lingual",
+      "whole": "Dente inteiro"
+    },
+    "state": {
+      "saved": "Registrado",
+      "pending": "Pendente",
+      "planned": "Planejado"
+    },
+    "dentition": {
+      "label": "Dentição",
+      "permanent": "Permanente",
+      "deciduous": "Decídua"
+    },
+    "view": {
+      "label": "Modo de exibição",
+      "chart": "Desenho",
+      "list": "Lista"
+    },
+    "at": {
+      "label": "Ver em",
+      "now": "Agora",
+      "back": "Voltar para agora",
+      "readOnly": "Você está vendo o estado numa data passada. Nesta visão não dá para editar.",
+      "picker": {
+        "calendar": "Calendário",
+        "slots": "Horários do dia",
+        "prevMonth": "Mês anterior",
+        "nextMonth": "Próximo mês",
+        "busy": "ocupado",
+        "blocked": "bloqueado",
+        "today": "hoje",
+        "done": "Concluir"
+      }
+    },
+    "chart": {
+      "toothEmpty": "Dente {{tooth}}, sem marcações",
+      "tooth": "Dente {{tooth}}: {{marks}}"
+    },
+    "legend": {
+      "title": "Legenda",
+      "provisional": "Legenda provisória, ainda não validada por dentista.",
+      "procedure": "Proc · Procedimento realizado",
+      "states": "Linha tracejada: marcação pendente. Linha pontilhada: planejado no plano de tratamento."
+    },
+    "list": {
+      "title": "Marcações do odontograma",
+      "caption": "Marcações do odontograma por dente",
+      "empty": "Nenhuma marcação neste odontograma",
+      "emptyHint": "Escolha um dente acima para registrar a primeira marcação.",
+      "tooth": "Dente",
+      "faces": "Faces",
+      "mark": "Condição ou procedimento",
+      "status": "Situação",
+      "date": "Data",
+      "actions": "Ações",
+      "open": "Abrir",
+      "openTooth": "Abrir dente {{tooth}}",
+      "jumpLabel": "Abrir dente"
+    },
+    "sheet": {
+      "title": "Dente {{tooth}}",
+      "marks": "Marcações do dente",
+      "noMarks": "Este dente não tem marcações.",
+      "remove": "Remover",
+      "add": "Adicionar marcação",
+      "choice": "Condição ou procedimento",
+      "choose": "Escolha uma opção",
+      "conditions": "Condições",
+      "procedures": "Procedimentos do catálogo",
+      "faces": "Faces",
+      "facesHint": "Escolha ao menos uma face.",
+      "addButton": "Adicionar",
+      "history": "Histórico do dente",
+      "historyFailed": "Não foi possível carregar o histórico.",
+      "noHistory": "Sem histórico neste dente",
+      "voided": "anulado"
+    },
+    "pending": {
+      "title": "Alterações pendentes",
+      "discard": "Descartar",
+      "save": "Salvar alterações",
+      "countOne": "1 alteração pendente",
+      "countMany": "{{count}} alterações pendentes"
+    },
+    "save": {
+      "text": "Evolução",
+      "textRequired": "Escreva a evolução para salvar.",
+      "hint": "A evolução fica no prontuário e não pode ser apagada.",
+      "failed": "Não foi possível salvar. As alterações continuam pendentes.",
+      "cancel": "Cancelar",
+      "confirm": "Salvar",
+      "retry": "Tentar de novo",
+      "saving": "Salvando…",
+      "done": "Alterações salvas.",
+      "titleOne": "Salvar 1 alteração",
+      "titleMany": "Salvar {{count}} alterações"
+    },
+    "leave": {
+      "title": "Sair sem salvar?",
+      "message": "As alterações pendentes do odontograma serão perdidas.",
+      "confirm": "Sair sem salvar",
+      "stay": "Continuar editando"
+    }
   }
 }

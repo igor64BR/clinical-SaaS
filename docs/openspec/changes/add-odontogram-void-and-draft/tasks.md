@@ -4,11 +4,11 @@
 
 ## 2. Back: rascunho
 
-- [ ] 2.1 Entidade + migration EF `odontogram_drafts` com RLS ENABLE+FORCE e GRANT por helper
-- [ ] 2.2 GET/PUT/DELETE draft com If-Match, 412, TTL 7 dias, validacao de itens
-- [ ] 2.3 POST entries apaga rascunho do autor na mesma transacao
-- [ ] 2.4 Job diario de expirados
-- [ ] 2.5 Testes: tenant A x B, outro autor nao ve, secretaria 403 auditado, expirado 404, 412
+- [x] 2.1 Entidade + migration EF `odontogram_drafts` com RLS ENABLE+FORCE e GRANT por helper
+- [x] 2.2 GET/PUT/DELETE draft com If-Match, 412, TTL 7 dias, validacao de itens
+- [x] 2.3 POST entries apaga rascunho do autor na mesma transacao
+- [x] 2.4 Limpeza de expirados: GET expirado apaga + cada PUT varre os expirados do tenant (sem job cross-tenant: role de plataforma so le)
+- [x] 2.5 Testes: tenant A x B, outro autor nao ve, secretaria 403 auditado, expirado 404, 412
 
 ## 3. Front: void
 

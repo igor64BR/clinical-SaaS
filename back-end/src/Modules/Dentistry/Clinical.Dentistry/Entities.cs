@@ -154,3 +154,30 @@ public static class PlanItemStatuses
 
     public const string Done = "done";
 }
+
+/// <summary>
+/// Pending marks of one author on one patient, kept on the server until recorded or discarded.
+/// Mutable and deletable (it is not clinical history); expires 7 days after the last save.
+/// </summary>
+public sealed class OdontogramDraft : ITenantOwned
+{
+    public Guid Id { get; set; }
+
+    public Guid TenantId { get; set; }
+
+    public Guid UnitId { get; set; }
+
+    public Guid PatientId { get; set; }
+
+    public Guid AuthorId { get; set; }
+
+    /// <summary>JSON array of batch items (jsonb).</summary>
+    public string Items { get; set; } = "[]";
+
+    /// <summary>Counts saves; the <c>If-Match</c> value.</summary>
+    public int Version { get; set; }
+
+    public DateTimeOffset UpdatedAt { get; set; }
+
+    public DateTimeOffset ExpiresAt { get; set; }
+}

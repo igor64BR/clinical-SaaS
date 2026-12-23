@@ -23,6 +23,63 @@ namespace Clinical.Dentistry.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Clinical.Dentistry.OdontogramDraft", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("items");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_odontogram_drafts");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_odontogram_drafts_expires_at");
+
+                    b.HasIndex("TenantId", "PatientId", "AuthorId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_odontogram_drafts_tenant_id_patient_id_author_id");
+
+                    b.ToTable("odontogram_drafts", "dentistry", t =>
+                        {
+                            t.HasCheckConstraint("ck_odontogram_drafts_version", "version > 0");
+                        });
+                });
+
             modelBuilder.Entity("Clinical.Dentistry.OdontogramEntry", b =>
                 {
                     b.Property<Guid>("Id")

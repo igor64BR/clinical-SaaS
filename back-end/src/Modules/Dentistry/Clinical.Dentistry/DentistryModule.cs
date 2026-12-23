@@ -25,5 +25,5 @@ public static class DentistryModule
     }
 
     public static IEndpointRouteBuilder MapDentistryEndpoints(this IEndpointRouteBuilder routes) =>
-        routes.MapProcedureEndpoints().MapOdontogramEndpoints().MapTreatmentPlanEndpoints();
+        routes.MapProcedureEndpoints().MapOdontogramEndpoints().MapOdontogramDraftEndpoints().MapTreatmentPlanEndpoints();
 }

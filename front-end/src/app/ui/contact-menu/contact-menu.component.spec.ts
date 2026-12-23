@@ -80,6 +80,21 @@ describe('AppContactMenu', () => {
       el.remove();
     });
 
+    it('focuses the first item when it opens and closes after choosing a link', async () => {
+      const { fixture, el, trigger } = render(false);
+      document.body.appendChild(el);
+      trigger.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const first = el.querySelector<HTMLElement>('[role="menuitem"]')!;
+      expect(document.activeElement).toBe(first);
+      first.addEventListener('click', (e) => e.preventDefault());
+      first.click();
+      fixture.detectChanges();
+      expect(el.querySelector('[role="menu"]')).toBeNull();
+      el.remove();
+    });
+
     it('closes on outside click', () => {
       const { fixture, el, trigger } = render(false);
       trigger.click();

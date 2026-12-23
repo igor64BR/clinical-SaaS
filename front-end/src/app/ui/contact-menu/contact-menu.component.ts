@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   inject,
   input,
   signal,
@@ -10,6 +11,7 @@ import {
 import { ActionSheetController } from '@ionic/angular/action-sheet-controller';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { isTouchContext } from '../../core/platform';
+import { focusAfterRender } from '../tabs/focus-after-render';
 
 const COPIED_MS = 2500;
 
@@ -91,13 +93,16 @@ const COPIED_MS = 2500;
       </button>
       @if (open()) {
         <div class="menu" role="menu" [attr.aria-label]="t('contactMenu.label')">
-          <a class="item" role="menuitem" [href]="telHref()">{{ t('contactMenu.call') }}</a>
+          <a class="item" role="menuitem" [href]="telHref()" (click)="close(false)">
+            {{ t('contactMenu.call') }}
+          </a>
           <a
             class="item"
             role="menuitem"
             [href]="whatsAppHref()"
             target="_blank"
             rel="noopener noreferrer"
+            (click)="close(false)"
           >
             {{ t('contactMenu.whatsApp') }}
           </a>
@@ -122,6 +127,7 @@ export class AppContactMenu {
   readonly copied = signal(false);
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly sheets = inject(ActionSheetController);
   private readonly transloco = inject(TranslocoService);
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -136,7 +142,9 @@ export class AppContactMenu {
       return;
     }
     this.open.update((v) => !v);
-    if (this.open()) queueMicrotask(() => this.items()[0]?.focus());
+    if (this.open()) {
+      focusAfterRender(this.host.nativeElement, '[role="menuitem"]', this.injector);
+    }
   }
 
   onDocumentClick(event: Event): void {
@@ -179,7 +187,7 @@ export class AppContactMenu {
     this.copiedTimer = setTimeout(() => this.copied.set(false), COPIED_MS);
   }
 
-  private close(restoreFocus: boolean): void {
+  close(restoreFocus: boolean): void {
     this.open.set(false);
     if (restoreFocus) this.host.nativeElement.querySelector<HTMLElement>('.link')?.focus();
   }

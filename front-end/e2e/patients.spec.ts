@@ -301,12 +301,12 @@ test('phone opens the contact menu: action sheet on touch, anchored menu on desk
   page,
   request,
 }, info) => {
-  const token = await apiToken(request, 'secretaria@clinical.test');
+  const token = await apiToken(request, 'secretaria@test.com');
   const created = await createPatient(request, token, {
     name: `Fone E2E ${Date.now()}`,
     years: 41,
   });
-  await signIn(page, 'secretaria@clinical.test');
+  await signIn(page, 'secretaria@test.com');
   await page.goto(`/app/pacientes/${created.id}`);
   await page.getByRole('button', { name: /^\(\d{2}\) / }).click();
 
@@ -333,7 +333,7 @@ test('phone opens the contact menu: action sheet on touch, anchored menu on desk
 test('form tabs: error in a hidden tab flags it and focus goes to the first invalid field', async ({
   page,
 }) => {
-  await signIn(page, 'secretaria@clinical.test');
+  await signIn(page, 'secretaria@test.com');
   await page.goto('/app/pacientes/novo');
   await expect(page.getByRole('tab', { name: 'Dados pessoais' })).toHaveAttribute(
     'aria-selected',

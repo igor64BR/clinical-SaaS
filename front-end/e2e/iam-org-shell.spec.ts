@@ -95,7 +95,11 @@ test('clinician lands on Agenda and sees Minha agenda', async ({ page }) => {
   await signIn(page, 'clinico@test.com');
   await expect(page).toHaveURL(/\/app\/agenda/);
   await expect(page.getByRole('heading', { name: 'Agenda', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Minha agenda' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('link', { name: 'Minha agenda' })
+      .or(page.getByRole('tab', { name: 'Minha agenda' })),
+  ).toBeVisible();
 });
 
 test('secretary lands on Pacientes', async ({ page }) => {

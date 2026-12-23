@@ -17,4 +17,18 @@ internal sealed class MembershipDirectory(IServiceScopeFactory scopes) : IMember
         return await db.UnitMemberships.AsNoTracking()
             .AnyAsync(m => m.TenantId == tenantId && m.UnitId == unitId && m.UserId == userId && m.Role == role, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<UnitMember>> ListByRoleAsync(Guid tenantId, Guid unitId, TeamRole role, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().TenantId = tenantId;
+        var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+        return await db.UnitMemberships.AsNoTracking()
+            .Where(m => m.TenantId == tenantId && m.UnitId == unitId && m.Role == role)
+            .Join(db.Users, m => m.UserId, u => u.Id, (m, u) => new { u.Id, u.FullName })
+            .Distinct()
+            .OrderBy(x => x.FullName).ThenBy(x => x.Id)
+            .Select(x => new UnitMember(x.Id, x.FullName))
+            .ToListAsync(cancellationToken);
+    }
 }

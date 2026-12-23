@@ -3,10 +3,24 @@ import { applyMask } from '../../ui/mask/mask';
 const ADULT_AGE = 18;
 const OLDEST_BIRTH_YEAR = 1900;
 
-/** Parses `yyyy-MM-dd` without timezone shifts. */
-function parseDate(iso: string): { y: number; m: number; d: number } | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  return match ? { y: +match[1], m: +match[2], d: +match[3] } : null;
+/** Parses `yyyy-MM-dd` or `dd/mm/aaaa` without timezone shifts. */
+function parseDate(value: string): { y: number; m: number; d: number } | null {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (iso) return { y: +iso[1], m: +iso[2], d: +iso[3] };
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  return br ? { y: +br[3], m: +br[2], d: +br[1] } : null;
+}
+
+/** `dd/mm/aaaa` (form input) to `yyyy-MM-dd` (API); unreadable input is returned unchanged. */
+export function brDateToIso(value: string): string {
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  return br ? `${br[3]}-${br[2]}-${br[1]}` : value;
+}
+
+/** `yyyy-MM-dd` (API) to `dd/mm/aaaa` (form input). */
+export function isoDateToBr(value: string): string {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : value;
 }
 
 /** Full years between `birthDate` (yyyy-MM-dd) and `today`; null when the date is unreadable. */

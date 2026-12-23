@@ -2,7 +2,7 @@ import { Directive, ElementRef, HostListener, afterNextRender, inject, input } f
 import { NgControl } from '@angular/forms';
 import { MaskKind, applyMask } from './mask';
 
-/** Input mask for cpf, phone and cep. Works on native inputs and on ion-input (via its native input). */
+/** Input mask for cpf, phone, cep and date (dd/mm/aaaa). Works on native inputs and on ion-input (via its native input). */
 @Directive({ selector: '[appMask]' })
 export class AppMask {
   readonly appMask = input.required<MaskKind>();
@@ -13,7 +13,7 @@ export class AppMask {
   constructor() {
     afterNextRender(() => {
       this.host.setAttribute('inputmode', this.appMask() === 'phone' ? 'tel' : 'numeric');
-      this.host.setAttribute('autocomplete', 'off');
+      if (!this.host.hasAttribute('autocomplete')) this.host.setAttribute('autocomplete', 'off');
     });
   }
 

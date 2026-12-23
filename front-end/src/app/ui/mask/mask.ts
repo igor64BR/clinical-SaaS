@@ -1,6 +1,6 @@
-export type MaskKind = 'cpf' | 'phone' | 'cep';
+export type MaskKind = 'cpf' | 'phone' | 'cep' | 'date';
 
-const MAX_DIGITS: Record<MaskKind, number> = { cpf: 11, phone: 11, cep: 8 };
+const MAX_DIGITS: Record<MaskKind, number> = { cpf: 11, phone: 11, cep: 8, date: 8 };
 
 /** Formats the digits of `value` progressively for the given Brazilian mask. */
 export function applyMask(kind: MaskKind, value: string): string {
@@ -11,6 +11,8 @@ export function applyMask(kind: MaskKind, value: string): string {
         .replace(/^(\d{3})(\d)/, '$1.$2')
         .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
         .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3-$4');
+    case 'date':
+      return d.replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2})\/(\d{2})(\d)/, '$1/$2/$3');
     case 'cep':
       return d.replace(/^(\d{5})(\d)/, '$1-$2');
     case 'phone': {

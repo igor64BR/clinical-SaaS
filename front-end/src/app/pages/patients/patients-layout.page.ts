@@ -280,7 +280,7 @@ export class PatientsLayoutPage {
     }, DEBOUNCE_MS);
   }
 
-  open(patient: PatientSummary): void {
+  open(patient: Pick<PatientSummary, 'id'>): void {
     void this.router.navigate(['/app/pacientes', patient.id], { queryParamsHandling: 'preserve' });
   }
 

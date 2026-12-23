@@ -2,7 +2,7 @@
 
 ## Why
 
-Gate 2 da PR #27 reprovou parte da ficha. Responsavel usa card proprio, fora do padrao da lista. Celular tem 3 icones soltos. Botao outline some no escuro. Formulario de paciente e longo, sem agrupamento claro.
+Gate 2 da PR #27 reprovou (correcao nesta PR #35) parte da ficha. Responsavel usa card proprio, fora do padrao da lista. Celular tem 3 icones soltos. Botao outline some no escuro. Formulario de paciente e longo, sem agrupamento claro.
 
 ## What Changes
 

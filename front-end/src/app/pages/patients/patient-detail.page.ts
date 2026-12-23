@@ -87,7 +87,7 @@ const PENDING = 'pending_document';
     }
     .row {
       display: grid;
-      grid-template-columns: 6rem 1fr;
+      grid-template-columns: minmax(6rem, max-content) 1fr;
       gap: var(--app-space-2);
       align-items: center;
       min-height: 44px;
@@ -187,7 +187,8 @@ const PENDING = 'pending_document';
                   *hasPermission="'patients.write'"
                   class="edit"
                   [routerLink]="['/app/pacientes', p.id, 'editar']"
-                  queryParamsHandling="preserve"
+                  [queryParams]="{ focus: 'birthDate' }"
+                  queryParamsHandling="merge"
                   [attr.aria-label]="t('patients.editBirthAria')"
                 >
                   <app-icon name="pencil" />
@@ -207,7 +208,8 @@ const PENDING = 'pending_document';
                   *hasPermission="'patients.write'"
                   class="edit"
                   [routerLink]="['/app/pacientes', p.id, 'editar']"
-                  queryParamsHandling="preserve"
+                  [queryParams]="{ focus: 'mobile' }"
+                  queryParamsHandling="merge"
                   [attr.aria-label]="t('patients.editMobileAria')"
                 >
                   <app-icon name="pencil" />
@@ -297,6 +299,8 @@ export class PatientDetailPage {
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
 
+  private readonly entries = new WeakMap<GuardianshipResponse, PatientListEntry>();
+
   readonly patient = signal<PatientResponse | null>(null);
   readonly loadFailed = signal(false);
   readonly cpfOpen = signal(false);
@@ -357,7 +361,17 @@ export class PatientDetailPage {
 
   /** Guardian as a list card entry (the link carries no birth date). */
   entry(g: GuardianshipResponse): PatientListEntry {
-    return { id: g.guardianPatientId, fullName: g.guardianName, socialName: null, birthDate: null };
+    let entry = this.entries.get(g);
+    if (!entry) {
+      entry = {
+        id: g.guardianPatientId,
+        fullName: g.guardianName,
+        socialName: null,
+        birthDate: null,
+      };
+      this.entries.set(g, entry);
+    }
+    return entry;
   }
 
   openGuardian(g: GuardianshipResponse): void {

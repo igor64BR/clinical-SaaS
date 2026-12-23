@@ -198,6 +198,39 @@ describe('PatientFormComponent', () => {
       form.activeTab.set('personal');
       form.applyServerErrors({ 'address.state': ['x'] });
       expect(form.activeTab()).toBe('address');
+      expect(flagged(form)).toEqual(['address']);
+    });
+
+    it('falls back to a valid tab when the guardian tab disappears', async () => {
+      const form = create();
+      form.form.patchValue({ birthDate: yearsAgo(10) });
+      form.activeTab.set('guardian');
+      form.fixture.detectChanges();
+      form.form.patchValue({ birthDate: adult.birthDate });
+      form.fixture.detectChanges();
+      form.fixture.detectChanges();
+      expect(form.activeTab()).toBe('personal');
+    });
+
+    it('focuses the field requested by the record pencils', async () => {
+      TestBed.configureTestingModule({
+        imports: [
+          TranslocoTestingModule.forRoot({
+            langs: { 'pt-BR': {} },
+            translocoConfig: { defaultLang: 'pt-BR' },
+          }),
+        ],
+      });
+      const fixture = TestBed.createComponent(PatientFormComponent);
+      document.body.appendChild(fixture.nativeElement);
+      fixture.componentRef.setInput('patient', patient());
+      fixture.componentRef.setInput('focusField', 'mobile');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect((document.activeElement as HTMLElement | null)?.getAttribute('formcontrolname')).toBe(
+        'mobile',
+      );
+      fixture.nativeElement.remove();
     });
   });
 });

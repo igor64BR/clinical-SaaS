@@ -12,7 +12,7 @@ function create(): PatientDetailPage {
       }),
     ],
   });
-  return TestBed.runInInjectionContext(() => Object.create(PatientDetailPage.prototype));
+  return TestBed.runInInjectionContext(() => new PatientDetailPage());
 }
 
 const guardian = (status: string) => ({

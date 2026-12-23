@@ -14,6 +14,8 @@ import { isTouchContext } from '../../core/platform';
 import { focusAfterRender } from '../tabs/focus-after-render';
 
 const COPIED_MS = 2500;
+const MENU_WIDTH = 220;
+const MENU_HEIGHT = 170;
 
 /**
  * Phone number as an underlined link that opens the contact menu (design-system).
@@ -26,6 +28,8 @@ const COPIED_MS = 2500;
   host: {
     '(document:click)': 'onDocumentClick($event)',
     '(keydown)': 'onKeydown($event)',
+    '(focusout)': 'onFocusOut($event)',
+    '(window:resize)': 'close(false)',
   },
   styles: `
     :host {
@@ -44,13 +48,11 @@ const COPIED_MS = 2500;
       cursor: pointer;
     }
     .menu {
-      position: absolute;
+      position: fixed;
       z-index: 10;
-      top: 100%;
-      left: 0;
       display: grid;
       min-width: 220px;
-      margin-top: var(--app-space-1);
+      max-width: calc(100vw - 16px);
       padding: var(--app-space-1);
       border: 1px solid var(--app-color-border-strong);
       border-radius: var(--app-radius-md);
@@ -92,7 +94,14 @@ const COPIED_MS = 2500;
         {{ display() }}
       </button>
       @if (open()) {
-        <div class="menu" role="menu" [attr.aria-label]="t('contactMenu.label')">
+        <div
+          class="menu"
+          role="menu"
+          [attr.aria-label]="t('contactMenu.label')"
+          [style.left.px]="position().left"
+          [style.top.px]="position().top"
+          [style.bottom.px]="position().bottom"
+        >
           <a class="item" role="menuitem" [href]="telHref()" (click)="close(false)">
             {{ t('contactMenu.call') }}
           </a>
@@ -111,7 +120,9 @@ const COPIED_MS = 2500;
           </button>
         </div>
       }
-      <span class="status" role="status">{{ copied() ? t('contactMenu.copied') : '' }}</span>
+      <span class="status" role="status">{{
+        copied() ? t('contactMenu.copied') : copyFailed() ? t('contactMenu.copyFailed') : ''
+      }}</span>
     </ng-container>
   `,
 })
@@ -125,15 +136,25 @@ export class AppContactMenu {
 
   readonly open = signal(false);
   readonly copied = signal(false);
+  readonly copyFailed = signal(false);
+  readonly position = signal<{ left: number; top: number | null; bottom: number | null }>({
+    left: 0,
+    top: null,
+    bottom: null,
+  });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly sheets = inject(ActionSheetController);
   private readonly transloco = inject(TranslocoService);
+  private sheetOpen = false;
   private copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.copiedTimer));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.copiedTimer);
+      document.removeEventListener('scroll', this.onScroll, true);
+    });
   }
 
   toggle(): void {
@@ -141,10 +162,34 @@ export class AppContactMenu {
       void this.openSheet();
       return;
     }
-    this.open.update((v) => !v);
     if (this.open()) {
-      focusAfterRender(this.host.nativeElement, '[role="menuitem"]', this.injector);
+      this.close(false);
+      return;
     }
+    this.place();
+    this.open.set(true);
+    document.addEventListener('scroll', this.onScroll, true);
+    focusAfterRender(this.host.nativeElement, '[role="menuitem"]', this.injector);
+  }
+
+  /** Anchors the fixed menu to the link: clamped to the right edge, flipped above when low. */
+  private place(): void {
+    const rect = this.host.nativeElement.querySelector('.link')?.getBoundingClientRect();
+    if (!rect) return;
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - MENU_WIDTH - 8));
+    const flip = window.innerHeight - rect.bottom < MENU_HEIGHT && rect.top > MENU_HEIGHT;
+    this.position.set(
+      flip
+        ? { left, top: null, bottom: window.innerHeight - rect.top + 4 }
+        : { left, top: rect.bottom + 4, bottom: null },
+    );
+  }
+
+  private readonly onScroll = (): void => this.close(false);
+
+  onFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null;
+    if (this.open() && next && !this.host.nativeElement.contains(next)) this.close(false);
   }
 
   onDocumentClick(event: Event): void {
@@ -181,14 +226,18 @@ export class AppContactMenu {
       ok = false; // insecure context or permission denied: never claim it was copied
     }
     this.close(true);
-    if (!ok) return;
-    this.copied.set(true);
+    this.copied.set(ok);
+    this.copyFailed.set(!ok);
     clearTimeout(this.copiedTimer);
-    this.copiedTimer = setTimeout(() => this.copied.set(false), COPIED_MS);
+    this.copiedTimer = setTimeout(() => {
+      this.copied.set(false);
+      this.copyFailed.set(false);
+    }, COPIED_MS);
   }
 
   close(restoreFocus: boolean): void {
     this.open.set(false);
+    document.removeEventListener('scroll', this.onScroll, true);
     if (restoreFocus) this.host.nativeElement.querySelector<HTMLElement>('.link')?.focus();
   }
 
@@ -197,20 +246,28 @@ export class AppContactMenu {
   }
 
   private async openSheet(): Promise<void> {
-    const t = (key: string) => this.transloco.translate(key);
-    const sheet = await this.sheets.create({
-      header: this.display(),
-      buttons: [
-        { text: t('contactMenu.call'), handler: () => this.go(this.telHref(), false) },
-        { text: t('contactMenu.whatsApp'), handler: () => this.go(this.whatsAppHref(), true) },
-        { text: t('common.cancel'), role: 'cancel' },
-      ],
-    });
-    await sheet.present();
+    if (this.sheetOpen) return;
+    this.sheetOpen = true;
+    try {
+      const t = (key: string) => this.transloco.translate(key);
+      const sheet = await this.sheets.create({
+        header: this.display(),
+        buttons: [
+          { text: t('contactMenu.call'), handler: () => this.go(this.telHref()) },
+          { text: t('contactMenu.whatsApp'), handler: () => this.go(this.whatsAppHref()) },
+          { text: t('common.cancel'), role: 'cancel' },
+        ],
+      });
+      await sheet.present();
+      await sheet.onDidDismiss?.();
+    } finally {
+      this.sheetOpen = false;
+      this.host.nativeElement.querySelector<HTMLElement>('.link')?.focus();
+    }
   }
 
-  private go(href: string, newTab: boolean): void {
-    if (newTab) window.open(href, '_blank', 'noopener,noreferrer');
-    else window.location.href = href;
+  /** Same-tab navigation: a popup opened after the sheet's async handler is blocked on iOS. */
+  private go(href: string): void {
+    window.location.href = href;
   }
 }

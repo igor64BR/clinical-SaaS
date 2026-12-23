@@ -10,7 +10,15 @@ Ficha atual usa card proprio de responsavel, tres icones de contato e botao "Cor
 - Outline escuro: tokens `--app-color-outline-text` e `--app-color-outline-border`. Claro = valores atuais (sem regressao). Escuro = verde claro. Pares entram em `tools/contrast.mjs`.
 - Abas: `app-tabs` (tablist) + `app-tab-panel`. Painel inativo fica no DOM com `hidden`, entao validacao e foco funcionam. Roving tabindex, setas, Home/End. Aba com erro mostra ponto + texto para leitor de tela.
 - Formulario em abas: um `FormGroup`, um Salvar. Falha ao salvar: abre aba do primeiro campo invalido (ordem das abas) e foca o campo.
-- Convertidos: paciente (Dados pessoais, Responsavel so para menor novo, Endereco); unidade (Dados, Endereco, Contato). Login e corrigir CPF (1 campo) ficam fora.
+- Convertidos: paciente (Dados pessoais, Responsavel so para menor novo, Endereco); unidade (Dados, Endereco, Contato). Nao convertidos, com motivo:
+  - Login: 2 campos, 1 passo. Aba so atrapalha.
+  - Corrigir CPF (modal): 1 campo.
+  - Busca de responsavel (guardian-picker): 1 campo de busca, nao e formulario de cadastro.
+  - Convite de usuario e demais cadastros: ainda nao existem no front. Entram ja com `app-tabs` se passarem de ~6 campos.
+- Lapis Nascimento e Celular abrem `/editar?focus=birthDate|mobile`. Form abre a aba do campo e foca. `focus` sai da URL ao salvar ou cancelar.
+- Aba ativa some (ex.: Responsavel): `app-tabs` volta para a primeira aba valida.
+- Menu de contato: `position: fixed`, vira para cima perto da borda de baixo, fecha com Tab para fora, scroll e resize. Touch: WhatsApp abre na mesma aba (popup bloqueia no iOS).
+- Outline desabilitado usa os mesmos tokens com opacidade em token (`--app-outline-disabled-opacity`). Foco e anel proprio, nao so o fundo do hover. Pares testados em `outline-contrast.spec.ts` e `tools/contrast.mjs`.
 
 ## Risks
 

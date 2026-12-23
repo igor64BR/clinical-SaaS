@@ -62,14 +62,16 @@ type Field =
 
 type Tab = 'personal' | 'guardian' | 'address';
 
-/** Fields in visual order with the tab that holds them; drives error flags and focus. */
-const FIELD_TAB: readonly (readonly [Field, Tab])[] = [
+/** Targets in visual order with the tab that holds them; the single source for error flags and focus. */
+type Target = Field | 'guardian';
+const FIELD_TAB: readonly (readonly [Target, Tab])[] = [
   ['fullName', 'personal'],
   ['socialName', 'personal'],
   ['cpf', 'personal'],
   ['birthDate', 'personal'],
   ['mobile', 'personal'],
   ['email', 'personal'],
+  ['guardian', 'guardian'],
   ['cep', 'address'],
   ['state', 'address'],
   ['street', 'address'],
@@ -309,6 +311,8 @@ export class PatientFormComponent implements OnInit {
   readonly patient = input<PatientResponse | null>(null);
   /** False inside the guardian overlay: a guardian cannot be registered from another guardian. */
   readonly allowGuardian = input(true);
+  /** Field to focus once the form opens (the record's pencils pass it). */
+  readonly focusField = input<string | null | undefined>(null);
 
   readonly saved = output<PatientResponse>();
   readonly cancelled = output<void>();
@@ -373,6 +377,7 @@ export class PatientFormComponent implements OnInit {
   ngOnInit(): void {
     const patient = this.patient();
     if (!patient) return;
+    this.focusRequested();
     this.form.controls.cpf.disable();
     this.form.patchValue({
       fullName: patient.fullName,
@@ -389,6 +394,13 @@ export class PatientFormComponent implements OnInit {
       city: patient.address?.city ?? '',
       state: patient.address?.state ?? '',
     });
+  }
+
+  private focusRequested(): void {
+    const requested = FIELD_TAB.find(([target]) => target === this.focusField());
+    if (!requested || requested[0] === 'guardian') return;
+    this.activeTab.set(requested[1]);
+    this.focusTarget(requested[0]);
   }
 
   invalid(field: Field): boolean {
@@ -457,36 +469,32 @@ export class PatientFormComponent implements OnInit {
     return matched;
   }
 
-  private tabHasError(tab: Tab): boolean {
-    if (tab === 'guardian') return this.guardianError();
-    return FIELD_TAB.some(([field, owner]) => {
-      const control = this.form.controls[field];
-      return owner === tab && control.invalid && control.touched;
-    });
+  private hasError(target: Target): boolean {
+    if (target === 'guardian') return this.guardianError();
+    const control = this.form.controls[target];
+    return control.invalid && control.touched;
   }
 
-  /** Opens the tab of the first invalid field (visual order) and moves focus to it. */
+  private tabHasError(tab: Tab): boolean {
+    return FIELD_TAB.some(([target, owner]) => owner === tab && this.hasError(target));
+  }
+
+  /** Opens the tab of the first invalid target (visual order) and moves focus to it. */
   private revealFirstError(): void {
     this.statusTick.update((n) => n + 1);
-    const first = FIELD_TAB.find(([field]) => {
-      const control = this.form.controls[field];
-      return control.invalid && control.touched;
-    });
-    const personalFirst = first && first[1] === 'personal';
-    const target: { tab: Tab; field: Field | null } | null = personalFirst
-      ? { tab: 'personal', field: first[0] }
-      : this.guardianError()
-        ? { tab: 'guardian', field: null }
-        : first
-          ? { tab: first[1], field: first[0] }
-          : null;
-    if (!target) return;
-    this.activeTab.set(target.tab);
+    const first = FIELD_TAB.find(([target]) => this.hasError(target));
+    if (!first) return;
+    const [target, tab] = first;
+    this.activeTab.set(tab);
+    this.focusTarget(target);
+  }
+
+  private focusTarget(target: Target): void {
     focusAfterRender(
       this.host.nativeElement,
-      target.field
-        ? `[formcontrolname="${target.field}"]`
-        : 'app-guardian-picker input, app-guardian-picker button',
+      target === 'guardian'
+        ? 'app-guardian-picker input, app-guardian-picker button'
+        : `[formcontrolname="${target}"]`,
       this.injector,
     );
   }

@@ -56,6 +56,8 @@ const pairs = [
   ['outline borda / surface', c('outline-border'), c('surface'), 3],
   ['outline borda / surface-raised', c('outline-border'), c('surface-raised'), 3],
   ['outline borda / hover', c('outline-border'), c('outline-hover-bg'), 3],
+  ['foco / outline hover', c('focus'), c('outline-hover-bg'), 3],
+  ['foco / surface-raised', c('focus'), c('surface-raised'), 3],
   ['branco / destructive', 'white', c('destructive'), 4.5],
   ...['critical', 'warning', 'success', 'info', 'neutral'].map((k) => [
     `${k} fg / bg`,

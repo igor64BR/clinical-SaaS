@@ -14,7 +14,8 @@
     "call": "Ligar",
     "whatsApp": "Enviar WhatsApp",
     "copy": "Copiar número",
-    "copied": "Número copiado"
+    "copied": "Número copiado",
+    "copyFailed": "Não foi possível copiar"
   },
   "login": {
     "title": "Entrar",
@@ -269,8 +270,7 @@
     "states": {
       "title": "Estados",
       "emptyTitle": "Nada por aqui",
-      "emptyText": "Quando houver itens, eles aparecem aqui.",
-      "skeleton": "Carregando"
+      "emptyText": "Quando houver itens, eles aparecem aqui."
     },
     "icons": {
       "title": "Ícones"
@@ -370,12 +370,6 @@
     "minor": "Menor",
     "loadFailed": "Não foi possível abrir o paciente. Tente de novo.",
     "saveFailed": "Não foi possível salvar. Tente de novo.",
-    "columns": {
-      "name": "Nome",
-      "civilName": "Nome civil",
-      "age": "Idade",
-      "birthDate": "Nascimento"
-    },
     "search": {
       "label": "Buscar paciente",
       "hint": "Nome, CPF ou celular",
@@ -449,7 +443,6 @@
       "actionFailed": "Não foi possível concluir. Tente de novo."
     },
     "correctCpf": {
-      "action": "Corrigir CPF",
       "title": "Corrigir CPF",
       "help": "Use só para corrigir erro de digitação. Informe o CPF certo uma vez.",
       "field": "CPF correto",

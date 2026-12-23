@@ -19,6 +19,7 @@
   --app-color-outline-text: #b7ecce;
   --app-color-outline-border: #5fc08a;
   --app-color-outline-hover-bg: #1d2b24;
+  --app-outline-disabled-opacity: 0.65;
   --app-outline-border-width: 2px;
   --app-color-on-primary-subtle: #e7e8e9;
   --app-color-overlay: rgb(0 0 0 / 64%);

@@ -10,7 +10,8 @@ function vars(css: string, selector: string): Record<string, string> {
   const start = css.indexOf(`${selector} {`);
   const body = css.slice(start, css.indexOf('\n}', start));
   const out: Record<string, string> = {};
-  for (const m of body.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{3,6})\s*;/gi)) out[m[1]] = expand(m[2]);
+  for (const m of body.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{3,6}|[0-9.]+)\s*;/gi))
+    out[m[1]] = m[2].startsWith('#') ? expand(m[2]) : m[2];
   return out;
 }
 const expand = (hex: string) =>
@@ -26,6 +27,18 @@ function luminance(hex: string): number {
 function contrast(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Colour of `fg` painted at `alpha` over `bg` (how Ionic dims a disabled button). */
+function blend(fg: string, bg: string, alpha: number): string {
+  const ch = (i: number) => {
+    const f = parseInt(fg.slice(i, i + 2), 16);
+    const b = parseInt(bg.slice(i, i + 2), 16);
+    return Math.round(f * alpha + b * (1 - alpha))
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${ch(1)}${ch(3)}${ch(5)}`.toUpperCase();
 }
 
 const lightVars = vars(light, ':root');
@@ -55,6 +68,37 @@ describe.each([
   it('keeps text at 4.5:1 and border at 3:1 over the hover fill', () => {
     expect(contrast(text, hover)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(border, hover)).toBeGreaterThanOrEqual(3);
+  });
+
+  describe('focus ring', () => {
+    const ring = theme['--app-color-focus'];
+    it.each([...grounds, '--app-color-outline-hover-bg'])('reaches 3:1 on %s', (ground) => {
+      expect(contrast(ring, theme[ground])).toBeGreaterThanOrEqual(3);
+    });
+
+    it('is not just the hover fill: the ring colour differs from the fill', () => {
+      expect(ring).not.toBe(hover);
+    });
+  });
+
+  describe('disabled', () => {
+    const opacity = Number(theme['--app-outline-disabled-opacity']);
+    it('defines an opacity that dims but keeps the same token colours', () => {
+      expect(opacity).toBeGreaterThan(0.4);
+      expect(opacity).toBeLessThan(1);
+    });
+
+    it.each(grounds)('dimmed text stays at 3:1 on %s', (ground) => {
+      expect(contrast(blend(text, theme[ground], opacity), theme[ground])).toBeGreaterThanOrEqual(
+        3,
+      );
+    });
+
+    it.each(grounds)('dimmed border stays visible (1.5:1) on %s', (ground) => {
+      expect(contrast(blend(border, theme[ground], opacity), theme[ground])).toBeGreaterThanOrEqual(
+        1.5,
+      );
+    });
   });
 });
 

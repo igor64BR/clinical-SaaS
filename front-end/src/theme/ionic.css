@@ -148,6 +148,17 @@ ion-button[fill='outline'] {
   --border-width: var(--app-outline-border-width);
 }
 
+/* Keyboard focus is a ring, never only the hover fill (they share one background). */
+ion-button.ion-focused {
+  outline: var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Disabled outline keeps the same hue; opacity is a token so the tests can check legibility. */
+ion-button[fill='outline'].button-disabled {
+  opacity: var(--app-outline-disabled-opacity);
+}
+
 /* ---- Side menu: fixed 240 px from lg up (D-64) ---- */
 ion-split-pane {
   --side-width: 240px;

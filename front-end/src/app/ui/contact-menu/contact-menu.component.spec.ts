@@ -26,7 +26,8 @@ function mockMedia(touch: boolean): void {
 function render(touch: boolean) {
   mockMedia(touch);
   const present = vi.fn();
-  const create = vi.fn().mockResolvedValue({ present });
+  const onDidDismiss = vi.fn().mockResolvedValue({});
+  const create = vi.fn().mockResolvedValue({ present, onDidDismiss });
   TestBed.configureTestingModule({
     imports: [AppContactMenu, translocoTesting()],
     providers: [{ provide: ActionSheetController, useValue: { create } }],
@@ -133,7 +134,25 @@ describe('AppContactMenu', () => {
     });
   });
 
-  it('does not claim success when the clipboard is unavailable', async () => {
+  it('closes when focus leaves the menu by Tab, keeps it open while focus stays inside', () => {
+    const { fixture, el, trigger } = render(false);
+    document.body.appendChild(el);
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    trigger.click();
+    fixture.detectChanges();
+    const first = el.querySelector<HTMLElement>('[role="menuitem"]')!;
+    first.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: trigger }));
+    fixture.detectChanges();
+    expect(el.querySelector('[role="menu"]')).not.toBeNull();
+    first.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: outside }));
+    fixture.detectChanges();
+    expect(el.querySelector('[role="menu"]')).toBeNull();
+    el.remove();
+    outside.remove();
+  });
+
+  it('tells the user when the clipboard is unavailable', async () => {
     vi.stubGlobal('navigator', {
       clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
     });
@@ -144,7 +163,8 @@ describe('AppContactMenu', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el.querySelector('[role="menu"]')).toBeNull();
-    expect(el.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Não foi possível copiar');
+    expect(el.querySelector('[role="status"]')?.textContent).not.toContain('Número copiado');
   });
 
   describe('touch', () => {
@@ -163,6 +183,29 @@ describe('AppContactMenu', () => {
       ]);
       expect(options.buttons.at(-1).role).toBe('cancel');
       expect(present).toHaveBeenCalled();
+    });
+
+    it('ignores repeated taps while the sheet is open', async () => {
+      const { fixture, trigger, create } = render(true);
+      trigger.click();
+      trigger.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(create).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens WhatsApp in the same tab (a popup would be blocked on iOS)', async () => {
+      const { fixture, trigger, create } = render(true);
+      const loc = { href: '' };
+      vi.stubGlobal('location', loc);
+      const open = vi.fn();
+      vi.stubGlobal('open', open);
+      trigger.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      create.mock.calls[0][0].buttons[1].handler();
+      expect(loc.href).toBe(PHONE.whatsAppHref);
+      expect(open).not.toHaveBeenCalled();
     });
   });
 });

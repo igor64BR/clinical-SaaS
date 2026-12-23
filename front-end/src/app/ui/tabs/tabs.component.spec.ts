@@ -103,4 +103,23 @@ describe('AppTabs', () => {
     expect(flagged.textContent).toContain('com erro');
     expect(tabs()[0].querySelector('[data-tab-error]')).toBeNull();
   });
+
+  it('falls back to the first tab when the selected one disappears', () => {
+    const { fixture, host, tabs } = render();
+    host.active.set('b');
+    fixture.detectChanges();
+    host.tabs.set([
+      { id: 'a', label: 'Dados pessoais' },
+      { id: 'c', label: 'Contato' },
+    ]);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    expect(host.active()).toBe('a');
+    expect(tabs().filter((t) => t.getAttribute('aria-selected') === 'true')).toHaveLength(1);
+  });
+
+  it('makes each tabpanel focusable', () => {
+    const { panels } = render();
+    expect(panels().every((p) => p.getAttribute('tabindex') === '0')).toBe(true);
+  });
 });

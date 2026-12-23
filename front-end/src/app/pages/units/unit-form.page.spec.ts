@@ -157,6 +157,7 @@ describe('UnitFormPage', () => {
       page.activeTab.set('unit');
       await page.save();
       expect(page.activeTab()).toBe('address');
+      expect(flagged(page)).toEqual(['address']);
     });
   });
 });

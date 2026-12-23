@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  effect,
   inject,
   input,
   model,
@@ -31,24 +32,26 @@ let nextUid = 0;
       display: flex;
       gap: var(--app-space-1);
       margin-bottom: var(--app-space-4);
-      overflow-x: auto;
       border-bottom: 1px solid var(--app-color-border-strong);
     }
     .tab {
       display: inline-flex;
-      flex: 1 1 auto;
+      flex: 1 1 0;
+      min-width: 0;
       align-items: center;
       justify-content: center;
       gap: var(--app-space-2);
       min-height: 44px;
-      padding: 0 var(--app-space-3);
+      padding: var(--app-space-1) var(--app-space-2);
       border: 0;
       border-bottom: 3px solid transparent;
       background: none;
       color: var(--app-color-text-muted);
       font: inherit;
       font-weight: 500;
+      line-height: 1.2;
       text-align: center;
+      overflow-wrap: anywhere;
       cursor: pointer;
     }
     .tab[aria-selected='true'] {
@@ -111,6 +114,14 @@ export class AppTabs {
   private readonly uid = nextUid++;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  constructor() {
+    // A selected tab that disappeared (e.g. the guardian tab) falls back to the first valid one.
+    effect(() => {
+      const ids = this.tabs().map((t) => t.id);
+      if (ids.length > 0 && !ids.includes(this.active())) this.active.set(ids[0]);
+    });
+  }
+
   tabDomId(id: string): string {
     return `app-tab-${this.uid}-${id}`;
   }
@@ -121,6 +132,7 @@ export class AppTabs {
 
   onKeydown(event: KeyboardEvent): void {
     const ids = this.tabs().map((t) => t.id);
+    if (ids.length === 0) return;
     const focused = (event.currentTarget as HTMLElement | null)?.id;
     const at = Math.max(
       ids.findIndex((id) => this.tabDomId(id) === focused),
@@ -145,6 +157,7 @@ export class AppTabs {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'tabpanel',
+    tabindex: '0',
     '[id]': 'tabs.panelDomId(tabId())',
     '[attr.aria-labelledby]': 'tabs.tabDomId(tabId())',
     '[hidden]': 'tabs.active() !== tabId()',

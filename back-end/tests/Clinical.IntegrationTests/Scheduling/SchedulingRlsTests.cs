@@ -57,11 +57,13 @@ public sealed class SchedulingRlsTests(TenantDatabaseFixture database) : IClassF
         await block.ExecuteNonQueryAsync(Ct);
     }
 
-    private static async Task<long> CountAllAsync(NpgsqlConnection connection)
+    /// <summary>Rows of <paramref name="owner"/> visible on the connection; other tests may leave rows of other tenants.</summary>
+    private static async Task<long> CountOfAsync(NpgsqlConnection connection, Guid owner)
     {
         await using var command = new NpgsqlCommand(
-            "SELECT (SELECT count(*) FROM scheduling.appointments) + (SELECT count(*) FROM scheduling.working_hours) + (SELECT count(*) FROM scheduling.schedule_blocks)",
+            "SELECT (SELECT count(*) FROM scheduling.appointments WHERE tenant_id = @o) + (SELECT count(*) FROM scheduling.working_hours WHERE tenant_id = @o) + (SELECT count(*) FROM scheduling.schedule_blocks WHERE tenant_id = @o)",
             connection);
+        command.Parameters.AddWithValue("o", owner);
         return (long)(await command.ExecuteScalarAsync(Ct))!;
     }
 
@@ -71,10 +73,10 @@ public sealed class SchedulingRlsTests(TenantDatabaseFixture database) : IClassF
         await using var connection = await OpenAsAsync(TenantA);
         await InsertAppointmentAsync(connection, TenantA, Guid.NewGuid(), DateTimeOffset.UtcNow.AddDays(1));
         await InsertHourAndBlockAsync(connection, TenantA);
-        Assert.True(await CountAllAsync(connection) >= 3);
+        Assert.True(await CountOfAsync(connection, TenantA) >= 3);
 
         await SetTenantAsync(connection, TenantB);
-        Assert.Equal(0L, await CountAllAsync(connection));
+        Assert.Equal(0L, await CountOfAsync(connection, TenantA));
     }
 
     [Fact]
@@ -96,7 +98,7 @@ public sealed class SchedulingRlsTests(TenantDatabaseFixture database) : IClassF
         await InsertAppointmentAsync(connection, TenantA, Guid.NewGuid(), DateTimeOffset.UtcNow.AddDays(1));
         await SetTenantAsync(connection, null);
 
-        Assert.Equal(0L, await CountAllAsync(connection));
+        Assert.Equal(0L, await CountOfAsync(connection, TenantA));
     }
 
     [Fact]

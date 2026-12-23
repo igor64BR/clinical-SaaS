@@ -8,6 +8,7 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--app-space-2);
   max-width: 240px;
+  margin-inline: auto;
 }
 
 /* 3 rows visible (fits a 360 px form): the middle one sits under the band. */

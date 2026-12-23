@@ -12,26 +12,26 @@
 
 - [x] 2.1 DbContext + schema `dentistry`: Procedure, OdontogramEntry, TreatmentPlan, TreatmentPlanItem; RLS ENABLE+FORCE; GRANT SELECT/INSERT em entries
 - [x] 2.2 Migration + bundle + passo `migrate`
-- [ ] 2.3 Seeder de catalogo padrao (unidade odonto) + DevSeed (odontograma e plano do paciente seed)
+- [x] 2.3 Seeder de catalogo padrao (unidade odonto) + DevSeed (odontograma e plano do paciente seed)
 
 ### 3. API (TDD)
 
 - [x] 3.1 Legenda e validacao FDI/faces
 - [x] 3.2 Odontograma: GET (atual, `at`, denticao, projecao do plano), historico do dente, POST lote, void
 - [x] 3.3 Catalogo: GET, POST, PUT (desativar)
-- [ ] 3.4 Plano: versoes, detalhe, criar (`basedOn`), PUT itens com `If-Match`, ativar; baixa por lancamento realizado
-- [ ] 3.5 Auditoria de acesso e 403 duplo em toda rota clinica
+- [x] 3.4 Plano: versoes, detalhe, criar (`basedOn`), PUT itens com `If-Match`, ativar; baixa por lancamento realizado
+- [x] 3.5 Auditoria de acesso e 403 duplo em toda rota clinica
 
 ### 4. Testes
 
-- [ ] 4.1 Isolamento A x B em todo endpoint
-- [ ] 4.2 Matriz de papeis (secretario, admin, superadmin, paciente, clinico fora de escopo)
+- [x] 4.1 Isolamento A x B em todo endpoint
+- [x] 4.2 Matriz de papeis (secretario, admin, superadmin, paciente, clinico fora de escopo)
 - [x] 4.3 Append-only: UPDATE/DELETE negado no banco
-- [ ] 4.4 PolicyCoverageTests e ArchitectureTests (nucleo nao referencia Dentistry)
+- [x] 4.4 PolicyCoverageTests e ArchitectureTests (nucleo nao referencia Dentistry)
 
 ### 5. Fechamento PR A
 
-- [ ] 5.1 OpenAPI + cliente TS regenerados, CI verde, merge
+- [x] 5.1 OpenAPI + cliente TS regenerados, CI verde, merge
 
 ## PR B - telas (`feat/add-dentistry-ui`)
 

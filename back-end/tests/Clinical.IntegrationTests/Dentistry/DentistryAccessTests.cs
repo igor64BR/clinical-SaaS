@@ -28,9 +28,24 @@ public sealed class DentistryAccessTests(ApiFixture api) : DentistryTestBase(api
             Assert.DoesNotContain("caries", await response.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
         }
 
+        var planId = Guid.NewGuid();
+        foreach (var (method, suffix, body) in new (HttpMethod, string, object?)[]
+        {
+            (HttpMethod.Get, string.Empty, null),
+            (HttpMethod.Get, $"/{planId}", null),
+            (HttpMethod.Post, string.Empty, new { }),
+            (HttpMethod.Put, $"/{planId}/items", new { items = Array.Empty<object>() }),
+            (HttpMethod.Post, $"/{planId}/activate", new { }),
+        })
+        {
+            var response = await Client.SendAsync(method, PlansUrl(scene, suffix), actor.Token, body);
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        }
+
         var legend = await Client.SendAsync(HttpMethod.Get, "/api/dentistry/legend", actor.Token);
         Assert.Equal(HttpStatusCode.Forbidden, legend.StatusCode);
-        Assert.Equal(before + 5, await DeniedCountAsync(actor.UserId));
+        Assert.Equal(before + 10, await DeniedCountAsync(actor.UserId));
+        Assert.Equal(5L, await ScalarAsync<long>("SELECT count(*) FROM audit.access_denied_events WHERE user_id = @u AND resource = 'treatment-plan' AND patient_id = @p", ("u", actor.UserId), ("p", scene.PatientId)));
     }
 
     [Fact]
@@ -85,10 +100,13 @@ public sealed class DentistryAccessTests(ApiFixture api) : DentistryTestBase(api
         var history = await GetAsync(other.Clinician.Token, OdontogramUrl(other, "/teeth/36/history"));
         var write = await PostJsonAsync(other.Clinician.Token, OdontogramUrl(other, "/entries"), Batch(Guid.NewGuid(), Condition(36, "caries", "O")));
         var voided = await PostJsonAsync(other.Clinician.Token, OdontogramUrl(other, $"/entries/{Guid.NewGuid()}/void"), new { reason = "x" });
+        var plans = await GetAsync(other.Clinician.Token, PlansUrl(other));
+        var createPlan = await PostJsonAsync(other.Clinician.Token, PlansUrl(other), new { });
 
-        Assert.All(new[] { read, history, write, voided }, r => Assert.Equal(HttpStatusCode.Forbidden, r.StatusCode));
-        Assert.Equal(4L, await ClinicalEventsAsync(other.Clinician.UserId, "denied", other.PatientId));
-        Assert.Equal(4L, await DeniedCountAsync(other.Clinician.UserId));
+        Assert.All(new[] { read, history, write, voided, plans, createPlan }, r => Assert.Equal(HttpStatusCode.Forbidden, r.StatusCode));
+        Assert.Equal(6L, await ClinicalEventsAsync(other.Clinician.UserId, "denied", other.PatientId));
+        Assert.Equal(6L, await DeniedCountAsync(other.Clinician.UserId));
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM dentistry.treatment_plans WHERE patient_id = @p", ("p", other.PatientId)));
         Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM dentistry.odontogram_entries WHERE patient_id = @p", ("p", other.PatientId)));
     }
 

@@ -1,5 +1,7 @@
 import {
   ageOn,
+  brDateToIso,
+  isoDateToBr,
   displayName,
   formatBirthDate,
   formatMobile,
@@ -61,5 +63,19 @@ describe('patient rules', () => {
     expect(mobileToInput('+5511912345678')).toBe('(11) 91234-5678');
     expect(telHref('+5511912345678')).toBe('tel:+5511912345678');
     expect(whatsAppHref('+5511912345678')).toBe('https://wa.me/5511912345678');
+  });
+});
+
+describe('birth date input format', () => {
+  it('converts dd/mm/aaaa to ISO and back', () => {
+    expect(brDateToIso('05/10/2010')).toBe('2010-10-05');
+    expect(isoDateToBr('2010-10-05')).toBe('05/10/2010');
+    expect(brDateToIso('05/10')).toBe('05/10');
+  });
+
+  it('validates and computes age from dd/mm/aaaa', () => {
+    expect(isValidBirthDate('15/06/2008', today)).toBe(true);
+    expect(isValidBirthDate('31/02/2008', today)).toBe(false);
+    expect(isMinorBirth('16/06/2008', today)).toBe(true);
   });
 });

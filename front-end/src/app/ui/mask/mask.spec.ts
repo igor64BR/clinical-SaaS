@@ -49,3 +49,12 @@ describe('AppMask directive', () => {
     expect(input.getAttribute('inputmode')).toBe('numeric');
   });
 });
+
+describe('applyMask date', () => {
+  it('formats dd/mm/aaaa progressively and caps at 8 digits', () => {
+    expect(applyMask('date', '0')).toBe('0');
+    expect(applyMask('date', '051')).toBe('05/1');
+    expect(applyMask('date', '05102010')).toBe('05/10/2010');
+    expect(applyMask('date', '05/10/20109')).toBe('05/10/2010');
+  });
+});

@@ -12,7 +12,7 @@ function create(): PatientDetailPage {
       }),
     ],
   });
-  return TestBed.runInInjectionContext(() => Object.create(PatientDetailPage.prototype));
+  return TestBed.runInInjectionContext(() => new PatientDetailPage());
 }
 
 const guardian = (status: string) => ({
@@ -65,5 +65,15 @@ describe('PatientDetailPage rules', () => {
       'Rua A, 10 · Centro · São Paulo/SP · 01001-000',
     );
     expect(page.address(patient())).toBe('');
+  });
+
+  it('shows a guardian as a list entry without birth date', () => {
+    const page = create();
+    expect(page.entry(guardian('pending_document'))).toEqual({
+      id: 'g-1',
+      fullName: 'Pai',
+      socialName: null,
+      birthDate: null,
+    });
   });
 });

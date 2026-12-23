@@ -43,6 +43,11 @@ export type CancelRequest = {
     reason: null | string;
 };
 
+export type ClinicianResponse = {
+    id: string;
+    name: string;
+};
+
 export type ClinicianSetRequest = {
     unitId: null | string;
     clinicianIds: null | Array<string>;
@@ -1828,3 +1833,38 @@ export type PostApiSchedulingAppointmentsByIdNoShowResponses = {
 };
 
 export type PostApiSchedulingAppointmentsByIdNoShowResponse = PostApiSchedulingAppointmentsByIdNoShowResponses[keyof PostApiSchedulingAppointmentsByIdNoShowResponses];
+
+export type GetApiSchedulingCliniciansData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+    };
+    url: '/api/scheduling/clinicians';
+};
+
+export type GetApiSchedulingCliniciansErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingCliniciansError = GetApiSchedulingCliniciansErrors[keyof GetApiSchedulingCliniciansErrors];
+
+export type GetApiSchedulingCliniciansResponses = {
+    /**
+     * OK
+     */
+    200: Array<ClinicianResponse>;
+};
+
+export type GetApiSchedulingCliniciansResponse = GetApiSchedulingCliniciansResponses[keyof GetApiSchedulingCliniciansResponses];

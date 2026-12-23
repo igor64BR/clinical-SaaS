@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type {
@@ -17,6 +17,7 @@ import type {
   PatientSummary,
 } from '../../api/generated/types.gen';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
+import { AppContactMenu } from '../../ui/contact-menu/contact-menu.component';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
 import { AppIcon } from '../../ui/icon/icon.component';
@@ -34,11 +35,12 @@ import {
   telHref,
   whatsAppHref,
 } from './patient-rules';
+import { PatientListItem, type PatientListEntry } from './patient-list-item.component';
 import { PatientsService } from './patients.service';
 
 const PENDING = 'pending_document';
 
-/** Patient record: data, guardians with status, inline call / WhatsApp / edit icons and CPF correction. */
+/** Patient record: data with edit pencils, phone contact menu and guardians as list cards. */
 @Component({
   selector: 'app-patient-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,12 +50,14 @@ const PENDING = 'pending_document';
     IonButton,
     HasPermissionDirective,
     AppAlertBanner,
+    AppContactMenu,
     AppIcon,
     AppInnerHeader,
     AppSkeletonList,
     AppStatusBadge,
     CorrectCpfModal,
     GuardianPicker,
+    PatientListItem,
   ],
   styles: `
     :host {
@@ -68,15 +72,6 @@ const PENDING = 'pending_document';
       margin: calc(var(--app-space-2) * -1) 0 var(--app-space-4);
       color: var(--app-color-text-muted);
     }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--app-space-2);
-      margin-bottom: var(--app-space-4);
-    }
-    .actions ion-button {
-      margin: 0;
-    }
     section {
       margin-bottom: var(--app-space-6, 24px);
     }
@@ -87,9 +82,19 @@ const PENDING = 'pending_document';
     }
     dl {
       display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: var(--app-space-2) var(--app-space-4);
+      gap: var(--app-space-1);
       margin: 0;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(6rem, max-content) 1fr;
+      gap: var(--app-space-2);
+      align-items: center;
+      min-height: 44px;
+    }
+    .row--top {
+      align-items: start;
+      padding-block: var(--app-space-2);
     }
     dt {
       color: var(--app-color-text-muted);
@@ -100,51 +105,38 @@ const PENDING = 'pending_document';
     }
     ul {
       display: grid;
-      gap: var(--app-space-2);
+      gap: var(--app-space-3);
       margin: 0 0 var(--app-space-3);
       padding: 0;
       list-style: none;
     }
-    li {
+    .value {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--app-space-2);
-      padding: var(--app-space-3);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
-    }
-    li .name {
-      color: var(--app-color-accent);
-      flex: 1 1 160px;
-      font-weight: 500;
-      overflow-wrap: anywhere;
-    }
-    li ion-button {
-      margin: 0;
-    }
-    .contact {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--app-space-1);
     }
-    .contact span {
-      margin-right: var(--app-space-1);
+    .value > :first-child {
+      flex: 1;
+      min-width: 0;
     }
-    .icon-action {
+    .edit {
       display: inline-flex;
+      flex: none;
+      margin-left: auto;
       align-items: center;
       justify-content: center;
       min-width: 44px;
       min-height: 44px;
+      border: 0;
       border-radius: var(--app-radius-md);
+      background: none;
       color: var(--app-color-accent);
+      cursor: pointer;
     }
-    .icon-action:hover {
+    .edit:hover {
       background: var(--app-color-primary-subtle);
     }
-    .icon-action:focus-visible {
+    .edit:focus-visible {
       outline: 2px solid var(--app-color-focus);
       outline-offset: 2px;
     }
@@ -169,51 +161,72 @@ const PENDING = 'pending_document';
           <p class="subtitle">{{ t('patients.civilName', { name: p.fullName }) }}</p>
         }
 
-        <div class="actions" *hasPermission="'patients.change-document'">
-          <ion-button fill="outline" (click)="cpfOpen.set(true)">
-            {{ t('patients.correctCpf.action') }}
-          </ion-button>
-        </div>
-
         <section [attr.aria-label]="t('patients.dataTitle')">
           <h2>{{ t('patients.dataTitle') }}</h2>
           <dl>
-            <dt>{{ t('patients.fields.cpf') }}</dt>
-            <dd>{{ cpf(p) }}</dd>
-            <dt>{{ t('patients.fields.birthDate') }}</dt>
-            <dd>{{ birth(p) }}</dd>
-            <dt>{{ t('patients.fields.mobile') }}</dt>
-            <dd class="contact">
-              <span>{{ mobile(p) }}</span>
-              <a class="icon-action" [href]="tel(p)" [attr.aria-label]="t('patients.callAria')">
-                <app-icon name="phone" />
-              </a>
-              <a
-                class="icon-action"
-                [href]="whatsApp(p)"
-                target="_blank"
-                rel="noopener"
-                [attr.aria-label]="t('patients.whatsAppAria')"
-              >
-                <app-icon name="message-circle" />
-              </a>
-              <a
-                *hasPermission="'patients.write'"
-                class="icon-action"
-                [routerLink]="['/app/pacientes', p.id, 'editar']"
-                queryParamsHandling="preserve"
-                [attr.aria-label]="t('patients.editAria')"
-              >
-                <app-icon name="pencil" />
-              </a>
-            </dd>
+            <div class="row">
+              <dt>{{ t('patients.fields.cpf') }}</dt>
+              <dd class="value">
+                <span>{{ cpf(p) }}</span>
+                <button
+                  *hasPermission="'patients.change-document'"
+                  type="button"
+                  class="edit"
+                  [attr.aria-label]="t('patients.editCpfAria')"
+                  (click)="cpfOpen.set(true)"
+                >
+                  <app-icon name="pencil" />
+                </button>
+              </dd>
+            </div>
+            <div class="row">
+              <dt>{{ t('patients.fields.birth') }}</dt>
+              <dd class="value">
+                <span>{{ birth(p) }}</span>
+                <a
+                  *hasPermission="'patients.write'"
+                  class="edit"
+                  [routerLink]="['/app/pacientes', p.id, 'editar']"
+                  [queryParams]="{ focus: 'birthDate' }"
+                  queryParamsHandling="merge"
+                  [attr.aria-label]="t('patients.editBirthAria')"
+                >
+                  <app-icon name="pencil" />
+                </a>
+              </dd>
+            </div>
+            <div class="row">
+              <dt>{{ t('patients.fields.mobile') }}</dt>
+              <dd class="value">
+                <app-contact-menu
+                  [display]="mobile(p)"
+                  [telHref]="tel(p)"
+                  [whatsAppHref]="whatsApp(p)"
+                  [copyText]="mobile(p)"
+                />
+                <a
+                  *hasPermission="'patients.write'"
+                  class="edit"
+                  [routerLink]="['/app/pacientes', p.id, 'editar']"
+                  [queryParams]="{ focus: 'mobile' }"
+                  queryParamsHandling="merge"
+                  [attr.aria-label]="t('patients.editMobileAria')"
+                >
+                  <app-icon name="pencil" />
+                </a>
+              </dd>
+            </div>
             @if (p.email) {
-              <dt>{{ t('patients.fields.email') }}</dt>
-              <dd>{{ p.email }}</dd>
+              <div class="row row--top">
+                <dt>{{ t('patients.fields.email') }}</dt>
+                <dd>{{ p.email }}</dd>
+              </div>
             }
             @if (address(p); as text) {
-              <dt>{{ t('patients.addressTitle') }}</dt>
-              <dd>{{ text }}</dd>
+              <div class="row row--top">
+                <dt>{{ t('patients.address') }}</dt>
+                <dd>{{ text }}</dd>
+              </div>
             }
           </dl>
         </section>
@@ -227,31 +240,28 @@ const PENDING = 'pending_document';
             <ul>
               @for (g of p.guardians; track g.guardianPatientId) {
                 <li>
-                  <a class="name" [routerLink]="['/app/pacientes', g.guardianPatientId]">
-                    {{ g.guardianName }}
-                  </a>
-                  @if (isPending(g)) {
-                    <app-status-badge tone="warning" [label]="t('patients.guardian.pending')" />
-                    <ion-button
-                      *hasPermission="'patients.change-document'"
-                      size="small"
-                      (click)="verify(p, g)"
-                    >
-                      {{ t('patients.guardian.verify') }}
-                    </ion-button>
-                  } @else {
-                    <app-status-badge tone="success" [label]="t('patients.guardian.verified')" />
-                  }
-                  @if (canRemove(p)) {
-                    <ion-button
-                      *hasPermission="'patients.write'"
-                      size="small"
-                      fill="outline"
-                      (click)="remove(p, g)"
-                    >
-                      {{ t('patients.guardian.remove') }}
-                    </ion-button>
-                  }
+                  <app-patient-list-item [patient]="entry(g)" (activate)="openGuardian(g)">
+                    @if (isPending(g)) {
+                      <app-status-badge tone="warning" [label]="t('patients.guardian.pending')" />
+                      <ion-button
+                        *hasPermission="'patients.change-document'"
+                        (click)="verify(p, g)"
+                      >
+                        {{ t('patients.guardian.verify') }}
+                      </ion-button>
+                    } @else {
+                      <app-status-badge tone="success" [label]="t('patients.guardian.verified')" />
+                    }
+                    @if (canRemove(p)) {
+                      <ion-button
+                        *hasPermission="'patients.write'"
+                        fill="outline"
+                        (click)="remove(p, g)"
+                      >
+                        {{ t('patients.guardian.remove') }}
+                      </ion-button>
+                    }
+                  </app-patient-list-item>
                 </li>
               }
             </ul>
@@ -287,6 +297,9 @@ export class PatientDetailPage {
   private readonly patients = inject(PatientsService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly transloco = inject(TranslocoService);
+  private readonly router = inject(Router);
+
+  private readonly entries = new WeakMap<GuardianshipResponse, PatientListEntry>();
 
   readonly patient = signal<PatientResponse | null>(null);
   readonly loadFailed = signal(false);
@@ -344,6 +357,27 @@ export class PatientDetailPage {
     const street = [a.street, a.number, a.complement].filter(Boolean).join(', ');
     const city = [a.city, a.state].filter(Boolean).join('/');
     return [street, a.district, city, a.cep].filter(Boolean).join(' · ');
+  }
+
+  /** Guardian as a list card entry (the link carries no birth date). */
+  entry(g: GuardianshipResponse): PatientListEntry {
+    let entry = this.entries.get(g);
+    if (!entry) {
+      entry = {
+        id: g.guardianPatientId,
+        fullName: g.guardianName,
+        socialName: null,
+        birthDate: null,
+      };
+      this.entries.set(g, entry);
+    }
+    return entry;
+  }
+
+  openGuardian(g: GuardianshipResponse): void {
+    void this.router.navigate(['/app/pacientes', g.guardianPatientId], {
+      queryParamsHandling: 'preserve',
+    });
   }
 
   isPending(g: GuardianshipResponse): boolean {

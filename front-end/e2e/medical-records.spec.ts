@@ -55,10 +55,10 @@ async function signIn(page: Page, email: string): Promise<void> {
 /** Screenshot (light and dark) and axe scan of the current screen. */
 async function audit(page: Page, name: string, project: string): Promise<void> {
   for (const theme of ['light', 'dark'] as const) {
-    await page.evaluate(
-      (dark) => document.documentElement.classList.toggle('dark', dark),
-      theme === 'dark',
-    );
+    await page.evaluate((dark) => {
+      document.documentElement.classList.toggle('ion-palette-dark', dark);
+      document.documentElement.classList.toggle('dark', dark);
+    }, theme === 'dark');
     await page.waitForTimeout(500);
     await page.screenshot({
       path: `${SHOTS}/prontuario-${name}-${project}-${theme}.png`,

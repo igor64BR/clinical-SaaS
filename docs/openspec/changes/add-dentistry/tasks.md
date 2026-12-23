@@ -37,13 +37,13 @@
 
 ### 6. Front
 
-- [ ] 6.1 Servico Odonto sobre cliente gerado; aba Odonto na ficha com guarda de permissao
-- [ ] 6.2 Odontograma SVG por quadrante, denticao, legenda, folha do dente com historico
-- [ ] 6.3 Modo lista acessivel
-- [ ] 6.4 Salvar lote com folha de evolucao; erro mantem pendentes
-- [ ] 6.5 Seletor "ver em" somente leitura
+- [x] 6.1 Servico Odonto sobre cliente gerado; aba Odonto na ficha com guarda de permissao
+- [x] 6.2 Odontograma SVG por quadrante, denticao, legenda, folha do dente com historico
+- [x] 6.3 Modo lista acessivel
+- [x] 6.4 Salvar lote com folha de evolucao; erro mantem pendentes
+- [x] 6.5 Seletor "ver em" somente leitura
 - [ ] 6.6 Tela de plano: versoes, etapas, itens, total, editar/ativar, nova versao
-- [ ] 6.7 i18n pt-BR, testes Vitest, axe
+- [ ] 6.7 i18n pt-BR, testes Vitest, axe (PR B1: odontograma feito; plano na PR B2)
 
 ### 7. Fechamento PR B
 

@@ -69,7 +69,7 @@ const PENDING = 'pending_document';
       margin-bottom: var(--app-space-4);
     }
     .record-button {
-      margin: 0 0 var(--app-space-4);
+      margin: 0 var(--app-space-2) var(--app-space-4) 0;
     }
     .subtitle {
       margin: calc(var(--app-space-2) * -1) 0 var(--app-space-4);
@@ -168,6 +168,15 @@ const PENDING = 'pending_document';
         >
           <app-icon slot="start" name="file-text" />
           {{ t('medicalRecords.open') }}
+        </ion-button>
+        <ion-button
+          *hasPermission="'dentistry.read'"
+          class="record-button"
+          fill="outline"
+          [routerLink]="['/app/pacientes', p.id, 'odonto']"
+        >
+          <app-icon slot="start" name="stethoscope" />
+          {{ t('dentistry.open') }}
         </ion-button>
         @if (p.socialName) {
           <p class="subtitle">{{ t('patients.civilName', { name: p.fullName }) }}</p>

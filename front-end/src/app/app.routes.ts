@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 import { NAV_DESTINATIONS } from './core/navigation/nav-destinations';
 import { designRoutes } from './design/design.routes';
+import { dentistryRoutes } from './pages/dentistry/dentistry.routes';
 import { medicalRecordsRoutes } from './pages/medical-records/medical-records.routes';
 import {
   authGuard,
@@ -69,6 +70,7 @@ export const routes: Routes = [
           },
         ],
       },
+      ...dentistryRoutes,
       {
         path: 'pacientes',
         canActivate: [permissionGuard],

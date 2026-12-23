@@ -63,4 +63,12 @@ describe('PatientDetailPage pencils by permission', () => {
     expect(button?.textContent).toContain('Prontuário');
     expect(button?.getAttribute('href')).toContain('/prontuario');
   });
+
+  it('shows the dentistry button only with dentistry.read', async () => {
+    const label = (el: HTMLElement) =>
+      [...el.querySelectorAll('.record-button')].map((b) => b.getAttribute('href'));
+    expect(label(await mount(['medical-records.read']))).not.toContain('/app/pacientes/p-1/odonto');
+    TestBed.resetTestingModule();
+    expect(label(await mount(['dentistry.read']))).toEqual(['/app/pacientes/p-1/odonto']);
+  });
 });

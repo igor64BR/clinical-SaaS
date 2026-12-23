@@ -108,6 +108,17 @@ test.describe('Odontograma ponta a ponta', () => {
     await expect(page.getByRole('button', { name: /^Dente 14: Cárie/ })).toBeVisible();
   });
 
+  test('a legenda é alcançável rolando a página', async ({ page }, info) => {
+    await signIn(page, 'clinico@test.com');
+    await page.goto(`/app/pacientes/${patientId}/odonto`);
+    const legend = page.getByRole('region', { name: 'Legenda' });
+    await expect(page.getByRole('button', { name: /^Dente 36/ })).toBeVisible();
+    await legend.scrollIntoViewIfNeeded();
+    await expect(legend).toBeInViewport();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${SHOTS}/odonto-legenda-${info.project.name}.png` });
+  });
+
   test('clínico monta e ativa o plano e vê o histórico de versões', async ({ page }, info) => {
     test.setTimeout(150_000);
     const project = info.project.name;

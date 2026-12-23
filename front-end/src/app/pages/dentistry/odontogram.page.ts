@@ -82,126 +82,141 @@ type ViewMode = 'chart' | 'list';
   styleUrl: './odontogram.page.scss',
   template: `
     <ng-container *transloco="let t">
-      @if (failure() === 'no-access') {
-        <app-medical-records-no-access />
-      } @else {
-        <app-inner-header [title]="t('dentistry.title')" [backLink]="'/app/pacientes/' + id()" />
-        @if (notice(); as key) {
-          <app-alert-banner tone="success" [title]="t(key)" />
-        }
-        @if (failure() === 'not-found') {
-          <app-alert-banner tone="warning" [title]="t('dentistry.notFound')" />
-        } @else if (failure() === 'error') {
-          <app-error-state [title]="t('dentistry.loadFailed')" (retry)="reload()" />
-        } @else {
-          <div class="toolbar">
-            <div class="segmented" role="group" [attr.aria-label]="t('dentistry.dentition.label')">
-              @for (d of dentitions; track d) {
-                <button
-                  type="button"
-                  [attr.aria-pressed]="dentition() === d"
-                  (click)="dentition.set(d)"
-                >
-                  {{ t('dentistry.dentition.' + d) }}
-                </button>
-              }
-            </div>
-            <div class="segmented" role="group" [attr.aria-label]="t('dentistry.view.label')">
-              @for (v of views; track v) {
-                <button type="button" [attr.aria-pressed]="view() === v" (click)="view.set(v)">
-                  {{ t('dentistry.view.' + v) }}
-                </button>
-              }
-            </div>
-            <ion-button
-              size="small"
-              fill="outline"
-              [routerLink]="['/app/pacientes', id(), 'odonto', 'plano']"
-            >
-              {{ t('dentistry.plan.open') }}
-            </ion-button>
-            <div class="at">
-              <span id="at-label">{{ t('dentistry.at.label') }}</span>
-              <app-date-time-picker
-                [labels]="pickerLabels()"
-                [(date)]="atDate"
-                [(time)]="atTime"
-                [max]="today"
-                [placeholder]="t('dentistry.at.now')"
-                [ariaLabel]="t('dentistry.at.label')"
-                [doneLabel]="t('dentistry.at.picker.done')"
-              />
-              @if (atDate()) {
-                <ion-button size="small" fill="outline" (click)="backToNow()">
-                  {{ t('dentistry.at.back') }}
-                </ion-button>
-              }
-            </div>
-          </div>
-
-          @if (readOnly()) {
-            <app-alert-banner tone="info" [title]="t('dentistry.at.readOnly')" />
-          }
-
-          @if (loading()) {
-            <app-skeleton-list [rows]="4" />
+      <ion-content>
+        <div class="page">
+          @if (failure() === 'no-access') {
+            <app-medical-records-no-access />
           } @else {
-            @if (view() === 'chart') {
-              <app-odontogram-chart
-                [dentition]="dentition()"
-                [marks]="marks()"
-                [selected]="selected()"
-                (pick)="open($event)"
-              />
+            <app-inner-header
+              [title]="t('dentistry.title')"
+              [backLink]="'/app/pacientes/' + id()"
+            />
+            @if (notice(); as key) {
+              <app-alert-banner tone="success" [title]="t(key)" />
+            }
+            @if (failure() === 'not-found') {
+              <app-alert-banner tone="warning" [title]="t('dentistry.notFound')" />
+            } @else if (failure() === 'error') {
+              <app-error-state [title]="t('dentistry.loadFailed')" (retry)="reload()" />
             } @else {
-              <app-odontogram-list
-                [marks]="marks()"
-                [teeth]="teeth()"
-                [zone]="zone()"
-                (pick)="open($event)"
-              />
-            }
-            @if (pending().length && !readOnly()) {
-              <div class="pending" role="region" [attr.aria-label]="t('dentistry.pending.title')">
-                <span>{{
-                  t(
-                    pending().length === 1
-                      ? 'dentistry.pending.countOne'
-                      : 'dentistry.pending.countMany',
-                    { count: pending().length }
-                  )
-                }}</span>
-                <ion-button size="small" fill="outline" (click)="discard()">
-                  {{ t('dentistry.pending.discard') }}
+              <div class="toolbar">
+                <div
+                  class="segmented"
+                  role="group"
+                  [attr.aria-label]="t('dentistry.dentition.label')"
+                >
+                  @for (d of dentitions; track d) {
+                    <button
+                      type="button"
+                      [attr.aria-pressed]="dentition() === d"
+                      (click)="dentition.set(d)"
+                    >
+                      {{ t('dentistry.dentition.' + d) }}
+                    </button>
+                  }
+                </div>
+                <div class="segmented" role="group" [attr.aria-label]="t('dentistry.view.label')">
+                  @for (v of views; track v) {
+                    <button type="button" [attr.aria-pressed]="view() === v" (click)="view.set(v)">
+                      {{ t('dentistry.view.' + v) }}
+                    </button>
+                  }
+                </div>
+                <ion-button
+                  size="small"
+                  fill="outline"
+                  [routerLink]="['/app/pacientes', id(), 'odonto', 'plano']"
+                >
+                  {{ t('dentistry.plan.open') }}
                 </ion-button>
-                <ion-button size="small" (click)="saving.set(true)">{{
-                  t('dentistry.pending.save')
-                }}</ion-button>
+                <div class="at">
+                  <span id="at-label">{{ t('dentistry.at.label') }}</span>
+                  <app-date-time-picker
+                    [labels]="pickerLabels()"
+                    [(date)]="atDate"
+                    [(time)]="atTime"
+                    [max]="today"
+                    [placeholder]="t('dentistry.at.now')"
+                    [ariaLabel]="t('dentistry.at.label')"
+                    [doneLabel]="t('dentistry.at.picker.done')"
+                  />
+                  @if (atDate()) {
+                    <ion-button size="small" fill="outline" (click)="backToNow()">
+                      {{ t('dentistry.at.back') }}
+                    </ion-button>
+                  }
+                </div>
               </div>
-            }
-            <section class="legend" [attr.aria-label]="t('dentistry.legend.title')">
-              <h2>{{ t('dentistry.legend.title') }}</h2>
-              @if (legend()?.isProvisional) {
-                <p class="muted">{{ t('dentistry.legend.provisional') }}</p>
+
+              @if (readOnly()) {
+                <app-alert-banner tone="info" [title]="t('dentistry.at.readOnly')" />
               }
-              <ul>
-                @for (c of conditionChoices(); track c.id) {
-                  <li>
-                    <app-status-badge
-                      [tone]="tones[c.code] ?? 'neutral'"
-                      [label]="c.abbr + ' · ' + c.name"
-                    />
-                  </li>
+
+              @if (loading()) {
+                <app-skeleton-list [rows]="4" />
+              } @else {
+                @if (view() === 'chart') {
+                  <app-odontogram-chart
+                    [dentition]="dentition()"
+                    [marks]="marks()"
+                    [selected]="selected()"
+                    (pick)="open($event)"
+                  />
+                } @else {
+                  <app-odontogram-list
+                    [marks]="marks()"
+                    [teeth]="teeth()"
+                    [zone]="zone()"
+                    (pick)="open($event)"
+                  />
                 }
-                <li>
-                  <app-status-badge tone="success" [label]="t('dentistry.legend.procedure')" />
-                </li>
-              </ul>
-              <p class="muted">{{ t('dentistry.legend.states') }}</p>
-            </section>
+                @if (pending().length && !readOnly()) {
+                  <div
+                    class="pending"
+                    role="region"
+                    [attr.aria-label]="t('dentistry.pending.title')"
+                  >
+                    <span>{{
+                      t(
+                        pending().length === 1
+                          ? 'dentistry.pending.countOne'
+                          : 'dentistry.pending.countMany',
+                        { count: pending().length }
+                      )
+                    }}</span>
+                    <ion-button size="small" fill="outline" (click)="discard()">
+                      {{ t('dentistry.pending.discard') }}
+                    </ion-button>
+                    <ion-button size="small" (click)="saving.set(true)">{{
+                      t('dentistry.pending.save')
+                    }}</ion-button>
+                  </div>
+                }
+                <section class="legend" [attr.aria-label]="t('dentistry.legend.title')">
+                  <h2>{{ t('dentistry.legend.title') }}</h2>
+                  @if (legend()?.isProvisional) {
+                    <p class="muted">{{ t('dentistry.legend.provisional') }}</p>
+                  }
+                  <ul>
+                    @for (c of conditionChoices(); track c.id) {
+                      <li>
+                        <app-status-badge
+                          [tone]="tones[c.code] ?? 'neutral'"
+                          [label]="c.abbr + ' · ' + c.name"
+                        />
+                      </li>
+                    }
+                    <li>
+                      <app-status-badge tone="success" [label]="t('dentistry.legend.procedure')" />
+                    </li>
+                  </ul>
+                  <p class="muted">{{ t('dentistry.legend.states') }}</p>
+                </section>
+              }
+            }
           }
-        }
-      }
+        </div>
+      </ion-content>
 
       <ion-modal
         [isOpen]="selected() !== null"

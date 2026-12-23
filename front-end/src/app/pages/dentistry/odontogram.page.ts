@@ -9,6 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonModal } from '@ionic/angular/ion-modal';
@@ -62,6 +63,7 @@ type ViewMode = 'chart' | 'list';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslocoDirective,
+    RouterLink,
     IonButton,
     IonContent,
     IonModal,
@@ -111,6 +113,13 @@ type ViewMode = 'chart' | 'list';
                 </button>
               }
             </div>
+            <ion-button
+              size="small"
+              fill="outline"
+              [routerLink]="['/app/pacientes', id(), 'odonto', 'plano']"
+            >
+              {{ t('dentistry.plan.open') }}
+            </ion-button>
             <div class="at">
               <span id="at-label">{{ t('dentistry.at.label') }}</span>
               <app-date-time-picker

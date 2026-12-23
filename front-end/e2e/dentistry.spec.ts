@@ -108,6 +108,55 @@ test.describe('Odontograma ponta a ponta', () => {
     await expect(page.getByRole('button', { name: /^Dente 14: Cárie/ })).toBeVisible();
   });
 
+  test('clínico monta e ativa o plano e vê o histórico de versões', async ({ page }, info) => {
+    test.setTimeout(150_000);
+    const project = info.project.name;
+    await signIn(page, 'clinico@test.com');
+    await page.goto(`/app/pacientes/${patientId}/odonto`);
+    await page.getByRole('link', { name: 'Plano de tratamento' }).click();
+    await expect(page).toHaveURL(new RegExp(`/pacientes/${patientId}/odonto/plano$`));
+    await expect(page.getByRole('heading', { name: 'Versões' })).toBeVisible();
+    await audit(page, 'plano', project);
+
+    // Opens a draft of its own: a new version over the current one, or the first draft.
+    const newVersion = page.getByRole('button', { name: 'Criar nova versão' });
+    const firstDraft = page.getByRole('button', { name: 'Criar rascunho' });
+    await expect(
+      newVersion.or(firstDraft).or(page.getByRole('button', { name: 'Ativar plano' })),
+    ).toBeVisible();
+    if (await newVersion.isVisible()) await newVersion.click();
+    else if (await firstDraft.isVisible()) await firstDraft.click();
+    await expect(page.getByRole('button', { name: 'Ativar plano' })).toBeVisible();
+
+    const addItem = async (procedure: string, stage: string, tooth: string) => {
+      await page.getByLabel('Procedimento').selectOption({ label: procedure });
+      await page.getByLabel('Etapa', { exact: true }).fill(stage);
+      await page.getByLabel('Dente (opcional)').fill(tooth);
+      await page.getByRole('button', { name: 'Adicionar item' }).click();
+    };
+    const options = await page.getByLabel('Procedimento').locator('option').allTextContents();
+    const [first, second] = options.filter((o) => o && !o.startsWith('Escolha'));
+    await addItem(first, '1', '14');
+    await addItem(second ?? first, '2', '36');
+    await expect(page.getByRole('heading', { name: 'Etapa 2' })).toBeVisible();
+    await audit(page, 'plano-rascunho', project);
+
+    await page.getByRole('button', { name: 'Salvar itens' }).click();
+    await expect(page.getByText('Itens salvos.')).toBeVisible();
+    await page.getByRole('button', { name: 'Ativar plano' }).click();
+    await expect(page.getByText('Plano ativado.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ativar plano' })).toHaveCount(0);
+    await expect(page.getByText('Total', { exact: true })).toBeVisible();
+    await audit(page, 'plano-ativo', project);
+
+    // History: the previous active version is now superseded and read-only.
+    const old = page.getByRole('button', { name: /Substituído/ }).first();
+    if (await old.count()) {
+      await old.click();
+      await expect(page.getByRole('button', { name: 'Salvar itens' })).toHaveCount(0);
+    }
+  });
+
   test('secretário não vê a aba e a URL direta mostra sem acesso', async ({ page }, info) => {
     const clinicalCalls: string[] = [];
     page.on('request', (r) => r.url().includes('/api/dentistry') && clinicalCalls.push(r.url()));

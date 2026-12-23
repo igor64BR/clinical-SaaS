@@ -1,6 +1,11 @@
 import { Injectable } from '@angular/core';
 import {
   getApiDentistryLegend,
+  getApiDentistryPatientsByPatientIdTreatmentPlans,
+  getApiDentistryPatientsByPatientIdTreatmentPlansByPlanId,
+  postApiDentistryPatientsByPatientIdTreatmentPlans,
+  postApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivate,
+  putApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItems,
   getApiDentistryPatientsByPatientIdOdontogram,
   getApiDentistryPatientsByPatientIdOdontogramTeethByToothHistory,
   getApiDentistryProcedures,
@@ -10,6 +15,9 @@ import type {
   EntryBatchRequest,
   LegendResponse,
   OdontogramResponse,
+  PlanItemRequest,
+  PlanResponse,
+  PlanSummaryResponse,
   ProcedureResponse,
   ToothHistoryResponse,
 } from '../../api/generated/types.gen';
@@ -51,6 +59,46 @@ export class DentistryService {
   saveEntries(patientId: string, body: EntryBatchRequest): Promise<Outcome<unknown>> {
     return guarded(() =>
       postApiDentistryPatientsByPatientIdOdontogramEntries({ path: { patientId }, body }),
+    );
+  }
+
+  plans(patientId: string): Promise<Outcome<PlanSummaryResponse[]>> {
+    return guarded(() => getApiDentistryPatientsByPatientIdTreatmentPlans({ path: { patientId } }));
+  }
+
+  plan(patientId: string, planId: string): Promise<Outcome<PlanResponse>> {
+    return guarded(() =>
+      getApiDentistryPatientsByPatientIdTreatmentPlansByPlanId({ path: { patientId, planId } }),
+    );
+  }
+
+  createPlan(patientId: string, basedOn: string | null): Promise<Outcome<PlanResponse>> {
+    return guarded(() =>
+      postApiDentistryPatientsByPatientIdTreatmentPlans({ path: { patientId }, body: { basedOn } }),
+    );
+  }
+
+  /** Replaces the items of a draft. `revision` goes in If-Match: a stale one answers 409. */
+  replaceItems(
+    patientId: string,
+    planId: string,
+    revision: number,
+    items: PlanItemRequest[],
+  ): Promise<Outcome<PlanResponse>> {
+    return guarded(() =>
+      putApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItems({
+        path: { patientId, planId },
+        body: { items },
+        headers: { 'If-Match': String(revision) },
+      }),
+    );
+  }
+
+  activate(patientId: string, planId: string): Promise<Outcome<PlanResponse>> {
+    return guarded(() =>
+      postApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivate({
+        path: { patientId, planId },
+      }),
     );
   }
 }

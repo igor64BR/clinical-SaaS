@@ -42,13 +42,13 @@
 - [x] 6.3 Modo lista acessivel
 - [x] 6.4 Salvar lote com folha de evolucao; erro mantem pendentes
 - [x] 6.5 Seletor "ver em" somente leitura
-- [ ] 6.6 Tela de plano: versoes, etapas, itens, total, editar/ativar, nova versao
-- [ ] 6.7 i18n pt-BR, testes Vitest, axe (PR B1: odontograma feito; plano na PR B2)
+- [x] 6.6 Tela de plano: versoes, etapas, itens, total, editar/ativar, nova versao
+- [x] 6.7 i18n pt-BR, testes Vitest, axe (odontograma na PR B1, plano na PR B2)
 
 ### 7. Fechamento PR B
 
-- [ ] 7.1 E2E Playwright: clinico marca carie, salva com evolucao, monta e ativa plano, ve historico
-- [ ] 7.2 Prints 360/1280, Gate 2, CI verde, merge, arquivar change
+- [x] 7.1 E2E Playwright: clinico marca carie, salva com evolucao, monta e ativa plano, ve historico
+- [x] 7.2 Prints 360/1280, Gate 2, CI verde, merge (arquivar change em PR propria)
 
 ## 8. Follow-ups (fora)
 

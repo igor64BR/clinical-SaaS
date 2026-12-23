@@ -911,6 +911,59 @@
       "message": "As alterações pendentes do odontograma serão perdidas.",
       "confirm": "Sair sem salvar",
       "stay": "Continuar editando"
+    },
+    "plan": {
+      "open": "Plano de tratamento",
+      "title": "Plano de tratamento",
+      "loadFailed": "Não foi possível carregar o plano de tratamento.",
+      "empty": "Este paciente ainda não tem plano de tratamento.",
+      "createDraft": "Criar rascunho",
+      "newVersion": "Criar nova versão",
+      "versions": "Versões",
+      "version": "Versão {{n}}",
+      "items": "Itens do plano",
+      "stage": "Etapa {{n}}",
+      "tooth": "Dente {{tooth}}",
+      "total": "Total",
+      "done": "Realizado",
+      "noItems": "Nenhum item neste plano.",
+      "othersDraft": "Rascunho de {{name}}. Só o autor pode editar e ativar.",
+      "status": {
+        "draft": "Rascunho",
+        "active": "Ativo",
+        "superseded": "Substituído"
+      },
+      "addTitle": "Adicionar item",
+      "add": "Adicionar item",
+      "remove": "Remover {{name}}",
+      "removeShort": "Remover",
+      "fields": {
+        "procedure": "Procedimento",
+        "choose": "Escolha um procedimento",
+        "stage": "Etapa",
+        "tooth": "Dente (opcional)",
+        "quantity": "Quantidade",
+        "price": "Valor unitário (R$)"
+      },
+      "errors": {
+        "procedure": "Escolha um procedimento",
+        "stage": "Informe a etapa, a partir de 1",
+        "tooth": "Informe um dente válido, como 36",
+        "quantity": "Informe a quantidade, a partir de 1",
+        "price": "Informe o valor, como 150,00"
+      },
+      "save": "Salvar itens",
+      "saving": "Salvando…",
+      "saveFirst": "Salve os itens para poder ativar o plano.",
+      "activate": "Ativar plano",
+      "created": "Rascunho criado.",
+      "saved": "Itens salvos.",
+      "activated": "Plano ativado.",
+      "stale": "O rascunho mudou desde que você abriu. Recarregue para ver a versão atual; o que você digitou aqui será descartado.",
+      "reload": "Recarregar",
+      "invalid": "O plano precisa de ao menos um item válido para ser ativado.",
+      "writeFailed": "Não foi possível concluir. Tente de novo.",
+      "backToChart": "Voltar ao odontograma"
     }
   }
 }

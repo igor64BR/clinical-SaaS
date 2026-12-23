@@ -121,8 +121,45 @@ export type CreateAppointmentRequest = {
     confirmed: null | boolean;
 };
 
+export type CreatePlanRequest = {
+    basedOn: null | string;
+};
+
 export type DocumentChangeRequest = {
     cpf: null | string;
+};
+
+export type EntryBatchRequest = {
+    evolutionId: null | string;
+    items: null | Array<EntryItemRequest>;
+};
+
+export type EntryItemRequest = {
+    tooth: null | number | string;
+    faces: null | Array<string>;
+    kind: null | string;
+    code: null | string;
+    procedureId: null | string;
+    status: null | string;
+    planItemId?: null | string;
+};
+
+export type EntryResponse = {
+    id: string;
+    tooth: number | string;
+    faces: Array<string>;
+    kind: string;
+    code: string;
+    status: null | string;
+    procedureId: null | string;
+    planItemId: null | string;
+    evolutionId: string;
+    authorUserId: string;
+    authorName: string;
+    recordedAt: string;
+    voidsEntryId: null | string;
+    voidReason: null | string;
+    voided: boolean;
 };
 
 export type EvolutionPage = {
@@ -193,6 +230,15 @@ export type HttpValidationProblemDetails = {
 
 export type JsonElement = unknown;
 
+export type LegendResponse = {
+    conditions: Array<string>;
+    wholeToothOnly: Array<string>;
+    faces: Array<string>;
+    permanentTeeth: Array<number | string>;
+    deciduousTeeth: Array<number | string>;
+    isProvisional: boolean;
+};
+
 export type LoginRequest = {
     email: string;
     password: string;
@@ -215,6 +261,13 @@ export type MedicalRecordResponse = {
     alerts: Array<ClinicalAlert>;
     anamnesis: null | AnamnesisVersionResponse;
     evolutions: EvolutionPage;
+};
+
+export type OdontogramResponse = {
+    at: string;
+    dentition: string;
+    teeth: Array<ToothResponse>;
+    planned: Array<PlannedMark>;
 };
 
 export type OrganizationDto = {
@@ -276,12 +329,89 @@ export type PatientUpdateRequest = {
     address: null | AddressDto;
 };
 
+export type PlanItemRequest = {
+    procedureId: null | string;
+    tooth: null | number | string;
+    faces: null | Array<string>;
+    quantity: null | number | string;
+    unitPrice: null | number | string;
+    stage: null | number | string;
+};
+
+export type PlanItemResponse = {
+    id: string;
+    procedureId: string;
+    procedureCode: string;
+    procedureName: string;
+    tooth: null | number | string;
+    faces: Array<string>;
+    quantity: number | string;
+    unitPrice: number | string;
+    stage: number | string;
+    position: number | string;
+    status: string;
+    lineTotal: number | string;
+};
+
+export type PlanItemsRequest = {
+    items: null | Array<PlanItemRequest>;
+};
+
+export type PlannedMark = {
+    planItemId: string;
+    tooth: number | string;
+    faces: Array<string>;
+    procedureId: string;
+    code: string;
+};
+
+export type PlanResponse = {
+    plan: PlanSummaryResponse;
+    items: Array<PlanItemResponse>;
+};
+
+export type PlanSummaryResponse = {
+    id: string;
+    version: number | string;
+    status: string;
+    authorUserId: string;
+    authorName: string;
+    createdAt: string;
+    basedOnId: null | string;
+    revision: number | string;
+    itemCount: number | string;
+    total: number | string;
+};
+
 export type ProblemDetails = {
     type?: null | string;
     title?: null | string;
     status?: null | number | string;
     detail?: null | string;
     instance?: null | string;
+};
+
+export type ProcedureCreateRequest = {
+    code: null | string;
+    name: null | string;
+    defaultPrice: null | number | string;
+    serviceId: null | string;
+};
+
+export type ProcedureResponse = {
+    id: string;
+    code: string;
+    name: string;
+    defaultPrice: number | string;
+    serviceId: null | string;
+    active: boolean;
+};
+
+export type ProcedureUpdateRequest = {
+    name: null | string;
+    defaultPrice: null | number | string;
+    serviceId: null | string;
+    active: null | boolean;
 };
 
 export type RefreshRequest = {
@@ -328,6 +458,16 @@ export type SlotResponse = {
 
 export type SwitchUnitRequest = {
     unitId: string;
+};
+
+export type ToothHistoryResponse = {
+    tooth: number | string;
+    entries: Array<EntryResponse>;
+};
+
+export type ToothResponse = {
+    tooth: number | string;
+    marks: Array<EntryResponse>;
 };
 
 export type UnitClinicians = {
@@ -377,6 +517,10 @@ export type UserDto = {
     email: string;
 };
 
+export type VoidRequest = {
+    reason: null | string;
+};
+
 export type WorkingHoursRequest = {
     unitId: null | string;
     clinicianId: null | string;
@@ -394,6 +538,35 @@ export type WorkingRange = {
     start: string;
     end: string;
 };
+
+export type GetApiDentistryLegendData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/dentistry/legend';
+};
+
+export type GetApiDentistryLegendErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiDentistryLegendError = GetApiDentistryLegendErrors[keyof GetApiDentistryLegendErrors];
+
+export type GetApiDentistryLegendResponses = {
+    /**
+     * OK
+     */
+    200: LegendResponse;
+};
+
+export type GetApiDentistryLegendResponse = GetApiDentistryLegendResponses[keyof GetApiDentistryLegendResponses];
 
 export type PostApiAuthLoginData = {
     body: LoginRequest;
@@ -2259,3 +2432,477 @@ export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaRespon
 };
 
 export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaResponse = PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaResponses[keyof PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaResponses];
+
+export type GetApiDentistryProceduresData = {
+    body?: never;
+    path?: never;
+    query?: {
+        includeInactive?: boolean;
+    };
+    url: '/api/dentistry/procedures';
+};
+
+export type GetApiDentistryProceduresErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiDentistryProceduresError = GetApiDentistryProceduresErrors[keyof GetApiDentistryProceduresErrors];
+
+export type GetApiDentistryProceduresResponses = {
+    /**
+     * OK
+     */
+    200: Array<ProcedureResponse>;
+};
+
+export type GetApiDentistryProceduresResponse = GetApiDentistryProceduresResponses[keyof GetApiDentistryProceduresResponses];
+
+export type PostApiDentistryProceduresData = {
+    body: ProcedureCreateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/dentistry/procedures';
+};
+
+export type PostApiDentistryProceduresErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiDentistryProceduresError = PostApiDentistryProceduresErrors[keyof PostApiDentistryProceduresErrors];
+
+export type PostApiDentistryProceduresResponses = {
+    /**
+     * Created
+     */
+    201: ProcedureResponse;
+};
+
+export type PostApiDentistryProceduresResponse = PostApiDentistryProceduresResponses[keyof PostApiDentistryProceduresResponses];
+
+export type PutApiDentistryProceduresByIdData = {
+    body: ProcedureUpdateRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dentistry/procedures/{id}';
+};
+
+export type PutApiDentistryProceduresByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PutApiDentistryProceduresByIdError = PutApiDentistryProceduresByIdErrors[keyof PutApiDentistryProceduresByIdErrors];
+
+export type PutApiDentistryProceduresByIdResponses = {
+    /**
+     * OK
+     */
+    200: ProcedureResponse;
+};
+
+export type PutApiDentistryProceduresByIdResponse = PutApiDentistryProceduresByIdResponses[keyof PutApiDentistryProceduresByIdResponses];
+
+export type GetApiDentistryPatientsByPatientIdOdontogramData = {
+    body?: never;
+    path: {
+        patientId: string;
+    };
+    query?: {
+        at?: string;
+        dentition?: string;
+    };
+    url: '/api/dentistry/patients/{patientId}/odontogram';
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramError = GetApiDentistryPatientsByPatientIdOdontogramErrors[keyof GetApiDentistryPatientsByPatientIdOdontogramErrors];
+
+export type GetApiDentistryPatientsByPatientIdOdontogramResponses = {
+    /**
+     * OK
+     */
+    200: OdontogramResponse;
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramResponse = GetApiDentistryPatientsByPatientIdOdontogramResponses[keyof GetApiDentistryPatientsByPatientIdOdontogramResponses];
+
+export type GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryData = {
+    body?: never;
+    path: {
+        patientId: string;
+        tooth: number;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/odontogram/teeth/{tooth}/history';
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryError = GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryErrors[keyof GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryErrors];
+
+export type GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryResponses = {
+    /**
+     * OK
+     */
+    200: ToothHistoryResponse;
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryResponse = GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryResponses[keyof GetApiDentistryPatientsByPatientIdOdontogramTeethByToothHistoryResponses];
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesData = {
+    body: EntryBatchRequest;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/odontogram/entries';
+};
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesError = PostApiDentistryPatientsByPatientIdOdontogramEntriesErrors[keyof PostApiDentistryPatientsByPatientIdOdontogramEntriesErrors];
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesResponses = {
+    /**
+     * Created
+     */
+    201: Array<EntryResponse>;
+};
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesResponse = PostApiDentistryPatientsByPatientIdOdontogramEntriesResponses[keyof PostApiDentistryPatientsByPatientIdOdontogramEntriesResponses];
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidData = {
+    body: VoidRequest;
+    path: {
+        patientId: string;
+        entryId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/odontogram/entries/{entryId}/void';
+};
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidError = PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidErrors[keyof PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidErrors];
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidResponses = {
+    /**
+     * Created
+     */
+    201: EntryResponse;
+};
+
+export type PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidResponse = PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidResponses[keyof PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidResponses];
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansData = {
+    body?: never;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/treatment-plans';
+};
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansError = GetApiDentistryPatientsByPatientIdTreatmentPlansErrors[keyof GetApiDentistryPatientsByPatientIdTreatmentPlansErrors];
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansResponses = {
+    /**
+     * OK
+     */
+    200: Array<PlanSummaryResponse>;
+};
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansResponse = GetApiDentistryPatientsByPatientIdTreatmentPlansResponses[keyof GetApiDentistryPatientsByPatientIdTreatmentPlansResponses];
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansData = {
+    body?: null | CreatePlanRequest;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/treatment-plans';
+};
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansError = PostApiDentistryPatientsByPatientIdTreatmentPlansErrors[keyof PostApiDentistryPatientsByPatientIdTreatmentPlansErrors];
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansResponses = {
+    /**
+     * Created
+     */
+    201: PlanResponse;
+};
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansResponse = PostApiDentistryPatientsByPatientIdTreatmentPlansResponses[keyof PostApiDentistryPatientsByPatientIdTreatmentPlansResponses];
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdData = {
+    body?: never;
+    path: {
+        patientId: string;
+        planId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/treatment-plans/{planId}';
+};
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdError = GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdErrors[keyof GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdErrors];
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdResponses = {
+    /**
+     * OK
+     */
+    200: PlanResponse;
+};
+
+export type GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdResponse = GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdResponses[keyof GetApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdResponses];
+
+export type PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsData = {
+    body: PlanItemsRequest;
+    path: {
+        patientId: string;
+        planId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/treatment-plans/{planId}/items';
+};
+
+export type PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Precondition Required
+     */
+    428: ProblemDetails;
+};
+
+export type PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsError = PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsErrors[keyof PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsErrors];
+
+export type PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsResponses = {
+    /**
+     * OK
+     */
+    200: PlanResponse;
+};
+
+export type PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsResponse = PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsResponses[keyof PutApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdItemsResponses];
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateData = {
+    body?: never;
+    path: {
+        patientId: string;
+        planId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/treatment-plans/{planId}/activate';
+};
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateError = PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateErrors[keyof PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateErrors];
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateResponses = {
+    /**
+     * OK
+     */
+    200: PlanResponse;
+};
+
+export type PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateResponse = PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateResponses[keyof PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateResponses];

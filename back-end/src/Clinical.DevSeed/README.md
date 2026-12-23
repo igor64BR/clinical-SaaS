@@ -38,3 +38,5 @@ Expediente do clinico da org 1 na unidade 1: segunda a sexta, 08:00-12:00 e 14:0
 ## Prontuario
 
 `MedicalRecordsSeeder` (ordem 600): prontuario do paciente `adult1` da org 1 com anamnese odontologica provisoria v1 (alergia a penicilina) e 2 evolucoes do clinico. Leitura so pelo `clinico@test.com` na unidade 1.
+
+`DentistrySeeder` (ordem 700): catalogo padrao de procedimentos em cada uma das 4 unidades (`DefaultProcedureCatalog`) e odontograma do paciente `adult1` da org 1 (carie no 36-O, ausente no 18), ligado as evolucoes semeadas do prontuario. Mais o plano v1 ativo do mesmo paciente: restauracao 36-O (etapa 1) e profilaxia (etapa 2).

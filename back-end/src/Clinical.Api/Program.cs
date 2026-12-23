@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using Clinical.Api;
 using Clinical.Api.OpenApi;
 using Clinical.Catalog.Services;
+using Clinical.Dentistry;
 using Clinical.Identity;
 using Clinical.Identity.Endpoints;
 using Clinical.MedicalRecords;
@@ -81,6 +82,7 @@ app.MapPatientEndpoints();
 app.MapCatalogEndpoints();
 app.MapSchedulingEndpoints();
 app.MapMedicalRecordEndpoints();
+app.MapDentistryEndpoints();
 
 await app.RunAsync();
 

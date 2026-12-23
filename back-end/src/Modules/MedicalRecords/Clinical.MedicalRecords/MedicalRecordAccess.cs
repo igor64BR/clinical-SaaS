@@ -1,13 +1,11 @@
 using Clinical.Audit.Contracts;
 using Clinical.Identity.Contracts;
+using Clinical.MedicalRecords.Contracts;
 using Clinical.Patients.Contracts;
 using Clinical.Scheduling.Contracts;
 using Microsoft.AspNetCore.Http;
 
 namespace Clinical.MedicalRecords;
-
-/// <summary>Caller context once the scope check passed.</summary>
-internal sealed record ClinicalScope(Guid TenantId, Guid UnitId, Guid UserId, string PatientName);
 
 /// <summary>
 /// RN-23 scope: the permission policy already proved the clinician role in the active unit. Here the patient must
@@ -17,12 +15,13 @@ internal sealed class MedicalRecordAccess(
     ICurrentUser currentUser,
     IPatientDirectory patients,
     IAppointmentDirectory appointments,
-    IClinicalAccessRecorder access)
+    IClinicalAccessRecorder access) : IClinicalScopeGuard
 {
     public const string RecordResource = "medical-record";
 
     public async Task<(ClinicalScope? Scope, IResult? Failure)> AuthorizeAsync(
         Guid patientId,
+        string resource,
         CancellationToken cancellationToken)
     {
         if (currentUser is not { UserId: { } userId, TenantId: { } tenantId, UnitId: { } unitId })
@@ -37,7 +36,7 @@ internal sealed class MedicalRecordAccess(
 
         if (!await appointments.HasAppointmentInUnitsAsync(tenantId, patientId, [unitId], cancellationToken))
         {
-            await DenyAsync(patientId, RecordResource, cancellationToken);
+            await DenyAsync(patientId, resource, cancellationToken);
             return (null, Forbidden());
         }
 

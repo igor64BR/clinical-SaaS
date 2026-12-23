@@ -746,7 +746,10 @@
       "clinical.dentistry": {
         "type": "Project",
         "dependencies": {
+          "Clinical.Audit.Contracts": "[1.0.0, )",
+          "Clinical.Catalog.Contracts": "[1.0.0, )",
           "Clinical.Dentistry.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )",
           "Clinical.MedicalRecords.Contracts": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )"
         }
@@ -759,6 +762,7 @@
         "dependencies": {
           "Bogus": "[35.6.5, )",
           "Clinical.Catalog": "[1.0.0, )",
+          "Clinical.Dentistry": "[1.0.0, )",
           "Clinical.Identity": "[1.0.0, )",
           "Clinical.MedicalRecords": "[1.0.0, )",
           "Clinical.Organizations": "[1.0.0, )",
@@ -804,7 +808,11 @@
         }
       },
       "clinical.medicalrecords.contracts": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Clinical.Audit.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )"
+        }
       },
       "clinical.notifications": {
         "type": "Project",

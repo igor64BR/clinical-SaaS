@@ -473,6 +473,20 @@
       "clinical.catalog.contracts": {
         "type": "Project"
       },
+      "clinical.dentistry": {
+        "type": "Project",
+        "dependencies": {
+          "Clinical.Audit.Contracts": "[1.0.0, )",
+          "Clinical.Catalog.Contracts": "[1.0.0, )",
+          "Clinical.Dentistry.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )",
+          "Clinical.MedicalRecords.Contracts": "[1.0.0, )",
+          "Clinical.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "clinical.dentistry.contracts": {
+        "type": "Project"
+      },
       "clinical.identity": {
         "type": "Project",
         "dependencies": {
@@ -499,7 +513,11 @@
         }
       },
       "clinical.medicalrecords.contracts": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Clinical.Audit.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )"
+        }
       },
       "clinical.organizations": {
         "type": "Project",

@@ -76,6 +76,22 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
     }
 
     [Fact]
+    public async Task Seed_gives_every_unit_the_default_catalog_and_the_seeded_patient_an_odontogram_and_a_plan_and_is_idempotent()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var procedures = await database.QueryAsync<long>("SELECT count(*) FROM dentistry.procedures");
+        var entries = await database.QueryAsync<long>("SELECT count(*) FROM dentistry.odontogram_entries");
+        var linked = await database.QueryAsync<long>("SELECT count(*) FROM dentistry.odontogram_entries d JOIN medical_records.evolutions e ON e.id = d.evolution_id AND e.author_user_id = d.author_id");
+
+        var plans = await database.QueryAsync<string>("SELECT status || ':' || (SELECT count(*) FROM dentistry.treatment_plan_items) FROM dentistry.treatment_plans");
+
+        Assert.Equal((4L * Clinical.Dentistry.Procedures.DefaultProcedureCatalog.Items.Count, 2L, 2L), (procedures.Single(), entries.Single(), linked.Single()));
+        Assert.Equal("active:2", plans.Single());
+    }
+
+    [Fact]
     public async Task Seed_refuses_production_and_writes_nothing()
     {
         await using var fresh = await SeedDatabaseFixture.CreateEmptyAsync();

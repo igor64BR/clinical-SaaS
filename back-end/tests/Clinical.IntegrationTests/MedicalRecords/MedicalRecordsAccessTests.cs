@@ -14,6 +14,8 @@ public sealed class MedicalRecordsAccessTests(ApiFixture api) : MedicalRecordsTe
     [
         (HttpMethod.Get, string.Empty, null),
         (HttpMethod.Get, "/anamnesis/versions", null),
+        (HttpMethod.Get, "/evolutions", null),
+        (HttpMethod.Get, $"/evolutions/{evolutionId}", null),
         (HttpMethod.Post, "/anamnesis", new { answers = ValidAnswers }),
         (HttpMethod.Post, "/evolutions", new { text = "x" }),
         (HttpMethod.Post, $"/evolutions/{evolutionId}/addenda", new { reason = "r", text = "t" }),
@@ -31,7 +33,7 @@ public sealed class MedicalRecordsAccessTests(ApiFixture api) : MedicalRecordsTe
 
         var template = await Client.SendAsync(HttpMethod.Get, "/api/medical-records/templates/anamnesis", actor.Token);
         Assert.Equal(HttpStatusCode.Forbidden, template.StatusCode);
-        Assert.Equal(before + 6, await DeniedCountAsync(actor.UserId));
+        Assert.Equal(before + 8, await DeniedCountAsync(actor.UserId));
     }
 
     [Fact]

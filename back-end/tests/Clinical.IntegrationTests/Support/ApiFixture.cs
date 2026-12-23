@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Clinical.IntegrationTests.Support;
@@ -16,6 +18,12 @@ public sealed class TestClock : TimeProvider
 /// <summary>The real API (as <c>clinical_app</c>) over a migrated Postgres with tenants A and B.</summary>
 public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    /// <summary>Test proxy address trusted by <c>ForwardedHeaders:KnownProxies</c>.</summary>
+    public const string TrustedProxy = "10.0.0.1";
+
+    /// <summary>Test header that sets the TCP peer address (TestServer has none).</summary>
+    public const string RemoteIpHeader = "X-Test-Remote-Ip";
+
     public const string SigningKey = "integration-test-signing-key-0123456789abcdef";
 
     public TenantDatabaseFixture Database { get; } = new();
@@ -37,12 +45,32 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:SigningKey", SigningKey);
         builder.UseSetting("RateLimiting:LoginPerMinute", "100000");
         builder.UseSetting("RateLimiting:RefreshPerMinute", "100000");
+        builder.UseSetting("ForwardedHeaders:KnownProxies:0", TrustedProxy);
         builder.ConfigureTestServices(services =>
         {
+            services.AddSingleton<IStartupFilter, RemoteIpStartupFilter>();
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
         });
     }
+}
+
+/// <summary>Gives the in-memory server a peer address, taken from <see cref="ApiFixture.RemoteIpHeader"/>, before forwarded headers run.</summary>
+internal sealed class RemoteIpStartupFilter : IStartupFilter
+{
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+    {
+        app.Use((context, nextMiddleware) =>
+        {
+            if (System.Net.IPAddress.TryParse(context.Request.Headers[ApiFixture.RemoteIpHeader].ToString(), out var address))
+            {
+                context.Connection.RemoteIpAddress = address;
+            }
+
+            return nextMiddleware();
+        });
+        next(app);
+    };
 }
 
 [CollectionDefinition(Name)]

@@ -17,8 +17,15 @@ internal sealed class AccessDeniedRecorder(AuditDbContext context) : IAccessDeni
             Method = entry.Method,
             Route = entry.Route,
             TraceId = entry.TraceId,
+            PatientId = entry.PatientId,
+            Resource = entry.Resource,
+            Action = entry.Action,
+            ClientIp = Truncate(entry.ClientIp, 45),
+            UserAgent = Truncate(entry.UserAgent, AccessDeniedEntryFactory.MaxUserAgentLength),
             OccurredAt = DateTimeOffset.UtcNow,
         });
         await context.SaveChangesAsync(cancellationToken);
     }
+
+    private static string? Truncate(string? value, int max) => value is { Length: > 0 } && value.Length > max ? value[..max] : value;
 }

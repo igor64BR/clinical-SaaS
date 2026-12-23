@@ -83,6 +83,10 @@ public sealed class MedicalRecordsRlsTests(TenantDatabaseFixture database) : ICl
     [InlineData("TRUNCATE medical_records.evolutions")]
     [InlineData("UPDATE audit.clinical_access_events SET action = 'read'")]
     [InlineData("DELETE FROM audit.clinical_access_events")]
+    [InlineData("TRUNCATE audit.clinical_access_events")]
+    [InlineData("UPDATE audit.access_denied_events SET resource = 'x'")]
+    [InlineData("DELETE FROM audit.access_denied_events")]
+    [InlineData("TRUNCATE audit.access_denied_events")]
     public async Task Runtime_role_cannot_update_delete_or_truncate_clinical_records_or_their_audit(string sql)
     {
         await using var connection = await OpenAsAsync(TenantA);

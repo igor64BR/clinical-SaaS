@@ -3,7 +3,6 @@ using Clinical.Identity.Contracts;
 using Clinical.Patients.Contracts;
 using Clinical.Scheduling.Contracts;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
 
 namespace Clinical.MedicalRecords;
 
@@ -18,15 +17,12 @@ internal sealed class MedicalRecordAccess(
     ICurrentUser currentUser,
     IPatientDirectory patients,
     IAppointmentDirectory appointments,
-    IAccessDeniedRecorder denials,
     IClinicalAccessRecorder access)
 {
     public const string RecordResource = "medical-record";
 
     public async Task<(ClinicalScope? Scope, IResult? Failure)> AuthorizeAsync(
-        HttpContext http,
         Guid patientId,
-        string permission,
         CancellationToken cancellationToken)
     {
         if (currentUser is not { UserId: { } userId, TenantId: { } tenantId, UnitId: { } unitId })
@@ -41,20 +37,19 @@ internal sealed class MedicalRecordAccess(
 
         if (!await appointments.HasAppointmentInUnitsAsync(tenantId, patientId, [unitId], cancellationToken))
         {
-            await DenyAsync(http, permission, patientId, RecordResource, cancellationToken);
+            await DenyAsync(patientId, RecordResource, cancellationToken);
             return (null, Forbidden());
         }
 
         return (new ClinicalScope(tenantId, unitId, userId, patient.SocialName ?? patient.FullName), null);
     }
 
-    /// <summary>Records the denial in both trails: the generic one (no patient) and the clinical one (opaque patient id).</summary>
-    public async Task DenyAsync(HttpContext http, string permission, Guid patientId, string resource, CancellationToken cancellationToken)
+    /// <summary>
+    /// Records the clinical-trail denial (opaque patient id). The generic trail row, with IP and user agent, is written once per
+    /// 403 by <see cref="DeniedResponseAuditFilter"/> (scope) or the authorization handler (permission).
+    /// </summary>
+    public async Task DenyAsync(Guid patientId, string resource, CancellationToken cancellationToken)
     {
-        var route = (http.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "unknown";
-        await denials.RecordAsync(
-            new AccessDeniedEntry(currentUser.TenantId, currentUser.UserId, currentUser.UnitId, permission, http.Request.Method, route, System.Diagnostics.Activity.Current?.TraceId.ToString() ?? http.TraceIdentifier),
-            cancellationToken);
         if (currentUser.TenantId is { } tenantId)
         {
             await access.RecordAsync(new ClinicalAccessEntry(tenantId, currentUser.UserId, currentUser.UnitId, patientId, resource, "denied"), cancellationToken);

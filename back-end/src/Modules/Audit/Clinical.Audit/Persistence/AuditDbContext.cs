@@ -44,6 +44,10 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options, ITe
             entity.Property(row => row.Method).HasMaxLength(10).IsRequired();
             entity.Property(row => row.Route).HasMaxLength(300).IsRequired();
             entity.Property(row => row.TraceId).HasMaxLength(64);
+            entity.Property(row => row.Resource).HasMaxLength(40);
+            entity.Property(row => row.Action).HasMaxLength(20);
+            entity.Property(row => row.ClientIp).HasMaxLength(45);
+            entity.Property(row => row.UserAgent).HasMaxLength(256);
             entity.HasIndex(row => new { row.TenantId, row.OccurredAt });
         });
     }

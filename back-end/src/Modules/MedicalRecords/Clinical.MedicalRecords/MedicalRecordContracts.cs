@@ -22,7 +22,7 @@ public sealed record AnamnesisVersionResponse(
     Guid UnitId,
     DateTimeOffset CreatedAt);
 
-public sealed record AddendumResponse(Guid Id, string Reason, string Text, Guid AuthorUserId, Guid UnitId, DateTimeOffset CreatedAt);
+public sealed record AddendumResponse(Guid Id, string Reason, string Text, Guid AuthorUserId, string AuthorName, Guid UnitId, DateTimeOffset CreatedAt);
 
 public sealed record EvolutionResponse(
     Guid Id,
@@ -30,6 +30,7 @@ public sealed record EvolutionResponse(
     Guid? AppointmentId,
     JsonElement? SpecialtyPayload,
     Guid AuthorUserId,
+    string AuthorName,
     Guid UnitId,
     DateTimeOffset CreatedAt,
     IReadOnlyList<AddendumResponse> Addenda);

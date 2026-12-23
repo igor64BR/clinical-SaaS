@@ -1,3 +1,4 @@
+using System.Net;
 using System.Threading.RateLimiting;
 using Clinical.Api;
 using Clinical.Api.OpenApi;
@@ -9,8 +10,10 @@ using Clinical.Organizations.Units;
 using Clinical.Patients.Registry;
 using Clinical.Scheduling;
 using Clinical.SharedKernel.Observability;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +22,23 @@ builder.AddClinicalTelemetry();
 builder.Services.AddOpenApi(options => options.AddBearerSecurity());
 builder.Services.AddProblemDetails();
 builder.Services.AddModules();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    // Only proxies listed per environment may set the client IP; otherwise X-Forwarded-For is ignored (spoofing).
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = builder.Configuration.GetValue("ForwardedHeaders:ForwardLimit", 1);
+    options.KnownProxies.Clear();
+    options.KnownIPNetworks.Clear();
+    foreach (var proxy in builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
+    {
+        options.KnownProxies.Add(IPAddress.Parse(proxy));
+    }
+
+    foreach (var network in builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
+    {
+        options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+    }
+});
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -40,6 +60,7 @@ builder.Services
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseCorrelationId();
 app.UseRateLimiter();
 app.UseAuthentication();

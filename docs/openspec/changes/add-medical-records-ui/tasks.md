@@ -1,13 +1,13 @@
 ## PR A - Back (delta)
 
-- [ ] 1.1 Migration Audit: colunas `patient_id`, `resource`, `action`, `client_ip`, `user_agent` em `access_denied_events`; GRANT inalterado (SELECT/INSERT)
-- [ ] 1.2 `UseForwardedHeaders` configurado por ambiente; `AccessDeniedEntry` com IP/UA
-- [ ] 1.3 403 do grupo `/api/medical-records` (policy e escopo) grava uma linha com paciente, recurso, acao, IP (TDD)
-- [ ] 1.4 Teste banco: UPDATE/DELETE/TRUNCATE negado em `access_denied_events` e `clinical_access_events`
-- [ ] 1.5 `authorName` em evolucao/adendo via contrato, em lote
-- [ ] 1.6 `GET .../evolutions` e `GET .../evolutions/{id}` com auditoria de leitura
-- [ ] 1.7 Isolamento A x B + matriz de papeis nas rotas novas; 403 auditado por papel
-- [ ] 1.8 OpenAPI + cliente TS; CI verde; merge
+- [x] 1.1 Migration Audit: colunas `patient_id`, `resource`, `action`, `client_ip`, `user_agent` em `access_denied_events`; GRANT inalterado (SELECT/INSERT)
+- [x] 1.2 `UseForwardedHeaders` configurado por ambiente; `AccessDeniedEntry` com IP/UA
+- [x] 1.3 403 do grupo `/api/medical-records` (policy e escopo) grava uma linha com paciente, recurso, acao, IP (TDD)
+- [x] 1.4 Teste banco: UPDATE/DELETE/TRUNCATE negado em `access_denied_events` e `clinical_access_events`
+- [x] 1.5 `authorName` em evolucao/adendo via contrato, em lote
+- [x] 1.6 `GET .../evolutions` e `GET .../evolutions/{id}` com auditoria de leitura
+- [x] 1.7 Isolamento A x B + matriz de papeis nas rotas novas; 403 auditado por papel
+- [x] 1.8 OpenAPI + cliente TS; CI verde; merge
 
 ## PR B - Telas
 

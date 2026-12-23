@@ -7,6 +7,7 @@ import { AppStatusBadge } from '../../ui/status-badge/status-badge.component';
 import { formatDateTime } from '../medical-records/medical-records-rules';
 import {
   canAdd,
+  canVoid,
   faceCode,
   pendingOf,
   toggleFace,
@@ -101,6 +102,9 @@ import {
 
       <section [attr.aria-label]="t('dentistry.sheet.history')">
         <h3>{{ t('dentistry.sheet.history') }}</h3>
+        @if (voidAlert(); as key) {
+          <p class="alert" role="alert">{{ t(key) }}</p>
+        }
         @if (history() === null && !historyFailed()) {
           <app-skeleton-list [rows]="2" />
         } @else if (historyFailed()) {
@@ -110,15 +114,28 @@ import {
         } @else {
           <ul class="rows">
             @for (h of history(); track h.key) {
-              <li>
+              <li [class.voided]="h.voided">
                 <span class="grow">
-                  <strong>{{ h.name }}</strong>
-                  @if (h.voided) {
-                    <span class="muted">({{ t('dentistry.sheet.voided') }})</span>
-                  }
-                  <span class="muted">{{ facesOf(h) }}</span>
+                  <strong class="name">{{ h.name }}</strong>
+                  <span class="muted strike">{{ facesOf(h) }}</span>
                   <span class="muted">{{ h.author }} · {{ when(h.recordedAt) }}</span>
+                  @if (h.voided) {
+                    <span class="sr-only">{{ t('dentistry.sheet.voided') }}</span>
+                    <span class="muted">{{
+                      t('dentistry.sheet.voidReason', { reason: h.voidReason })
+                    }}</span>
+                    <span class="muted">{{
+                      t('dentistry.sheet.voidedBy', { author: h.voidedBy, date: when(h.voidedAt) })
+                    }}</span>
+                  }
                 </span>
+                @if (h.voided) {
+                  <app-status-badge tone="neutral" [label]="t('dentistry.sheet.voidedBadge')" />
+                } @else if (voidable(h)) {
+                  <button type="button" class="link danger" (click)="voidRequested.emit(h)">
+                    {{ t('dentistry.sheet.void') }}
+                  </button>
+                }
               </li>
             }
           </ul>
@@ -138,6 +155,11 @@ export class ToothSheet {
   readonly zone = input<string | undefined>();
   readonly added = output<PendingMark>();
   readonly remove = output<number>();
+  /** Signed-in user; only their own live entries offer "Anular". */
+  readonly userId = input<string | null>(null);
+  /** i18n key of a void failure that closed the dialog (403, 404/409). */
+  readonly voidAlert = input<string | null>(null);
+  readonly voidRequested = output<MarkView>();
 
   protected readonly choiceId = signal('');
   protected readonly faces = signal<string[]>([]);
@@ -150,6 +172,10 @@ export class ToothSheet {
   );
   protected readonly choice = computed(() => this.choices().find((c) => c.id === this.choiceId()));
   protected readonly ready = computed(() => canAdd(this.choice(), this.faces()));
+
+  protected voidable(mark: MarkView): boolean {
+    return canVoid(mark, this.userId(), this.readOnly());
+  }
 
   protected code(face: string): string {
     return faceCode(face, this.tooth());

@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { ToastController } from '@ionic/angular/toast-controller';
 import { SessionStore } from '../../core/session/session.store';
 import { translocoTesting } from '../../i18n/testing';
 import { SchedulingService } from '../agenda/scheduling.service';
@@ -63,6 +64,7 @@ type Mocks = Partial<Record<keyof DentistryService, unknown>>;
 async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dentistry.write']) {
   const unit = { id: 'unit-1', name: 'Centro', isActive: true };
   const calls = { createEvolution: 0 };
+  const toasts: string[] = [];
   TestBed.configureTestingModule({
     imports: [translocoTesting()],
     providers: [
@@ -71,8 +73,18 @@ async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dent
         provide: SessionStore,
         useValue: {
           permissions: signal(new Set(permissions)),
+          userId: signal('u-1'),
           activeUnit: signal(unit),
           context: signal({ units: [unit] }),
+        },
+      },
+      {
+        provide: ToastController,
+        useValue: {
+          create: async (o: { message: string }) => {
+            toasts.push(o.message);
+            return { present: async () => undefined };
+          },
         },
       },
       { provide: SchedulingService, useValue: { timeZoneOf: async () => 'America/Sao_Paulo' } },
@@ -109,7 +121,7 @@ async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dent
     dentition: { set(v: string): void };
   };
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
-  return { fixture, page, text, calls };
+  return { fixture, page, text, calls, toasts };
 }
 
 describe('OdontogramPage', () => {
@@ -202,5 +214,94 @@ describe('OdontogramPage', () => {
     fixture.detectChanges();
     expect(text()).toContain('Você não tem acesso a este prontuário');
     expect(page.pending()).toHaveLength(1);
+  });
+
+  describe('void', () => {
+    interface VoidPage {
+      askVoid(m: unknown): void;
+      confirmVoid(m: unknown, reason: string): Promise<void>;
+      open(tooth: number): Promise<void>;
+      voiding: () => unknown;
+      voidError: () => unknown;
+      voidAlert: () => unknown;
+      history: () => { key: string; voided?: boolean }[] | null;
+    }
+    const mark = { key: 'e-1', tooth: 36, faces: ['O'], state: 'saved', authorUserId: 'u-1' };
+
+    async function voidWith(result: unknown, extra: Mocks = {}) {
+      const calls: string[] = [];
+      let odontogramLoads = 0;
+      const mounted = await mount({
+        voidEntry: async (p: string, e: string, r: string) => {
+          calls.push(`${p}/${e}/${r}`);
+          return result;
+        },
+        odontogram: async () => {
+          odontogramLoads++;
+          return { ok: true, data: odontogram };
+        },
+        ...extra,
+      });
+      const page = mounted.fixture.componentInstance as unknown as VoidPage;
+      page.askVoid(mark);
+      const loadsBefore = odontogramLoads;
+      await page.confirmVoid(mark, 'Dente errado');
+      await settle(mounted.fixture);
+      return { ...mounted, page, calls, reloads: () => odontogramLoads - loadsBefore };
+    }
+
+    it('voids, toasts, closes and reloads odontogram and history', async () => {
+      const voidedHistory = {
+        tooth: 36,
+        entries: [
+          { ...entry, voided: true },
+          { ...entry, id: 'v-1', voidsEntryId: 'e-1', voidReason: 'Dente errado' },
+        ],
+      };
+      const { page, calls, toasts, reloads } = await voidWith(
+        { ok: true, data: {} },
+        { history: ok(voidedHistory) },
+      );
+      expect(calls).toEqual(['p-1/e-1/Dente errado']);
+      expect(toasts).toEqual(['Lançamento anulado']);
+      expect(page.voiding()).toBeNull();
+      expect(reloads()).toBe(1);
+      expect(page.history()).toMatchObject([{ key: 'e-1', voided: true }]);
+    });
+
+    it('keeps the dialog with a field error on 400', async () => {
+      const { page, toasts } = await voidWith({ ok: false, status: 400, errors: {} });
+      expect(page.voiding()).not.toBeNull();
+      expect(page.voidError()).toBe('reason');
+      expect(toasts).toEqual([]);
+    });
+
+    it('keeps the dialog to retry on network failure', async () => {
+      const { page } = await voidWith({ ok: false, status: 0, errors: {} });
+      expect(page.voiding()).not.toBeNull();
+      expect(page.voidError()).toBe('network');
+    });
+
+    it('closes, alerts and reloads the history on 409 (already voided)', async () => {
+      let historyLoads = 0;
+      const { page } = await voidWith(
+        { ok: false, status: 409, errors: {} },
+        {
+          history: async () => {
+            historyLoads++;
+            return { ok: true, data: { tooth: 36, entries: [entry] } };
+          },
+        },
+      );
+      expect(page.voiding()).toBeNull();
+      expect(page.voidAlert()).toBe('dentistry.void.gone');
+      expect(historyLoads).toBe(1);
+    });
+
+    it('closes and explains on 403', async () => {
+      const { page } = await voidWith({ ok: false, status: 403, errors: {} });
+      expect(page.voiding()).toBeNull();
+      expect(page.voidAlert()).toBe('dentistry.void.forbidden');
+    });
   });
 });

@@ -884,7 +884,11 @@
       "history": "Histórico do dente",
       "historyFailed": "Não foi possível carregar o histórico.",
       "noHistory": "Sem histórico neste dente",
-      "voided": "anulado"
+      "voided": "Lançamento anulado",
+      "voidedBadge": "Anulado",
+      "void": "Anular",
+      "voidReason": "Motivo: {{reason}}",
+      "voidedBy": "Anulado por {{author}} em {{date}}"
     },
     "pending": {
       "title": "Alterações pendentes",
@@ -964,6 +968,20 @@
       "invalid": "O plano precisa de ao menos um item válido para ser ativado.",
       "writeFailed": "Não foi possível concluir. Tente de novo.",
       "backToChart": "Voltar ao odontograma"
+    },
+    "void": {
+      "title": "Anular lançamento?",
+      "consequence": "{{name}} no dente {{tooth}}, faces {{faces}}, de {{date}}. O lançamento sai do odontograma e fica no histórico como anulado. Não dá para desfazer.",
+      "planBack": "O item do plano de tratamento volta para pendente.",
+      "reason": "Motivo da anulação",
+      "reasonInvalid": "Informe um motivo de {{min}} a {{max}} caracteres.",
+      "failed": "Não foi possível anular. Verifique a conexão e tente de novo.",
+      "cancel": "Cancelar",
+      "confirm": "Anular",
+      "retry": "Tentar de novo",
+      "done": "Lançamento anulado",
+      "forbidden": "Só quem fez o lançamento pode anular.",
+      "gone": "Esse lançamento já foi anulado ou não existe mais."
     }
   }
 }

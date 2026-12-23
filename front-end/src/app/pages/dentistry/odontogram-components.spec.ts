@@ -162,6 +162,51 @@ describe('ToothSheet', () => {
     expect(added).toMatchObject([{ tooth: 36, faces: ['M'], code: 'caries', kind: 'condition' }]);
   });
 
+  it('offers Anular only on own live entries', () => {
+    const own = mark({ key: 'e-1', authorUserId: 'u-1' });
+    const other = mark({ key: 'e-2', authorUserId: 'u-2', author: 'Dr. Bia' });
+    const fixture = mount(ToothSheet, { ...base, history: [own, other], userId: 'u-1' });
+    const requested: MarkView[] = [];
+    fixture.componentInstance.voidRequested.subscribe((m) => requested.push(m));
+    const buttons = [...fixture.nativeElement.querySelectorAll('button.link')] as HTMLElement[];
+    const voids = buttons.filter((b) => b.textContent?.trim() === 'Anular');
+    expect(voids.length).toBe(1);
+    voids[0].click();
+    expect(requested.map((m) => m.key)).toEqual(['e-1']);
+  });
+
+  it('hides Anular in read only (view at)', () => {
+    const own = mark({ key: 'e-1', authorUserId: 'u-1' });
+    const fixture = mount(ToothSheet, { ...base, history: [own], userId: 'u-1', readOnly: true });
+    expect(fixture.nativeElement.textContent).not.toContain('Anular');
+  });
+
+  it('shows a voided entry struck through with badge, reason, author and date', () => {
+    const voided = mark({
+      key: 'e-1',
+      authorUserId: 'u-1',
+      voided: true,
+      voidReason: 'Dente errado',
+      voidedBy: 'Dr. Ana',
+      voidedAt: '2026-03-06T13:00:00Z',
+    });
+    const fixture = mount(ToothSheet, { ...base, history: [voided], userId: 'u-1', zone: 'UTC' });
+    const row = fixture.nativeElement.querySelector('li.voided') as HTMLElement;
+    expect(row).not.toBeNull();
+    expect(row.textContent).toContain('Anulado');
+    expect(row.textContent).toContain('Lançamento anulado');
+    expect(row.textContent).toContain('Motivo: Dente errado');
+    expect(row.textContent).toContain('Anulado por Dr. Ana em');
+    expect(row.querySelector('button')).toBeNull();
+  });
+
+  it('shows the void alert', () => {
+    const fixture = mount(ToothSheet, { ...base, voidAlert: 'dentistry.void.gone' });
+    expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
+      'já foi anulado',
+    );
+  });
+
   it('hides faces for whole-tooth conditions', () => {
     const fixture = mount(ToothSheet, base);
     choose(fixture, 'c:missing');

@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.page {
+  max-width: 720px;
+  padding: var(--app-space-4);
+}
+
+app-alert-banner {
+  display: block;
+  margin-bottom: var(--app-space-4);
+}
+
+section {
+  margin-bottom: var(--app-space-5);
+}
+
+ul {
+  margin: 0 0 var(--app-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.muted,
+.meta {
+  color: var(--app-color-text-muted);
+}
+
+.versions {
+  display: grid;
+  gap: var(--app-space-2);
+
+  button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--app-space-2) var(--app-space-3);
+    width: 100%;
+    min-height: 44px;
+    padding: var(--app-space-2) var(--app-space-3);
+    border: 1px solid var(--app-color-border-strong);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-bg);
+    color: var(--app-color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-width: 2px;
+      border-color: var(--app-color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--app-color-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.items li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+  padding: var(--app-space-2) 0;
+  border-bottom: 1px solid var(--app-color-border);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--app-space-1) var(--app-space-3);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.125rem;
+}
+
+.add {
+  margin-top: var(--app-space-4);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-space-3);
+
+  .field,
+  input,
+  select {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+.add select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

@@ -22,7 +22,20 @@ export const dentistryRoutes: Routes = [
     loadComponent: () => import('./odontogram.page').then((m) => m.OdontogramPage),
   },
   {
+    path: 'pacientes/:id/odonto/plano',
+    canActivate: [permissionGuard],
+    data: { destination: 'pacientes' },
+    canMatch: [permissionMatch(READ_PERMISSION)],
+    loadComponent: () => import('./plan.page').then((m) => m.PlanPage),
+  },
+  {
     path: 'pacientes/:id/odonto',
+    canActivate: [permissionGuard],
+    data: { destination: 'pacientes' },
+    loadComponent: noAccess,
+  },
+  {
+    path: 'pacientes/:id/odonto/plano',
     canActivate: [permissionGuard],
     data: { destination: 'pacientes' },
     loadComponent: noAccess,

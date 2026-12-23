@@ -24,3 +24,9 @@ Aprovado: sim as 6 propostas. Item 1: criar `GET /api/scheduling/clinicians` (so
 4. Cores de status: agendada neutro, confirmada verde, realizada azul-info, falta ambar, cancelada riscada cinza (5 status semanticos do DS).
 5. Remarcar abre o mesmo seletor de horario livre do criar (sem arrastar).
 6. Semana em 360 px: em vez de grade 7 colunas, lista agrupada por dia. Ok?
+
+## Divergencias achadas no E2E (2026-12-23)
+
+- Seletor de horario mandava `from`/`to` como instante UTC; API de disponibilidade pede data local (`date`, `to` inclusivo) e devolvia 400. Tela de marcar e remarcar quebrava. Corrigido: manda o dia escolhido nos dois campos; teste unitario do `SlotPicker` cobre o contrato.
+- Outbox/Redis (D-90): agenda nao publica evento. Nada a validar ponta a ponta nesta change.
+- Pendente fora do escopo: `agenda.page.scss` 182 B acima do budget de 4 kB (aviso de build); campo de hora nativo mostra AM/PM em navegador en.

@@ -1,6 +1,6 @@
 ## 0. Back (se pergunta 1 aprovada)
 
-- [ ] 0.1 `GET /api/scheduling/clinicians` + isolamento A x B + OpenAPI/cliente
+- [x] 0.1 `GET /api/scheduling/clinicians` + isolamento A x B + OpenAPI/cliente (change `add-scheduling-clinicians`, PR #36)
 
 ## 1. Base (PR A)
 
@@ -22,6 +22,6 @@
 
 ## 4. Evidencia
 
-- [ ] 4.1 Playwright: secretario marca/remarca/cancela; clinico so propria; conflito
-- [ ] 4.2 axe claro/escuro; prints 360/1280
-- [ ] 4.3 lint, test, build, `openspec validate --all --strict`
+- [x] 4.1 Playwright (`e2e/scheduling.spec.ts`): expediente -> horarios livres; secretario marca/remarca/cancela pela tela; conflito 409; clinico ve propria; org 2 nao ve (404)
+- [x] 4.2 axe claro/escuro; prints 360/1280
+- [x] 4.3 lint, test, build, `openspec validate --all --strict`

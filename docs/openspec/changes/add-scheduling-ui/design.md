@@ -12,7 +12,11 @@ Cliente gerado ja tem: `getApiSchedulingAppointments` (unitId, clinicianId?, fro
 - `SchedulingService` (signals) embrulha cliente gerado; datas via `Intl` com `timeZone` da unidade, sem lib nova.
 - Rotas: `/app/agenda?d=AAAA-MM-DD&v=dia|semana|mes&c=<clinico>`, `/app/agenda/nova`, `/app/agenda/:id`, `/app/agenda/expediente`. `/app/minha-agenda` = mesma pagina com `c` fixo.
 
-## Perguntas de Gate 1 (?)
+## Gate 1 (aprovado 2026-12-22)
+
+Aprovado: sim as 6 propostas. Item 1: criar `GET /api/scheduling/clinicians` (so id/nome, sem dado clinico, com permissao e teste isolamento A x B), PR de back antes das telas.
+
+### Perguntas originais
 
 1. Lista de clinicos para o filtro: nao ha endpoint de clinicos da unidade (so por servico). Proposta: delta pequeno no back `GET /api/scheduling/clinicians?unitId=` (id + nome, isolamento A x B), PR de back antes das telas. Alternativa: juntar clinicos de todos os servicos no front (N chamadas, perde clinico sem servico).
 2. Item da consulta mostra hora, nome do paciente (social se houver), servico e selo de status. Sem dado clinico. Ok?

@@ -24,6 +24,7 @@ import { AppIcon } from '../../ui/icon/icon.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { AppStatusBadge } from '../../ui/status-badge/status-badge.component';
+import { AnamnesisSummary } from './anamnesis-summary.component';
 import { MedicalRecordsNoAccess } from './medical-records-no-access.component';
 import { failureOf, READ_PERMISSION, type LoadFailure } from './medical-records-rules';
 import { MedicalRecordsService } from './medical-records.service';
@@ -44,6 +45,7 @@ import { UnitClock } from './unit-clock';
     AppInnerHeader,
     AppSkeletonList,
     AppStatusBadge,
+    AnamnesisSummary,
     MedicalRecordsNoAccess,
   ],
   styleUrl: './record.styles.scss',
@@ -77,15 +79,42 @@ import { UnitClock } from './unit-clock';
                 <ul class="alerts">
                   @for (alert of r.alerts; track $index) {
                     <li>
-                      <strong>{{ alertLabel(alert) }}</strong>
-                      @if (alert.value) {
-                        : {{ alert.value }}
-                      }
+                      <strong>{{ alertLabel(alert) }}</strong>{{
+                        alert.value ? ': ' + alert.value : ''
+                      }}
                     </li>
                   }
                 </ul>
               </app-alert-banner>
             }
+
+            <section class="block" [attr.aria-label]="t('medicalRecords.anamnesis.title')">
+              <div class="head">
+                <h2>{{ t('medicalRecords.anamnesis.title') }}</h2>
+                <ion-button size="small" fill="outline" routerLink="anamnese">
+                  {{
+                    t(
+                      r.anamnesis
+                        ? 'medicalRecords.anamnesis.update'
+                        : 'medicalRecords.anamnesis.fill'
+                    )
+                  }}
+                </ion-button>
+              </div>
+              @if (r.anamnesis; as a) {
+                <p class="meta">
+                  {{
+                    t('medicalRecords.anamnesis.version', {
+                      version: a.version,
+                      date: clock.at(a.createdAt, a.unitId),
+                    })
+                  }}
+                </p>
+                <app-anamnesis-summary [answers]="a.answers" />
+              } @else {
+                <p class="meta">{{ t('medicalRecords.anamnesis.none') }}</p>
+              }
+            </section>
 
             <section class="block" [attr.aria-label]="t('medicalRecords.evolutions.title')">
               <div class="head">

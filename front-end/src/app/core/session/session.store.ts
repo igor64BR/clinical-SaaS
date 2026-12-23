@@ -16,11 +16,7 @@ import type {
 import { REFRESH_TOKEN_STORE } from './refresh-token-store';
 
 export type LoginOutcome =
-  | 'signed-in'
-  | 'choose-organization'
-  | 'invalid-credentials'
-  | 'too-many-attempts'
-  | 'failed';
+  'signed-in' | 'choose-organization' | 'invalid-credentials' | 'too-many-attempts' | 'failed';
 
 /**
  * Session state in signals. The access token lives only here (memory); the refresh token lives

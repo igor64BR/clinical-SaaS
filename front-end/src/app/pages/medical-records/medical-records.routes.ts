@@ -19,6 +19,11 @@ export const medicalRecordsRoutes: Routes = [
     loadComponent: () => import('./record.page').then((m) => m.MedicalRecordPage),
   },
   {
+    path: ':id/prontuario/anamnese',
+    canMatch: [canRead],
+    loadComponent: () => import('./anamnesis.page').then((m) => m.AnamnesisPage),
+  },
+  {
     path: ':id/prontuario/evolucoes/nova',
     canMatch: [canRead],
     canDeactivate: [unsavedChangesGuard],
@@ -30,5 +35,6 @@ export const medicalRecordsRoutes: Routes = [
     loadComponent: () => import('./evolution-detail.page').then((m) => m.EvolutionDetailPage),
   },
   { path: ':id/prontuario', loadComponent: noAccess },
+  { path: ':id/prontuario/anamnese', loadComponent: noAccess },
   { path: ':id/prontuario/evolucoes/:evolutionId', loadComponent: noAccess },
 ];

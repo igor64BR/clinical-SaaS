@@ -393,6 +393,21 @@ ion-popover {
   --border-radius: var(--app-radius-md);
 }
 
+/* Action sheet (touch contact menu): follows the surface tokens so dark stays dark. */
+ion-action-sheet.ios,
+ion-action-sheet.md {
+  --background: var(--app-color-surface-raised);
+  --button-background: var(--app-color-surface-raised);
+  --button-background-activated: var(--app-color-primary-subtle);
+  --button-background-activated-opacity: 1;
+  --button-background-focused: var(--app-color-primary-subtle);
+  --button-background-focused-opacity: 1;
+  --button-background-hover: var(--app-color-primary-subtle);
+  --button-background-hover-opacity: 1;
+  --button-color: var(--app-color-accent);
+  --color: var(--app-color-text-muted);
+}
+
 /* ---- Skeleton: static, no shimmer ---- */
 ion-skeleton-text {
   --background: var(--app-color-border);

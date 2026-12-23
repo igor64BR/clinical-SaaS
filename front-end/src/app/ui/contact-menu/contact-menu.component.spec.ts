@@ -118,6 +118,20 @@ describe('AppContactMenu', () => {
     });
   });
 
+  it('does not claim success when the clipboard is unavailable', async () => {
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) },
+    });
+    const { fixture, el, trigger } = render(false);
+    trigger.click();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('button[role="menuitem"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="menu"]')).toBeNull();
+    expect(el.querySelector('[role="status"]')?.textContent?.trim()).toBe('');
+  });
+
   describe('touch', () => {
     it('opens an action sheet with Call, WhatsApp and Cancel, no inline menu', async () => {
       const { fixture, el, trigger, create, present } = render(true);

@@ -166,8 +166,14 @@ export class AppContactMenu {
   }
 
   async copy(): Promise<void> {
-    await navigator.clipboard?.writeText(this.copyText());
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(this.copyText());
+    } catch {
+      ok = false; // insecure context or permission denied: never claim it was copied
+    }
     this.close(true);
+    if (!ok) return;
     this.copied.set(true);
     clearTimeout(this.copiedTimer);
     this.copiedTimer = setTimeout(() => this.copied.set(false), COPIED_MS);

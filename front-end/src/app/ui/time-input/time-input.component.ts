@@ -94,8 +94,8 @@ let nextId = 0;
       [id]="id + '-input'"
       [value]="text()"
       [attr.aria-label]="ariaLabel()"
-      [attr.aria-expanded]="open()"
-      [attr.aria-controls]="id + '-list'"
+      [attr.aria-expanded]="listed()"
+      [attr.aria-controls]="listed() ? id + '-list' : null"
       [attr.aria-activedescendant]="activeId()"
       [attr.aria-invalid]="invalid()"
       [attr.aria-describedby]="invalid() ? id + '-error' : null"
@@ -104,7 +104,7 @@ let nextId = 0;
       (input)="onInput($any($event.target))"
       (keydown)="onKey($event)"
     />
-    @if (open() && options().length) {
+    @if (listed()) {
       <ul role="listbox" [id]="id + '-list'" [attr.aria-label]="listLabel()">
         @for (time of options(); track time; let i = $index) {
           <li
@@ -143,6 +143,7 @@ export class AppTimeInput {
     // Showing the chosen value is not a filter: the whole list stays reachable.
     return typed === this.value() ? this.times() : matchTimes(this.times(), typed);
   });
+  protected readonly listed = computed(() => this.open() && this.options().length > 0);
   protected readonly activeId = computed(() =>
     this.open() && this.active() >= 0 ? `${this.id}-opt-${this.active()}` : null,
   );

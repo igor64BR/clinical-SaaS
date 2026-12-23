@@ -56,7 +56,7 @@ const DEBOUNCE_MS = 300;
       <ion-content
         ><main class="app-page">
           <app-inner-header [title]="t('agenda.create.title')" [backLink]="'/app/agenda'" />
-          <form class="form" (submit)="$event.preventDefault(); save()">
+          <form id="appointment-form" class="form" (submit)="$event.preventDefault(); save()">
             @if (message(); as text) {
               <app-alert-banner [tone]="messageTone()" [title]="t(text)" />
             }
@@ -172,7 +172,7 @@ const DEBOUNCE_MS = 300;
         <ion-button fill="outline" [routerLink]="'/app/agenda'" queryParamsHandling="preserve">
           {{ t('common.cancel') }}
         </ion-button>
-        <ion-button [disabled]="!canSave() || saving()" (click)="save()">
+        <ion-button type="submit" form="appointment-form" [disabled]="!canSave() || saving()">
           {{ t('agenda.create.save') }}
         </ion-button>
       </app-action-bar>

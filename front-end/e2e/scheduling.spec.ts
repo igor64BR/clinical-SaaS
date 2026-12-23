@@ -233,7 +233,10 @@ test.describe('Agenda ponta a ponta', () => {
       await expect(time).toHaveValue('09:00');
     }
     await audit(page, 'nova', info.project.name);
-    await page.getByRole('button', { name: 'Marcar consulta' }).click();
+    if (info.project.name === 'mobile-360')
+      await page.getByRole('button', { name: 'Marcar consulta' }).click();
+    // Desktop: Enter in the time field submits the form (button lives in the footer).
+    else await page.getByRole('combobox', { name: 'Horário' }).press('Enter');
 
     await expect(page).toHaveURL(/\/app\/agenda\/[0-9a-f-]{36}/);
     const id = page.url().split('/').pop()!.split('?')[0];

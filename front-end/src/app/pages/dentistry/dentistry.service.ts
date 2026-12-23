@@ -10,9 +10,14 @@ import {
   getApiDentistryPatientsByPatientIdOdontogramTeethByToothHistory,
   getApiDentistryProcedures,
   postApiDentistryPatientsByPatientIdOdontogramEntries,
+  getApiDentistryPatientsByPatientIdOdontogramDraft,
+  putApiDentistryPatientsByPatientIdOdontogramDraft,
+  deleteApiDentistryPatientsByPatientIdOdontogramDraft,
 } from '../../api/generated/sdk.gen';
 import type {
+  DraftResponse,
   EntryBatchRequest,
+  EntryItemRequest,
   LegendResponse,
   OdontogramResponse,
   PlanItemRequest,
@@ -59,6 +64,34 @@ export class DentistryService {
   saveEntries(patientId: string, body: EntryBatchRequest): Promise<Outcome<unknown>> {
     return guarded(() =>
       postApiDentistryPatientsByPatientIdOdontogramEntries({ path: { patientId }, body }),
+    );
+  }
+
+  /** Server draft of the author's pending marks; 404 when there is none. */
+  draft(patientId: string): Promise<Outcome<DraftResponse>> {
+    return guarded(() =>
+      getApiDentistryPatientsByPatientIdOdontogramDraft({ path: { patientId } }),
+    );
+  }
+
+  /** Replaces the draft. `version` goes in If-Match (omitted on create); empty items delete it (204). */
+  saveDraft(
+    patientId: string,
+    items: EntryItemRequest[],
+    version: string | null,
+  ): Promise<Outcome<DraftResponse | void>> {
+    return guarded(() =>
+      putApiDentistryPatientsByPatientIdOdontogramDraft({
+        path: { patientId },
+        body: { items },
+        ...(version ? { headers: { 'If-Match': version } } : {}),
+      }),
+    );
+  }
+
+  deleteDraft(patientId: string): Promise<Outcome<unknown>> {
+    return guarded(() =>
+      deleteApiDentistryPatientsByPatientIdOdontogramDraft({ path: { patientId } }),
     );
   }
 

@@ -93,3 +93,10 @@ app-alert-banner {
   border-radius: var(--app-radius-md);
   background: var(--app-color-bg);
 }
+
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-2);
+  margin-top: var(--app-space-2);
+}

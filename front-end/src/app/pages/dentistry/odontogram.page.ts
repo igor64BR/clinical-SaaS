@@ -15,10 +15,12 @@ import { IonContent } from '@ionic/angular/ion-content';
 import { IonModal } from '@ionic/angular/ion-modal';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type {
+  EntryItemRequest,
   LegendResponse,
   OdontogramResponse,
   ProcedureResponse,
 } from '../../api/generated/types.gen';
+import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
 import { SessionStore } from '../../core/session/session.store';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppDateTimePicker } from '../../ui/date-time-picker/date-time-picker.component';
@@ -45,9 +47,11 @@ import {
   type Labeler,
   type MarkView,
   type PendingMark,
+  splitRestorable,
   toRequestItem,
 } from './dentistry-rules';
 import { DentistryService } from './dentistry.service';
+import { OdontogramDraftService } from './odontogram-draft.service';
 import { EvolutionSheet } from './evolution-sheet.component';
 import { OdontogramChart } from './odontogram-chart.component';
 import { OdontogramList } from './odontogram-list.component';
@@ -79,6 +83,7 @@ type ViewMode = 'chart' | 'list';
     OdontogramList,
     ToothSheet,
   ],
+  providers: [OdontogramDraftService],
   styleUrl: './odontogram.page.scss',
   template: `
     <ng-container *transloco="let t">
@@ -93,6 +98,46 @@ type ViewMode = 'chart' | 'list';
             />
             @if (notice(); as key) {
               <app-alert-banner tone="success" [title]="t(key)" />
+            }
+            @if (draft.offered(); as offered) {
+              <app-alert-banner
+                tone="info"
+                [title]="
+                  t(
+                    offered.items.length === 1
+                      ? 'dentistry.draft.bannerOne'
+                      : 'dentistry.draft.bannerMany',
+                    { count: offered.items.length, when: formatWhen(offered.updatedAt) }
+                  )
+                "
+              >
+                <div class="draft-actions">
+                  <ion-button size="small" (click)="restore()">{{
+                    t('dentistry.draft.restore')
+                  }}</ion-button>
+                  <ion-button size="small" fill="outline" (click)="discardOffered()">{{
+                    t('dentistry.draft.discard')
+                  }}</ion-button>
+                </div>
+              </app-alert-banner>
+            }
+            @if (draft.conflict()) {
+              <app-alert-banner
+                tone="warning"
+                [title]="t('dentistry.draft.conflict')"
+                [dismissible]="true"
+                [dismissLabel]="t('dentistry.draft.close')"
+                (dismissed)="draft.clearConflict()"
+              />
+            }
+            @if (restoredNote(); as note) {
+              <app-alert-banner
+                tone="info"
+                [title]="t(note.key, { count: note.count })"
+                [dismissible]="true"
+                [dismissLabel]="t('dentistry.draft.close')"
+                (dismissed)="restoredNote.set(null)"
+              />
             }
             @if (failure() === 'not-found') {
               <app-alert-banner tone="warning" [title]="t('dentistry.notFound')" />
@@ -184,6 +229,9 @@ type ViewMode = 'chart' | 'list';
                         { count: pending().length }
                       )
                     }}</span>
+                    @if (draft.unsynced()) {
+                      <app-status-badge tone="warning" [label]="t('dentistry.draft.unsynced')" />
+                    }
                     <ion-button size="small" fill="outline" (click)="discard()">
                       {{ t('dentistry.pending.discard') }}
                     </ion-button>
@@ -268,6 +316,10 @@ export class OdontogramPage implements HasPendingMarks {
   private readonly scheduling = inject(SchedulingService);
   private readonly session = inject(SessionStore);
   private readonly transloco = inject(TranslocoService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
+  protected readonly draft = inject(OdontogramDraftService);
+  protected readonly restoredNote = signal<{ key: string; count: number } | null>(null);
+  private localId = 1_000_000;
 
   protected readonly dentitions: Dentition[] = ['permanent', 'deciduous'];
   protected readonly views: ViewMode[] = ['chart', 'list'];
@@ -372,6 +424,23 @@ export class OdontogramPage implements HasPendingMarks {
   constructor() {
     effect(() => {
       const id = this.id();
+      const canWrite = this.session.permissions().has(WRITE_PERMISSION);
+      if (canWrite) untracked(() => void this.draft.open(id));
+    });
+    effect(() => {
+      const items = this.pending().map(toRequestItem);
+      untracked(() => this.draft.schedule(items));
+    });
+    effect(() => {
+      const remote = this.draft.remote();
+      if (!remote) return;
+      untracked(() => {
+        this.pending.set(remote.map((i) => this.pendingOfItem(i)));
+        this.draft.clearRemote();
+      });
+    });
+    effect(() => {
+      const id = this.id();
       const dentition = this.dentition();
       const date = this.atDate();
       const time = this.atTime();
@@ -388,7 +457,7 @@ export class OdontogramPage implements HasPendingMarks {
   }
 
   hasPendingMarks(): boolean {
-    return this.pending().length > 0;
+    return this.pending().length > 0 && this.draft.unsynced();
   }
 
   @HostListener('window:beforeunload', ['$event'])
@@ -423,9 +492,85 @@ export class OdontogramPage implements HasPendingMarks {
     this.pending.update((list) => list.filter((p) => p.id !== id));
   }
 
-  protected discard(): void {
+  /** Asks first, then clears the marks and the server draft. */
+  protected async discard(): Promise<void> {
+    if (!(await this.confirmDiscard())) return;
     this.pending.set([]);
     this.evolutionId = null;
+    await this.draft.discard();
+  }
+
+  protected async discardOffered(): Promise<void> {
+    if (await this.confirmDiscard()) await this.draft.discard();
+  }
+
+  /** Brings the offered draft back as pending marks, dropping those already recorded. */
+  protected async restore(): Promise<void> {
+    const offered = this.draft.offered();
+    if (!offered) return;
+    const active = await this.activeMarks(offered.items.map((i) => Number(i.tooth)));
+    const { restore, alreadyRecorded } = splitRestorable(offered.items, active);
+    this.pending.set(restore.map((i) => this.pendingOfItem(i)));
+    this.draft.accept();
+    this.restoredNote.set(
+      alreadyRecorded.length
+        ? {
+            key:
+              alreadyRecorded.length === 1
+                ? 'dentistry.draft.alreadyOne'
+                : 'dentistry.draft.alreadyMany',
+            count: alreadyRecorded.length,
+          }
+        : null,
+    );
+  }
+
+  protected formatWhen(iso: string): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+      timeZone: this.zone(),
+    }).format(new Date(iso));
+  }
+
+  private confirmDiscard(): Promise<boolean> {
+    return this.confirmDialog.confirm({
+      title: this.transloco.translate('dentistry.draft.discardTitle'),
+      consequence: this.transloco.translate('dentistry.draft.discardMessage'),
+      confirmLabel: this.transloco.translate('dentistry.draft.discardConfirm'),
+      cancelLabel: this.transloco.translate('dentistry.draft.discardCancel'),
+    });
+  }
+
+  /** Active saved marks (now, not "ver em") of the dentitions the items belong to. */
+  private async activeMarks(teeth: number[]) {
+    const dentitions = [...new Set(teeth.map(dentitionOfTooth))];
+    const results = await Promise.all(dentitions.map((d) => this.service.odontogram(this.id(), d)));
+    return results.flatMap((r) =>
+      r.ok
+        ? r.data.teeth.flatMap((t) =>
+            t.marks
+              .filter((m) => !m.voided)
+              .map((m) => ({ tooth: Number(m.tooth), faces: m.faces ?? [], code: m.code ?? '' })),
+          )
+        : [],
+    );
+  }
+
+  private pendingOfItem(i: EntryItemRequest): PendingMark {
+    const kind = i.kind === 'procedure' ? 'procedure' : 'condition';
+    const code = i.code ?? '';
+    const procedureId = i.procedureId ?? null;
+    return {
+      id: ++this.localId,
+      tooth: Number(i.tooth),
+      faces: i.faces ?? [],
+      kind,
+      code,
+      procedureId,
+      name: this.labeler.name(kind, code, procedureId),
+      abbr: this.labeler.abbr(kind, code),
+    };
   }
 
   /** Creates the evolution (once), then sends the batch. Any failure keeps the marks pending. */
@@ -448,6 +593,7 @@ export class OdontogramPage implements HasPendingMarks {
         items: this.pending().map(toRequestItem),
       });
       if (!sent.ok) return this.failSave(sent.status);
+      this.draft.saved();
       this.pending.set([]);
       this.evolutionId = null;
       this.saving.set(false);

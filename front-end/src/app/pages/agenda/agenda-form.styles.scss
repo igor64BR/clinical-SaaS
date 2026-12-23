@@ -48,6 +48,26 @@ fieldset.field {
   align-items: center;
   gap: var(--app-space-2);
   min-height: 44px;
+
+  ion-button {
+    margin: 0;
+  }
+}
+
+.patient {
+  justify-content: space-between;
+
+  strong {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  ion-button {
+    flex: none;
+  }
 }
 
 .results {

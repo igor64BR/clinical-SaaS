@@ -379,4 +379,43 @@ test.describe('Agenda ponta a ponta', () => {
     );
     for (const h of heights) expect(h).toBeGreaterThanOrEqual(44);
   });
+
+  test('agenda 360: linha de controles usa a largura toda', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-360', 'full-width rule is for phones');
+    await signIn(page, 'clinico@test.com');
+    await page.goto('/app/agenda');
+    const main = await page.locator('main.app-page').boundingBox();
+    const prev = await page.getByRole('button', { name: 'Anterior' }).boundingBox();
+    const next = await page.getByRole('button', { name: 'Próximo' }).boundingBox();
+    const seg = await page.locator('app-segmented').boundingBox();
+    const pad = 20;
+    expect(prev!.x - main!.x).toBeLessThan(pad);
+    expect(main!.x + main!.width - (next!.x + next!.width)).toBeLessThan(pad);
+    expect(seg!.width).toBeGreaterThan(main!.width - 2 * pad - 2);
+  });
+
+  test('nova consulta 360: Trocar na borda direita, chevron do select na direita', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile-360', 'phone layout');
+    await signIn(page, 'secretaria@test.com');
+    await page.goto('/app/agenda/nova');
+    await page.locator('#patient-q').fill(f.patientName.slice(0, 20));
+    await page.locator('.results button').first().click();
+    const row = await page.locator('.patient').boundingBox();
+    const change = await page.getByRole('button', { name: 'Trocar', exact: true }).boundingBox();
+    expect(row!.x + row!.width - (change!.x + change!.width)).toBeLessThan(2);
+    await choose(page, 'Serviço', new RegExp(f.serviceName));
+    await choose(page, 'Profissional', /Clinico/);
+    const select = page
+      .locator('app-field')
+      .filter({ hasText: 'Profissional' })
+      .locator('ion-select');
+    const box = await select.boundingBox();
+    const icon = await select.evaluate((el) => {
+      const r = el.shadowRoot!.querySelector('[part="icon"]')!.getBoundingClientRect();
+      return r.x + r.width;
+    });
+    expect(box!.x + box!.width - icon).toBeLessThan(24);
+  });
 });

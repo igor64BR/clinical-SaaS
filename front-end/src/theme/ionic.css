@@ -204,6 +204,11 @@ ion-select::part(label) {
   color: var(--app-color-text-muted);
 }
 
+/* Chevron sits on the right edge, not next to the value. */
+ion-select::part(container) {
+  flex: 1 1 auto;
+}
+
 ion-select::part(icon) {
   opacity: 1;
   color: var(--app-color-text-muted);

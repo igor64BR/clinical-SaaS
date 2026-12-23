@@ -8,10 +8,10 @@ Handoff do Igor (23/12/2026) acha UI da agenda crua. Barra inferior: abas colada
 
 - Shell: barra inferior para todos os papéis. Abas de largura igual, rótulo com respiro, ativo = indicador DS (barra de 2 px + cor), alvo >= 44 px, safe-area.
 - Minha agenda (360): título "Minha agenda · Qua, 23 dez", navegação compacta ‹ Hoje ›, controle segmentado Dia/Semana/Mês, ações secundárias (Expediente, Mostrar canceladas) em menu, destaque "Agora", linha com chevron.
-- Nova consulta: horário em roda (`app-time-wheel`, scroll-snap, teclado, leitor de tela). Só horários livres da API selecionáveis. Data em dd/mm/aaaa via `app-date-time-picker` (modo só data). Serviço e Profissional em `app-select`. "Já confirmada" em `app-checkbox`.
+- Nova consulta: horário em roda (`app-time-wheel`, scroll-snap, teclado, leitor de tela). Só horários livres da API selecionáveis. Data em dd/mm/aaaa via `app-date-time-picker` (modo só data). Serviço e Profissional em `ion-select` em `app-field`. "Já confirmada" em `ion-checkbox`.
 - Consulta (360): contexto no topo, links no meio por papel (Prontuário, Odontograma, Evolução: só papel clínico), ações primárias em barra fixa no rodapé (clínico: Falta + Marcar realizada; secretaria: Confirmar, Remarcar, Cancelar com confirm-dialog).
 - Desktop: respiro no topo do cabeçalho de página (token), token de espaço ícone+rótulo em botão, Expediente agrupado à direita de Nova consulta (D-CLI-02).
-- Design system: `app-time-wheel`, `app-segmented`, `app-select`, `app-checkbox`, `app-action-bar`, tab bar, tokens. Wireframes W-CLI-01, W-CLI-02, W-AGE de nova consulta.
+- Design system: `app-time-wheel`, `app-segmented`, `app-action-bar`, tab bar, tokens (select e checkbox: `ion-select` e `ion-checkbox` do DS). Wireframes W-CLI-01, W-CLI-02, W-AGE de nova consulta.
 
 ## Fora desta change
 

@@ -56,9 +56,9 @@ export class AppTimeWheel {
   /** Free times, `HH:mm`. */
   readonly times = input.required<string[]>();
   readonly value = model<string | null>(null);
-  readonly hourLabel = input('Hora');
-  readonly minuteLabel = input('Minuto');
-  readonly ariaLabel = input('Horário');
+  readonly hourLabel = input.required<string>();
+  readonly minuteLabel = input.required<string>();
+  readonly ariaLabel = input.required<string>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly uid = nextId++;

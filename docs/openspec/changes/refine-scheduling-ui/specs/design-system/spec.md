@@ -2,11 +2,11 @@
 
 ### Requirement: Roda de horario
 
-`app-time-wheel` SHALL mostrar duas colunas (hora, minuto) com `scroll-snap`, item >= 44 px. Cada coluna SHALL ser `role=listbox` com `role=option` e `aria-selected`. Setas cima/baixo, Home, End, PageUp e PageDown MUST mover a seleção. Horario indisponivel MUST ficar `aria-disabled`, esmaecido e ser pulado pelo teclado. Componente MUST receber so horarios livres e MUST NOT emitir horario fora da lista.
+`app-time-wheel` SHALL mostrar duas colunas (hora, minuto) com `scroll-snap`, item >= 44 px, 3 linhas visiveis. Cada coluna SHALL ser `role=listbox` com `role=option` e `aria-selected`. Setas cima/baixo, Home, End, PageUp e PageDown MUST mover a seleção. Componente MUST receber so horarios livres, MUST listar so horas com algum minuto livre e, para a hora escolhida, so os minutos livres. Horario indisponivel MUST NOT existir na roda, logo MUST NOT ser emitido.
 
-#### Scenario: Teclado pula indisponivel
+#### Scenario: Teclado so passa por livres
 
-- **GIVEN** livres 09:00 e 09:30, 09:15 indisponivel, foco no minuto 00
+- **GIVEN** livres 09:00 e 09:30, 09:15 ocupado, foco no minuto 00
 - **WHEN** usuario aperta seta para baixo
 - **THEN** seleção vai a 30, nunca a 15
 
@@ -22,7 +22,7 @@
 
 ### Requirement: Select e checkbox do DS
 
-Formulario MUST NOT usar `select` ou `input type=checkbox` nativo. `app-select` e `app-checkbox` SHALL usar tokens do DS, rotulo visivel, alvo >= 44 px e foco visivel.
+Formulario MUST NOT usar `select` ou `input type=checkbox` nativo. `ion-select` em `app-field` e `ion-checkbox` SHALL usar tokens do DS, rotulo visivel, alvo >= 44 px e foco visivel.
 
 #### Scenario: Servico
 

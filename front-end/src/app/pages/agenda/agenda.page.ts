@@ -114,11 +114,16 @@ import {
               >
                 <app-icon slot="icon-only" name="ellipsis" [size]="24" />
               </ion-button>
-              <ion-popover trigger="agenda-more" triggerAction="click" dismissOnSelect="false">
+              <ion-popover #more trigger="agenda-more" triggerAction="click">
                 <ng-template>
                   <ion-list lines="none" class="more-menu">
                     @if (!viewport.desktop()) {
-                      <ion-item button [detail]="false" routerLink="/app/agenda/expediente">
+                      <ion-item
+                        button
+                        [detail]="false"
+                        routerLink="/app/agenda/expediente"
+                        (click)="more.dismiss()"
+                      >
                         <app-icon slot="start" name="clock" />
                         <ion-label>{{ t('agenda.hours') }}</ion-label>
                       </ion-item>

@@ -28,7 +28,7 @@ No desktop, Expediente SHALL ficar agrupado a direita, junto de Nova consulta (D
 
 ### Requirement: Horario por roda
 
-Nova consulta SHALL escolher horario em `app-time-wheel` com so os horarios livres de `GET /availability`. Data SHALL ser dd/mm/aaaa. Servico e Profissional SHALL usar `app-select`.
+Nova consulta SHALL escolher horario em `app-time-wheel` com so os horarios livres de `GET /availability`. Data SHALL ser dd/mm/aaaa. Servico e Profissional SHALL usar `ion-select` em `app-field`.
 
 #### Scenario: So horarios validos
 

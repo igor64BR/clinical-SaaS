@@ -4,7 +4,13 @@ import { AppTimeWheel } from './time-wheel.component';
 
 @Component({
   imports: [AppTimeWheel],
-  template: `<app-time-wheel [times]="times()" [(value)]="value" />`,
+  template: `<app-time-wheel
+    [times]="times()"
+    [(value)]="value"
+    hourLabel="Hora"
+    minuteLabel="Minuto"
+    ariaLabel="Horário"
+  />`,
 })
 class Host {
   times = signal(['09:00', '09:30', '10:00', '14:15']);

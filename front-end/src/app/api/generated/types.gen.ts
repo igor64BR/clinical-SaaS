@@ -16,6 +16,33 @@ export type AddressDto = {
     state: null | string;
 };
 
+export type AppointmentResponse = {
+    id: string;
+    unitId: string;
+    clinicianId: string;
+    serviceId: string;
+    serviceName: string;
+    startsAt: string;
+    endsAt: string;
+    status: string;
+    cancelReason: null | string;
+    patient: PatientBrief;
+};
+
+export type AvailabilityResponse = {
+    unitId: string;
+    clinicianId: string;
+    serviceId: string;
+    durationMinutes: number | string;
+    timeZone: string;
+    slots: Array<SlotResponse>;
+};
+
+export type CancelRequest = {
+    cancelledBy: null | string;
+    reason: null | string;
+};
+
 export type ClinicianSetRequest = {
     unitId: null | string;
     clinicianIds: null | Array<string>;
@@ -27,8 +54,36 @@ export type ContextUnitDto = {
     isActive: boolean;
 };
 
+export type CreateAppointmentRequest = {
+    unitId: null | string;
+    clinicianId: null | string;
+    patientId: null | string;
+    serviceId: null | string;
+    startsAt: null | string;
+    confirmed: null | boolean;
+};
+
 export type DocumentChangeRequest = {
     cpf: null | string;
+};
+
+export type ExceptionRequest = {
+    unitId: null | string;
+    clinicianId: null | string;
+    date: null | string;
+    start: null | string;
+    end: null | string;
+    reason: null | string;
+};
+
+export type ExceptionResponse = {
+    id: string;
+    unitId: string;
+    clinicianId: null | string;
+    date: string;
+    start: null | string;
+    end: null | string;
+    reason: null | string;
 };
 
 export type GuardianRequest = {
@@ -71,6 +126,13 @@ export type MeContextResponse = {
 export type OrganizationDto = {
     id: string;
     name: string;
+};
+
+export type PatientBrief = {
+    id: string;
+    fullName: null | string;
+    socialName: null | string;
+    mobile: null | string;
 };
 
 export type PatientPage = {
@@ -132,6 +194,11 @@ export type RefreshRequest = {
     refreshToken: null | string;
 };
 
+export type RescheduleRequest = {
+    startsAt: null | string;
+    clinicianId: null | string;
+};
+
 export type SelectOrganizationRequest = {
     organizationId: string;
 };
@@ -158,6 +225,11 @@ export type SessionResponse = {
     organizationId: null | string;
     unitId: null | string;
     organizations: Array<OrganizationDto>;
+};
+
+export type SlotResponse = {
+    startsAt: string;
+    endsAt: string;
 };
 
 export type SwitchUnitRequest = {
@@ -209,6 +281,24 @@ export type UserDto = {
     id: string;
     name: string;
     email: string;
+};
+
+export type WorkingHoursRequest = {
+    unitId: null | string;
+    clinicianId: null | string;
+    ranges: null | Array<WorkingRange>;
+};
+
+export type WorkingHoursResponse = {
+    unitId: string;
+    clinicianId: string;
+    ranges: Array<WorkingRange>;
+};
+
+export type WorkingRange = {
+    dayOfWeek: number | string;
+    start: string;
+    end: string;
 };
 
 export type PostApiAuthLoginData = {
@@ -1178,3 +1268,563 @@ export type PutApiCatalogServicesByIdCliniciansResponses = {
 };
 
 export type PutApiCatalogServicesByIdCliniciansResponse = PutApiCatalogServicesByIdCliniciansResponses[keyof PutApiCatalogServicesByIdCliniciansResponses];
+
+export type GetApiSchedulingWorkingHoursData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+        clinicianId: string;
+    };
+    url: '/api/scheduling/working-hours';
+};
+
+export type GetApiSchedulingWorkingHoursErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingWorkingHoursError = GetApiSchedulingWorkingHoursErrors[keyof GetApiSchedulingWorkingHoursErrors];
+
+export type GetApiSchedulingWorkingHoursResponses = {
+    /**
+     * OK
+     */
+    200: WorkingHoursResponse;
+};
+
+export type GetApiSchedulingWorkingHoursResponse = GetApiSchedulingWorkingHoursResponses[keyof GetApiSchedulingWorkingHoursResponses];
+
+export type PutApiSchedulingWorkingHoursData = {
+    body: WorkingHoursRequest;
+    path?: never;
+    query?: never;
+    url: '/api/scheduling/working-hours';
+};
+
+export type PutApiSchedulingWorkingHoursErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PutApiSchedulingWorkingHoursError = PutApiSchedulingWorkingHoursErrors[keyof PutApiSchedulingWorkingHoursErrors];
+
+export type PutApiSchedulingWorkingHoursResponses = {
+    /**
+     * OK
+     */
+    200: WorkingHoursResponse;
+};
+
+export type PutApiSchedulingWorkingHoursResponse = PutApiSchedulingWorkingHoursResponses[keyof PutApiSchedulingWorkingHoursResponses];
+
+export type GetApiSchedulingExceptionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+        clinicianId?: string;
+        from: string;
+        to: string;
+    };
+    url: '/api/scheduling/exceptions';
+};
+
+export type GetApiSchedulingExceptionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingExceptionsError = GetApiSchedulingExceptionsErrors[keyof GetApiSchedulingExceptionsErrors];
+
+export type GetApiSchedulingExceptionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ExceptionResponse>;
+};
+
+export type GetApiSchedulingExceptionsResponse = GetApiSchedulingExceptionsResponses[keyof GetApiSchedulingExceptionsResponses];
+
+export type PostApiSchedulingExceptionsData = {
+    body: ExceptionRequest;
+    path?: never;
+    query?: never;
+    url: '/api/scheduling/exceptions';
+};
+
+export type PostApiSchedulingExceptionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiSchedulingExceptionsError = PostApiSchedulingExceptionsErrors[keyof PostApiSchedulingExceptionsErrors];
+
+export type PostApiSchedulingExceptionsResponses = {
+    /**
+     * Created
+     */
+    201: ExceptionResponse;
+};
+
+export type PostApiSchedulingExceptionsResponse = PostApiSchedulingExceptionsResponses[keyof PostApiSchedulingExceptionsResponses];
+
+export type DeleteApiSchedulingExceptionsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/exceptions/{id}';
+};
+
+export type DeleteApiSchedulingExceptionsByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiSchedulingExceptionsByIdError = DeleteApiSchedulingExceptionsByIdErrors[keyof DeleteApiSchedulingExceptionsByIdErrors];
+
+export type DeleteApiSchedulingExceptionsByIdResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiSchedulingExceptionsByIdResponse = DeleteApiSchedulingExceptionsByIdResponses[keyof DeleteApiSchedulingExceptionsByIdResponses];
+
+export type GetApiSchedulingAvailabilityData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+        clinicianId: string;
+        serviceId: string;
+        from: string;
+        to: string;
+    };
+    url: '/api/scheduling/availability';
+};
+
+export type GetApiSchedulingAvailabilityErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type GetApiSchedulingAvailabilityError = GetApiSchedulingAvailabilityErrors[keyof GetApiSchedulingAvailabilityErrors];
+
+export type GetApiSchedulingAvailabilityResponses = {
+    /**
+     * OK
+     */
+    200: AvailabilityResponse;
+};
+
+export type GetApiSchedulingAvailabilityResponse = GetApiSchedulingAvailabilityResponses[keyof GetApiSchedulingAvailabilityResponses];
+
+export type GetApiSchedulingAppointmentsData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+        clinicianId?: string;
+        from: string;
+        to: string;
+        includeCancelled?: boolean;
+    };
+    url: '/api/scheduling/appointments';
+};
+
+export type GetApiSchedulingAppointmentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingAppointmentsError = GetApiSchedulingAppointmentsErrors[keyof GetApiSchedulingAppointmentsErrors];
+
+export type GetApiSchedulingAppointmentsResponses = {
+    /**
+     * OK
+     */
+    200: Array<AppointmentResponse>;
+};
+
+export type GetApiSchedulingAppointmentsResponse = GetApiSchedulingAppointmentsResponses[keyof GetApiSchedulingAppointmentsResponses];
+
+export type PostApiSchedulingAppointmentsData = {
+    body: CreateAppointmentRequest;
+    path?: never;
+    query?: never;
+    url: '/api/scheduling/appointments';
+};
+
+export type PostApiSchedulingAppointmentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiSchedulingAppointmentsError = PostApiSchedulingAppointmentsErrors[keyof PostApiSchedulingAppointmentsErrors];
+
+export type PostApiSchedulingAppointmentsResponses = {
+    /**
+     * Created
+     */
+    201: AppointmentResponse;
+};
+
+export type PostApiSchedulingAppointmentsResponse = PostApiSchedulingAppointmentsResponses[keyof PostApiSchedulingAppointmentsResponses];
+
+export type GetApiSchedulingAppointmentsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/appointments/{id}';
+};
+
+export type GetApiSchedulingAppointmentsByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingAppointmentsByIdError = GetApiSchedulingAppointmentsByIdErrors[keyof GetApiSchedulingAppointmentsByIdErrors];
+
+export type GetApiSchedulingAppointmentsByIdResponses = {
+    /**
+     * OK
+     */
+    200: AppointmentResponse;
+};
+
+export type GetApiSchedulingAppointmentsByIdResponse = GetApiSchedulingAppointmentsByIdResponses[keyof GetApiSchedulingAppointmentsByIdResponses];
+
+export type PostApiSchedulingAppointmentsByIdRescheduleData = {
+    body: RescheduleRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/appointments/{id}/reschedule';
+};
+
+export type PostApiSchedulingAppointmentsByIdRescheduleErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiSchedulingAppointmentsByIdRescheduleError = PostApiSchedulingAppointmentsByIdRescheduleErrors[keyof PostApiSchedulingAppointmentsByIdRescheduleErrors];
+
+export type PostApiSchedulingAppointmentsByIdRescheduleResponses = {
+    /**
+     * OK
+     */
+    200: AppointmentResponse;
+};
+
+export type PostApiSchedulingAppointmentsByIdRescheduleResponse = PostApiSchedulingAppointmentsByIdRescheduleResponses[keyof PostApiSchedulingAppointmentsByIdRescheduleResponses];
+
+export type PostApiSchedulingAppointmentsByIdCancelData = {
+    body: CancelRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/appointments/{id}/cancel';
+};
+
+export type PostApiSchedulingAppointmentsByIdCancelErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiSchedulingAppointmentsByIdCancelError = PostApiSchedulingAppointmentsByIdCancelErrors[keyof PostApiSchedulingAppointmentsByIdCancelErrors];
+
+export type PostApiSchedulingAppointmentsByIdCancelResponses = {
+    /**
+     * OK
+     */
+    200: AppointmentResponse;
+};
+
+export type PostApiSchedulingAppointmentsByIdCancelResponse = PostApiSchedulingAppointmentsByIdCancelResponses[keyof PostApiSchedulingAppointmentsByIdCancelResponses];
+
+export type PostApiSchedulingAppointmentsByIdConfirmData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/appointments/{id}/confirm';
+};
+
+export type PostApiSchedulingAppointmentsByIdConfirmErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiSchedulingAppointmentsByIdConfirmError = PostApiSchedulingAppointmentsByIdConfirmErrors[keyof PostApiSchedulingAppointmentsByIdConfirmErrors];
+
+export type PostApiSchedulingAppointmentsByIdConfirmResponses = {
+    /**
+     * OK
+     */
+    200: AppointmentResponse;
+};
+
+export type PostApiSchedulingAppointmentsByIdConfirmResponse = PostApiSchedulingAppointmentsByIdConfirmResponses[keyof PostApiSchedulingAppointmentsByIdConfirmResponses];
+
+export type PostApiSchedulingAppointmentsByIdCompleteData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/appointments/{id}/complete';
+};
+
+export type PostApiSchedulingAppointmentsByIdCompleteErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiSchedulingAppointmentsByIdCompleteError = PostApiSchedulingAppointmentsByIdCompleteErrors[keyof PostApiSchedulingAppointmentsByIdCompleteErrors];
+
+export type PostApiSchedulingAppointmentsByIdCompleteResponses = {
+    /**
+     * OK
+     */
+    200: AppointmentResponse;
+};
+
+export type PostApiSchedulingAppointmentsByIdCompleteResponse = PostApiSchedulingAppointmentsByIdCompleteResponses[keyof PostApiSchedulingAppointmentsByIdCompleteResponses];
+
+export type PostApiSchedulingAppointmentsByIdNoShowData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/appointments/{id}/no-show';
+};
+
+export type PostApiSchedulingAppointmentsByIdNoShowErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiSchedulingAppointmentsByIdNoShowError = PostApiSchedulingAppointmentsByIdNoShowErrors[keyof PostApiSchedulingAppointmentsByIdNoShowErrors];
+
+export type PostApiSchedulingAppointmentsByIdNoShowResponses = {
+    /**
+     * OK
+     */
+    200: AppointmentResponse;
+};
+
+export type PostApiSchedulingAppointmentsByIdNoShowResponse = PostApiSchedulingAppointmentsByIdNoShowResponses[keyof PostApiSchedulingAppointmentsByIdNoShowResponses];

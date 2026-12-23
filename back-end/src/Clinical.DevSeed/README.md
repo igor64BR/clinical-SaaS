@@ -30,3 +30,7 @@ Senha unica de dev para todos: `Password@123`. So existe aqui e na constante `Id
 | `multiorg@test.com`   | secretario na org 1 (unidade 1) e na org 2 (unid 1) |
 
 Login: `POST /api/auth/login` com `{ "email", "password" }`.
+
+## Agenda
+
+Expediente do clinico da org 1 na unidade 1: segunda a sexta, 08:00-12:00 e 14:00-18:00, fuso da unidade (`SchedulingSeeder`, ordem 500). Sem consultas semeadas: datas relativas nao cabem em seed fixo. Os servicos do `CatalogSeeder` ja estao habilitados para esse clinico.

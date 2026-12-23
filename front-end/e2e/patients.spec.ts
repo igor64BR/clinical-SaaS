@@ -161,9 +161,13 @@ test('secretary registers a minor, registering the guardian on the spot', async 
   await page.getByLabel('Celular').fill(mobile());
   await page.getByLabel('Data de nascimento').fill(birthYearsAgo(9));
 
-  // Minor: guardian block shows and blocks saving.
-  await expect(page.getByRole('heading', { name: 'Responsável legal' })).toBeVisible();
+  // Minor: the guardian tab appears; saving without one opens it with the error.
+  await expect(page.getByRole('tab', { name: 'Responsável' })).toBeVisible();
   await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('tab', { name: /Responsável/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await expect(page.getByText('Escolha o responsável legal para salvar.')).toBeVisible();
 
   // Register the guardian in the overlay; it comes back selected.
@@ -200,17 +204,12 @@ test('clinician cannot correct CPF; secretary can, with confirmation', async ({
   await signIn(page, 'clinico@clinical.test');
   await page.goto(`/app/pacientes/${created.id}`);
   await expect(page.getByRole('heading', { name: created.name, level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ligar para o paciente' })).toHaveAttribute(
-    'href',
-    /^tel:\+55\d+$/,
-  );
-  await expect(page.getByRole('link', { name: 'Editar dados do paciente' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ligar' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Abrir conversa no WhatsApp' })).toHaveAttribute(
-    'href',
-    /^https:\/\/wa\.me\/55\d+$/,
-  );
-  await expect(page.getByRole('button', { name: 'Corrigir CPF' })).toHaveCount(0);
+  // Phone is a link-like trigger: no loose call/WhatsApp icons, no "Corrigir CPF" button.
+  await expect(page.getByRole('link', { name: 'Ligar para o paciente' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Corrigir CPF', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Corrigir CPF do paciente' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Editar nascimento do paciente' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Editar celular do paciente' })).toBeVisible();
   await expect(page.getByText(maskCpf(created.cpf))).toBeVisible();
 
   // Fresh context: the secretary session must not share cookies with the clinician.
@@ -222,7 +221,7 @@ test('clinician cannot correct CPF; secretary can, with confirmation', async ({
   await signIn(secretary, 'secretaria@clinical.test');
   await secretary.goto(`/app/pacientes/${created.id}`);
   const newCpf = cpfFrom(unique());
-  await secretary.getByRole('button', { name: 'Corrigir CPF' }).click();
+  await secretary.getByRole('button', { name: 'Corrigir CPF do paciente' }).click();
   await secretary
     .locator('ion-modal')
     .filter({ visible: true })
@@ -298,6 +297,67 @@ test('sees duplicate CPF as a field error without the number', async ({ page, re
   await expect(page.locator('app-field-error')).not.toContainText(existing.cpf);
 });
 
+test('phone opens the contact menu: action sheet on touch, anchored menu on desktop', async ({
+  page,
+  request,
+}, info) => {
+  const token = await apiToken(request, 'secretaria@clinical.test');
+  const created = await createPatient(request, token, {
+    name: `Fone E2E ${Date.now()}`,
+    years: 41,
+  });
+  await signIn(page, 'secretaria@clinical.test');
+  await page.goto(`/app/pacientes/${created.id}`);
+  await page.getByRole('button', { name: /^\(\d{2}\) / }).click();
+
+  if (info.project.name === 'mobile-360') {
+    const sheet = page.locator('ion-action-sheet');
+    await expect(sheet.getByRole('button', { name: 'Ligar' })).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Enviar WhatsApp' })).toBeVisible();
+    await expect(page.getByRole('menuitem')).toHaveCount(0);
+    return;
+  }
+  await expect(page.getByRole('menuitem', { name: 'Ligar' })).toHaveAttribute(
+    'href',
+    /^tel:\+55\d+$/,
+  );
+  await expect(page.getByRole('menuitem', { name: 'Enviar WhatsApp' })).toHaveAttribute(
+    'href',
+    /^https:\/\/wa\.me\/55\d+$/,
+  );
+  await expect(page.getByRole('menuitem', { name: 'Copiar número' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+test('form tabs: error in a hidden tab flags it and focus goes to the first invalid field', async ({
+  page,
+}) => {
+  await signIn(page, 'secretaria@clinical.test');
+  await page.goto('/app/pacientes/novo');
+  await expect(page.getByRole('tab', { name: 'Dados pessoais' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await page.getByRole('tab', { name: 'Endereço' }).click();
+  await page.getByLabel('CEP').fill('123');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+
+  // Name is empty and sits first: Dados pessoais opens with focus there; Endereço stays flagged.
+  await expect(page.getByRole('tab', { name: /Dados pessoais/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByLabel('Nome completo')).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Endereço com erro' })).toBeVisible();
+  await page.getByRole('tab', { name: /Dados pessoais/ }).press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /Endereço/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.getByLabel('CEP')).toBeVisible();
+});
+
 for (const theme of THEMES) {
   test(`patients screens pass axe and are captured, tema ${theme}`, async ({
     page,
@@ -335,11 +395,19 @@ for (const theme of THEMES) {
     await expect(page.getByText('Documento pendente')).toBeVisible();
     await audit(page, 'patient-detail-minor', project, theme);
 
+    await page.getByRole('button', { name: /^\(\d{2}\) / }).click();
+    await page.waitForTimeout(400);
+    await audit(page, 'patient-detail-phone-menu', project, theme);
+    if (project === 'mobile-360') await page.getByRole('button', { name: 'Cancelar' }).click();
+    else await page.keyboard.press('Escape');
+
     await page.goto('/app/pacientes/novo');
     await page.getByLabel('Data de nascimento').fill(birthYearsAgo(7));
     await page.getByRole('button', { name: 'Salvar' }).click();
     await expect(page.getByText('Preencha este campo.').first()).toBeVisible();
     await audit(page, 'patient-form-minor-errors', project, theme);
+    await page.getByRole('tab', { name: /Endereço/ }).click();
+    await audit(page, 'patient-form-address-tab', project, theme);
 
     await page.goto(`/app/pacientes/${minor.id}/editar`);
     await expect(page.getByLabel('Nome completo')).toHaveValue(minor.name);

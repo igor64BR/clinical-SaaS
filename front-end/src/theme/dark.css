@@ -14,6 +14,7 @@
   --app-color-destructive: #b23a33;
   --app-color-focus: #8dbfa3;
   --app-color-primary-subtle: #232527;
+
   /* Outline: lighter, more saturated green and a 2 px border so it reads as a button, not as disabled. */
   --app-color-outline-text: #b7ecce;
   --app-color-outline-border: #5fc08a;

@@ -17,8 +17,8 @@ function mockMedia(touch: boolean): void {
       ({
         matches: touch,
         media: query,
-        addEventListener() {},
-        removeEventListener() {},
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
       }) as unknown,
   );
 }

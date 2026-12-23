@@ -154,7 +154,14 @@
       "city": "Cidade",
       "status": "Situação"
     },
-    "required": "obrigatório"
+    "required": "obrigatório",
+    "tabs": {
+      "label": "Seções da unidade",
+      "unit": "Dados da unidade",
+      "address": "Endereço",
+      "contact": "Contato",
+      "invalid": "com erro"
+    }
   },
   "states": {
     "error": {
@@ -331,6 +338,20 @@
       "done": "Concluir",
       "inline": "Painel aberto",
       "field": "Campo (folha no toque, popover no desktop)"
+    },
+    "tabs": {
+      "title": "Abas",
+      "aria": "Exemplo de abas",
+      "one": "Dados pessoais",
+      "two": "Endereço",
+      "three": "Contato",
+      "invalid": "com erro",
+      "panelOne": "Primeiro grupo de campos.",
+      "panelTwo": "Aba com erro de validação: o ponto avisa mesmo com o painel oculto.",
+      "panelThree": "Terceiro grupo de campos."
+    },
+    "contact": {
+      "title": "Menu de contato (toque abre folha de ações; desktop abre menu ancorado)"
     }
   },
   "patients": {
@@ -443,6 +464,14 @@
     "editCpfAria": "Corrigir CPF do paciente",
     "editBirthAria": "Editar nascimento do paciente",
     "editMobileAria": "Editar celular do paciente",
-    "address": "Endereço"
+    "address": "Endereço",
+    "tabs": {
+      "label": "Seções do cadastro",
+      "personal": "Dados pessoais",
+      "guardian": "Responsável",
+      "address": "Endereço",
+      "addressHint": "Opcional. Preencha se quiser registrar o endereço.",
+      "invalid": "com erro"
+    }
   }
 }

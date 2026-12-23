@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   computed,
   inject,
   input,
@@ -19,7 +21,7 @@ import {
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonModal } from '@ionic/angular/ion-modal';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type {
   AddressDto,
   PatientRequest,
@@ -28,6 +30,8 @@ import type {
   PatientUpdateRequest,
 } from '../../api/generated/types.gen';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
+import { focusAfterRender } from '../../ui/tabs/focus-after-render';
+import { AppTabPanel, AppTabs, type AppTabItem } from '../../ui/tabs/tabs.component';
 import { AppMask } from '../../ui/mask/mask.directive';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { GuardianPicker } from './guardian-picker.component';
@@ -55,6 +59,25 @@ type Field =
   | 'district'
   | 'city'
   | 'state';
+
+type Tab = 'personal' | 'guardian' | 'address';
+
+/** Fields in visual order with the tab that holds them; drives error flags and focus. */
+const FIELD_TAB: readonly (readonly [Field, Tab])[] = [
+  ['fullName', 'personal'],
+  ['socialName', 'personal'],
+  ['cpf', 'personal'],
+  ['birthDate', 'personal'],
+  ['mobile', 'personal'],
+  ['email', 'personal'],
+  ['cep', 'address'],
+  ['state', 'address'],
+  ['street', 'address'],
+  ['number', 'address'],
+  ['complement', 'address'],
+  ['district', 'address'],
+  ['city', 'address'],
+];
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const UF = /^[A-Za-z]{2}$/;
@@ -91,6 +114,8 @@ const SERVER_FIELD: Record<string, Field | 'guardian'> = {
     IonContent,
     IonModal,
     AppAlertBanner,
+    AppTabs,
+    AppTabPanel,
     AppTextField,
     AppMask,
     GuardianPicker,
@@ -113,6 +138,10 @@ const SERVER_FIELD: Record<string, Field | 'guardian'> = {
     .row {
       display: grid;
       gap: 16px;
+    }
+    .hint {
+      margin: 0;
+      color: var(--app-color-text-muted);
     }
     @media (min-width: 576px) {
       .row {
@@ -139,103 +168,114 @@ const SERVER_FIELD: Record<string, Field | 'guardian'> = {
         <app-alert-banner tone="critical" [title]="t('patients.saveFailed')" />
       }
       <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-        <app-text-field
-          [label]="t('patients.fields.fullName')"
-          [required]="true"
-          [requiredLabel]="t('patients.required')"
-          [error]="invalid('fullName') ? t(errorKey('fullName')) : ''"
+        <app-tabs
+          [tabs]="tabItems()"
+          [(active)]="activeTab"
+          [ariaLabel]="t('patients.tabs.label')"
+          [invalidLabel]="t('patients.tabs.invalid')"
         >
-          <input formControlName="fullName" autocomplete="off" />
-        </app-text-field>
-        <app-text-field
-          [label]="t('patients.fields.socialName')"
-          [error]="invalid('socialName') ? t(errorKey('socialName')) : ''"
-        >
-          <input formControlName="socialName" autocomplete="off" />
-        </app-text-field>
-        <div class="row">
-          <app-text-field
-            [label]="t('patients.fields.cpf')"
-            [required]="!patient()"
-            [requiredLabel]="t('patients.required')"
-            [readonly]="!!patient()"
-            [hint]="patient() ? t('patients.hints.cpfReadonly') : ''"
-            [error]="invalid('cpf') ? t(errorKey('cpf')) : ''"
-          >
-            <input formControlName="cpf" appMask="cpf" />
-          </app-text-field>
-          <app-text-field
-            [label]="t('patients.fields.birthDate')"
-            [required]="true"
-            [requiredLabel]="t('patients.required')"
-            [error]="invalid('birthDate') ? t(errorKey('birthDate')) : ''"
-          >
-            <input formControlName="birthDate" type="date" />
-          </app-text-field>
-        </div>
-        <div class="row">
-          <app-text-field
-            [label]="t('patients.fields.mobile')"
-            [required]="true"
-            [requiredLabel]="t('patients.required')"
-            [error]="invalid('mobile') ? t(errorKey('mobile')) : ''"
-          >
-            <input formControlName="mobile" appMask="phone" type="tel" />
-          </app-text-field>
-          <app-text-field
-            [label]="t('patients.fields.email')"
-            [error]="invalid('email') ? t(errorKey('email')) : ''"
-          >
-            <input formControlName="email" type="email" autocomplete="off" />
-          </app-text-field>
-        </div>
-
-        @if (needsGuardian()) {
-          <app-guardian-picker
-            [(selected)]="guardian"
-            [error]="guardianError() ? t('patients.errors.guardian') : ''"
-            [canRegister]="allowGuardian()"
-            (register)="registerOpen.set(true)"
-          />
-        }
-
-        <h2>{{ t('patients.addressTitle') }}</h2>
-        <div class="row">
-          <app-text-field
-            [label]="t('patients.fields.cep')"
-            [error]="invalid('cep') ? t(errorKey('cep')) : ''"
-          >
-            <input formControlName="cep" appMask="cep" />
-          </app-text-field>
-          <app-text-field
-            [label]="t('patients.fields.state')"
-            [error]="invalid('state') ? t(errorKey('state')) : ''"
-          >
-            <input formControlName="state" maxlength="2" autocapitalize="characters" />
-          </app-text-field>
-        </div>
-        <app-text-field
-          [label]="t('patients.fields.street')"
-          [error]="invalid('street') ? t(errorKey('street')) : ''"
-        >
-          <input formControlName="street" />
-        </app-text-field>
-        <div class="row">
-          <app-text-field [label]="t('patients.fields.number')">
-            <input formControlName="number" />
-          </app-text-field>
-          <app-text-field [label]="t('patients.fields.complement')">
-            <input formControlName="complement" />
-          </app-text-field>
-        </div>
-        <div class="row">
-          <app-text-field [label]="t('patients.fields.district')">
-            <input formControlName="district" />
-          </app-text-field>
-          <app-text-field [label]="t('patients.fields.city')">
-            <input formControlName="city" />
-          </app-text-field>
-        </div>
+          <app-tab-panel tabId="personal">
+            <app-text-field
+              [label]="t('patients.fields.fullName')"
+              [required]="true"
+              [requiredLabel]="t('patients.required')"
+              [error]="invalid('fullName') ? t(errorKey('fullName')) : ''"
+            >
+              <input formControlName="fullName" autocomplete="off" />
+            </app-text-field>
+            <app-text-field
+              [label]="t('patients.fields.socialName')"
+              [error]="invalid('socialName') ? t(errorKey('socialName')) : ''"
+            >
+              <input formControlName="socialName" autocomplete="off" />
+            </app-text-field>
+            <div class="row">
+              <app-text-field
+                [label]="t('patients.fields.cpf')"
+                [required]="!patient()"
+                [requiredLabel]="t('patients.required')"
+                [readonly]="!!patient()"
+                [hint]="patient() ? t('patients.hints.cpfReadonly') : ''"
+                [error]="invalid('cpf') ? t(errorKey('cpf')) : ''"
+              >
+                <input formControlName="cpf" appMask="cpf" />
+              </app-text-field>
+              <app-text-field
+                [label]="t('patients.fields.birthDate')"
+                [required]="true"
+                [requiredLabel]="t('patients.required')"
+                [error]="invalid('birthDate') ? t(errorKey('birthDate')) : ''"
+              >
+                <input formControlName="birthDate" type="date" />
+              </app-text-field>
+            </div>
+            <div class="row">
+              <app-text-field
+                [label]="t('patients.fields.mobile')"
+                [required]="true"
+                [requiredLabel]="t('patients.required')"
+                [error]="invalid('mobile') ? t(errorKey('mobile')) : ''"
+              >
+                <input formControlName="mobile" appMask="phone" type="tel" />
+              </app-text-field>
+              <app-text-field
+                [label]="t('patients.fields.email')"
+                [error]="invalid('email') ? t(errorKey('email')) : ''"
+              >
+                <input formControlName="email" type="email" autocomplete="off" />
+              </app-text-field>
+            </div>
+          </app-tab-panel>
+          @if (needsGuardian()) {
+            <app-tab-panel tabId="guardian">
+              <app-guardian-picker
+                [(selected)]="guardian"
+                [error]="guardianError() ? t('patients.errors.guardian') : ''"
+                [canRegister]="allowGuardian()"
+                (register)="registerOpen.set(true)"
+              />
+            </app-tab-panel>
+          }
+          <app-tab-panel tabId="address">
+            <p class="hint">{{ t('patients.tabs.addressHint') }}</p>
+            <div class="row">
+              <app-text-field
+                [label]="t('patients.fields.cep')"
+                [error]="invalid('cep') ? t(errorKey('cep')) : ''"
+              >
+                <input formControlName="cep" appMask="cep" />
+              </app-text-field>
+              <app-text-field
+                [label]="t('patients.fields.state')"
+                [error]="invalid('state') ? t(errorKey('state')) : ''"
+              >
+                <input formControlName="state" maxlength="2" autocapitalize="characters" />
+              </app-text-field>
+            </div>
+            <app-text-field
+              [label]="t('patients.fields.street')"
+              [error]="invalid('street') ? t(errorKey('street')) : ''"
+            >
+              <input formControlName="street" />
+            </app-text-field>
+            <div class="row">
+              <app-text-field [label]="t('patients.fields.number')">
+                <input formControlName="number" />
+              </app-text-field>
+              <app-text-field [label]="t('patients.fields.complement')">
+                <input formControlName="complement" />
+              </app-text-field>
+            </div>
+            <div class="row">
+              <app-text-field [label]="t('patients.fields.district')">
+                <input formControlName="district" />
+              </app-text-field>
+              <app-text-field [label]="t('patients.fields.city')">
+                <input formControlName="city" />
+              </app-text-field>
+            </div>
+          </app-tab-panel>
+        </app-tabs>
 
         <div class="actions">
           <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
@@ -274,6 +314,13 @@ export class PatientFormComponent implements OnInit {
   readonly cancelled = output<void>();
 
   private readonly patients = inject(PatientsService);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly transloco = inject(TranslocoService);
+
+  readonly activeTab = signal<Tab>('personal');
+  /** Bumped when the form status changes or a save is tried, so the tab flags recompute. */
+  private readonly statusTick = signal(0);
 
   readonly busy = signal(false);
   readonly failed = signal(false);
@@ -304,6 +351,24 @@ export class PatientFormComponent implements OnInit {
   readonly needsGuardian = computed(
     () => !this.patient() && this.allowGuardian() && isMinorBirth(this.birthDate()),
   );
+
+  /** Tabs in order; the guardian tab exists only while registering a minor. */
+  readonly tabItems = computed<AppTabItem[]>(() => {
+    this.statusTick();
+    const label = (key: string) => this.transloco.translate(`patients.tabs.${key}`);
+    const flagged = (tab: Tab) => this.tabHasError(tab);
+    return [
+      { id: 'personal', label: label('personal'), invalid: flagged('personal') },
+      ...(this.needsGuardian()
+        ? [{ id: 'guardian', label: label('guardian'), invalid: flagged('guardian') }]
+        : []),
+      { id: 'address', label: label('address'), invalid: flagged('address') },
+    ];
+  });
+
+  constructor() {
+    this.form.statusChanges.subscribe(() => this.statusTick.update((n) => n + 1));
+  }
 
   ngOnInit(): void {
     const patient = this.patient();
@@ -343,7 +408,10 @@ export class PatientFormComponent implements OnInit {
   async save(): Promise<void> {
     this.form.markAllAsTouched();
     this.guardianError.set(this.needsGuardian() && !this.guardian());
-    if (this.form.invalid || this.guardianError()) return;
+    if (this.form.invalid || this.guardianError()) {
+      this.revealFirstError();
+      return;
+    }
 
     this.busy.set(true);
     this.failed.set(false);
@@ -359,9 +427,13 @@ export class PatientFormComponent implements OnInit {
     }
     if (result.status === 409) {
       this.setServerError('cpf');
+      this.revealFirstError();
       return;
     }
-    if (result.status === 400 && this.applyServerErrors(result.errors)) return;
+    if (result.status === 400 && this.applyServerErrors(result.errors)) {
+      this.revealFirstError();
+      return;
+    }
     this.failed.set(true);
   }
 
@@ -381,7 +453,42 @@ export class PatientFormComponent implements OnInit {
       else this.setServerError(target);
       matched = true;
     }
+    if (matched) this.revealFirstError();
     return matched;
+  }
+
+  private tabHasError(tab: Tab): boolean {
+    if (tab === 'guardian') return this.guardianError();
+    return FIELD_TAB.some(([field, owner]) => {
+      const control = this.form.controls[field];
+      return owner === tab && control.invalid && control.touched;
+    });
+  }
+
+  /** Opens the tab of the first invalid field (visual order) and moves focus to it. */
+  private revealFirstError(): void {
+    this.statusTick.update((n) => n + 1);
+    const first = FIELD_TAB.find(([field]) => {
+      const control = this.form.controls[field];
+      return control.invalid && control.touched;
+    });
+    const personalFirst = first && first[1] === 'personal';
+    const target: { tab: Tab; field: Field | null } | null = personalFirst
+      ? { tab: 'personal', field: first[0] }
+      : this.guardianError()
+        ? { tab: 'guardian', field: null }
+        : first
+          ? { tab: first[1], field: first[0] }
+          : null;
+    if (!target) return;
+    this.activeTab.set(target.tab);
+    focusAfterRender(
+      this.host.nativeElement,
+      target.field
+        ? `[formcontrolname="${target.field}"]`
+        : 'app-guardian-picker input, app-guardian-picker button',
+      this.injector,
+    );
   }
 
   /** Server errors never echo the value (CPF stays out of messages). */

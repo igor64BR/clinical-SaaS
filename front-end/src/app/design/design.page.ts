@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonCheckbox } from '@ionic/angular/ion-checkbox';
@@ -12,7 +12,7 @@ import { IonRadio } from '@ionic/angular/ion-radio';
 import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
 import { IonToggle } from '@ionic/angular/ion-toggle';
 import { ToastController } from '@ionic/angular/toast-controller';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ThemeService, type ThemeChoice } from '../core/theme/theme.service';
 import { AppEmptyState } from '../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../ui/error-state/error-state.component';
@@ -28,6 +28,8 @@ import {
 } from '../ui/data-table/data-table.component';
 import { AppDateTimePanel } from '../ui/date-time-picker/date-time-panel.component';
 import { AppDateTimePicker } from '../ui/date-time-picker/date-time-picker.component';
+import { AppContactMenu } from '../ui/contact-menu/contact-menu.component';
+import { AppTabPanel, AppTabs } from '../ui/tabs/tabs.component';
 import { AppTextField } from '../ui/text-field/text-field.component';
 import { AppMask } from '../ui/mask/mask.directive';
 import { AppStatusBadge } from '../ui/status-badge/status-badge.component';
@@ -98,6 +100,9 @@ interface SampleRow {
     AppTextField,
     AppMask,
     AppStatusBadge,
+    AppTabs,
+    AppTabPanel,
+    AppContactMenu,
   ],
   styles: `
     section {
@@ -459,6 +464,36 @@ interface SampleRow {
             </div>
           </section>
 
+          <section aria-labelledby="s-tabs">
+            <h2 id="s-tabs">{{ t('design.tabs.title') }}</h2>
+            <app-tabs
+              [tabs]="demoTabs()"
+              [(active)]="demoTab"
+              [ariaLabel]="t('design.tabs.aria')"
+              [invalidLabel]="t('design.tabs.invalid')"
+            >
+              <app-tab-panel tabId="one">
+                <p>{{ t('design.tabs.panelOne') }}</p>
+              </app-tab-panel>
+              <app-tab-panel tabId="two">
+                <p>{{ t('design.tabs.panelTwo') }}</p>
+              </app-tab-panel>
+              <app-tab-panel tabId="three">
+                <p>{{ t('design.tabs.panelThree') }}</p>
+              </app-tab-panel>
+            </app-tabs>
+          </section>
+
+          <section aria-labelledby="s-contact">
+            <h2 id="s-contact">{{ t('design.contact.title') }}</h2>
+            <app-contact-menu
+              display="(11) 91234-5678"
+              telHref="tel:+5511912345678"
+              whatsAppHref="https://wa.me/5511912345678"
+              copyText="(11) 91234-5678"
+            />
+          </section>
+
           <section aria-labelledby="s-cards">
             <h2 id="s-cards">{{ t('design.cards.title') }}</h2>
             <div class="card">
@@ -553,12 +588,22 @@ interface SampleRow {
 export class DesignPage {
   readonly theme = inject(ThemeService);
   private readonly toasts = inject(ToastController);
+  private readonly transloco = inject(TranslocoService);
 
   readonly choices: ThemeChoice[] = ['system', 'light', 'dark'];
   readonly colorTokens = COLOR_TOKENS;
   readonly iconNames = Object.keys(ICONS) as IconName[];
   readonly slot = signal(1);
   readonly sheetOpen = signal(false);
+  readonly demoTab = signal('one');
+  readonly demoTabs = computed(() => {
+    const label = (key: string) => this.transloco.translate(`design.tabs.${key}`);
+    return [
+      { id: 'one', label: label('one') },
+      { id: 'two', label: label('two'), invalid: true },
+      { id: 'three', label: label('three') },
+    ];
+  });
   readonly modalOpen = signal(false);
   readonly errorControl = new FormControl('x', [Validators.email]);
   readonly tones = STATUS_TONES;

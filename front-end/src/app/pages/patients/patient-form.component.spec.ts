@@ -26,7 +26,7 @@ function create(existing: ReturnType<typeof patient> | null = null) {
   const fixture = TestBed.createComponent(PatientFormComponent);
   fixture.componentRef.setInput('patient', existing);
   fixture.detectChanges();
-  return fixture.componentInstance;
+  return Object.assign(fixture.componentInstance, { fixture });
 }
 
 const adult = {
@@ -136,5 +136,68 @@ describe('PatientFormComponent', () => {
     await form.save();
     expect(body).not.toBeNull();
     expect(body).not.toHaveProperty('cpf');
+  });
+
+  describe('tabs', () => {
+    const ids = (form: ReturnType<typeof create>) => form.tabItems().map((t) => t.id);
+    const flagged = (form: ReturnType<typeof create>) =>
+      form
+        .tabItems()
+        .filter((t) => t.invalid)
+        .map((t) => t.id);
+
+    it('groups fields in personal data and address; guardian tab only for a new minor', () => {
+      const form = create();
+      expect(ids(form)).toEqual(['personal', 'address']);
+      form.form.patchValue({ birthDate: yearsAgo(10) });
+      expect(ids(form)).toEqual(['personal', 'guardian', 'address']);
+      TestBed.resetTestingModule();
+      expect(ids(create(patient()))).toEqual(['personal', 'address']);
+    });
+
+    it('opens the tab of the first invalid field and flags every tab with errors', async () => {
+      const form = create();
+      form.form.patchValue({ ...adult, cep: '123' });
+      form.activeTab.set('address');
+      await form.save();
+      expect(form.activeTab()).toBe('address');
+      expect(flagged(form)).toEqual(['address']);
+
+      form.form.patchValue({ fullName: '' });
+      form.activeTab.set('address');
+      await form.save();
+      expect(form.activeTab()).toBe('personal');
+      expect(flagged(form)).toEqual(['personal', 'address']);
+    });
+
+    it('opens the guardian tab when a minor has no guardian', async () => {
+      const form = create();
+      form.form.patchValue({ ...adult, birthDate: yearsAgo(10) });
+      await form.save();
+      expect(form.activeTab()).toBe('guardian');
+      expect(flagged(form)).toEqual(['guardian']);
+    });
+
+    it('moves focus to the first invalid field inside the revealed tab', async () => {
+      const form = create();
+      document.body.appendChild(form.fixture.nativeElement);
+      form.form.patchValue({ ...adult, cep: '123' });
+      form.activeTab.set('personal');
+      await form.save();
+      form.fixture.detectChanges();
+      await form.fixture.whenStable();
+      expect((document.activeElement as HTMLElement | null)?.getAttribute('formcontrolname')).toBe(
+        'cep',
+      );
+      form.fixture.nativeElement.remove();
+    });
+
+    it('also reveals a field flagged by the server', async () => {
+      const form = create();
+      form.form.patchValue(adult);
+      form.activeTab.set('personal');
+      form.applyServerErrors({ 'address.state': ['x'] });
+      expect(form.activeTab()).toBe('address');
+    });
   });
 });

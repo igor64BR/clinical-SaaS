@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   computed,
   inject,
   input,
@@ -31,6 +33,8 @@ import type {
 } from '../../api/generated/types.gen';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
+import { focusAfterRender } from '../../ui/tabs/focus-after-render';
+import { AppTabPanel, AppTabs, type AppTabItem } from '../../ui/tabs/tabs.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { AppMask } from '../../ui/mask/mask.directive';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
@@ -97,6 +101,23 @@ export function timeZoneOptions(): string[] {
 
 const E164 = /^\+[1-9]\d{7,14}$/;
 const CEP = /^\d{5}-?\d{3}$/;
+type Tab = 'unit' | 'address' | 'contact';
+
+/** Fields in visual order with the tab that holds them; drives error flags and focus. */
+const FIELD_TAB: readonly (readonly [Field, Tab])[] = [
+  ['name', 'unit'],
+  ['timeZone', 'unit'],
+  ['cep', 'address'],
+  ['state', 'address'],
+  ['street', 'address'],
+  ['number', 'address'],
+  ['complement', 'address'],
+  ['district', 'address'],
+  ['city', 'address'],
+  ['phone', 'contact'],
+  ['whatsApp', 'contact'],
+];
+
 type Field =
   | 'name'
   | 'cep'
@@ -120,6 +141,8 @@ type Field =
     IonContent,
     IonButton,
     AppAlertBanner,
+    AppTabs,
+    AppTabPanel,
     AppTextField,
     AppMask,
     AppInnerHeader,
@@ -173,108 +196,121 @@ type Field =
             <app-alert-banner tone="critical" [title]="t('units.saveFailed')" />
           }
           <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-            <app-text-field
-              [label]="t('units.fields.name')"
-              [required]="true"
-              [requiredLabel]="t('units.required')"
-              [error]="invalid('name') ? t(errorKey('name')) : ''"
+            <app-tabs
+              [tabs]="tabItems()"
+              [(active)]="activeTab"
+              [ariaLabel]="t('units.tabs.label')"
+              [invalidLabel]="t('units.tabs.invalid')"
             >
-              <input formControlName="name" />
-            </app-text-field>
-            <div class="row">
-              <app-text-field
-                [label]="t('units.fields.cep')"
-                [hint]="t('units.hints.cep')"
-                [required]="true"
-                [requiredLabel]="t('units.required')"
-                [error]="invalid('cep') ? t(errorKey('cep')) : ''"
-              >
-                <input formControlName="cep" appMask="cep" />
-              </app-text-field>
-              <app-text-field
-                [label]="t('units.fields.state')"
-                [required]="true"
-                [requiredLabel]="t('units.required')"
-                [error]="invalid('state') ? t(errorKey('state')) : ''"
-              >
-                <select formControlName="state">
-                  <option value=""></option>
-                  @for (uf of states; track uf) {
-                    <option [value]="uf">{{ uf }}</option>
-                  }
-                </select>
-              </app-text-field>
-            </div>
-            <app-text-field
-              [label]="t('units.fields.street')"
-              [required]="true"
-              [requiredLabel]="t('units.required')"
-              [error]="invalid('street') ? t(errorKey('street')) : ''"
-            >
-              <input formControlName="street" />
-            </app-text-field>
-            <div class="row">
-              <app-text-field
-                [label]="t('units.fields.number')"
-                [required]="true"
-                [requiredLabel]="t('units.required')"
-                [error]="invalid('number') ? t(errorKey('number')) : ''"
-              >
-                <input formControlName="number" />
-              </app-text-field>
-              <app-text-field
-                [label]="t('units.fields.complement')"
-                [error]="invalid('complement') ? t(errorKey('complement')) : ''"
-              >
-                <input formControlName="complement" />
-              </app-text-field>
-            </div>
-            <div class="row">
-              <app-text-field
-                [label]="t('units.fields.district')"
-                [required]="true"
-                [requiredLabel]="t('units.required')"
-                [error]="invalid('district') ? t(errorKey('district')) : ''"
-              >
-                <input formControlName="district" />
-              </app-text-field>
-              <app-text-field
-                [label]="t('units.fields.city')"
-                [required]="true"
-                [requiredLabel]="t('units.required')"
-                [error]="invalid('city') ? t(errorKey('city')) : ''"
-              >
-                <input formControlName="city" />
-              </app-text-field>
-            </div>
-            <div class="row">
-              <app-text-field
-                [label]="t('units.fields.phone')"
-                [hint]="t('units.hints.phone')"
-                [error]="invalid('phone') ? t(errorKey('phone')) : ''"
-              >
-                <input formControlName="phone" type="tel" />
-              </app-text-field>
-              <app-text-field
-                [label]="t('units.fields.whatsApp')"
-                [hint]="t('units.hints.phone')"
-                [error]="invalid('whatsApp') ? t(errorKey('whatsApp')) : ''"
-              >
-                <input formControlName="whatsApp" type="tel" />
-              </app-text-field>
-            </div>
-            <app-text-field
-              [label]="t('units.fields.timeZone')"
-              [required]="true"
-              [requiredLabel]="t('units.required')"
-              [error]="invalid('timeZone') ? t(errorKey('timeZone')) : ''"
-            >
-              <select formControlName="timeZone">
-                @for (zone of timeZones; track zone) {
-                  <option [value]="zone">{{ zone }}</option>
-                }
-              </select>
-            </app-text-field>
+              <app-tab-panel tabId="unit">
+                <app-text-field
+                  [label]="t('units.fields.name')"
+                  [required]="true"
+                  [requiredLabel]="t('units.required')"
+                  [error]="invalid('name') ? t(errorKey('name')) : ''"
+                >
+                  <input formControlName="name" />
+                </app-text-field>
+                <app-text-field
+                  [label]="t('units.fields.timeZone')"
+                  [required]="true"
+                  [requiredLabel]="t('units.required')"
+                  [error]="invalid('timeZone') ? t(errorKey('timeZone')) : ''"
+                >
+                  <select formControlName="timeZone">
+                    @for (zone of timeZones; track zone) {
+                      <option [value]="zone">{{ zone }}</option>
+                    }
+                  </select>
+                </app-text-field>
+              </app-tab-panel>
+              <app-tab-panel tabId="address">
+                <div class="row">
+                  <app-text-field
+                    [label]="t('units.fields.cep')"
+                    [hint]="t('units.hints.cep')"
+                    [required]="true"
+                    [requiredLabel]="t('units.required')"
+                    [error]="invalid('cep') ? t(errorKey('cep')) : ''"
+                  >
+                    <input formControlName="cep" appMask="cep" />
+                  </app-text-field>
+                  <app-text-field
+                    [label]="t('units.fields.state')"
+                    [required]="true"
+                    [requiredLabel]="t('units.required')"
+                    [error]="invalid('state') ? t(errorKey('state')) : ''"
+                  >
+                    <select formControlName="state">
+                      <option value=""></option>
+                      @for (uf of states; track uf) {
+                        <option [value]="uf">{{ uf }}</option>
+                      }
+                    </select>
+                  </app-text-field>
+                </div>
+                <app-text-field
+                  [label]="t('units.fields.street')"
+                  [required]="true"
+                  [requiredLabel]="t('units.required')"
+                  [error]="invalid('street') ? t(errorKey('street')) : ''"
+                >
+                  <input formControlName="street" />
+                </app-text-field>
+                <div class="row">
+                  <app-text-field
+                    [label]="t('units.fields.number')"
+                    [required]="true"
+                    [requiredLabel]="t('units.required')"
+                    [error]="invalid('number') ? t(errorKey('number')) : ''"
+                  >
+                    <input formControlName="number" />
+                  </app-text-field>
+                  <app-text-field
+                    [label]="t('units.fields.complement')"
+                    [error]="invalid('complement') ? t(errorKey('complement')) : ''"
+                  >
+                    <input formControlName="complement" />
+                  </app-text-field>
+                </div>
+                <div class="row">
+                  <app-text-field
+                    [label]="t('units.fields.district')"
+                    [required]="true"
+                    [requiredLabel]="t('units.required')"
+                    [error]="invalid('district') ? t(errorKey('district')) : ''"
+                  >
+                    <input formControlName="district" />
+                  </app-text-field>
+                  <app-text-field
+                    [label]="t('units.fields.city')"
+                    [required]="true"
+                    [requiredLabel]="t('units.required')"
+                    [error]="invalid('city') ? t(errorKey('city')) : ''"
+                  >
+                    <input formControlName="city" />
+                  </app-text-field>
+                </div>
+              </app-tab-panel>
+              <app-tab-panel tabId="contact">
+                <div class="row">
+                  <app-text-field
+                    [label]="t('units.fields.phone')"
+                    [hint]="t('units.hints.phone')"
+                    [error]="invalid('phone') ? t(errorKey('phone')) : ''"
+                  >
+                    <input formControlName="phone" type="tel" />
+                  </app-text-field>
+                  <app-text-field
+                    [label]="t('units.fields.whatsApp')"
+                    [hint]="t('units.hints.phone')"
+                    [error]="invalid('whatsApp') ? t(errorKey('whatsApp')) : ''"
+                  >
+                    <input formControlName="whatsApp" type="tel" />
+                  </app-text-field>
+                </div>
+              </app-tab-panel>
+            </app-tabs>
             <div class="actions">
               <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
               @if (unit()?.isActive) {
@@ -304,6 +340,8 @@ export class UnitFormPage implements OnInit {
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toasts = inject(ToastController);
   private readonly transloco = inject(TranslocoService);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
 
   readonly states = STATES;
   readonly timeZones = timeZoneOptions();
@@ -311,6 +349,9 @@ export class UnitFormPage implements OnInit {
   readonly failed = signal(false);
   readonly unit = signal<UnitResponse | null>(null);
   readonly editing = computed(() => !!this.id());
+  readonly activeTab = signal<Tab>('unit');
+  /** Bumped on form status changes and save attempts so the tab flags recompute. */
+  private readonly statusTick = signal(0);
 
   readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
@@ -325,6 +366,20 @@ export class UnitFormPage implements OnInit {
     whatsApp: ['', Validators.pattern(E164)],
     timeZone: ['America/Sao_Paulo', Validators.required],
   });
+
+  readonly tabItems = computed<AppTabItem[]>(() => {
+    this.statusTick();
+    const label = (tab: Tab) => this.transloco.translate(`units.tabs.${tab}`);
+    return (['unit', 'address', 'contact'] as const).map((id) => ({
+      id,
+      label: label(id),
+      invalid: this.tabHasError(id),
+    }));
+  });
+
+  constructor() {
+    this.form.statusChanges.subscribe(() => this.statusTick.update((n) => n + 1));
+  }
 
   async ngOnInit(): Promise<void> {
     const id = this.id();
@@ -360,6 +415,7 @@ export class UnitFormPage implements OnInit {
   async save(): Promise<void> {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.revealFirstError();
       return;
     }
 
@@ -382,8 +438,10 @@ export class UnitFormPage implements OnInit {
     if (
       result.response?.status === 400 &&
       this.applyServerErrors(result.error as HttpValidationProblemDetails)
-    )
+    ) {
+      this.revealFirstError();
       return;
+    }
     this.failed.set(true);
   }
 
@@ -422,6 +480,25 @@ export class UnitFormPage implements OnInit {
       matched = true;
     }
     return matched;
+  }
+
+  private tabHasError(tab: Tab): boolean {
+    return FIELD_TAB.some(([field, owner]) => {
+      const control = this.form.controls[field];
+      return owner === tab && control.invalid && control.touched;
+    });
+  }
+
+  /** Opens the tab of the first invalid field (visual order) and moves focus to it. */
+  private revealFirstError(): void {
+    this.statusTick.update((n) => n + 1);
+    const first = FIELD_TAB.find(([field]) => {
+      const control = this.form.controls[field];
+      return control.invalid && control.touched;
+    });
+    if (!first) return;
+    this.activeTab.set(first[1]);
+    focusAfterRender(this.host?.nativeElement, `[formcontrolname="${first[0]}"]`, this.injector);
   }
 
   private toRequest(): UnitRequest {

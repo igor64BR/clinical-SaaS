@@ -26,4 +26,4 @@
 
 - [x] 5.1 Wireframes W-CLI-01, W-CLI-02, nova consulta
 - [x] 5.2 Playwright: roda só horários válidos, data dd/mm/aaaa, barra inferior
-- [ ] 5.3 Prints 360/1280 claro/escuro, PR, CI
+- [x] 5.3 Prints 360/1280 claro/escuro, PR, CI

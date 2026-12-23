@@ -7,7 +7,16 @@
     "cancel": "Cancelar",
     "save": "Salvar",
     "retry": "Tentar de novo",
-    "back": "Voltar"
+    "back": "Voltar",
+    "dateHint": "Formato dd/mm/aaaa"
+  },
+  "contactMenu": {
+    "label": "Contato",
+    "call": "Ligar",
+    "whatsApp": "Enviar WhatsApp",
+    "copy": "Copiar número",
+    "copied": "Número copiado",
+    "copyFailed": "Não foi possível copiar"
   },
   "login": {
     "title": "Entrar",
@@ -147,7 +156,14 @@
       "city": "Cidade",
       "status": "Situação"
     },
-    "required": "obrigatório"
+    "required": "obrigatório",
+    "tabs": {
+      "label": "Seções da unidade",
+      "unit": "Dados da unidade",
+      "address": "Endereço",
+      "contact": "Contato",
+      "invalid": "com erro"
+    }
   },
   "states": {
     "error": {
@@ -194,7 +210,9 @@
       "tertiary": "Terciário",
       "danger": "Cancelar consulta",
       "disabled": "Desativado",
-      "withIcon": "Com ícone"
+      "withIcon": "Com ícone",
+      "outline": "Contorno",
+      "outlineDisabled": "Contorno desativado"
     },
     "fields": {
       "title": "Campos",
@@ -253,8 +271,7 @@
     "states": {
       "title": "Estados",
       "emptyTitle": "Nada por aqui",
-      "emptyText": "Quando houver itens, eles aparecem aqui.",
-      "skeleton": "Carregando"
+      "emptyText": "Quando houver itens, eles aparecem aqui."
     },
     "icons": {
       "title": "Ícones"
@@ -322,6 +339,20 @@
       "done": "Concluir",
       "inline": "Painel aberto",
       "field": "Campo (folha no toque, popover no desktop)"
+    },
+    "tabs": {
+      "title": "Abas",
+      "aria": "Exemplo de abas",
+      "one": "Dados pessoais",
+      "two": "Endereço",
+      "three": "Contato",
+      "invalid": "com erro",
+      "panelOne": "Primeiro grupo de campos.",
+      "panelTwo": "Aba com erro de validação: o ponto avisa mesmo com o painel oculto.",
+      "panelThree": "Terceiro grupo de campos."
+    },
+    "contact": {
+      "title": "Menu de contato (toque abre folha de ações; desktop abre menu ancorado)"
     }
   },
   "patients": {
@@ -338,20 +369,8 @@
     "years": "{{age}} anos",
     "listMeta": "{{age}} anos · nasc. {{birth}}",
     "minor": "Menor",
-    "call": "Ligar",
-    "whatsApp": "WhatsApp",
-    "edit": "Editar",
-    "callAria": "Ligar para o paciente",
-    "whatsAppAria": "Abrir conversa no WhatsApp",
-    "editAria": "Editar dados do paciente",
     "loadFailed": "Não foi possível abrir o paciente. Tente de novo.",
     "saveFailed": "Não foi possível salvar. Tente de novo.",
-    "columns": {
-      "name": "Nome",
-      "civilName": "Nome civil",
-      "age": "Idade",
-      "birthDate": "Nascimento"
-    },
     "search": {
       "label": "Buscar paciente",
       "hint": "Nome, CPF ou celular",
@@ -377,7 +396,8 @@
       "number": "Número",
       "complement": "Complemento",
       "district": "Bairro",
-      "city": "Cidade"
+      "city": "Cidade",
+      "birth": "Nascimento"
     },
     "hints": {
       "cpfReadonly": "Para corrigir o CPF, use a ficha do paciente."
@@ -424,7 +444,6 @@
       "actionFailed": "Não foi possível concluir. Tente de novo."
     },
     "correctCpf": {
-      "action": "Corrigir CPF",
       "title": "Corrigir CPF",
       "help": "Use só para corrigir erro de digitação. Informe o CPF certo uma vez.",
       "field": "CPF correto",
@@ -435,6 +454,18 @@
       "done": "CPF corrigido.",
       "duplicate": "Esse CPF já está cadastrado para outro paciente.",
       "failed": "Não foi possível corrigir o CPF. Confira o número e tente de novo."
+    },
+    "editCpfAria": "Corrigir CPF do paciente",
+    "editBirthAria": "Editar nascimento do paciente",
+    "editMobileAria": "Editar celular do paciente",
+    "address": "Endereço",
+    "tabs": {
+      "label": "Seções do cadastro",
+      "personal": "Dados pessoais",
+      "guardian": "Responsável",
+      "address": "Endereço",
+      "addressHint": "Opcional. Preencha se quiser registrar o endereço.",
+      "invalid": "com erro"
     }
   }
 }

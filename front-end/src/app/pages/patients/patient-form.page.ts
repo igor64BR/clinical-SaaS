@@ -43,7 +43,12 @@ import { PatientsService } from './patients.service';
       } @else if (id() && !patient()) {
         <app-skeleton-list [rows]="4" />
       } @else {
-        <app-patient-form [patient]="patient()" (saved)="saved($event)" (cancelled)="cancel()" />
+        <app-patient-form
+          [patient]="patient()"
+          [focusField]="focus()"
+          (saved)="saved($event)"
+          (cancelled)="cancel()"
+        />
       }
     </ng-container>
   `,
@@ -51,6 +56,8 @@ import { PatientsService } from './patients.service';
 export class PatientFormPage implements OnInit {
   /** Route param; absent on `/pacientes/novo`. */
   readonly id = input<string>();
+  /** Query param `?focus=`: field to focus when editing (set by the record's pencils). */
+  readonly focus = input<string>();
 
   private readonly router = inject(Router);
   private readonly patients = inject(PatientsService);
@@ -67,13 +74,17 @@ export class PatientFormPage implements OnInit {
   }
 
   saved(patient: PatientResponse): void {
-    void this.router.navigate(['/app/pacientes', patient.id], { queryParamsHandling: 'preserve' });
+    void this.router.navigate(['/app/pacientes', patient.id], {
+      queryParamsHandling: 'merge',
+      queryParams: { focus: null },
+    });
   }
 
   cancel(): void {
     const id = this.id();
     void this.router.navigate(id ? ['/app/pacientes', id] : ['/app/pacientes'], {
-      queryParamsHandling: 'preserve',
+      queryParamsHandling: 'merge',
+      queryParams: { focus: null },
     });
   }
 }

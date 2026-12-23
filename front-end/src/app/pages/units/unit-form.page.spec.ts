@@ -115,4 +115,49 @@ describe('UnitFormPage', () => {
     await page.save();
     expect(page.failed()).toBe(true);
   });
+
+  describe('tabs', () => {
+    const flagged = (page: UnitFormPage) =>
+      page
+        .tabItems()
+        .filter((t) => t.invalid)
+        .map((t) => t.id);
+
+    it('groups fields in unit, address and contact tabs', () => {
+      expect(
+        create()
+          .tabItems()
+          .map((t) => t.id),
+      ).toEqual(['unit', 'address', 'contact']);
+    });
+
+    it('opens the tab of the first invalid field and flags every tab with errors', async () => {
+      const page = create();
+      fill(page);
+      page.form.patchValue({ whatsApp: 'abc' });
+      page.activeTab.set('unit');
+      await page.save();
+      expect(page.activeTab()).toBe('contact');
+      expect(flagged(page)).toEqual(['contact']);
+
+      page.form.patchValue({ name: '', city: '' });
+      await page.save();
+      expect(page.activeTab()).toBe('unit');
+      expect(flagged(page)).toEqual(['unit', 'address', 'contact']);
+    });
+
+    it('reveals the tab of a field flagged by the server', async () => {
+      server.use(
+        http.post<never, never, HttpValidationProblemDetails>(`${API}/api/units`, () =>
+          HttpResponse.json({ status: 400, errors: { cep: ['invalid'] } }, { status: 400 }),
+        ),
+      );
+      const page = create();
+      fill(page);
+      page.activeTab.set('unit');
+      await page.save();
+      expect(page.activeTab()).toBe('address');
+      expect(flagged(page)).toEqual(['address']);
+    });
+  });
 });

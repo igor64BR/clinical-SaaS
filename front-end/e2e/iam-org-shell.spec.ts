@@ -40,6 +40,7 @@ test('admin signs in, creates a unit, switches unit and signs out', async ({ pag
   await expect(page.getByRole('heading', { name: 'Nova unidade' })).toBeVisible();
 
   await page.getByLabel('Nome').fill(name);
+  await page.getByRole('tab', { name: 'Endereço' }).click();
   await page.getByLabel('CEP').fill('01001-000');
   await page.getByLabel('Rua').fill('Praça da Sé');
   await page.getByLabel('Número').fill('100');

@@ -1,8 +1,13 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { PatientListItem, initials } from './patient-list-item.component';
 
-function render(patient: { fullName: string; socialName: string | null; birthDate: string }) {
+function render(patient: {
+  fullName: string;
+  socialName: string | null;
+  birthDate: string | null;
+}) {
   TestBed.configureTestingModule({
     imports: [
       PatientListItem,
@@ -59,5 +64,38 @@ describe('PatientListItem', () => {
     expect(initials('Pedro Almeida Souza')).toBe('PS');
     expect(initials('Jô')).toBe('J');
     expect(initials('  ')).toBe('');
+  });
+
+  it('hides the age line and the Menor badge when the birth date is unknown (guardian entry)', () => {
+    const el = render({ fullName: 'Mae Axe', socialName: null, birthDate: null });
+    expect(el.querySelector('.item__name')?.textContent).toContain('Mae Axe');
+    expect(el.querySelector('.meta')).toBeNull();
+    expect(el.querySelector('[data-minor-badge]')).toBeNull();
+  });
+
+  it('projects footer content inside the card, outside the main button', () => {
+    @Component({
+      imports: [PatientListItem],
+      template: `<app-patient-list-item [patient]="p"
+        ><span data-probe>Documento pendente</span></app-patient-list-item
+      >`,
+    })
+    class Host {
+      p = { id: 'g-1', fullName: 'Mae Axe', socialName: null, birthDate: null };
+    }
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { 'pt-BR': {} },
+          translocoConfig: { defaultLang: 'pt-BR' },
+        }),
+      ],
+    });
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const probe = el.querySelector('[data-probe]');
+    expect(probe?.closest('.card')).not.toBeNull();
+    expect(probe?.closest('button')).toBeNull();
   });
 });

@@ -21,6 +21,8 @@ public sealed class MedicalRecordsIsolationTests(ApiFixture api) : MedicalRecord
         {
             await GetAsync(token, Url(victim)),
             await GetAsync(token, Url(victim, "/anamnesis/versions")),
+            await GetAsync(token, Url(victim, "/evolutions")),
+            await GetAsync(token, Url(victim, $"/evolutions/{evolution.Id}")),
             await PostJsonAsync(token, Url(victim, "/anamnesis"), new { answers = ValidAnswers }),
             await PostJsonAsync(token, Url(victim, "/evolutions"), new { text = "attack" }),
             await PostJsonAsync(token, Url(victim, $"/evolutions/{evolution.Id}/addenda"), new { reason = "r", text = "attack" }),

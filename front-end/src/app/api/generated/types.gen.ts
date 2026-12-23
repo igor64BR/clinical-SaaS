@@ -16,6 +16,7 @@ export type AddendumResponse = {
     reason: string;
     text: string;
     authorUserId: string;
+    authorName: string;
     unitId: string;
     createdAt: string;
 };
@@ -143,6 +144,7 @@ export type EvolutionResponse = {
     appointmentId: null | string;
     specialtyPayload: null | JsonElement;
     authorUserId: string;
+    authorName: string;
     unitId: string;
     createdAt: string;
     addenda: Array<AddendumResponse>;
@@ -2105,6 +2107,44 @@ export type PostApiMedicalRecordsByPatientIdAnamnesisResponses = {
 
 export type PostApiMedicalRecordsByPatientIdAnamnesisResponse = PostApiMedicalRecordsByPatientIdAnamnesisResponses[keyof PostApiMedicalRecordsByPatientIdAnamnesisResponses];
 
+export type GetApiMedicalRecordsByPatientIdEvolutionsData = {
+    body?: never;
+    path: {
+        patientId: string;
+    };
+    query?: {
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/medical-records/{patientId}/evolutions';
+};
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsError = GetApiMedicalRecordsByPatientIdEvolutionsErrors[keyof GetApiMedicalRecordsByPatientIdEvolutionsErrors];
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsResponses = {
+    /**
+     * OK
+     */
+    200: EvolutionPage;
+};
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsResponse = GetApiMedicalRecordsByPatientIdEvolutionsResponses[keyof GetApiMedicalRecordsByPatientIdEvolutionsResponses];
+
 export type PostApiMedicalRecordsByPatientIdEvolutionsData = {
     body: EvolutionRequest;
     path: {
@@ -2143,6 +2183,42 @@ export type PostApiMedicalRecordsByPatientIdEvolutionsResponses = {
 };
 
 export type PostApiMedicalRecordsByPatientIdEvolutionsResponse = PostApiMedicalRecordsByPatientIdEvolutionsResponses[keyof PostApiMedicalRecordsByPatientIdEvolutionsResponses];
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdData = {
+    body?: never;
+    path: {
+        patientId: string;
+        evolutionId: string;
+    };
+    query?: never;
+    url: '/api/medical-records/{patientId}/evolutions/{evolutionId}';
+};
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdError = GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdErrors[keyof GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdErrors];
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdResponses = {
+    /**
+     * OK
+     */
+    200: EvolutionResponse;
+};
+
+export type GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdResponse = GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdResponses[keyof GetApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdResponses];
 
 export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaData = {
     body: AddendumRequest;

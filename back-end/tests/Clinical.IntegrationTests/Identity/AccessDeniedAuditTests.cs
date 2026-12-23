@@ -50,7 +50,7 @@ public sealed class AccessDeniedAuditTests(ApiFixture api) : ApiTestBase(api)
             columns.Add(reader.GetString(0));
         }
 
-        Assert.Equal(["id", "method", "occurred_at", "permission", "route", "tenant_id", "trace_id", "unit_id", "user_id"], columns);
+        Assert.Equal(["action", "client_ip", "id", "method", "occurred_at", "patient_id", "permission", "resource", "route", "tenant_id", "trace_id", "unit_id", "user_agent", "user_id"], columns);
     }
 
     [Fact]

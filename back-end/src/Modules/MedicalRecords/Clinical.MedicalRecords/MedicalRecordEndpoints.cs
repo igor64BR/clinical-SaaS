@@ -16,10 +16,14 @@ public static class MedicalRecordEndpoints
 {
     private const int DefaultPageSize = 20;
     private const int MaxPageSize = 50;
+    private const string UnknownAuthor = "Unknown author";
 
     public static IEndpointRouteBuilder MapMedicalRecordEndpoints(this IEndpointRouteBuilder routes)
     {
-        var group = routes.MapGroup("/api/medical-records").WithTags("MedicalRecords");
+        var group = routes.MapGroup("/api/medical-records")
+            .WithTags("MedicalRecords")
+            .WithMetadata(new ClinicalResourceMetadata(MedicalRecordAccess.RecordResource))
+            .AddEndpointFilter<DeniedResponseAuditFilter>();
 
         group.MapGet("/templates/anamnesis", GetTemplateAsync)
             .RequirePermission(Permissions.MedicalRecordsRead)
@@ -50,6 +54,20 @@ public static class MedicalRecordEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapGet("/{patientId:guid}/evolutions", ListEvolutionsAsync)
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .Produces<EvolutionPage>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapGet("/{patientId:guid}/evolutions/{evolutionId:guid}", GetEvolutionAsync)
+            .RequirePermission(Permissions.MedicalRecordsRead)
+            .Produces<EvolutionResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/{patientId:guid}/evolutions", CreateEvolutionAsync)
             .RequirePermission(Permissions.MedicalRecordsWrite)
@@ -94,14 +112,14 @@ public static class MedicalRecordEndpoints
         Guid patientId,
         int? page,
         int? pageSize,
-        HttpContext http,
         MedicalRecordAccess access,
         MedicalRecordsDbContext db,
+        IMembershipDirectory members,
         IEnumerable<IAnamnesisTemplate> templates,
         IClinicalAccessRecorder audit,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(http, patientId, Permissions.MedicalRecordsRead, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -122,6 +140,7 @@ public static class MedicalRecordEndpoints
         }
 
         var addenda = await AddendaOfAsync(db, evolutions.Select(e => e.Id).ToList(), cancellationToken);
+        var names = await AuthorNamesAsync(members, scope.TenantId, evolutions, addenda, cancellationToken);
         await audit.RecordAsync(new ClinicalAccessEntry(scope.TenantId, scope.UserId, scope.UnitId, patientId, MedicalRecordAccess.RecordResource, "read"), cancellationToken);
 
         var alerts = current is null
@@ -133,18 +152,72 @@ public static class MedicalRecordEndpoints
             scope.PatientName,
             alerts,
             current is null ? null : ToResponse(current),
-            new EvolutionPage([.. evolutions.Select(e => ToResponse(e, addenda))], pageNumber, size, total)));
+            new EvolutionPage([.. evolutions.Select(e => ToResponse(e, addenda, names))], pageNumber, size, total)));
+    }
+
+    private static async Task<IResult> ListEvolutionsAsync(
+        Guid patientId,
+        int? page,
+        int? pageSize,
+        MedicalRecordAccess access,
+        MedicalRecordsDbContext db,
+        IMembershipDirectory members,
+        IClinicalAccessRecorder audit,
+        CancellationToken cancellationToken)
+    {
+        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        if (scope is null)
+        {
+            return failure!;
+        }
+
+        var pageNumber = Math.Max(page ?? 1, 1);
+        var size = Math.Clamp(pageSize ?? DefaultPageSize, 1, MaxPageSize);
+        var query = db.Evolutions.AsNoTracking().Where(e => db.MedicalRecords.Any(r => r.Id == e.MedicalRecordId && r.PatientId == patientId));
+        var total = await query.CountAsync(cancellationToken);
+        var evolutions = await query.OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id).Skip((pageNumber - 1) * size).Take(size).ToListAsync(cancellationToken);
+        var addenda = await AddendaOfAsync(db, evolutions.Select(e => e.Id).ToList(), cancellationToken);
+        var names = await AuthorNamesAsync(members, scope.TenantId, evolutions, addenda, cancellationToken);
+        await audit.RecordAsync(new ClinicalAccessEntry(scope.TenantId, scope.UserId, scope.UnitId, patientId, "evolution", "read"), cancellationToken);
+        return Results.Ok(new EvolutionPage([.. evolutions.Select(e => ToResponse(e, addenda, names))], pageNumber, size, total));
+    }
+
+    private static async Task<IResult> GetEvolutionAsync(
+        Guid patientId,
+        Guid evolutionId,
+        MedicalRecordAccess access,
+        MedicalRecordsDbContext db,
+        IMembershipDirectory members,
+        IClinicalAccessRecorder audit,
+        CancellationToken cancellationToken)
+    {
+        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
+        if (scope is null)
+        {
+            return failure!;
+        }
+
+        var evolution = await db.Evolutions.AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == evolutionId && db.MedicalRecords.Any(r => r.Id == e.MedicalRecordId && r.PatientId == patientId), cancellationToken);
+        if (evolution is null)
+        {
+            return Results.NotFound();
+        }
+
+        var addenda = await AddendaOfAsync(db, [evolution.Id], cancellationToken);
+        var names = await AuthorNamesAsync(members, scope.TenantId, [evolution], addenda, cancellationToken);
+        await audit.RecordAsync(new ClinicalAccessEntry(scope.TenantId, scope.UserId, scope.UnitId, patientId, "evolution", "read"), cancellationToken);
+        return Results.Ok(ToResponse(evolution, addenda, names));
     }
 
     private static async Task<IResult> ListVersionsAsync(
         Guid patientId,
-        HttpContext http,
         MedicalRecordAccess access,
         MedicalRecordsDbContext db,
         IClinicalAccessRecorder audit,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(http, patientId, Permissions.MedicalRecordsRead, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -161,7 +234,6 @@ public static class MedicalRecordEndpoints
     private static async Task<IResult> CreateAnamnesisAsync(
         Guid patientId,
         AnamnesisRequest request,
-        HttpContext http,
         MedicalRecordAccess access,
         MedicalRecordsDbContext db,
         IEnumerable<IAnamnesisTemplate> templates,
@@ -169,7 +241,7 @@ public static class MedicalRecordEndpoints
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(http, patientId, Permissions.MedicalRecordsWrite, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -224,16 +296,16 @@ public static class MedicalRecordEndpoints
     private static async Task<IResult> CreateEvolutionAsync(
         Guid patientId,
         EvolutionRequest request,
-        HttpContext http,
         MedicalRecordAccess access,
         MedicalRecordsDbContext db,
         IEnumerable<IEvolutionExtension> extensions,
         IAppointmentDirectory appointments,
+        IMembershipDirectory members,
         IClinicalAccessRecorder audit,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(http, patientId, Permissions.MedicalRecordsWrite, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -291,21 +363,22 @@ public static class MedicalRecordEndpoints
         db.Evolutions.Add(evolution);
         await db.SaveChangesAsync(cancellationToken);
         await audit.RecordAsync(new ClinicalAccessEntry(scope.TenantId, scope.UserId, scope.UnitId, patientId, "evolution", "create"), cancellationToken);
-        return Results.Created($"/api/medical-records/{patientId}", ToResponse(evolution, new Dictionary<Guid, List<Addendum>>()));
+        var names = await AuthorNamesAsync(members, scope.TenantId, [evolution], [], cancellationToken);
+        return Results.Created($"/api/medical-records/{patientId}/evolutions/{evolution.Id}", ToResponse(evolution, [], names));
     }
 
     private static async Task<IResult> CreateAddendumAsync(
         Guid patientId,
         Guid evolutionId,
         AddendumRequest request,
-        HttpContext http,
         MedicalRecordAccess access,
         MedicalRecordsDbContext db,
+        IMembershipDirectory members,
         IClinicalAccessRecorder audit,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        var (scope, failure) = await access.AuthorizeAsync(http, patientId, Permissions.MedicalRecordsWrite, cancellationToken);
+        var (scope, failure) = await access.AuthorizeAsync(patientId, cancellationToken);
         if (scope is null)
         {
             return failure!;
@@ -320,7 +393,7 @@ public static class MedicalRecordEndpoints
 
         if (evolution.AuthorUserId != scope.UserId)
         {
-            await access.DenyAsync(http, Permissions.MedicalRecordsWrite, patientId, "addendum", cancellationToken);
+            await access.DenyAsync(patientId, "addendum", cancellationToken);
             return MedicalRecordAccess.Forbidden();
         }
 
@@ -356,7 +429,8 @@ public static class MedicalRecordEndpoints
         db.Addenda.Add(addendum);
         await db.SaveChangesAsync(cancellationToken);
         await audit.RecordAsync(new ClinicalAccessEntry(scope.TenantId, scope.UserId, scope.UnitId, patientId, "addendum", "create"), cancellationToken);
-        return Results.Created($"/api/medical-records/{patientId}", ToResponse(addendum));
+        var names = await AuthorNamesAsync(members, scope.TenantId, [], new Dictionary<Guid, List<Addendum>> { [evolutionId] = [addendum] }, cancellationToken);
+        return Results.Created($"/api/medical-records/{patientId}/evolutions/{evolutionId}", ToResponse(addendum, names));
     }
 
     private static async Task<MedicalRecord> GetOrCreateRecordAsync(
@@ -414,16 +488,32 @@ public static class MedicalRecordEndpoints
     private static AnamnesisVersionResponse ToResponse(AnamnesisVersion v) =>
         new(v.Id, v.Version, v.TemplateSpecialty, v.TemplateVersion, ParseJson(v.Answers), v.AlertNote, v.AuthorUserId, v.UnitId, v.CreatedAt);
 
-    private static AddendumResponse ToResponse(Addendum a) => new(a.Id, a.Reason, a.Text, a.AuthorUserId, a.UnitId, a.CreatedAt);
+    /// <summary>One query for every author of the evolutions and their addenda (no N+1).</summary>
+    private static async Task<IReadOnlyDictionary<Guid, string>> AuthorNamesAsync(
+        IMembershipDirectory members,
+        Guid tenantId,
+        IEnumerable<Evolution> evolutions,
+        Dictionary<Guid, List<Addendum>> addenda,
+        CancellationToken cancellationToken)
+    {
+        var ids = evolutions.Select(e => e.AuthorUserId).Concat(addenda.Values.SelectMany(list => list.Select(a => a.AuthorUserId))).Distinct().ToList();
+        return await members.FindNamesAsync(tenantId, ids, cancellationToken);
+    }
 
-    private static EvolutionResponse ToResponse(Evolution e, Dictionary<Guid, List<Addendum>> addenda) =>
+    private static string NameOf(IReadOnlyDictionary<Guid, string> names, Guid userId) => names.GetValueOrDefault(userId, UnknownAuthor);
+
+    private static AddendumResponse ToResponse(Addendum a, IReadOnlyDictionary<Guid, string> names) =>
+        new(a.Id, a.Reason, a.Text, a.AuthorUserId, NameOf(names, a.AuthorUserId), a.UnitId, a.CreatedAt);
+
+    private static EvolutionResponse ToResponse(Evolution e, Dictionary<Guid, List<Addendum>> addenda, IReadOnlyDictionary<Guid, string> names) =>
         new(
             e.Id,
             e.Text,
             e.AppointmentId,
             e.SpecialtyPayload is null ? null : ParseJson(e.SpecialtyPayload),
             e.AuthorUserId,
+            NameOf(names, e.AuthorUserId),
             e.UnitId,
             e.CreatedAt,
-            addenda.TryGetValue(e.Id, out var list) ? [.. list.Select(ToResponse)] : []);
+            addenda.TryGetValue(e.Id, out var list) ? [.. list.Select(a => ToResponse(a, names))] : []);
 }

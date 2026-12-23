@@ -2,737 +2,235 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type {
-  DeleteApiPatientsByIdGuardiansByGuardianIdData,
-  DeleteApiPatientsByIdGuardiansByGuardianIdErrors,
-  DeleteApiPatientsByIdGuardiansByGuardianIdResponses,
-  DeleteApiSchedulingExceptionsByIdData,
-  DeleteApiSchedulingExceptionsByIdErrors,
-  DeleteApiSchedulingExceptionsByIdResponses,
-  GetApiCatalogServicesByIdData,
-  GetApiCatalogServicesByIdErrors,
-  GetApiCatalogServicesByIdResponses,
-  GetApiCatalogServicesData,
-  GetApiCatalogServicesErrors,
-  GetApiCatalogServicesResponses,
-  GetApiMeContextData,
-  GetApiMeContextErrors,
-  GetApiMeContextResponses,
-  GetApiMeOrganizationsData,
-  GetApiMeOrganizationsErrors,
-  GetApiMeOrganizationsResponses,
-  GetApiPatientsByIdData,
-  GetApiPatientsByIdErrors,
-  GetApiPatientsByIdResponses,
-  GetApiPatientsData,
-  GetApiPatientsErrors,
-  GetApiPatientsResponses,
-  GetApiSchedulingAppointmentsByIdData,
-  GetApiSchedulingAppointmentsByIdErrors,
-  GetApiSchedulingAppointmentsByIdResponses,
-  GetApiSchedulingAppointmentsData,
-  GetApiSchedulingAppointmentsErrors,
-  GetApiSchedulingAppointmentsResponses,
-  GetApiSchedulingAvailabilityData,
-  GetApiSchedulingAvailabilityErrors,
-  GetApiSchedulingAvailabilityResponses,
-  GetApiSchedulingExceptionsData,
-  GetApiSchedulingExceptionsErrors,
-  GetApiSchedulingExceptionsResponses,
-  GetApiSchedulingWorkingHoursData,
-  GetApiSchedulingWorkingHoursErrors,
-  GetApiSchedulingWorkingHoursResponses,
-  GetApiUnitsByIdData,
-  GetApiUnitsByIdErrors,
-  GetApiUnitsByIdResponses,
-  GetApiUnitsData,
-  GetApiUnitsErrors,
-  GetApiUnitsResponses,
-  PostApiAuthLoginData,
-  PostApiAuthLoginErrors,
-  PostApiAuthLoginResponses,
-  PostApiAuthLogoutAllData,
-  PostApiAuthLogoutAllErrors,
-  PostApiAuthLogoutAllResponses,
-  PostApiAuthLogoutData,
-  PostApiAuthLogoutResponses,
-  PostApiAuthRefreshData,
-  PostApiAuthRefreshErrors,
-  PostApiAuthRefreshResponses,
-  PostApiAuthSelectOrganizationData,
-  PostApiAuthSelectOrganizationErrors,
-  PostApiAuthSelectOrganizationResponses,
-  PostApiAuthSwitchUnitData,
-  PostApiAuthSwitchUnitErrors,
-  PostApiAuthSwitchUnitResponses,
-  PostApiCatalogServicesByIdActivateData,
-  PostApiCatalogServicesByIdActivateErrors,
-  PostApiCatalogServicesByIdActivateResponses,
-  PostApiCatalogServicesByIdDeactivateData,
-  PostApiCatalogServicesByIdDeactivateErrors,
-  PostApiCatalogServicesByIdDeactivateResponses,
-  PostApiCatalogServicesData,
-  PostApiCatalogServicesErrors,
-  PostApiCatalogServicesResponses,
-  PostApiPatientsByIdGuardiansByGuardianIdVerifyData,
-  PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors,
-  PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses,
-  PostApiPatientsByIdGuardiansData,
-  PostApiPatientsByIdGuardiansErrors,
-  PostApiPatientsByIdGuardiansResponses,
-  PostApiPatientsData,
-  PostApiPatientsErrors,
-  PostApiPatientsResponses,
-  PostApiSchedulingAppointmentsByIdCancelData,
-  PostApiSchedulingAppointmentsByIdCancelErrors,
-  PostApiSchedulingAppointmentsByIdCancelResponses,
-  PostApiSchedulingAppointmentsByIdCompleteData,
-  PostApiSchedulingAppointmentsByIdCompleteErrors,
-  PostApiSchedulingAppointmentsByIdCompleteResponses,
-  PostApiSchedulingAppointmentsByIdConfirmData,
-  PostApiSchedulingAppointmentsByIdConfirmErrors,
-  PostApiSchedulingAppointmentsByIdConfirmResponses,
-  PostApiSchedulingAppointmentsByIdNoShowData,
-  PostApiSchedulingAppointmentsByIdNoShowErrors,
-  PostApiSchedulingAppointmentsByIdNoShowResponses,
-  PostApiSchedulingAppointmentsByIdRescheduleData,
-  PostApiSchedulingAppointmentsByIdRescheduleErrors,
-  PostApiSchedulingAppointmentsByIdRescheduleResponses,
-  PostApiSchedulingAppointmentsData,
-  PostApiSchedulingAppointmentsErrors,
-  PostApiSchedulingAppointmentsResponses,
-  PostApiSchedulingExceptionsData,
-  PostApiSchedulingExceptionsErrors,
-  PostApiSchedulingExceptionsResponses,
-  PostApiUnitsByIdDeactivateData,
-  PostApiUnitsByIdDeactivateErrors,
-  PostApiUnitsByIdDeactivateResponses,
-  PostApiUnitsData,
-  PostApiUnitsErrors,
-  PostApiUnitsResponses,
-  PutApiCatalogServicesByIdCliniciansData,
-  PutApiCatalogServicesByIdCliniciansErrors,
-  PutApiCatalogServicesByIdCliniciansResponses,
-  PutApiCatalogServicesByIdData,
-  PutApiCatalogServicesByIdErrors,
-  PutApiCatalogServicesByIdResponses,
-  PutApiPatientsByIdData,
-  PutApiPatientsByIdDocumentData,
-  PutApiPatientsByIdDocumentErrors,
-  PutApiPatientsByIdDocumentResponses,
-  PutApiPatientsByIdErrors,
-  PutApiPatientsByIdResponses,
-  PutApiSchedulingWorkingHoursData,
-  PutApiSchedulingWorkingHoursErrors,
-  PutApiSchedulingWorkingHoursResponses,
-  PutApiUnitsByIdData,
-  PutApiUnitsByIdErrors,
-  PutApiUnitsByIdResponses,
-} from './types.gen';
+import type { DeleteApiPatientsByIdGuardiansByGuardianIdData, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, DeleteApiPatientsByIdGuardiansByGuardianIdResponses, DeleteApiSchedulingExceptionsByIdData, DeleteApiSchedulingExceptionsByIdErrors, DeleteApiSchedulingExceptionsByIdResponses, GetApiCatalogServicesByIdData, GetApiCatalogServicesByIdErrors, GetApiCatalogServicesByIdResponses, GetApiCatalogServicesData, GetApiCatalogServicesErrors, GetApiCatalogServicesResponses, GetApiMeContextData, GetApiMeContextErrors, GetApiMeContextResponses, GetApiMeOrganizationsData, GetApiMeOrganizationsErrors, GetApiMeOrganizationsResponses, GetApiPatientsByIdData, GetApiPatientsByIdErrors, GetApiPatientsByIdResponses, GetApiPatientsData, GetApiPatientsErrors, GetApiPatientsResponses, GetApiSchedulingAppointmentsByIdData, GetApiSchedulingAppointmentsByIdErrors, GetApiSchedulingAppointmentsByIdResponses, GetApiSchedulingAppointmentsData, GetApiSchedulingAppointmentsErrors, GetApiSchedulingAppointmentsResponses, GetApiSchedulingAvailabilityData, GetApiSchedulingAvailabilityErrors, GetApiSchedulingAvailabilityResponses, GetApiSchedulingExceptionsData, GetApiSchedulingExceptionsErrors, GetApiSchedulingExceptionsResponses, GetApiSchedulingWorkingHoursData, GetApiSchedulingWorkingHoursErrors, GetApiSchedulingWorkingHoursResponses, GetApiUnitsByIdData, GetApiUnitsByIdErrors, GetApiUnitsByIdResponses, GetApiUnitsData, GetApiUnitsErrors, GetApiUnitsResponses, PostApiAuthLoginData, PostApiAuthLoginErrors, PostApiAuthLoginResponses, PostApiAuthLogoutAllData, PostApiAuthLogoutAllErrors, PostApiAuthLogoutAllResponses, PostApiAuthLogoutData, PostApiAuthLogoutResponses, PostApiAuthRefreshData, PostApiAuthRefreshErrors, PostApiAuthRefreshResponses, PostApiAuthSelectOrganizationData, PostApiAuthSelectOrganizationErrors, PostApiAuthSelectOrganizationResponses, PostApiAuthSwitchUnitData, PostApiAuthSwitchUnitErrors, PostApiAuthSwitchUnitResponses, PostApiCatalogServicesByIdActivateData, PostApiCatalogServicesByIdActivateErrors, PostApiCatalogServicesByIdActivateResponses, PostApiCatalogServicesByIdDeactivateData, PostApiCatalogServicesByIdDeactivateErrors, PostApiCatalogServicesByIdDeactivateResponses, PostApiCatalogServicesData, PostApiCatalogServicesErrors, PostApiCatalogServicesResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyData, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansData, PostApiPatientsByIdGuardiansErrors, PostApiPatientsByIdGuardiansResponses, PostApiPatientsData, PostApiPatientsErrors, PostApiPatientsResponses, PostApiSchedulingAppointmentsByIdCancelData, PostApiSchedulingAppointmentsByIdCancelErrors, PostApiSchedulingAppointmentsByIdCancelResponses, PostApiSchedulingAppointmentsByIdCompleteData, PostApiSchedulingAppointmentsByIdCompleteErrors, PostApiSchedulingAppointmentsByIdCompleteResponses, PostApiSchedulingAppointmentsByIdConfirmData, PostApiSchedulingAppointmentsByIdConfirmErrors, PostApiSchedulingAppointmentsByIdConfirmResponses, PostApiSchedulingAppointmentsByIdNoShowData, PostApiSchedulingAppointmentsByIdNoShowErrors, PostApiSchedulingAppointmentsByIdNoShowResponses, PostApiSchedulingAppointmentsByIdRescheduleData, PostApiSchedulingAppointmentsByIdRescheduleErrors, PostApiSchedulingAppointmentsByIdRescheduleResponses, PostApiSchedulingAppointmentsData, PostApiSchedulingAppointmentsErrors, PostApiSchedulingAppointmentsResponses, PostApiSchedulingExceptionsData, PostApiSchedulingExceptionsErrors, PostApiSchedulingExceptionsResponses, PostApiUnitsByIdDeactivateData, PostApiUnitsByIdDeactivateErrors, PostApiUnitsByIdDeactivateResponses, PostApiUnitsData, PostApiUnitsErrors, PostApiUnitsResponses, PutApiCatalogServicesByIdCliniciansData, PutApiCatalogServicesByIdCliniciansErrors, PutApiCatalogServicesByIdCliniciansResponses, PutApiCatalogServicesByIdData, PutApiCatalogServicesByIdErrors, PutApiCatalogServicesByIdResponses, PutApiPatientsByIdData, PutApiPatientsByIdDocumentData, PutApiPatientsByIdDocumentErrors, PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdErrors, PutApiPatientsByIdResponses, PutApiSchedulingWorkingHoursData, PutApiSchedulingWorkingHoursErrors, PutApiSchedulingWorkingHoursResponses, PutApiUnitsByIdData, PutApiUnitsByIdErrors, PutApiUnitsByIdResponses } from './types.gen';
 
-export type Options<
-  TData extends TDataShape = TDataShape,
-  ThrowOnError extends boolean = boolean,
-  TResponse = unknown,
-> = Options2<TData, ThrowOnError, TResponse> & {
-  /**
-   * You can provide a client instance returned by `createClient()` instead of
-   * individual options. This might be also useful if you want to implement a
-   * custom client.
-   */
-  client?: Client;
-  /**
-   * You can pass arbitrary values through the `meta` object. This can be
-   * used to access values that aren't defined as part of the SDK function.
-   */
-  meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
+export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
+    /**
+     * You can provide a client instance returned by `createClient()` instead of
+     * individual options. This might be also useful if you want to implement a
+     * custom client.
+     */
+    client?: Client;
+    /**
+     * You can pass arbitrary values through the `meta` object. This can be
+     * used to access values that aren't defined as part of the SDK function.
+     */
+    meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const postApiAuthLogin = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiAuthLoginData, ThrowOnError>,
-): RequestResult<PostApiAuthLoginResponses, PostApiAuthLoginErrors, ThrowOnError> =>
-  (options.client ?? client).post<PostApiAuthLoginResponses, PostApiAuthLoginErrors, ThrowOnError>({
+export const postApiAuthLogin = <ThrowOnError extends boolean = false>(options: Options<PostApiAuthLoginData, ThrowOnError>): RequestResult<PostApiAuthLoginResponses, PostApiAuthLoginErrors, ThrowOnError> => (options.client ?? client).post<PostApiAuthLoginResponses, PostApiAuthLoginErrors, ThrowOnError>({
     url: '/api/auth/login',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const postApiAuthRefresh = <ThrowOnError extends boolean = false>(
-  options?: Options<PostApiAuthRefreshData, ThrowOnError>,
-): RequestResult<PostApiAuthRefreshResponses, PostApiAuthRefreshErrors, ThrowOnError> =>
-  (options?.client ?? client).post<
-    PostApiAuthRefreshResponses,
-    PostApiAuthRefreshErrors,
-    ThrowOnError
-  >({
+export const postApiAuthRefresh = <ThrowOnError extends boolean = false>(options?: Options<PostApiAuthRefreshData, ThrowOnError>): RequestResult<PostApiAuthRefreshResponses, PostApiAuthRefreshErrors, ThrowOnError> => (options?.client ?? client).post<PostApiAuthRefreshResponses, PostApiAuthRefreshErrors, ThrowOnError>({
     url: '/api/auth/refresh',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
 
-export const postApiAuthLogout = <ThrowOnError extends boolean = false>(
-  options?: Options<PostApiAuthLogoutData, ThrowOnError>,
-): RequestResult<PostApiAuthLogoutResponses, unknown, ThrowOnError> =>
-  (options?.client ?? client).post<PostApiAuthLogoutResponses, unknown, ThrowOnError>({
+export const postApiAuthLogout = <ThrowOnError extends boolean = false>(options?: Options<PostApiAuthLogoutData, ThrowOnError>): RequestResult<PostApiAuthLogoutResponses, unknown, ThrowOnError> => (options?.client ?? client).post<PostApiAuthLogoutResponses, unknown, ThrowOnError>({
     url: '/api/auth/logout',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options?.headers
+    }
+});
 
-export const postApiAuthLogoutAll = <ThrowOnError extends boolean = false>(
-  options?: Options<PostApiAuthLogoutAllData, ThrowOnError>,
-): RequestResult<PostApiAuthLogoutAllResponses, PostApiAuthLogoutAllErrors, ThrowOnError> =>
-  (options?.client ?? client).post<
-    PostApiAuthLogoutAllResponses,
-    PostApiAuthLogoutAllErrors,
-    ThrowOnError
-  >({ url: '/api/auth/logout-all', ...options });
+export const postApiAuthLogoutAll = <ThrowOnError extends boolean = false>(options?: Options<PostApiAuthLogoutAllData, ThrowOnError>): RequestResult<PostApiAuthLogoutAllResponses, PostApiAuthLogoutAllErrors, ThrowOnError> => (options?.client ?? client).post<PostApiAuthLogoutAllResponses, PostApiAuthLogoutAllErrors, ThrowOnError>({ url: '/api/auth/logout-all', ...options });
 
-export const postApiAuthSelectOrganization = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiAuthSelectOrganizationData, ThrowOnError>,
-): RequestResult<
-  PostApiAuthSelectOrganizationResponses,
-  PostApiAuthSelectOrganizationErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiAuthSelectOrganizationResponses,
-    PostApiAuthSelectOrganizationErrors,
-    ThrowOnError
-  >({
+export const postApiAuthSelectOrganization = <ThrowOnError extends boolean = false>(options: Options<PostApiAuthSelectOrganizationData, ThrowOnError>): RequestResult<PostApiAuthSelectOrganizationResponses, PostApiAuthSelectOrganizationErrors, ThrowOnError> => (options.client ?? client).post<PostApiAuthSelectOrganizationResponses, PostApiAuthSelectOrganizationErrors, ThrowOnError>({
     url: '/api/auth/select-organization',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const postApiAuthSwitchUnit = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiAuthSwitchUnitData, ThrowOnError>,
-): RequestResult<PostApiAuthSwitchUnitResponses, PostApiAuthSwitchUnitErrors, ThrowOnError> =>
-  (options.client ?? client).post<
-    PostApiAuthSwitchUnitResponses,
-    PostApiAuthSwitchUnitErrors,
-    ThrowOnError
-  >({
+export const postApiAuthSwitchUnit = <ThrowOnError extends boolean = false>(options: Options<PostApiAuthSwitchUnitData, ThrowOnError>): RequestResult<PostApiAuthSwitchUnitResponses, PostApiAuthSwitchUnitErrors, ThrowOnError> => (options.client ?? client).post<PostApiAuthSwitchUnitResponses, PostApiAuthSwitchUnitErrors, ThrowOnError>({
     url: '/api/auth/switch-unit',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const getApiMeOrganizations = <ThrowOnError extends boolean = false>(
-  options?: Options<GetApiMeOrganizationsData, ThrowOnError>,
-): RequestResult<GetApiMeOrganizationsResponses, GetApiMeOrganizationsErrors, ThrowOnError> =>
-  (options?.client ?? client).get<
-    GetApiMeOrganizationsResponses,
-    GetApiMeOrganizationsErrors,
-    ThrowOnError
-  >({ url: '/api/me/organizations', ...options });
+export const getApiMeOrganizations = <ThrowOnError extends boolean = false>(options?: Options<GetApiMeOrganizationsData, ThrowOnError>): RequestResult<GetApiMeOrganizationsResponses, GetApiMeOrganizationsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiMeOrganizationsResponses, GetApiMeOrganizationsErrors, ThrowOnError>({ url: '/api/me/organizations', ...options });
 
-export const getApiMeContext = <ThrowOnError extends boolean = false>(
-  options?: Options<GetApiMeContextData, ThrowOnError>,
-): RequestResult<GetApiMeContextResponses, GetApiMeContextErrors, ThrowOnError> =>
-  (options?.client ?? client).get<GetApiMeContextResponses, GetApiMeContextErrors, ThrowOnError>({
-    url: '/api/me/context',
-    ...options,
-  });
+export const getApiMeContext = <ThrowOnError extends boolean = false>(options?: Options<GetApiMeContextData, ThrowOnError>): RequestResult<GetApiMeContextResponses, GetApiMeContextErrors, ThrowOnError> => (options?.client ?? client).get<GetApiMeContextResponses, GetApiMeContextErrors, ThrowOnError>({ url: '/api/me/context', ...options });
 
-export const getApiUnits = <ThrowOnError extends boolean = false>(
-  options?: Options<GetApiUnitsData, ThrowOnError>,
-): RequestResult<GetApiUnitsResponses, GetApiUnitsErrors, ThrowOnError> =>
-  (options?.client ?? client).get<GetApiUnitsResponses, GetApiUnitsErrors, ThrowOnError>({
-    url: '/api/units',
-    ...options,
-  });
+export const getApiUnits = <ThrowOnError extends boolean = false>(options?: Options<GetApiUnitsData, ThrowOnError>): RequestResult<GetApiUnitsResponses, GetApiUnitsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiUnitsResponses, GetApiUnitsErrors, ThrowOnError>({ url: '/api/units', ...options });
 
-export const postApiUnits = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiUnitsData, ThrowOnError>,
-): RequestResult<PostApiUnitsResponses, PostApiUnitsErrors, ThrowOnError> =>
-  (options.client ?? client).post<PostApiUnitsResponses, PostApiUnitsErrors, ThrowOnError>({
+export const postApiUnits = <ThrowOnError extends boolean = false>(options: Options<PostApiUnitsData, ThrowOnError>): RequestResult<PostApiUnitsResponses, PostApiUnitsErrors, ThrowOnError> => (options.client ?? client).post<PostApiUnitsResponses, PostApiUnitsErrors, ThrowOnError>({
     url: '/api/units',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const getApiUnitsById = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiUnitsByIdData, ThrowOnError>,
-): RequestResult<GetApiUnitsByIdResponses, GetApiUnitsByIdErrors, ThrowOnError> =>
-  (options.client ?? client).get<GetApiUnitsByIdResponses, GetApiUnitsByIdErrors, ThrowOnError>({
-    url: '/api/units/{id}',
-    ...options,
-  });
+export const getApiUnitsById = <ThrowOnError extends boolean = false>(options: Options<GetApiUnitsByIdData, ThrowOnError>): RequestResult<GetApiUnitsByIdResponses, GetApiUnitsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiUnitsByIdResponses, GetApiUnitsByIdErrors, ThrowOnError>({ url: '/api/units/{id}', ...options });
 
-export const putApiUnitsById = <ThrowOnError extends boolean = false>(
-  options: Options<PutApiUnitsByIdData, ThrowOnError>,
-): RequestResult<PutApiUnitsByIdResponses, PutApiUnitsByIdErrors, ThrowOnError> =>
-  (options.client ?? client).put<PutApiUnitsByIdResponses, PutApiUnitsByIdErrors, ThrowOnError>({
+export const putApiUnitsById = <ThrowOnError extends boolean = false>(options: Options<PutApiUnitsByIdData, ThrowOnError>): RequestResult<PutApiUnitsByIdResponses, PutApiUnitsByIdErrors, ThrowOnError> => (options.client ?? client).put<PutApiUnitsByIdResponses, PutApiUnitsByIdErrors, ThrowOnError>({
     url: '/api/units/{id}',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const postApiUnitsByIdDeactivate = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiUnitsByIdDeactivateData, ThrowOnError>,
-): RequestResult<
-  PostApiUnitsByIdDeactivateResponses,
-  PostApiUnitsByIdDeactivateErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiUnitsByIdDeactivateResponses,
-    PostApiUnitsByIdDeactivateErrors,
-    ThrowOnError
-  >({ url: '/api/units/{id}/deactivate', ...options });
+export const postApiUnitsByIdDeactivate = <ThrowOnError extends boolean = false>(options: Options<PostApiUnitsByIdDeactivateData, ThrowOnError>): RequestResult<PostApiUnitsByIdDeactivateResponses, PostApiUnitsByIdDeactivateErrors, ThrowOnError> => (options.client ?? client).post<PostApiUnitsByIdDeactivateResponses, PostApiUnitsByIdDeactivateErrors, ThrowOnError>({ url: '/api/units/{id}/deactivate', ...options });
 
-export const getApiPatients = <ThrowOnError extends boolean = false>(
-  options?: Options<GetApiPatientsData, ThrowOnError>,
-): RequestResult<GetApiPatientsResponses, GetApiPatientsErrors, ThrowOnError> =>
-  (options?.client ?? client).get<GetApiPatientsResponses, GetApiPatientsErrors, ThrowOnError>({
-    url: '/api/patients',
-    ...options,
-  });
+export const getApiPatients = <ThrowOnError extends boolean = false>(options?: Options<GetApiPatientsData, ThrowOnError>): RequestResult<GetApiPatientsResponses, GetApiPatientsErrors, ThrowOnError> => (options?.client ?? client).get<GetApiPatientsResponses, GetApiPatientsErrors, ThrowOnError>({ url: '/api/patients', ...options });
 
-export const postApiPatients = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiPatientsData, ThrowOnError>,
-): RequestResult<PostApiPatientsResponses, PostApiPatientsErrors, ThrowOnError> =>
-  (options.client ?? client).post<PostApiPatientsResponses, PostApiPatientsErrors, ThrowOnError>({
+export const postApiPatients = <ThrowOnError extends boolean = false>(options: Options<PostApiPatientsData, ThrowOnError>): RequestResult<PostApiPatientsResponses, PostApiPatientsErrors, ThrowOnError> => (options.client ?? client).post<PostApiPatientsResponses, PostApiPatientsErrors, ThrowOnError>({
     url: '/api/patients',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const getApiPatientsById = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiPatientsByIdData, ThrowOnError>,
-): RequestResult<GetApiPatientsByIdResponses, GetApiPatientsByIdErrors, ThrowOnError> =>
-  (options.client ?? client).get<
-    GetApiPatientsByIdResponses,
-    GetApiPatientsByIdErrors,
-    ThrowOnError
-  >({ url: '/api/patients/{id}', ...options });
+export const getApiPatientsById = <ThrowOnError extends boolean = false>(options: Options<GetApiPatientsByIdData, ThrowOnError>): RequestResult<GetApiPatientsByIdResponses, GetApiPatientsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiPatientsByIdResponses, GetApiPatientsByIdErrors, ThrowOnError>({ url: '/api/patients/{id}', ...options });
 
-export const putApiPatientsById = <ThrowOnError extends boolean = false>(
-  options: Options<PutApiPatientsByIdData, ThrowOnError>,
-): RequestResult<PutApiPatientsByIdResponses, PutApiPatientsByIdErrors, ThrowOnError> =>
-  (options.client ?? client).put<
-    PutApiPatientsByIdResponses,
-    PutApiPatientsByIdErrors,
-    ThrowOnError
-  >({
+export const putApiPatientsById = <ThrowOnError extends boolean = false>(options: Options<PutApiPatientsByIdData, ThrowOnError>): RequestResult<PutApiPatientsByIdResponses, PutApiPatientsByIdErrors, ThrowOnError> => (options.client ?? client).put<PutApiPatientsByIdResponses, PutApiPatientsByIdErrors, ThrowOnError>({
     url: '/api/patients/{id}',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const putApiPatientsByIdDocument = <ThrowOnError extends boolean = false>(
-  options: Options<PutApiPatientsByIdDocumentData, ThrowOnError>,
-): RequestResult<
-  PutApiPatientsByIdDocumentResponses,
-  PutApiPatientsByIdDocumentErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).put<
-    PutApiPatientsByIdDocumentResponses,
-    PutApiPatientsByIdDocumentErrors,
-    ThrowOnError
-  >({
+export const putApiPatientsByIdDocument = <ThrowOnError extends boolean = false>(options: Options<PutApiPatientsByIdDocumentData, ThrowOnError>): RequestResult<PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdDocumentErrors, ThrowOnError> => (options.client ?? client).put<PutApiPatientsByIdDocumentResponses, PutApiPatientsByIdDocumentErrors, ThrowOnError>({
     url: '/api/patients/{id}/document',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const postApiPatientsByIdGuardians = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiPatientsByIdGuardiansData, ThrowOnError>,
-): RequestResult<
-  PostApiPatientsByIdGuardiansResponses,
-  PostApiPatientsByIdGuardiansErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiPatientsByIdGuardiansResponses,
-    PostApiPatientsByIdGuardiansErrors,
-    ThrowOnError
-  >({
+export const postApiPatientsByIdGuardians = <ThrowOnError extends boolean = false>(options: Options<PostApiPatientsByIdGuardiansData, ThrowOnError>): RequestResult<PostApiPatientsByIdGuardiansResponses, PostApiPatientsByIdGuardiansErrors, ThrowOnError> => (options.client ?? client).post<PostApiPatientsByIdGuardiansResponses, PostApiPatientsByIdGuardiansErrors, ThrowOnError>({
     url: '/api/patients/{id}/guardians',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const deleteApiPatientsByIdGuardiansByGuardianId = <ThrowOnError extends boolean = false>(
-  options: Options<DeleteApiPatientsByIdGuardiansByGuardianIdData, ThrowOnError>,
-): RequestResult<
-  DeleteApiPatientsByIdGuardiansByGuardianIdResponses,
-  DeleteApiPatientsByIdGuardiansByGuardianIdErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).delete<
-    DeleteApiPatientsByIdGuardiansByGuardianIdResponses,
-    DeleteApiPatientsByIdGuardiansByGuardianIdErrors,
-    ThrowOnError
-  >({ url: '/api/patients/{id}/guardians/{guardianId}', ...options });
+export const deleteApiPatientsByIdGuardiansByGuardianId = <ThrowOnError extends boolean = false>(options: Options<DeleteApiPatientsByIdGuardiansByGuardianIdData, ThrowOnError>): RequestResult<DeleteApiPatientsByIdGuardiansByGuardianIdResponses, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiPatientsByIdGuardiansByGuardianIdResponses, DeleteApiPatientsByIdGuardiansByGuardianIdErrors, ThrowOnError>({ url: '/api/patients/{id}/guardians/{guardianId}', ...options });
 
-export const postApiPatientsByIdGuardiansByGuardianIdVerify = <
-  ThrowOnError extends boolean = false,
->(
-  options: Options<PostApiPatientsByIdGuardiansByGuardianIdVerifyData, ThrowOnError>,
-): RequestResult<
-  PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses,
-  PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses,
-    PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors,
-    ThrowOnError
-  >({ url: '/api/patients/{id}/guardians/{guardianId}/verify', ...options });
+export const postApiPatientsByIdGuardiansByGuardianIdVerify = <ThrowOnError extends boolean = false>(options: Options<PostApiPatientsByIdGuardiansByGuardianIdVerifyData, ThrowOnError>): RequestResult<PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, ThrowOnError> => (options.client ?? client).post<PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses, PostApiPatientsByIdGuardiansByGuardianIdVerifyErrors, ThrowOnError>({ url: '/api/patients/{id}/guardians/{guardianId}/verify', ...options });
 
-export const getApiCatalogServices = <ThrowOnError extends boolean = false>(
-  options?: Options<GetApiCatalogServicesData, ThrowOnError>,
-): RequestResult<GetApiCatalogServicesResponses, GetApiCatalogServicesErrors, ThrowOnError> =>
-  (options?.client ?? client).get<
-    GetApiCatalogServicesResponses,
-    GetApiCatalogServicesErrors,
-    ThrowOnError
-  >({ url: '/api/catalog/services', ...options });
+export const getApiCatalogServices = <ThrowOnError extends boolean = false>(options?: Options<GetApiCatalogServicesData, ThrowOnError>): RequestResult<GetApiCatalogServicesResponses, GetApiCatalogServicesErrors, ThrowOnError> => (options?.client ?? client).get<GetApiCatalogServicesResponses, GetApiCatalogServicesErrors, ThrowOnError>({ url: '/api/catalog/services', ...options });
 
-export const postApiCatalogServices = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiCatalogServicesData, ThrowOnError>,
-): RequestResult<PostApiCatalogServicesResponses, PostApiCatalogServicesErrors, ThrowOnError> =>
-  (options.client ?? client).post<
-    PostApiCatalogServicesResponses,
-    PostApiCatalogServicesErrors,
-    ThrowOnError
-  >({
+export const postApiCatalogServices = <ThrowOnError extends boolean = false>(options: Options<PostApiCatalogServicesData, ThrowOnError>): RequestResult<PostApiCatalogServicesResponses, PostApiCatalogServicesErrors, ThrowOnError> => (options.client ?? client).post<PostApiCatalogServicesResponses, PostApiCatalogServicesErrors, ThrowOnError>({
     url: '/api/catalog/services',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const getApiCatalogServicesById = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiCatalogServicesByIdData, ThrowOnError>,
-): RequestResult<
-  GetApiCatalogServicesByIdResponses,
-  GetApiCatalogServicesByIdErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetApiCatalogServicesByIdResponses,
-    GetApiCatalogServicesByIdErrors,
-    ThrowOnError
-  >({ url: '/api/catalog/services/{id}', ...options });
+export const getApiCatalogServicesById = <ThrowOnError extends boolean = false>(options: Options<GetApiCatalogServicesByIdData, ThrowOnError>): RequestResult<GetApiCatalogServicesByIdResponses, GetApiCatalogServicesByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiCatalogServicesByIdResponses, GetApiCatalogServicesByIdErrors, ThrowOnError>({ url: '/api/catalog/services/{id}', ...options });
 
-export const putApiCatalogServicesById = <ThrowOnError extends boolean = false>(
-  options: Options<PutApiCatalogServicesByIdData, ThrowOnError>,
-): RequestResult<
-  PutApiCatalogServicesByIdResponses,
-  PutApiCatalogServicesByIdErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).put<
-    PutApiCatalogServicesByIdResponses,
-    PutApiCatalogServicesByIdErrors,
-    ThrowOnError
-  >({
+export const putApiCatalogServicesById = <ThrowOnError extends boolean = false>(options: Options<PutApiCatalogServicesByIdData, ThrowOnError>): RequestResult<PutApiCatalogServicesByIdResponses, PutApiCatalogServicesByIdErrors, ThrowOnError> => (options.client ?? client).put<PutApiCatalogServicesByIdResponses, PutApiCatalogServicesByIdErrors, ThrowOnError>({
     url: '/api/catalog/services/{id}',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const postApiCatalogServicesByIdDeactivate = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiCatalogServicesByIdDeactivateData, ThrowOnError>,
-): RequestResult<
-  PostApiCatalogServicesByIdDeactivateResponses,
-  PostApiCatalogServicesByIdDeactivateErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiCatalogServicesByIdDeactivateResponses,
-    PostApiCatalogServicesByIdDeactivateErrors,
-    ThrowOnError
-  >({ url: '/api/catalog/services/{id}/deactivate', ...options });
+export const postApiCatalogServicesByIdDeactivate = <ThrowOnError extends boolean = false>(options: Options<PostApiCatalogServicesByIdDeactivateData, ThrowOnError>): RequestResult<PostApiCatalogServicesByIdDeactivateResponses, PostApiCatalogServicesByIdDeactivateErrors, ThrowOnError> => (options.client ?? client).post<PostApiCatalogServicesByIdDeactivateResponses, PostApiCatalogServicesByIdDeactivateErrors, ThrowOnError>({ url: '/api/catalog/services/{id}/deactivate', ...options });
 
-export const postApiCatalogServicesByIdActivate = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiCatalogServicesByIdActivateData, ThrowOnError>,
-): RequestResult<
-  PostApiCatalogServicesByIdActivateResponses,
-  PostApiCatalogServicesByIdActivateErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiCatalogServicesByIdActivateResponses,
-    PostApiCatalogServicesByIdActivateErrors,
-    ThrowOnError
-  >({ url: '/api/catalog/services/{id}/activate', ...options });
+export const postApiCatalogServicesByIdActivate = <ThrowOnError extends boolean = false>(options: Options<PostApiCatalogServicesByIdActivateData, ThrowOnError>): RequestResult<PostApiCatalogServicesByIdActivateResponses, PostApiCatalogServicesByIdActivateErrors, ThrowOnError> => (options.client ?? client).post<PostApiCatalogServicesByIdActivateResponses, PostApiCatalogServicesByIdActivateErrors, ThrowOnError>({ url: '/api/catalog/services/{id}/activate', ...options });
 
-export const putApiCatalogServicesByIdClinicians = <ThrowOnError extends boolean = false>(
-  options: Options<PutApiCatalogServicesByIdCliniciansData, ThrowOnError>,
-): RequestResult<
-  PutApiCatalogServicesByIdCliniciansResponses,
-  PutApiCatalogServicesByIdCliniciansErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).put<
-    PutApiCatalogServicesByIdCliniciansResponses,
-    PutApiCatalogServicesByIdCliniciansErrors,
-    ThrowOnError
-  >({
+export const putApiCatalogServicesByIdClinicians = <ThrowOnError extends boolean = false>(options: Options<PutApiCatalogServicesByIdCliniciansData, ThrowOnError>): RequestResult<PutApiCatalogServicesByIdCliniciansResponses, PutApiCatalogServicesByIdCliniciansErrors, ThrowOnError> => (options.client ?? client).put<PutApiCatalogServicesByIdCliniciansResponses, PutApiCatalogServicesByIdCliniciansErrors, ThrowOnError>({
     url: '/api/catalog/services/{id}/clinicians',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const getApiSchedulingWorkingHours = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiSchedulingWorkingHoursData, ThrowOnError>,
-): RequestResult<
-  GetApiSchedulingWorkingHoursResponses,
-  GetApiSchedulingWorkingHoursErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetApiSchedulingWorkingHoursResponses,
-    GetApiSchedulingWorkingHoursErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/working-hours', ...options });
+export const getApiSchedulingWorkingHours = <ThrowOnError extends boolean = false>(options: Options<GetApiSchedulingWorkingHoursData, ThrowOnError>): RequestResult<GetApiSchedulingWorkingHoursResponses, GetApiSchedulingWorkingHoursErrors, ThrowOnError> => (options.client ?? client).get<GetApiSchedulingWorkingHoursResponses, GetApiSchedulingWorkingHoursErrors, ThrowOnError>({ url: '/api/scheduling/working-hours', ...options });
 
-export const putApiSchedulingWorkingHours = <ThrowOnError extends boolean = false>(
-  options: Options<PutApiSchedulingWorkingHoursData, ThrowOnError>,
-): RequestResult<
-  PutApiSchedulingWorkingHoursResponses,
-  PutApiSchedulingWorkingHoursErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).put<
-    PutApiSchedulingWorkingHoursResponses,
-    PutApiSchedulingWorkingHoursErrors,
-    ThrowOnError
-  >({
+export const putApiSchedulingWorkingHours = <ThrowOnError extends boolean = false>(options: Options<PutApiSchedulingWorkingHoursData, ThrowOnError>): RequestResult<PutApiSchedulingWorkingHoursResponses, PutApiSchedulingWorkingHoursErrors, ThrowOnError> => (options.client ?? client).put<PutApiSchedulingWorkingHoursResponses, PutApiSchedulingWorkingHoursErrors, ThrowOnError>({
     url: '/api/scheduling/working-hours',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const getApiSchedulingExceptions = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiSchedulingExceptionsData, ThrowOnError>,
-): RequestResult<
-  GetApiSchedulingExceptionsResponses,
-  GetApiSchedulingExceptionsErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetApiSchedulingExceptionsResponses,
-    GetApiSchedulingExceptionsErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/exceptions', ...options });
+export const getApiSchedulingExceptions = <ThrowOnError extends boolean = false>(options: Options<GetApiSchedulingExceptionsData, ThrowOnError>): RequestResult<GetApiSchedulingExceptionsResponses, GetApiSchedulingExceptionsErrors, ThrowOnError> => (options.client ?? client).get<GetApiSchedulingExceptionsResponses, GetApiSchedulingExceptionsErrors, ThrowOnError>({ url: '/api/scheduling/exceptions', ...options });
 
-export const postApiSchedulingExceptions = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiSchedulingExceptionsData, ThrowOnError>,
-): RequestResult<
-  PostApiSchedulingExceptionsResponses,
-  PostApiSchedulingExceptionsErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiSchedulingExceptionsResponses,
-    PostApiSchedulingExceptionsErrors,
-    ThrowOnError
-  >({
+export const postApiSchedulingExceptions = <ThrowOnError extends boolean = false>(options: Options<PostApiSchedulingExceptionsData, ThrowOnError>): RequestResult<PostApiSchedulingExceptionsResponses, PostApiSchedulingExceptionsErrors, ThrowOnError> => (options.client ?? client).post<PostApiSchedulingExceptionsResponses, PostApiSchedulingExceptionsErrors, ThrowOnError>({
     url: '/api/scheduling/exceptions',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const deleteApiSchedulingExceptionsById = <ThrowOnError extends boolean = false>(
-  options: Options<DeleteApiSchedulingExceptionsByIdData, ThrowOnError>,
-): RequestResult<
-  DeleteApiSchedulingExceptionsByIdResponses,
-  DeleteApiSchedulingExceptionsByIdErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).delete<
-    DeleteApiSchedulingExceptionsByIdResponses,
-    DeleteApiSchedulingExceptionsByIdErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/exceptions/{id}', ...options });
+export const deleteApiSchedulingExceptionsById = <ThrowOnError extends boolean = false>(options: Options<DeleteApiSchedulingExceptionsByIdData, ThrowOnError>): RequestResult<DeleteApiSchedulingExceptionsByIdResponses, DeleteApiSchedulingExceptionsByIdErrors, ThrowOnError> => (options.client ?? client).delete<DeleteApiSchedulingExceptionsByIdResponses, DeleteApiSchedulingExceptionsByIdErrors, ThrowOnError>({ url: '/api/scheduling/exceptions/{id}', ...options });
 
-export const getApiSchedulingAvailability = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiSchedulingAvailabilityData, ThrowOnError>,
-): RequestResult<
-  GetApiSchedulingAvailabilityResponses,
-  GetApiSchedulingAvailabilityErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetApiSchedulingAvailabilityResponses,
-    GetApiSchedulingAvailabilityErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/availability', ...options });
+export const getApiSchedulingAvailability = <ThrowOnError extends boolean = false>(options: Options<GetApiSchedulingAvailabilityData, ThrowOnError>): RequestResult<GetApiSchedulingAvailabilityResponses, GetApiSchedulingAvailabilityErrors, ThrowOnError> => (options.client ?? client).get<GetApiSchedulingAvailabilityResponses, GetApiSchedulingAvailabilityErrors, ThrowOnError>({ url: '/api/scheduling/availability', ...options });
 
-export const getApiSchedulingAppointments = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiSchedulingAppointmentsData, ThrowOnError>,
-): RequestResult<
-  GetApiSchedulingAppointmentsResponses,
-  GetApiSchedulingAppointmentsErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetApiSchedulingAppointmentsResponses,
-    GetApiSchedulingAppointmentsErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/appointments', ...options });
+export const getApiSchedulingAppointments = <ThrowOnError extends boolean = false>(options: Options<GetApiSchedulingAppointmentsData, ThrowOnError>): RequestResult<GetApiSchedulingAppointmentsResponses, GetApiSchedulingAppointmentsErrors, ThrowOnError> => (options.client ?? client).get<GetApiSchedulingAppointmentsResponses, GetApiSchedulingAppointmentsErrors, ThrowOnError>({ url: '/api/scheduling/appointments', ...options });
 
-export const postApiSchedulingAppointments = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiSchedulingAppointmentsData, ThrowOnError>,
-): RequestResult<
-  PostApiSchedulingAppointmentsResponses,
-  PostApiSchedulingAppointmentsErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiSchedulingAppointmentsResponses,
-    PostApiSchedulingAppointmentsErrors,
-    ThrowOnError
-  >({
+export const postApiSchedulingAppointments = <ThrowOnError extends boolean = false>(options: Options<PostApiSchedulingAppointmentsData, ThrowOnError>): RequestResult<PostApiSchedulingAppointmentsResponses, PostApiSchedulingAppointmentsErrors, ThrowOnError> => (options.client ?? client).post<PostApiSchedulingAppointmentsResponses, PostApiSchedulingAppointmentsErrors, ThrowOnError>({
     url: '/api/scheduling/appointments',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const getApiSchedulingAppointmentsById = <ThrowOnError extends boolean = false>(
-  options: Options<GetApiSchedulingAppointmentsByIdData, ThrowOnError>,
-): RequestResult<
-  GetApiSchedulingAppointmentsByIdResponses,
-  GetApiSchedulingAppointmentsByIdErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).get<
-    GetApiSchedulingAppointmentsByIdResponses,
-    GetApiSchedulingAppointmentsByIdErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/appointments/{id}', ...options });
+export const getApiSchedulingAppointmentsById = <ThrowOnError extends boolean = false>(options: Options<GetApiSchedulingAppointmentsByIdData, ThrowOnError>): RequestResult<GetApiSchedulingAppointmentsByIdResponses, GetApiSchedulingAppointmentsByIdErrors, ThrowOnError> => (options.client ?? client).get<GetApiSchedulingAppointmentsByIdResponses, GetApiSchedulingAppointmentsByIdErrors, ThrowOnError>({ url: '/api/scheduling/appointments/{id}', ...options });
 
-export const postApiSchedulingAppointmentsByIdReschedule = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiSchedulingAppointmentsByIdRescheduleData, ThrowOnError>,
-): RequestResult<
-  PostApiSchedulingAppointmentsByIdRescheduleResponses,
-  PostApiSchedulingAppointmentsByIdRescheduleErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiSchedulingAppointmentsByIdRescheduleResponses,
-    PostApiSchedulingAppointmentsByIdRescheduleErrors,
-    ThrowOnError
-  >({
+export const postApiSchedulingAppointmentsByIdReschedule = <ThrowOnError extends boolean = false>(options: Options<PostApiSchedulingAppointmentsByIdRescheduleData, ThrowOnError>): RequestResult<PostApiSchedulingAppointmentsByIdRescheduleResponses, PostApiSchedulingAppointmentsByIdRescheduleErrors, ThrowOnError> => (options.client ?? client).post<PostApiSchedulingAppointmentsByIdRescheduleResponses, PostApiSchedulingAppointmentsByIdRescheduleErrors, ThrowOnError>({
     url: '/api/scheduling/appointments/{id}/reschedule',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const postApiSchedulingAppointmentsByIdCancel = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiSchedulingAppointmentsByIdCancelData, ThrowOnError>,
-): RequestResult<
-  PostApiSchedulingAppointmentsByIdCancelResponses,
-  PostApiSchedulingAppointmentsByIdCancelErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiSchedulingAppointmentsByIdCancelResponses,
-    PostApiSchedulingAppointmentsByIdCancelErrors,
-    ThrowOnError
-  >({
+export const postApiSchedulingAppointmentsByIdCancel = <ThrowOnError extends boolean = false>(options: Options<PostApiSchedulingAppointmentsByIdCancelData, ThrowOnError>): RequestResult<PostApiSchedulingAppointmentsByIdCancelResponses, PostApiSchedulingAppointmentsByIdCancelErrors, ThrowOnError> => (options.client ?? client).post<PostApiSchedulingAppointmentsByIdCancelResponses, PostApiSchedulingAppointmentsByIdCancelErrors, ThrowOnError>({
     url: '/api/scheduling/appointments/{id}/cancel',
     ...options,
     headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
-  });
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const postApiSchedulingAppointmentsByIdConfirm = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiSchedulingAppointmentsByIdConfirmData, ThrowOnError>,
-): RequestResult<
-  PostApiSchedulingAppointmentsByIdConfirmResponses,
-  PostApiSchedulingAppointmentsByIdConfirmErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiSchedulingAppointmentsByIdConfirmResponses,
-    PostApiSchedulingAppointmentsByIdConfirmErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/appointments/{id}/confirm', ...options });
+export const postApiSchedulingAppointmentsByIdConfirm = <ThrowOnError extends boolean = false>(options: Options<PostApiSchedulingAppointmentsByIdConfirmData, ThrowOnError>): RequestResult<PostApiSchedulingAppointmentsByIdConfirmResponses, PostApiSchedulingAppointmentsByIdConfirmErrors, ThrowOnError> => (options.client ?? client).post<PostApiSchedulingAppointmentsByIdConfirmResponses, PostApiSchedulingAppointmentsByIdConfirmErrors, ThrowOnError>({ url: '/api/scheduling/appointments/{id}/confirm', ...options });
 
-export const postApiSchedulingAppointmentsByIdComplete = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiSchedulingAppointmentsByIdCompleteData, ThrowOnError>,
-): RequestResult<
-  PostApiSchedulingAppointmentsByIdCompleteResponses,
-  PostApiSchedulingAppointmentsByIdCompleteErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiSchedulingAppointmentsByIdCompleteResponses,
-    PostApiSchedulingAppointmentsByIdCompleteErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/appointments/{id}/complete', ...options });
+export const postApiSchedulingAppointmentsByIdComplete = <ThrowOnError extends boolean = false>(options: Options<PostApiSchedulingAppointmentsByIdCompleteData, ThrowOnError>): RequestResult<PostApiSchedulingAppointmentsByIdCompleteResponses, PostApiSchedulingAppointmentsByIdCompleteErrors, ThrowOnError> => (options.client ?? client).post<PostApiSchedulingAppointmentsByIdCompleteResponses, PostApiSchedulingAppointmentsByIdCompleteErrors, ThrowOnError>({ url: '/api/scheduling/appointments/{id}/complete', ...options });
 
-export const postApiSchedulingAppointmentsByIdNoShow = <ThrowOnError extends boolean = false>(
-  options: Options<PostApiSchedulingAppointmentsByIdNoShowData, ThrowOnError>,
-): RequestResult<
-  PostApiSchedulingAppointmentsByIdNoShowResponses,
-  PostApiSchedulingAppointmentsByIdNoShowErrors,
-  ThrowOnError
-> =>
-  (options.client ?? client).post<
-    PostApiSchedulingAppointmentsByIdNoShowResponses,
-    PostApiSchedulingAppointmentsByIdNoShowErrors,
-    ThrowOnError
-  >({ url: '/api/scheduling/appointments/{id}/no-show', ...options });
+export const postApiSchedulingAppointmentsByIdNoShow = <ThrowOnError extends boolean = false>(options: Options<PostApiSchedulingAppointmentsByIdNoShowData, ThrowOnError>): RequestResult<PostApiSchedulingAppointmentsByIdNoShowResponses, PostApiSchedulingAppointmentsByIdNoShowErrors, ThrowOnError> => (options.client ?? client).post<PostApiSchedulingAppointmentsByIdNoShowResponses, PostApiSchedulingAppointmentsByIdNoShowErrors, ThrowOnError>({ url: '/api/scheduling/appointments/{id}/no-show', ...options });

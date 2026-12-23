@@ -19,7 +19,8 @@ import type {
 } from '../../api/generated/types.gen';
 
 export type Outcome<T> =
-  { ok: true; data: T } | { ok: false; status: number; errors: Record<string, string[]> };
+  | { ok: true; data: T }
+  | { ok: false; status: number; errors: Record<string, string[]> };
 
 export interface RawResult<T> {
   data?: T;

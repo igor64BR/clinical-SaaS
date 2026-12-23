@@ -7,6 +7,7 @@ import { translocoTesting } from '../../i18n/testing';
 import { SchedulingService } from '../agenda/scheduling.service';
 import { MedicalRecordsService } from '../medical-records/medical-records.service';
 import type { PendingMark } from './dentistry-rules';
+import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
 import { DentistryService } from './dentistry.service';
 import { OdontogramPage } from './odontogram.page';
 
@@ -60,6 +61,7 @@ async function settle(fixture: { detectChanges(): void; whenStable(): Promise<un
   fixture.detectChanges();
 }
 
+const confirmAnswer = { value: true };
 type Mocks = Partial<Record<keyof DentistryService, unknown>>;
 async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dentistry.write']) {
   const unit = { id: 'unit-1', name: 'Centro', isActive: true };
@@ -87,6 +89,7 @@ async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dent
           },
         },
       },
+      { provide: ConfirmDialogService, useValue: { confirm: async () => confirmAnswer.value } },
       { provide: SchedulingService, useValue: { timeZoneOf: async () => 'America/Sao_Paulo' } },
       {
         provide: MedicalRecordsService,
@@ -105,6 +108,9 @@ async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dent
           odontogram: ok(odontogram),
           history: ok({ tooth: 36, entries: [entry] }),
           saveEntries: ok([]),
+          draft: fail(404),
+          saveDraft: ok(undefined),
+          deleteDraft: ok(undefined),
           ...service,
         },
       },
@@ -117,6 +123,7 @@ async function mount(service: Mocks = {}, permissions = ['dentistry.read', 'dent
   const page = fixture.componentInstance as unknown as {
     pending: { set(v: PendingMark[]): void; (): PendingMark[] };
     save(text: string): Promise<void>;
+    hasPendingMarks(): boolean;
     atDate: { set(v: string | null): void };
     dentition: { set(v: string): void };
   };
@@ -302,6 +309,81 @@ describe('OdontogramPage', () => {
       const { page } = await voidWith({ ok: false, status: 403, errors: {} });
       expect(page.voiding()).toBeNull();
       expect(page.voidAlert()).toBe('dentistry.void.forbidden');
+    });
+  });
+
+  describe('draft', () => {
+    const draftItems = [
+      {
+        tooth: 36,
+        faces: ['O'],
+        kind: 'condition',
+        code: 'caries',
+        procedureId: null,
+        status: null,
+      },
+      { tooth: 18, faces: [], kind: 'condition', code: 'missing', procedureId: null, status: null },
+    ];
+    const draft = ok({ items: draftItems, version: 2, updatedAt: '2026-03-05T13:00:00Z' });
+    const buttons = (fixture: { nativeElement: HTMLElement }) =>
+      [...fixture.nativeElement.querySelectorAll('ion-button')] as HTMLElement[];
+    const click = (fixture: { nativeElement: HTMLElement }, label: string) =>
+      buttons(fixture)
+        .find((b) => b.textContent?.trim() === label)!
+        .click();
+
+    beforeEach(() => (confirmAnswer.value = true));
+
+    it('offers restore/discard and restores, dropping the already recorded mark', async () => {
+      const { fixture, page, text } = await mount({ draft });
+      expect(text()).toContain('Você tem 2 marcações não salvas de');
+      click(fixture, 'Restaurar');
+      await settle(fixture);
+      expect(page.pending().map((p) => p.tooth)).toEqual([18]);
+      expect(text()).toContain('1 marcação já estava registrada');
+      expect(text()).not.toContain('marcações não salvas de');
+    });
+
+    it('discard asks to confirm and deletes the draft', async () => {
+      const deleteDraft = vi.fn(async () => ({ ok: true, data: undefined }));
+      const { fixture, text } = await mount({ draft, deleteDraft });
+      confirmAnswer.value = false;
+      click(fixture, 'Descartar');
+      await settle(fixture);
+      expect(deleteDraft).not.toHaveBeenCalled();
+      confirmAnswer.value = true;
+      click(fixture, 'Descartar');
+      await settle(fixture);
+      expect(deleteDraft).toHaveBeenCalledWith('p-1');
+      expect(text()).not.toContain('marcações não salvas de');
+    });
+
+    it('shows no banner without a draft and guards leaving only while unsynced', async () => {
+      let fake = false;
+      try {
+        const saveDraft = vi
+          .fn()
+          .mockResolvedValueOnce({ ok: false, status: 0, errors: {} })
+          .mockResolvedValue({ ok: true, data: { items: [], version: 1, updatedAt: '' } });
+        const { fixture, page, text } = await mount({ saveDraft });
+        expect(text()).not.toContain('não salvas de');
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        fake = true;
+        page.pending.set([pendingMark]);
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(1000);
+        fixture.detectChanges();
+        expect(page.hasPendingMarks()).toBe(true);
+        expect(text()).toContain('Não salvo');
+        page.pending.set([pendingMark, { ...pendingMark, id: 2, tooth: 17 }]);
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(1000);
+        fixture.detectChanges();
+        expect(page.hasPendingMarks()).toBe(false);
+        expect(text()).not.toContain('Não salvo');
+      } finally {
+        if (fake) vi.useRealTimers();
+      }
     });
   });
 });

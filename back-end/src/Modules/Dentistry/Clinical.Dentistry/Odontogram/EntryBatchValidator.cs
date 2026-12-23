@@ -24,29 +24,48 @@ public static class EntryBatchValidator
             errors["evolutionId"] = ["Evolution is required."];
         }
 
-        if (request.Items is not { Count: > 0 })
+        ValidateItems(request.Items, activeProcedureIds, pendingPlanItems, errors);
+        return errors;
+    }
+
+    /// <summary>The item rules of a batch without the evolution: used by the server-side draft (1 to <see cref="MaxItems"/> items).</summary>
+    public static Dictionary<string, string[]> ValidateItems(
+        IReadOnlyList<EntryItemRequest>? items,
+        IReadOnlySet<Guid> activeProcedureIds,
+        IReadOnlyDictionary<Guid, PendingPlanItem>? pendingPlanItems = null)
+    {
+        var errors = new Dictionary<string, string[]>();
+        ValidateItems(items, activeProcedureIds, pendingPlanItems, errors);
+        return errors;
+    }
+
+    private static void ValidateItems(
+        IReadOnlyList<EntryItemRequest>? items,
+        IReadOnlySet<Guid> activeProcedureIds,
+        IReadOnlyDictionary<Guid, PendingPlanItem>? pendingPlanItems,
+        Dictionary<string, string[]> errors)
+    {
+        if (items is not { Count: > 0 })
         {
             errors["items"] = ["At least one item is required."];
-            return errors;
+            return;
         }
 
-        if (request.Items.Count > MaxItems)
+        if (items.Count > MaxItems)
         {
             errors["items"] = [$"At most {MaxItems} items per batch."];
-            return errors;
+            return;
         }
 
-        for (var index = 0; index < request.Items.Count; index++)
+        for (var index = 0; index < items.Count; index++)
         {
-            ValidateItem(request.Items[index], $"items[{index}]", activeProcedureIds, pendingPlanItems ?? EmptyPlan, errors);
+            ValidateItem(items[index], $"items[{index}]", activeProcedureIds, pendingPlanItems ?? EmptyPlan, errors);
         }
 
-        foreach (var duplicate in request.Items.Select((item, index) => (item.PlanItemId, index)).Where(x => x.PlanItemId is not null).GroupBy(x => x.PlanItemId).Where(g => g.Count() > 1).SelectMany(g => g.Skip(1)))
+        foreach (var duplicate in items.Select((item, index) => (item.PlanItemId, index)).Where(x => x.PlanItemId is not null).GroupBy(x => x.PlanItemId).Where(g => g.Count() > 1).SelectMany(g => g.Skip(1)))
         {
             errors[$"items[{duplicate.index}].planItemId"] = ["A plan item can be completed once per batch."];
         }
-
-        return errors;
     }
 
     public static Dictionary<string, string[]> ValidateTooth(int? tooth, IReadOnlyList<string>? faces, string field)

@@ -22,6 +22,8 @@ public sealed class DentistryDbContext(DbContextOptions<DentistryDbContext> opti
 
     public DbSet<TreatmentPlanItem> TreatmentPlanItems => Set<TreatmentPlanItem>();
 
+    public DbSet<OdontogramDraft> OdontogramDrafts => Set<OdontogramDraft>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -56,6 +58,17 @@ public sealed class DentistryDbContext(DbContextOptions<DentistryDbContext> opti
                 table.HasCheckConstraint("ck_odontogram_entries_status", "(kind = 'condition' AND status IS NULL) OR (kind = 'procedure' AND status IN ('planned', 'done'))");
                 table.HasCheckConstraint("ck_odontogram_entries_void", "(voids_entry_id IS NULL) = (void_reason IS NULL)");
             });
+        });
+
+        modelBuilder.Entity<OdontogramDraft>(draft =>
+        {
+            draft.ToTable("odontogram_drafts");
+            draft.HasKey(entity => entity.Id);
+            draft.Property(entity => entity.Items).HasColumnType("jsonb").IsRequired();
+            draft.Property(entity => entity.Version).IsConcurrencyToken();
+            draft.HasIndex(entity => new { entity.TenantId, entity.PatientId, entity.AuthorId }).IsUnique();
+            draft.HasIndex(entity => entity.ExpiresAt);
+            draft.ToTable(table => table.HasCheckConstraint("ck_odontogram_drafts_version", "version > 0"));
         });
 
         modelBuilder.Entity<TreatmentPlan>(plan =>

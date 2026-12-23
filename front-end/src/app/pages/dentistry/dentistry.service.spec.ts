@@ -91,4 +91,38 @@ describe('DentistryService', () => {
     );
     expect(await service().history('p-1', 36)).toMatchObject({ ok: false, status: 403 });
   });
+
+  it('sends If-Match on draft save only when a version is known', async () => {
+    const headers: (string | null)[] = [];
+    server.use(
+      http.put(`${API}/api/dentistry/patients/p-1/odontogram/draft`, ({ request }) => {
+        headers.push(request.headers.get('If-Match'));
+        return headers.length === 1
+          ? HttpResponse.json({ items: [], version: 1, updatedAt: '2026-03-05T13:00:00Z' })
+          : new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const svc = service();
+    const created = await svc.saveDraft('p-1', [], null);
+    const deleted = await svc.saveDraft('p-1', [], '1');
+    expect(headers).toEqual([null, '1']);
+    expect(created.ok && created.data?.version).toBe(1);
+    expect(deleted.ok).toBe(true);
+  });
+
+  it('reports 404 on a missing draft and 412 on a stale save', async () => {
+    server.use(
+      http.get(
+        `${API}/api/dentistry/patients/p-1/odontogram/draft`,
+        () => new HttpResponse(null, { status: 404 }),
+      ),
+      http.put(
+        `${API}/api/dentistry/patients/p-1/odontogram/draft`,
+        () => new HttpResponse(null, { status: 412 }),
+      ),
+    );
+    const svc = service();
+    expect(await svc.draft('p-1')).toMatchObject({ ok: false, status: 404 });
+    expect(await svc.saveDraft('p-1', [], '1')).toMatchObject({ ok: false, status: 412 });
+  });
 });

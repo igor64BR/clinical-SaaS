@@ -264,3 +264,30 @@ export function pendingOf(tooth: number, choice: Choice, faces: string[]): Pendi
     abbr: choice.abbr,
   };
 }
+
+interface DraftItemLike {
+  tooth: unknown;
+  faces?: string[] | null;
+  code: string | null;
+}
+
+/**
+ * Splits draft items into those to restore and those already recorded: an item is already
+ * recorded when its tooth has the same active code on every one of its faces (or on the whole tooth).
+ */
+export function splitRestorable<T extends DraftItemLike>(
+  items: T[],
+  active: { tooth: number; faces: string[]; code: string }[],
+): { restore: T[]; alreadyRecorded: T[] } {
+  const restore: T[] = [];
+  const alreadyRecorded: T[] = [];
+  for (const item of items) {
+    const same = active.filter((m) => m.tooth === Number(item.tooth) && m.code === item.code);
+    const faces = item.faces ?? [];
+    const covered = faces.length
+      ? faces.every((f) => same.some((m) => m.faces.includes(f)))
+      : same.some((m) => m.faces.length === 0);
+    (covered ? alreadyRecorded : restore).push(item);
+  }
+  return { restore, alreadyRecorded };
+}

@@ -19,6 +19,11 @@ public sealed record EntryItemRequest(int? Tooth, IReadOnlyList<string>? Faces, 
 
 public sealed record EntryBatchRequest(Guid? EvolutionId, IReadOnlyList<EntryItemRequest>? Items);
 
+/// <summary>Server-side draft of the pending marks of an author on a patient. No evolution text.</summary>
+public sealed record DraftRequest(IReadOnlyList<EntryItemRequest>? Items);
+
+public sealed record DraftResponse(IReadOnlyList<EntryItemRequest> Items, int Version, DateTimeOffset UpdatedAt);
+
 public sealed record VoidRequest(string? Reason);
 
 public sealed record EntryResponse(

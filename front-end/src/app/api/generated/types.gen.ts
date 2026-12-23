@@ -129,6 +129,16 @@ export type DocumentChangeRequest = {
     cpf: null | string;
 };
 
+export type DraftRequest = {
+    items: null | Array<EntryItemRequest>;
+};
+
+export type DraftResponse = {
+    items: Array<EntryItemRequest>;
+    version: number | string;
+    updatedAt: string;
+};
+
 export type EntryBatchRequest = {
     evolutionId: null | string;
     items: null | Array<EntryItemRequest>;
@@ -2704,6 +2714,123 @@ export type PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidRes
 };
 
 export type PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidResponse = PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidResponses[keyof PostApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoidResponses];
+
+export type DeleteApiDentistryPatientsByPatientIdOdontogramDraftData = {
+    body?: never;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/odontogram/draft';
+};
+
+export type DeleteApiDentistryPatientsByPatientIdOdontogramDraftErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiDentistryPatientsByPatientIdOdontogramDraftError = DeleteApiDentistryPatientsByPatientIdOdontogramDraftErrors[keyof DeleteApiDentistryPatientsByPatientIdOdontogramDraftErrors];
+
+export type DeleteApiDentistryPatientsByPatientIdOdontogramDraftResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiDentistryPatientsByPatientIdOdontogramDraftResponse = DeleteApiDentistryPatientsByPatientIdOdontogramDraftResponses[keyof DeleteApiDentistryPatientsByPatientIdOdontogramDraftResponses];
+
+export type GetApiDentistryPatientsByPatientIdOdontogramDraftData = {
+    body?: never;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/odontogram/draft';
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramDraftErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramDraftError = GetApiDentistryPatientsByPatientIdOdontogramDraftErrors[keyof GetApiDentistryPatientsByPatientIdOdontogramDraftErrors];
+
+export type GetApiDentistryPatientsByPatientIdOdontogramDraftResponses = {
+    /**
+     * OK
+     */
+    200: DraftResponse;
+};
+
+export type GetApiDentistryPatientsByPatientIdOdontogramDraftResponse = GetApiDentistryPatientsByPatientIdOdontogramDraftResponses[keyof GetApiDentistryPatientsByPatientIdOdontogramDraftResponses];
+
+export type PutApiDentistryPatientsByPatientIdOdontogramDraftData = {
+    body: DraftRequest;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/dentistry/patients/{patientId}/odontogram/draft';
+};
+
+export type PutApiDentistryPatientsByPatientIdOdontogramDraftErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Precondition Failed
+     */
+    412: ProblemDetails;
+};
+
+export type PutApiDentistryPatientsByPatientIdOdontogramDraftError = PutApiDentistryPatientsByPatientIdOdontogramDraftErrors[keyof PutApiDentistryPatientsByPatientIdOdontogramDraftErrors];
+
+export type PutApiDentistryPatientsByPatientIdOdontogramDraftResponses = {
+    /**
+     * OK
+     */
+    200: DraftResponse;
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PutApiDentistryPatientsByPatientIdOdontogramDraftResponse = PutApiDentistryPatientsByPatientIdOdontogramDraftResponses[keyof PutApiDentistryPatientsByPatientIdOdontogramDraftResponses];
 
 export type GetApiDentistryPatientsByPatientIdTreatmentPlansData = {
     body?: never;

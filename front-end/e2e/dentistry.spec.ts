@@ -108,6 +108,54 @@ test.describe('Odontograma ponta a ponta', () => {
     await expect(page.getByRole('button', { name: /^Dente 14: Cárie/ })).toBeVisible();
   });
 
+  test('marcações pendentes vão para o rascunho e voltam após recarregar', async ({
+    page,
+  }, info) => {
+    test.setTimeout(150_000);
+    const project = info.project.name;
+    await signIn(page, 'clinico@test.com');
+    await page.goto(`/app/pacientes/${patientId}/odonto`);
+    // Starts clean even if an earlier run left a draft.
+    await expect(page.getByRole('button', { name: /^Dente 36/ })).toBeVisible();
+    await page.waitForTimeout(1_500); // the draft lookup runs alongside the first paint
+    const leftover = page.getByRole('button', { name: 'Descartar' }).first();
+    if (await leftover.isVisible()) {
+      await leftover.click();
+      await page
+        .locator('ion-modal.confirm-modal')
+        .getByRole('button', { name: 'Descartar' })
+        .click();
+    }
+    await page.getByRole('button', { name: /^Dente 27/ }).click();
+    await page.getByLabel('Condição ou procedimento').selectOption({ label: 'Cárie' });
+    await page.getByRole('button', { name: 'Oclusal' }).click();
+    const saved = page.waitForResponse(
+      (r) => r.url().includes('/odontogram/draft') && r.request().method() === 'PUT' && r.ok(),
+    );
+    await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('1 alteração pendente')).toBeVisible();
+    await saved;
+
+    await page.reload();
+    const banner = page.getByText(/Você tem 1 marcação não salva de/);
+    await expect(banner).toBeVisible();
+    await audit(page, 'rascunho-banner', project);
+    await page.getByRole('button', { name: 'Restaurar' }).click();
+    await expect(page.getByText('1 alteração pendente')).toBeVisible();
+    await expect(banner).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Descartar' }).click();
+    await page
+      .locator('ion-modal.confirm-modal')
+      .getByRole('button', { name: 'Descartar' })
+      .click();
+    await expect(page.getByText('1 alteração pendente')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('button', { name: /^Dente 36/ })).toBeVisible();
+    await expect(page.getByText(/marcação não salva de/)).toHaveCount(0);
+  });
+
   test('a legenda é alcançável rolando a página', async ({ page }, info) => {
     await signIn(page, 'clinico@test.com');
     await page.goto(`/app/pacientes/${patientId}/odonto`);

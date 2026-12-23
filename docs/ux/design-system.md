@@ -120,16 +120,23 @@ Os do Ionic: `sm` 576, `md` 768, `lg` 992, `xl` 1200. Navegacao muda em `lg` (D-
 
 ## Componentes (`front-end/src/app/ui/`)
 
-| Componente              | Regra                                                                                                                                                                                                           |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app-status-badge`      | `tone` + texto obrigatorios; icone obrigatorio em `critical`.                                                                                                                                                   |
-| `app-alert-banner`      | `tone`, titulo, corpo; `critical` nao fecha.                                                                                                                                                                    |
-| `app-confirm-dialog`    | Servico sobre `ion-modal`. Titulo verbo + objeto, consequencia, foco inicial em Cancelar, destrutivo nunca padrao. Acao reversivel nao confirma: oferece desfazer.                                              |
-| `app-data-table`        | Estados `loading/empty/error/ready`, selecao, linha inteira e alvo, lista empilhada abaixo de `md`, valor a direita tabular.                                                                                    |
-| `app-field` + `appMask` | Rotulo acima, ajuda, erro com icone, marcador de obrigatorio, so-leitura. Mascara `cpf`, `phone`, `cep` com teclado numerico, sem dependencia.                                                                  |
-| `app-date-time-picker`  | Calendario mensal proprio + grade 24 h; estados livre, ocupado (riscado + texto), selecionado, bloqueado, hoje, foco; setas, Home/End, PageUp/PageDown; folha no toque, popover no desktop. Sem `ion-datetime`. |
+| Componente              | Regra                                                                                                                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `app-status-badge`      | `tone` + texto obrigatorios; icone obrigatorio em `critical`.                                                                                                                                                                                    |
+| `app-alert-banner`      | `tone`, titulo, corpo; `critical` nao fecha.                                                                                                                                                                                                     |
+| `app-confirm-dialog`    | Servico sobre `ion-modal`. Titulo verbo + objeto, consequencia, foco inicial em Cancelar, destrutivo nunca padrao. Acao reversivel nao confirma: oferece desfazer.                                                                               |
+| `app-data-table`        | Estados `loading/empty/error/ready`, selecao, linha inteira e alvo, lista empilhada abaixo de `md`, valor a direita tabular.                                                                                                                     |
+| `app-field` + `appMask` | Rotulo acima, ajuda, erro com icone, marcador de obrigatorio, so-leitura. Mascara `cpf`, `phone`, `cep` com teclado numerico, sem dependencia.                                                                                                   |
+| `app-date-time-picker`  | Calendario mensal proprio + grade 24 h; estados livre, ocupado (riscado + texto), selecionado, bloqueado, hoje, foco; setas, Home/End, PageUp/PageDown; folha no toque, popover no desktop. Sem `ion-datetime`. `dateOnly`: so data, dd/mm/aaaa. |
+| `app-time-wheel`        | Roda de hora e minuto, `scroll-snap`, item 44 px, 5 linhas. Duas `listbox` com `option`; setas, Home/End, PageUp/PageDown. So horarios livres existem na roda.                                                                                   |
+| `app-segmented`         | Escolha exclusiva de 2 a 4 opcoes (`radiogroup`), setas movem, alvo >= 44 px.                                                                                                                                                                    |
+| `app-action-bar`        | Acoes primarias fixas no rodape, acima da barra de abas, safe-area, botoes >= 44 px.                                                                                                                                                             |
 
-Botoes: primario `fill="solid"` (um por tela), secundario `color="secondary"`, terciario `fill="clear"`; raio 4 px, sem caixa alta.
+Select e checkbox: `ion-select` (popover) dentro de `app-field` e `ion-checkbox`; `select` e `input type=checkbox` nativos proibidos em formulario.
+
+Barra inferior: abas de largura igual (`flex: 1 1 0`), ativo com barra de 2 px no topo + accent + peso 600, sem caixa; `min-height` 56 px + safe-area.
+
+Botoes: icone + rotulo usam `--app-button-icon-gap` (8 px). Cabecalho de pagina em >= 992 px: `padding-top` `--app-space-6`. Primario `fill="solid"` (um por tela), secundario `color="secondary"`, terciario `fill="clear"`; raio 4 px, sem caixa alta.
 
 ## Navegacao
 

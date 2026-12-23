@@ -171,29 +171,39 @@ import { AppIcon } from '../ui/icon/icon.component';
     ion-footer {
       border-top: 1px solid var(--app-color-border);
     }
+    /* Equal-width tabs, 2 px indicator on top of the active one (same vocabulary as the side menu). */
     ion-tab-bar {
       --border: 0;
+      --background: var(--app-color-surface);
 
-      padding: var(--app-space-1) var(--app-space-2);
-      min-height: 56px;
+      min-height: var(--app-tabbar-height);
+      padding: 0;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     ion-tab-button {
       --color: var(--app-color-text-muted);
       --color-selected: var(--app-color-accent);
-      --padding-top: 6px;
-      --padding-bottom: 6px;
+      --padding-top: var(--app-space-2);
+      --padding-bottom: var(--app-space-2);
+      --padding-start: var(--app-space-1);
+      --padding-end: var(--app-space-1);
 
-      margin: 0 2px;
-      border-radius: var(--app-radius-sm);
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 44px;
+      border-top: 2px solid transparent;
       font-size: var(--app-font-caption);
       font-weight: 500;
       gap: 2px;
     }
+    ion-tab-button ion-label {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     ion-tab-button.tab-selected {
-      --background: var(--app-color-primary-subtle);
-
-      border-top: 2px solid var(--app-color-accent);
-      background: var(--app-color-primary-subtle);
+      border-top-color: var(--app-color-accent);
       font-weight: 600;
     }
   `,

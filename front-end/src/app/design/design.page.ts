@@ -29,6 +29,8 @@ import {
 import { AppDateTimePanel } from '../ui/date-time-picker/date-time-panel.component';
 import { AppDateTimePicker } from '../ui/date-time-picker/date-time-picker.component';
 import { AppContactMenu } from '../ui/contact-menu/contact-menu.component';
+import { AppSegmented } from '../ui/segmented/segmented.component';
+import { AppTimeWheel } from '../ui/time-wheel/time-wheel.component';
 import { AppTabPanel, AppTabs } from '../ui/tabs/tabs.component';
 import { AppTextField } from '../ui/text-field/text-field.component';
 import { AppMask } from '../ui/mask/mask.directive';
@@ -102,6 +104,8 @@ interface SampleRow {
     AppStatusBadge,
     AppTabs,
     AppTabPanel,
+    AppTimeWheel,
+    AppSegmented,
     AppContactMenu,
   ],
   styles: `
@@ -464,6 +468,24 @@ interface SampleRow {
             </div>
           </section>
 
+          <section aria-labelledby="s-wheel">
+            <h2 id="s-wheel">{{ t('design.wheel.title') }}</h2>
+            <app-time-wheel
+              [times]="wheelTimes"
+              [(value)]="wheelValue"
+              [hourLabel]="t('agenda.slots.hour')"
+              [minuteLabel]="t('agenda.slots.minute')"
+              [ariaLabel]="t('design.wheel.aria')"
+            />
+            <p>{{ t('design.wheel.selected', { time: wheelValue() ?? '' }) }}</p>
+            <h3 class="t-section">{{ t('design.wheel.segmented') }}</h3>
+            <app-segmented
+              [options]="segmentedOptions(t)"
+              [(value)]="segmentedValue"
+              [ariaLabel]="t('agenda.viewLabel')"
+            />
+          </section>
+
           <section aria-labelledby="s-tabs">
             <h2 id="s-tabs">{{ t('design.tabs.title') }}</h2>
             <app-tabs
@@ -609,6 +631,12 @@ export class DesignPage {
   readonly tones = STATUS_TONES;
   readonly today = '2026-12-20';
   readonly pickerDate = signal<string | null>(null);
+  readonly wheelTimes = ['09:00', '09:30', '10:00', '14:30', '15:10'];
+  readonly wheelValue = signal<string | null>('09:30');
+  readonly segmentedValue = signal('dia');
+  segmentedOptions(t: (key: string) => string) {
+    return ['dia', 'semana', 'mes'].map((v) => ({ value: v, label: t(`agenda.views.${v}`) }));
+  }
   readonly pickerTime = signal<string | null>(null);
   readonly panelDate = signal<string | null>('2026-12-22');
   readonly panelTime = signal<string | null>('09:00');

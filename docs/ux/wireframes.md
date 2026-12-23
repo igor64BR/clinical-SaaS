@@ -474,9 +474,11 @@ Notas por tela: heuristica de Nielsen (N1..N10), acessibilidade (A11y) e regra d
 | Profissional                     |
 | Dra. Helena                  v   |
 | Data                             |
-| Qua, 9 dez                   v   |
+| 09/12/2026                   [cal]|
 | Horario                          |
-| [08:00] [10:40] [14:30]          |
+|        08 : 00                   |
+|       [09 : 30]   <- roda        |
+|        10 : 00                   |
 |                                  |
 | [x] Avisar paciente              |
 | [         Agendar            ]   |
@@ -484,6 +486,7 @@ Notas por tela: heuristica de Nielsen (N1..N10), acessibilidade (A11y) e regra d
 ```
 
 - Lista inclui servico oculto (RF-CAT-02). Horarios ja descontam calendario externo (RF-AGE-03).
+- Data em dd/mm/aaaa (seletor do DS). Horario em roda de hora e minuto: so horarios livres existem na roda. Servico e Profissional em select do DS; caixa de marcar do DS.
 
 ### W-PAG-02 Cobranca
 
@@ -508,40 +511,49 @@ Notas por tela: heuristica de Nielsen (N1..N10), acessibilidade (A11y) e regra d
 
 ```
 +----------------------------------+
-| Minha agenda . Qua, 9 dez        |
+| Minha agenda . Qua, 23 dez    ...|
+| ( < ) ( Hoje ) ( > ) [+ Nova]    |
+| [ Dia | Semana | Mes ]           |
 +----------------------------------+
-| Agora                            |
+| AGORA                            |
 | 14:30 Camila Souza            >  |
-|       Limpeza . Chegou         |
-|       Primeira consulta          |
+|       Limpeza . Chegou           |
 |----------------------------------|
 | 15:10 Joao Silva              >  |
 |       Restauracao . Confirmada   |
 +----------------------------------+
+|  Minha agenda | Agenda | Pacientes|
++----------------------------------+
 ```
 
-- "Agora" destaca o horario corrente. Marcador "Primeira consulta" (UC-05).
+- Titulo traz o dia. Navegacao compacta `< Hoje >`. Dia/Semana/Mes em controle segmentado. Menu `...` guarda Expediente (so no toque) e Mostrar canceladas.
+- "Agora" destaca a consulta em curso (barra de 2 px + fundo suave). Marcador "Primeira consulta" (UC-05).
+- Barra inferior para todo papel: abas de largura igual, ativo com barra de 2 px no topo, alvo >= 44 px, safe-area.
 
 ### W-CLI-02 Consulta
 
 ```
 +----------------------------------+
-| <  Camila Souza . 14:30          |
-| Limpeza . Primeira consulta      |
-+----------------------------------+
+| <  Consulta                      |
+| Camila Souza                     |
+| Qua, 23 dez . 14:30-15:10        |
+| Limpeza . Chegou                 |
 | ! Alergia: penicilina            |
-|                                  |
-| > Prontuario                     |
-| > Odontograma                    |
-| > Evolucao desta consulta        |
-|                                  |
+|----------------------------------|
+| Prontuario                    >  |
+| Odontograma                   >  |
+| Evolucao desta consulta       >  |
 |                                  |
 +----------------------------------+
 | ( Falta )  [ Marcar realizada ]  |
 +----------------------------------+
+|  Minha agenda | Agenda | Pacientes|
++----------------------------------+
 ```
 
-- Alerta clinico no topo (RF-PRO-03). Acoes de status fixas no rodape (RF-AGE-14).
+- Tres zonas: contexto no topo, links no meio, acoes na barra fixa acima da barra de abas (safe-area, alvo >= 44 px).
+- Links clinicos so para papel clinico (`medical-records.read`). Secretaria ve contexto e barra: ( Cancelar ) ( Remarcar ) [ Confirmar ]; Cancelar abre confirm-dialog.
+- Alerta clinico no topo (RF-PRO-03). Hoje a API de consulta nao entrega alerta: entra com o prontuario. Odontograma entra com a tela do modulo.
 - Marcar realizada sem evolucao: pergunta "Registrar evolucao agora?" com "Depois" permitido.
 
 ### W-PRO-01 Prontuario

@@ -88,7 +88,8 @@ export class AppField {
       readonly: boolean;
     },
   ): void {
-    const native = host.querySelector<HTMLElement>('input, textarea');
+    // ion-select keeps a hidden aux input: the name belongs on the select host, which forwards it.
+    const native = host.querySelector<HTMLElement>('input:not([type="hidden"]), textarea');
     const target = native ?? host;
     if (!target.id) target.id = native ? `${this.controlId}-native` : this.controlId;
     const set = (name: string, value: string | null) =>

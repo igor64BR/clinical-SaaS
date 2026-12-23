@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, signal } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+  signal,
+} from '@angular/core';
 import { IonModal } from '@ionic/angular/ion-modal';
 import { IonPopover } from '@ionic/angular/ion-popover';
 import { AppIcon } from '../icon/icon.component';
@@ -48,13 +56,15 @@ let nextId = 0;
           <div class="picker-body">
             <app-date-time-panel
               [labels]="labels()"
-              [(date)]="date"
+              [date]="date()"
+              (dateChange)="onDate($event)"
               [(time)]="time"
               [busyTimes]="busyTimes()"
               [blockedTimes]="blockedTimes()"
               [blockedDates]="blockedDates()"
               [min]="min()"
               [max]="max()"
+              [showSlots]="!dateOnly()"
             />
             <button type="button" class="done" (click)="open.set(false)">{{ doneLabel() }}</button>
           </div>
@@ -73,13 +83,15 @@ let nextId = 0;
           <div class="picker-body">
             <app-date-time-panel
               [labels]="labels()"
-              [(date)]="date"
+              [date]="date()"
+              (dateChange)="onDate($event)"
               [(time)]="time"
               [busyTimes]="busyTimes()"
               [blockedTimes]="blockedTimes()"
               [blockedDates]="blockedDates()"
               [min]="min()"
               [max]="max()"
+              [showSlots]="!dateOnly()"
             />
           </div>
         </ng-template>
@@ -91,6 +103,8 @@ export class AppDateTimePicker {
   readonly labels = input.required<PickerLabels>();
   readonly date = model<string | null>(null);
   readonly time = model<string | null>(null);
+  /** Date only (dd/mm/aaaa): no slot grid, no time in the field. */
+  readonly dateOnly = input(false, { transform: booleanAttribute });
   readonly placeholder = input('');
   readonly ariaLabel = input('');
   readonly doneLabel = input('OK');
@@ -107,7 +121,7 @@ export class AppDateTimePicker {
   protected readonly display = computed(() => {
     const date = this.date();
     if (!date) return '';
-    return [formatDateBr(date), this.time()].filter(Boolean).join(' ');
+    return [formatDateBr(date), this.dateOnly() ? null : this.time()].filter(Boolean).join(' ');
   });
 
   constructor() {
@@ -116,6 +130,12 @@ export class AppDateTimePicker {
         matchMedia(query).addEventListener?.('change', () => this.mode.set(this.detectMode()));
       }
     }
+  }
+
+  /** Date-only picker: choosing a day is the whole job, so close. */
+  protected onDate(value: string | null): void {
+    this.date.set(value);
+    if (this.dateOnly() && value) this.open.set(false);
   }
 
   protected onTrigger(): void {

@@ -112,7 +112,7 @@ interface DayCell {
       </div>
     </section>
 
-    @if (date()) {
+    @if (date() && showSlots()) {
       <section class="slots tabular" [attr.aria-label]="labels().slots">
         @for (slot of slotList(); track slot.time) {
           <button
@@ -147,6 +147,8 @@ export class AppDateTimePanel {
   readonly blockedDates = input<string[]>([]);
   readonly min = input<string | null>(null);
   readonly max = input<string | null>(null);
+  /** False for date-only pickers: no slot grid. */
+  readonly showSlots = input(true);
   readonly startHour = input(8);
   readonly endHour = input(18);
   readonly stepMinutes = input(30);

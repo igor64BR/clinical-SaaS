@@ -78,6 +78,9 @@
   --app-control-height: 44px;
   --app-button-height: 44px;
   --app-focus-ring: 2px solid var(--app-color-focus);
+  --app-wheel-item: 44px;
+  --app-button-icon-gap: 8px;
+  --app-tabbar-height: 64px;
 }
 
 @media (width >= 992px) and (pointer: fine) {

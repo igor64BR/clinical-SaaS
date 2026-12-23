@@ -216,6 +216,60 @@ test.describe('Odontograma ponta a ponta', () => {
     }
   });
 
+  test('clínico anula o próprio lançamento com motivo', async ({ page, request }, info) => {
+    test.setTimeout(150_000);
+    const project = info.project.name;
+    const auth = { Authorization: `Bearer ${await token(request, 'clinico@test.com')}` };
+    const evolution = await request.post(`/api/medical-records/${patientId}/evolutions`, {
+      headers: auth,
+      data: {
+        text: 'Cárie mesial no 47 (E2E anular).',
+        appointmentId: null,
+        specialtyPayload: null,
+      },
+    });
+    expect(evolution.ok()).toBe(true);
+    const evolutionId = ((await evolution.json()) as { id: string }).id;
+    const saved = await request.post(`/api/dentistry/patients/${patientId}/odontogram/entries`, {
+      headers: auth,
+      data: {
+        evolutionId,
+        items: [
+          {
+            tooth: 47,
+            faces: ['M'],
+            kind: 'condition',
+            code: 'caries',
+            procedureId: null,
+            status: null,
+          },
+        ],
+      },
+    });
+    expect(saved.ok()).toBe(true);
+
+    await signIn(page, 'clinico@test.com');
+    await page.goto(`/app/pacientes/${patientId}`);
+    await page.getByRole('link', { name: 'Odonto' }).click();
+    await page.getByRole('button', { name: /^Dente 47: Cárie/ }).click();
+    const history = page.getByRole('region', { name: 'Histórico do dente' });
+    await history.getByRole('button', { name: 'Anular' }).last().click();
+
+    const dialog = page.getByRole('heading', { name: 'Anular lançamento?' });
+    await expect(dialog).toBeVisible();
+    const confirm = page.getByRole('button', { name: 'Anular', exact: true }).last();
+    await page.getByLabel('Motivo da anulação').fill('erro');
+    await expect(confirm).toBeDisabled();
+    await page.getByLabel('Motivo da anulação').fill('Dente errado, era o 46.');
+    await expect(confirm).toBeEnabled();
+    await audit(page, 'anular-dialog', project);
+    await confirm.click();
+
+    await expect(page.getByText('Lançamento anulado', { exact: true })).toBeVisible();
+    await expect(history.getByText('Motivo: Dente errado, era o 46.').first()).toBeVisible();
+    await audit(page, 'anulado-historico', project);
+  });
+
   test('secretário não vê a aba e a URL direta mostra sem acesso', async ({ page }, info) => {
     const clinicalCalls: string[] = [];
     page.on('request', (r) => r.url().includes('/api/dentistry') && clinicalCalls.push(r.url()));

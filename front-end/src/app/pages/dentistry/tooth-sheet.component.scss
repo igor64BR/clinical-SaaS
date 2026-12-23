@@ -124,3 +124,17 @@ select:focus-visible {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.voided .name,
+.voided .strike {
+  text-decoration: line-through;
+}
+
+.alert {
+  margin: 0 0 var(--app-space-2);
+  color: var(--app-status-warning-fg);
+}
+
+.link.danger {
+  color: var(--app-status-critical-fg);
+}

@@ -10,6 +10,7 @@ import {
   getApiDentistryPatientsByPatientIdOdontogramTeethByToothHistory,
   getApiDentistryProcedures,
   postApiDentistryPatientsByPatientIdOdontogramEntries,
+  postApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoid,
   getApiDentistryPatientsByPatientIdOdontogramDraft,
   putApiDentistryPatientsByPatientIdOdontogramDraft,
   deleteApiDentistryPatientsByPatientIdOdontogramDraft,
@@ -17,6 +18,7 @@ import {
 import type {
   DraftResponse,
   EntryBatchRequest,
+  EntryResponse,
   EntryItemRequest,
   LegendResponse,
   OdontogramResponse,
@@ -64,6 +66,16 @@ export class DentistryService {
   saveEntries(patientId: string, body: EntryBatchRequest): Promise<Outcome<unknown>> {
     return guarded(() =>
       postApiDentistryPatientsByPatientIdOdontogramEntries({ path: { patientId }, body }),
+    );
+  }
+
+  /** Voids an entry of the author. 400 bad reason, 403 not the author, 404/409 gone or voided. */
+  voidEntry(patientId: string, entryId: string, reason: string): Promise<Outcome<EntryResponse>> {
+    return guarded(() =>
+      postApiDentistryPatientsByPatientIdOdontogramEntriesByEntryIdVoid({
+        path: { patientId, entryId },
+        body: { reason: reason.trim() },
+      }),
     );
   }
 

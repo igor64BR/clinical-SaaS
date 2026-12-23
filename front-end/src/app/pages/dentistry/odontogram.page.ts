@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonModal } from '@ionic/angular/ion-modal';
+import { ToastController } from '@ionic/angular/toast-controller';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type {
   EntryItemRequest,
@@ -39,6 +40,7 @@ import {
   WRITE_PERMISSION,
   dentitionOfTooth,
   instantOf,
+  historyOf,
   markOfEntry,
   markOfPending,
   markOfPlanned,
@@ -57,6 +59,7 @@ import { OdontogramChart } from './odontogram-chart.component';
 import { OdontogramList } from './odontogram-list.component';
 import type { HasPendingMarks } from './pending-changes.guard';
 import { ToothSheet } from './tooth-sheet.component';
+import { VoidEntryDialog, type VoidError } from './void-entry-dialog.component';
 
 type Failure = 'no-access' | 'not-found' | 'error';
 type ViewMode = 'chart' | 'list';
@@ -82,6 +85,7 @@ type ViewMode = 'chart' | 'list';
     OdontogramChart,
     OdontogramList,
     ToothSheet,
+    VoidEntryDialog,
   ],
   providers: [OdontogramDraftService],
   styleUrl: './odontogram.page.scss',
@@ -270,6 +274,7 @@ type ViewMode = 'chart' | 'list';
         [isOpen]="selected() !== null"
         [breakpoints]="[0, 0.7, 1]"
         [initialBreakpoint]="0.7"
+        [expandToScroll]="false"
         (didDismiss)="selected.set(null)"
       >
         <ng-template>
@@ -286,9 +291,27 @@ type ViewMode = 'chart' | 'list';
                 [zone]="zone()"
                 (added)="add($event)"
                 (remove)="removePending($event)"
+                [userId]="userId()"
+                [voidAlert]="voidAlert()"
+                (voidRequested)="askVoid($event)"
               />
             }
           </ion-content>
+        </ng-template>
+      </ion-modal>
+
+      <ion-modal class="confirm-modal" [isOpen]="voiding() !== null" (didDismiss)="closeVoid()">
+        <ng-template>
+          @if (voiding(); as mark) {
+            <app-void-entry-dialog
+              [mark]="mark"
+              [zone]="zone()"
+              [busy]="voidBusy()"
+              [error]="voidError()"
+              (confirmed)="confirmVoid(mark, $event)"
+              (cancelled)="closeVoid()"
+            />
+          }
         </ng-template>
       </ion-modal>
 
@@ -316,6 +339,7 @@ export class OdontogramPage implements HasPendingMarks {
   private readonly scheduling = inject(SchedulingService);
   private readonly session = inject(SessionStore);
   private readonly transloco = inject(TranslocoService);
+  private readonly toasts = inject(ToastController);
   private readonly confirmDialog = inject(ConfirmDialogService);
   protected readonly draft = inject(OdontogramDraftService);
   protected readonly restoredNote = signal<{ key: string; count: number } | null>(null);
@@ -340,6 +364,11 @@ export class OdontogramPage implements HasPendingMarks {
   protected readonly selected = signal<number | null>(null);
   protected readonly history = signal<MarkView[] | null>(null);
   protected readonly historyFailed = signal(false);
+  protected readonly userId = computed(() => this.session.userId());
+  protected readonly voiding = signal<MarkView | null>(null);
+  protected readonly voidBusy = signal(false);
+  protected readonly voidError = signal<VoidError>(null);
+  protected readonly voidAlert = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly busy = signal(false);
   protected readonly saveFailed = signal(false);
@@ -476,12 +505,62 @@ export class OdontogramPage implements HasPendingMarks {
 
   protected async open(tooth: number): Promise<void> {
     this.selected.set(tooth);
+    this.voidAlert.set(null);
     this.history.set(null);
     this.historyFailed.set(false);
     const result = await this.service.history(this.id(), tooth);
     if (this.selected() !== tooth) return;
-    if (result.ok) this.history.set(result.data.entries.map((e) => markOfEntry(e, this.labeler)));
+    if (result.ok) this.history.set(historyOf(result.data.entries, this.labeler));
     else this.historyFailed.set(true);
+  }
+
+  protected askVoid(mark: MarkView): void {
+    this.voidAlert.set(null);
+    this.voidError.set(null);
+    this.voiding.set(mark);
+  }
+
+  protected closeVoid(): void {
+    if (this.voidBusy()) return;
+    this.voiding.set(null);
+    this.voidError.set(null);
+  }
+
+  /** 400 keeps the dialog with a field error; network keeps it to retry; 403/404/409 close and reload. */
+  protected async confirmVoid(mark: MarkView, reason: string): Promise<void> {
+    if (this.voidBusy()) return;
+    this.voidBusy.set(true);
+    this.voidError.set(null);
+    let result;
+    try {
+      result = await this.service.voidEntry(this.id(), mark.key, reason);
+    } finally {
+      this.voidBusy.set(false);
+    }
+    if (!result.ok && result.status === 400) return this.voidError.set('reason');
+    if (!result.ok && ![403, 404, 409].includes(result.status))
+      return this.voidError.set('network');
+    this.voiding.set(null);
+    if (result.ok) {
+      await this.toast('dentistry.void.done');
+      this.reload();
+    } else {
+      this.voidAlert.set(
+        result.status === 403 ? 'dentistry.void.forbidden' : 'dentistry.void.gone',
+      );
+    }
+    const alert = this.voidAlert();
+    await this.open(mark.tooth);
+    this.voidAlert.set(alert);
+  }
+
+  private async toast(key: string): Promise<void> {
+    const toast = await this.toasts.create({
+      message: this.transloco.translate(key),
+      duration: 2500,
+      position: 'bottom',
+    });
+    await toast.present();
   }
 
   protected add(mark: PendingMark): void {

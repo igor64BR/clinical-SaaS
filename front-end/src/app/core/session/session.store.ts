@@ -40,6 +40,7 @@ export class SessionStore {
   readonly context = this.contextState.asReadonly();
   readonly isAuthenticated = computed(() => this.token() !== null);
   readonly hasOrganization = computed(() => this.organizationIdState() !== null);
+  readonly userId = computed(() => this.contextState()?.user.id ?? null);
   readonly permissions = computed(() => new Set(this.contextState()?.permissions ?? []));
   readonly roles = computed(() => this.contextState()?.roles ?? []);
   readonly accountKind = computed(() => this.contextState()?.accountKind ?? null);

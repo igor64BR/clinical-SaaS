@@ -55,6 +55,33 @@ describe('DentistryService', () => {
     expect(body).toEqual(batch);
   });
 
+  it('voids an entry with the trimmed reason', async () => {
+    let body: unknown;
+    server.use(
+      http.post(
+        `${API}/api/dentistry/patients/p-1/odontogram/entries/e-1/void`,
+        async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json({ id: 'v-1' }, { status: 201 });
+        },
+      ),
+    );
+    expect((await service().voidEntry('p-1', 'e-1', '  Dente errado  ')).ok).toBe(true);
+    expect(body).toEqual({ reason: 'Dente errado' });
+  });
+
+  it('reports an already voided entry as 409', async () => {
+    server.use(
+      http.post(`${API}/api/dentistry/patients/p-1/odontogram/entries/e-1/void`, () =>
+        HttpResponse.json({ title: 'entry-already-voided' }, { status: 409 }),
+      ),
+    );
+    expect(await service().voidEntry('p-1', 'e-1', 'Dente errado')).toMatchObject({
+      ok: false,
+      status: 409,
+    });
+  });
+
   it('reports 403 with the status', async () => {
     server.use(
       http.get(

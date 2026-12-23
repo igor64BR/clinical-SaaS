@@ -81,7 +81,12 @@ export interface MarkView {
   status: string | null;
   recordedAt?: string;
   author?: string;
+  authorUserId?: string;
+  planItemId?: string | null;
   voided?: boolean;
+  voidReason?: string | null;
+  voidedBy?: string;
+  voidedAt?: string;
 }
 
 /** A mark chosen by the clinician and not yet sent. */
@@ -120,8 +125,50 @@ export function markOfEntry(e: EntryResponse, labels: Labeler): MarkView {
     status: e.status,
     recordedAt: e.recordedAt,
     author: e.authorName,
+    authorUserId: e.authorUserId,
+    planItemId: e.planItemId,
     voided: e.voided,
   };
+}
+
+/** Bounds of the void reason, after trim (mirrors the API). */
+export const VOID_REASON_MIN = 5;
+export const VOID_REASON_MAX = 300;
+
+export function isValidVoidReason(reason: string): boolean {
+  const length = reason.trim().length;
+  return length >= VOID_REASON_MIN && length <= VOID_REASON_MAX;
+}
+
+/**
+ * History rows of a tooth: one per original entry, in order. Void entries are folded into the
+ * entry they void (reason, who and when), so the voided entry shows once, struck through.
+ */
+export function historyOf(entries: EntryResponse[], labels: Labeler): MarkView[] {
+  const voids = new Map(
+    entries.filter((e) => e.voidsEntryId).map((e) => [e.voidsEntryId as string, e]),
+  );
+  return entries
+    .filter((e) => !e.voidsEntryId)
+    .map((e) => {
+      const mark = markOfEntry(e, labels);
+      const voidEntry = voids.get(e.id);
+      if (!voidEntry) return mark;
+      return {
+        ...mark,
+        voided: true,
+        voidReason: voidEntry.voidReason,
+        voidedBy: voidEntry.authorName,
+        voidedAt: voidEntry.recordedAt,
+      };
+    });
+}
+
+/** Only the author voids, a live saved entry, with write access, outside the "view at" mode. */
+export function canVoid(mark: MarkView, userId: string | null, readOnly: boolean): boolean {
+  return (
+    !readOnly && !!userId && mark.state === 'saved' && !mark.voided && mark.authorUserId === userId
+  );
 }
 
 export function markOfPlanned(p: PlannedMark, labels: Labeler): MarkView {

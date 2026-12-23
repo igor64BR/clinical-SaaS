@@ -37,7 +37,9 @@ import { AppTextField } from '../../ui/text-field/text-field.component';
 import { GuardianPicker } from './guardian-picker.component';
 import {
   formatCpf,
+  brDateToIso,
   isMinorBirth,
+  isoDateToBr,
   isValidBirthDate,
   isValidCpf,
   isValidMobile,
@@ -204,11 +206,12 @@ const SERVER_FIELD: Record<string, Field | 'guardian'> = {
               </app-text-field>
               <app-text-field
                 [label]="t('patients.fields.birthDate')"
+                [hint]="t('common.dateHint')"
                 [required]="true"
                 [requiredLabel]="t('patients.required')"
                 [error]="invalid('birthDate') ? t(errorKey('birthDate')) : ''"
               >
-                <input formControlName="birthDate" type="date" />
+                <input formControlName="birthDate" appMask="date" />
               </app-text-field>
             </div>
             <div class="row">
@@ -383,7 +386,7 @@ export class PatientFormComponent implements OnInit {
       fullName: patient.fullName,
       socialName: patient.socialName ?? '',
       cpf: formatCpf(patient.cpf),
-      birthDate: patient.birthDate,
+      birthDate: isoDateToBr(patient.birthDate),
       mobile: mobileToInput(patient.mobile),
       email: patient.email ?? '',
       cep: patient.address?.cep ?? '',
@@ -526,7 +529,7 @@ export class PatientFormComponent implements OnInit {
     return {
       fullName: v.fullName.trim(),
       socialName: v.socialName.trim() || null,
-      birthDate: v.birthDate,
+      birthDate: brDateToIso(v.birthDate),
       email: v.email.trim() || null,
       mobile: v.mobile.trim(),
       address: this.address(),

@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -16,6 +17,21 @@ import { focusAfterRender } from '../tabs/focus-after-render';
 const COPIED_MS = 2500;
 const MENU_WIDTH = 220;
 const MENU_HEIGHT = 170;
+const VIEWPORT_GAP = 8;
+
+/** Initial placement relative to the link; estimated size, refined after render with the real box. */
+export function menuPlacement(
+  link: { left: number; top: number; bottom: number },
+  width: number,
+  height: number,
+  viewportWidth: number,
+  viewportHeight: number,
+): { left: number; above: boolean } {
+  const maxLeft = viewportWidth - width - VIEWPORT_GAP;
+  const absoluteLeft = Math.max(VIEWPORT_GAP, Math.min(link.left, maxLeft));
+  const above = viewportHeight - link.bottom < height && link.top > height;
+  return { left: absoluteLeft - link.left, above };
+}
 
 /**
  * Phone number as an underlined link that opens the contact menu (design-system).
@@ -48,7 +64,7 @@ const MENU_HEIGHT = 170;
       cursor: pointer;
     }
     .menu {
-      position: fixed;
+      position: absolute;
       z-index: 10;
       display: grid;
       min-width: 220px;
@@ -58,6 +74,13 @@ const MENU_HEIGHT = 170;
       border-radius: var(--app-radius-md);
       background: var(--app-color-surface-raised);
       box-shadow: var(--app-shadow-floating);
+    }
+    .menu {
+      top: calc(100% + 4px);
+    }
+    .menu--above {
+      top: auto;
+      bottom: calc(100% + 4px);
     }
     .item {
       display: flex;
@@ -98,9 +121,8 @@ const MENU_HEIGHT = 170;
           class="menu"
           role="menu"
           [attr.aria-label]="t('contactMenu.label')"
+          [class.menu--above]="position().above"
           [style.left.px]="position().left"
-          [style.top.px]="position().top"
-          [style.bottom.px]="position().bottom"
         >
           <a class="item" role="menuitem" [href]="telHref()" (click)="close(false)">
             {{ t('contactMenu.call') }}
@@ -137,11 +159,8 @@ export class AppContactMenu {
   readonly open = signal(false);
   readonly copied = signal(false);
   readonly copyFailed = signal(false);
-  readonly position = signal<{ left: number; top: number | null; bottom: number | null }>({
-    left: 0,
-    top: null,
-    bottom: null,
-  });
+  /** Offset from the link's left edge (collision-corrected) and vertical flip. */
+  readonly position = signal<{ left: number; above: boolean }>({ left: 0, above: false });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -172,16 +191,28 @@ export class AppContactMenu {
     focusAfterRender(this.host.nativeElement, '[role="menuitem"]', this.injector);
   }
 
-  /** Anchors the fixed menu to the link: clamped to the right edge, flipped above when low. */
+  /**
+   * Anchors the menu right below the link, left-aligned with it. Collision detection keeps it
+   * inside the viewport: shifted left when it would cross the right edge, flipped above when low.
+   * Absolute (not fixed) positioning: a transformed ancestor (ion-content) would break `fixed`.
+   */
   private place(): void {
     const rect = this.host.nativeElement.querySelector('.link')?.getBoundingClientRect();
     if (!rect) return;
-    const left = Math.max(8, Math.min(rect.left, window.innerWidth - MENU_WIDTH - 8));
-    const flip = window.innerHeight - rect.bottom < MENU_HEIGHT && rect.top > MENU_HEIGHT;
     this.position.set(
-      flip
-        ? { left, top: null, bottom: window.innerHeight - rect.top + 4 }
-        : { left, top: rect.bottom + 4, bottom: null },
+      menuPlacement(rect, MENU_WIDTH, MENU_HEIGHT, window.innerWidth, window.innerHeight),
+    );
+    afterNextRender(
+      () => {
+        const menu = this.host.nativeElement.querySelector<HTMLElement>('.menu');
+        if (!menu) return;
+        const box = menu.getBoundingClientRect();
+        const overflow = box.right - (window.innerWidth - VIEWPORT_GAP);
+        const underflow = VIEWPORT_GAP - (box.left - (overflow > 0 ? overflow : 0));
+        const shift = (overflow > 0 ? overflow : 0) - (underflow > 0 ? underflow : 0);
+        if (shift !== 0) this.position.update((p) => ({ ...p, left: p.left - shift }));
+      },
+      { injector: this.injector },
     );
   }
 

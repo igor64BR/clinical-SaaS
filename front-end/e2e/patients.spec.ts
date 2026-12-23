@@ -36,6 +36,12 @@ function birthYearsAgo(years: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Same date typed in the form (dd/mm/aaaa mask). */
+function birthBrYearsAgo(years: number): string {
+  const [y, m, d] = birthYearsAgo(years).split('-');
+  return `${d}${m}${y}`;
+}
+
 function maskCpf(cpf: string): string {
   return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
 }
@@ -159,7 +165,7 @@ test('secretary registers a minor, registering the guardian on the spot', async 
   await page.getByLabel('Nome completo').fill(minorName);
   await page.getByLabel('CPF', { exact: false }).first().fill(cpfFrom(unique()));
   await page.getByLabel('Celular').fill(mobile());
-  await page.getByLabel('Data de nascimento').fill(birthYearsAgo(9));
+  await page.getByLabel('Data de nascimento').pressSequentially(birthBrYearsAgo(9));
 
   // Minor: the guardian tab appears; saving without one opens it with the error.
   await expect(page.getByRole('tab', { name: 'Responsável' })).toBeVisible();
@@ -176,7 +182,7 @@ test('secretary registers a minor, registering the guardian on the spot', async 
   await overlay.getByLabel('Nome completo').fill(guardianName);
   await overlay.getByLabel('CPF', { exact: false }).first().fill(cpfFrom(unique()));
   await overlay.getByLabel('Celular').fill(mobile());
-  await overlay.getByLabel('Data de nascimento').fill(birthYearsAgo(40));
+  await overlay.getByLabel('Data de nascimento').pressSequentially(birthBrYearsAgo(40));
   await overlay.getByRole('button', { name: 'Salvar' }).click();
   await expect(
     page.getByRole('region', { name: 'Responsável legal' }).getByText(guardianName),
@@ -290,12 +296,30 @@ test('sees duplicate CPF as a field error without the number', async ({ page, re
   await page.getByLabel('Nome completo').fill('Outra Pessoa');
   await page.getByLabel('CPF').first().fill(existing.cpf);
   await page.getByLabel('Celular').fill(mobile());
-  await page.getByLabel('Data de nascimento').fill(birthYearsAgo(30));
+  await page.getByLabel('Data de nascimento').pressSequentially(birthBrYearsAgo(30));
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText(/já está cadastrado/)).toBeVisible();
   await expect(page.getByLabel('Nome completo')).toHaveValue('Outra Pessoa');
   await expect(page.locator('app-field-error')).not.toContainText(existing.cpf);
 });
+
+async function expectMenuInsideViewport(page: import('@playwright/test').Page): Promise<void> {
+  const link = await page.getByRole('button', { name: /^\(\d{2}\) / }).boundingBox();
+  const menu = await page.getByRole('menu').boundingBox();
+  const viewport = page.viewportSize();
+  expect(link && menu && viewport).toBeTruthy();
+  expect(menu!.x).toBeGreaterThanOrEqual(0);
+  expect(menu!.y).toBeGreaterThanOrEqual(0);
+  expect(menu!.x + menu!.width).toBeLessThanOrEqual(viewport!.width);
+  expect(menu!.y + menu!.height).toBeLessThanOrEqual(viewport!.height);
+  // anchored right below the link, left-aligned with it
+  // (unless it would cross the right edge: then collision detection shifts it left)
+  if (link!.x + menu!.width <= viewport!.width - 8)
+    expect(Math.abs(menu!.x - link!.x)).toBeLessThanOrEqual(1);
+  else expect(menu!.x + menu!.width).toBeLessThanOrEqual(viewport!.width - 7);
+  expect(menu!.y).toBeGreaterThanOrEqual(link!.y + link!.height - 1);
+  expect(menu!.y - (link!.y + link!.height)).toBeLessThanOrEqual(12);
+}
 
 test('phone opens the contact menu: action sheet on touch, anchored menu on desktop', async ({
   page,
@@ -326,6 +350,11 @@ test('phone opens the contact menu: action sheet on touch, anchored menu on desk
     /^https:\/\/wa\.me\/55\d+$/,
   );
   await expect(page.getByRole('menuitem', { name: 'Copiar número' })).toBeVisible();
+  await expectMenuInsideViewport(page);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.getByRole('button', { name: /^\(\d{2}\) / }).click();
+  await expectMenuInsideViewport(page);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
@@ -402,7 +431,7 @@ for (const theme of THEMES) {
     else await page.keyboard.press('Escape');
 
     await page.goto('/app/pacientes/novo');
-    await page.getByLabel('Data de nascimento').fill(birthYearsAgo(7));
+    await page.getByLabel('Data de nascimento').pressSequentially(birthBrYearsAgo(7));
     await page.getByRole('button', { name: 'Salvar' }).click();
     await expect(page.getByText('Preencha este campo.').first()).toBeVisible();
     await audit(page, 'patient-form-minor-errors', project, theme);

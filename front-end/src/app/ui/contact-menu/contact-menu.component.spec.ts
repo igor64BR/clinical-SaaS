@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionSheetController } from '@ionic/angular/action-sheet-controller';
 import { translocoTesting } from '../../i18n/testing';
-import { AppContactMenu } from './contact-menu.component';
+import { AppContactMenu, menuPlacement } from './contact-menu.component';
 
 const PHONE = {
   display: '(11) 91234-5678',
@@ -207,5 +207,25 @@ describe('AppContactMenu', () => {
       expect(loc.href).toBe(PHONE.whatsAppHref);
       expect(open).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('menuPlacement', () => {
+  it('anchors below the link, left-aligned with it', () => {
+    expect(menuPlacement({ left: 300, top: 100, bottom: 144 }, 220, 170, 1280, 800)).toEqual({
+      left: 0,
+      above: false,
+    });
+  });
+
+  it('shifts left so it never crosses the right edge', () => {
+    const p = menuPlacement({ left: 1200, top: 100, bottom: 144 }, 220, 170, 1280, 800);
+    expect(1200 + p.left + 220).toBeLessThanOrEqual(1272);
+  });
+
+  it('flips above near the bottom edge', () => {
+    expect(menuPlacement({ left: 10, top: 700, bottom: 744 }, 220, 170, 1280, 800).above).toBe(
+      true,
+    );
   });
 });

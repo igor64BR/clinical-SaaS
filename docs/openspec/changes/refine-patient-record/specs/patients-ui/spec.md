@@ -38,3 +38,13 @@ Novo e Editar paciente SHALL usar abas: Dados pessoais, Responsavel (so menor no
 - **GIVEN** menor novo, aba Dados pessoais aberta, sem responsavel
 - **WHEN** salva
 - **THEN** aba Responsavel abre com erro e indicador
+
+### Requirement: Data de nascimento em formato brasileiro
+
+Data de nascimento SHALL usar campo de texto com mascara `appMask="date"` (dd/mm/aaaa) e dica visivel `Formato dd/mm/aaaa` (placeholder nao: text-field usa rotulo flutuante). Input date nativo MUST NOT ser usado (mostra formato do locale do navegador, ex.: mm/dd/yyyy). API segue recebendo `yyyy-MM-dd`.
+
+#### Scenario: Digitar data de nascimento
+
+- **WHEN** usuario digita 05102010 em Data de nascimento
+- **THEN** campo mostra 05/10/2010
+- **AND** pedido para API leva 2010-10-05

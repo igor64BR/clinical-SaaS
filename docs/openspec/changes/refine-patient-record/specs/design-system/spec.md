@@ -32,10 +32,16 @@ Formulario extenso ou com grupos de campos SHALL distribuir grupos em abas. Salv
 
 ### Requirement: Menu de contato
 
-Contato telefonico SHALL ser link com sublinhado que abre menu. Toque: action sheet com Ligar e Enviar WhatsApp. Desktop: menu ancorado no link com Ligar, Enviar WhatsApp e Copiar numero; Esc fecha e devolve foco. Itens MUST ter >= 44 px no toque.
+Contato telefonico SHALL ser link com sublinhado que abre menu. Toque: action sheet com Ligar e Enviar WhatsApp. Desktop: menu ancorado logo abaixo do link, alinhado a esquerda dele, com Ligar, Enviar WhatsApp e Copiar numero; deteccao de colisao MUST manter menu inteiro dentro da viewport (desloca para esquerda, vira para cima perto do rodape); Esc fecha e devolve foco. Itens MUST ter >= 44 px no toque.
 
 #### Scenario: Desktop copia numero
 
 - **GIVEN** viewport 1280 px e ficha aberta
 - **WHEN** usuario abre o menu do celular e escolhe Copiar numero
 - **THEN** numero vai para a area de transferencia e menu fecha
+
+#### Scenario: Menu nunca sai da viewport
+
+- **WHEN** usuario abre o menu do celular no desktop em 1280 ou 1024 px
+- **THEN** menu aparece logo abaixo do link, alinhado a esquerda dele
+- **AND** caixa do menu fica inteira dentro da viewport, sem texto cortado

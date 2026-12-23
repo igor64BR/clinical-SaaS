@@ -7,7 +7,8 @@
     "cancel": "Cancelar",
     "save": "Salvar",
     "retry": "Tentar de novo",
-    "back": "Voltar"
+    "back": "Voltar",
+    "dateHint": "Formato dd/mm/aaaa"
   },
   "contactMenu": {
     "label": "Contato",

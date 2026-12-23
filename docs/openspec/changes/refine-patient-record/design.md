@@ -17,8 +17,10 @@ Ficha atual usa card proprio de responsavel, tres icones de contato e botao "Cor
   - Convite de usuario e demais cadastros: ainda nao existem no front. Entram ja com `app-tabs` se passarem de ~6 campos.
 - Lapis Nascimento e Celular abrem `/editar?focus=birthDate|mobile`. Form abre a aba do campo e foca. `focus` sai da URL ao salvar ou cancelar.
 - Aba ativa some (ex.: Responsavel): `app-tabs` volta para a primeira aba valida.
-- Menu de contato: `position: fixed`, vira para cima perto da borda de baixo, fecha com Tab para fora, scroll e resize. Touch: WhatsApp abre na mesma aba (popup bloqueia no iOS).
+- Menu de contato: `position: absolute` no host do link (fixed quebrava: ancestral com transform no ion-content deslocava o menu para a borda direita). Abre logo abaixo do link, alinhado a esquerda. Colisao: estimativa inicial + medida real depois do render; desloca para esquerda se cruza a borda direita, vira para cima perto da borda de baixo, fecha com Tab para fora, scroll e resize. Touch: WhatsApp abre na mesma aba (popup bloqueia no iOS).
 - Outline desabilitado usa os mesmos tokens com opacidade em token (`--app-outline-disabled-opacity`). Foco e anel proprio, nao so o fundo do hover. Pares testados em `outline-contrast.spec.ts` e `tools/contrast.mjs`.
+
+- Data de nascimento: mascara `appMask="date"` (dd/mm/aaaa), nao `date-time-picker` (feito para agendamento, data+hora, navegar decadas ate nascimento e lento). Conversao dd/mm/aaaa <-> yyyy-MM-dd na borda do form. Unico campo de data em formulario hoje.
 
 ## Risks
 

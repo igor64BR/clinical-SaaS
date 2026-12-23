@@ -487,6 +487,20 @@
       "clinical.identity.contracts": {
         "type": "Project"
       },
+      "clinical.medicalrecords": {
+        "type": "Project",
+        "dependencies": {
+          "Clinical.Audit.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )",
+          "Clinical.MedicalRecords.Contracts": "[1.0.0, )",
+          "Clinical.Patients.Contracts": "[1.0.0, )",
+          "Clinical.Scheduling.Contracts": "[1.0.0, )",
+          "Clinical.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "clinical.medicalrecords.contracts": {
+        "type": "Project"
+      },
       "clinical.organizations": {
         "type": "Project",
         "dependencies": {

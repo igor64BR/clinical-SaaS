@@ -167,7 +167,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         var context = await ContextAsync(session.AccessToken);
 
         Assert.Equal(["admin", "clinician"], context.Roles.Order());
-        Assert.Equal([Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
+        Assert.Equal([Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
     }
 
     [Fact]
@@ -267,6 +267,12 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
     {
         Assert.DoesNotContain(Permissions.ClinicalRecordsRead, RolePermissionMap.For(TeamRole.Admin));
         Assert.DoesNotContain(Permissions.ClinicalRecordsRead, RolePermissionMap.For(TeamRole.Secretary));
+        Assert.DoesNotContain(Permissions.MedicalRecordsRead, RolePermissionMap.For(TeamRole.Admin));
+        Assert.DoesNotContain(Permissions.MedicalRecordsWrite, RolePermissionMap.For(TeamRole.Admin));
+        Assert.DoesNotContain(Permissions.MedicalRecordsRead, RolePermissionMap.For(TeamRole.Secretary));
+        Assert.DoesNotContain(Permissions.MedicalRecordsWrite, RolePermissionMap.For(TeamRole.Secretary));
+        Assert.Contains(Permissions.MedicalRecordsRead, RolePermissionMap.For(TeamRole.Clinician));
+        Assert.Contains(Permissions.MedicalRecordsWrite, RolePermissionMap.For(TeamRole.Clinician));
         Assert.Equal(SecretaryPermissions, RolePermissionMap.For(TeamRole.Secretary));
         await Task.CompletedTask;
     }

@@ -33,4 +33,8 @@ Login: `POST /api/auth/login` com `{ "email", "password" }`.
 
 ## Agenda
 
-Expediente do clinico da org 1 na unidade 1: segunda a sexta, 08:00-12:00 e 14:00-18:00, fuso da unidade (`SchedulingSeeder`, ordem 500). Sem consultas semeadas: datas relativas nao cabem em seed fixo. Os servicos do `CatalogSeeder` ja estao habilitados para esse clinico.
+Expediente do clinico da org 1 na unidade 1: segunda a sexta, 08:00-12:00 e 14:00-18:00, fuso da unidade (`SchedulingSeeder`, ordem 500). Sem consultas semeadas: datas relativas nao cabem em seed fixo. Os servicos do `CatalogSeeder` ja estao habilitados para esse clinico. Uma consulta concluida (2026-01-05) do paciente `adult1` com o clinico libera o prontuario dele (RN-23).
+
+## Prontuario
+
+`MedicalRecordsSeeder` (ordem 600): prontuario do paciente `adult1` da org 1 com anamnese odontologica provisoria v1 (alergia a penicilina) e 2 evolucoes do clinico. Leitura so pelo `clinico@test.com` na unidade 1.

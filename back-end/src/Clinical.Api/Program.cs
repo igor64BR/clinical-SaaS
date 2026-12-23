@@ -4,6 +4,7 @@ using Clinical.Api.OpenApi;
 using Clinical.Catalog.Services;
 using Clinical.Identity;
 using Clinical.Identity.Endpoints;
+using Clinical.MedicalRecords;
 using Clinical.Organizations.Units;
 using Clinical.Patients.Registry;
 using Clinical.Scheduling;
@@ -58,6 +59,7 @@ app.MapUnitEndpoints();
 app.MapPatientEndpoints();
 app.MapCatalogEndpoints();
 app.MapSchedulingEndpoints();
+app.MapMedicalRecordEndpoints();
 
 await app.RunAsync();
 

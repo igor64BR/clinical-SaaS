@@ -78,6 +78,54 @@ namespace Clinical.Audit.Persistence.Migrations
                     b.ToTable("access_denied_events", "audit");
                 });
 
+            modelBuilder.Entity("Clinical.Audit.ClinicalAccessEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<Guid?>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Resource")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("resource");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("UnitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_clinical_access_events");
+
+                    b.HasIndex("TenantId", "PatientId", "OccurredAt")
+                        .HasDatabaseName("ix_clinical_access_events_tenant_id_patient_id_occurred_at");
+
+                    b.ToTable("clinical_access_events", "audit");
+                });
+
             modelBuilder.Entity("Clinical.Audit.PatientChangedEvent", b =>
                 {
                     b.Property<Guid>("Id")

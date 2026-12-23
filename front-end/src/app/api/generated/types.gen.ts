@@ -6,6 +6,20 @@ export type ClientOptions = {
 
 export type AccountKind = 'patient' | 'team' | 'platform';
 
+export type AddendumRequest = {
+    reason: null | string;
+    text: null | string;
+};
+
+export type AddendumResponse = {
+    id: string;
+    reason: string;
+    text: string;
+    authorUserId: string;
+    unitId: string;
+    createdAt: string;
+};
+
 export type AddressDto = {
     cep: null | string;
     street: null | string;
@@ -14,6 +28,38 @@ export type AddressDto = {
     district: null | string;
     city: null | string;
     state: null | string;
+};
+
+export type AnamnesisFieldResponse = {
+    key: string;
+    type: string;
+    required: boolean;
+    isAlert: boolean;
+    options: Array<string>;
+};
+
+export type AnamnesisRequest = {
+    answers: JsonElement;
+    alertNote: null | string;
+};
+
+export type AnamnesisTemplateResponse = {
+    specialty: string;
+    version: string;
+    isProvisional: boolean;
+    fields: Array<AnamnesisFieldResponse>;
+};
+
+export type AnamnesisVersionResponse = {
+    id: string;
+    version: number | string;
+    templateSpecialty: string;
+    templateVersion: string;
+    answers: JsonElement;
+    alertNote: null | string;
+    authorUserId: string;
+    unitId: string;
+    createdAt: string;
 };
 
 export type AppointmentResponse = {
@@ -43,6 +89,12 @@ export type CancelRequest = {
     reason: null | string;
 };
 
+export type ClinicalAlert = {
+    source: string;
+    key: string;
+    value: null | string;
+};
+
 export type ClinicianResponse = {
     id: string;
     name: string;
@@ -70,6 +122,30 @@ export type CreateAppointmentRequest = {
 
 export type DocumentChangeRequest = {
     cpf: null | string;
+};
+
+export type EvolutionPage = {
+    items: Array<EvolutionResponse>;
+    page: number | string;
+    pageSize: number | string;
+    total: number | string;
+};
+
+export type EvolutionRequest = {
+    text: null | string;
+    appointmentId: null | string;
+    specialtyPayload: null | JsonElement;
+};
+
+export type EvolutionResponse = {
+    id: string;
+    text: string;
+    appointmentId: null | string;
+    specialtyPayload: null | JsonElement;
+    authorUserId: string;
+    unitId: string;
+    createdAt: string;
+    addenda: Array<AddendumResponse>;
 };
 
 export type ExceptionRequest = {
@@ -113,6 +189,8 @@ export type HttpValidationProblemDetails = {
     };
 };
 
+export type JsonElement = unknown;
+
 export type LoginRequest = {
     email: string;
     password: string;
@@ -126,6 +204,15 @@ export type MeContextResponse = {
     roles: Array<string>;
     permissions: Array<string>;
     accountKind: AccountKind;
+};
+
+export type MedicalRecordResponse = {
+    id: null | string;
+    patientId: string;
+    patientName: string;
+    alerts: Array<ClinicalAlert>;
+    anamnesis: null | AnamnesisVersionResponse;
+    evolutions: EvolutionPage;
 };
 
 export type OrganizationDto = {
@@ -1868,3 +1955,231 @@ export type GetApiSchedulingCliniciansResponses = {
 };
 
 export type GetApiSchedulingCliniciansResponse = GetApiSchedulingCliniciansResponses[keyof GetApiSchedulingCliniciansResponses];
+
+export type GetApiMedicalRecordsTemplatesAnamnesisData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/medical-records/templates/anamnesis';
+};
+
+export type GetApiMedicalRecordsTemplatesAnamnesisErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMedicalRecordsTemplatesAnamnesisError = GetApiMedicalRecordsTemplatesAnamnesisErrors[keyof GetApiMedicalRecordsTemplatesAnamnesisErrors];
+
+export type GetApiMedicalRecordsTemplatesAnamnesisResponses = {
+    /**
+     * OK
+     */
+    200: AnamnesisTemplateResponse;
+};
+
+export type GetApiMedicalRecordsTemplatesAnamnesisResponse = GetApiMedicalRecordsTemplatesAnamnesisResponses[keyof GetApiMedicalRecordsTemplatesAnamnesisResponses];
+
+export type GetApiMedicalRecordsByPatientIdData = {
+    body?: never;
+    path: {
+        patientId: string;
+    };
+    query?: {
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/medical-records/{patientId}';
+};
+
+export type GetApiMedicalRecordsByPatientIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMedicalRecordsByPatientIdError = GetApiMedicalRecordsByPatientIdErrors[keyof GetApiMedicalRecordsByPatientIdErrors];
+
+export type GetApiMedicalRecordsByPatientIdResponses = {
+    /**
+     * OK
+     */
+    200: MedicalRecordResponse;
+};
+
+export type GetApiMedicalRecordsByPatientIdResponse = GetApiMedicalRecordsByPatientIdResponses[keyof GetApiMedicalRecordsByPatientIdResponses];
+
+export type GetApiMedicalRecordsByPatientIdAnamnesisVersionsData = {
+    body?: never;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/medical-records/{patientId}/anamnesis/versions';
+};
+
+export type GetApiMedicalRecordsByPatientIdAnamnesisVersionsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMedicalRecordsByPatientIdAnamnesisVersionsError = GetApiMedicalRecordsByPatientIdAnamnesisVersionsErrors[keyof GetApiMedicalRecordsByPatientIdAnamnesisVersionsErrors];
+
+export type GetApiMedicalRecordsByPatientIdAnamnesisVersionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<AnamnesisVersionResponse>;
+};
+
+export type GetApiMedicalRecordsByPatientIdAnamnesisVersionsResponse = GetApiMedicalRecordsByPatientIdAnamnesisVersionsResponses[keyof GetApiMedicalRecordsByPatientIdAnamnesisVersionsResponses];
+
+export type PostApiMedicalRecordsByPatientIdAnamnesisData = {
+    body: AnamnesisRequest;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/medical-records/{patientId}/anamnesis';
+};
+
+export type PostApiMedicalRecordsByPatientIdAnamnesisErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiMedicalRecordsByPatientIdAnamnesisError = PostApiMedicalRecordsByPatientIdAnamnesisErrors[keyof PostApiMedicalRecordsByPatientIdAnamnesisErrors];
+
+export type PostApiMedicalRecordsByPatientIdAnamnesisResponses = {
+    /**
+     * Created
+     */
+    201: AnamnesisVersionResponse;
+};
+
+export type PostApiMedicalRecordsByPatientIdAnamnesisResponse = PostApiMedicalRecordsByPatientIdAnamnesisResponses[keyof PostApiMedicalRecordsByPatientIdAnamnesisResponses];
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsData = {
+    body: EvolutionRequest;
+    path: {
+        patientId: string;
+    };
+    query?: never;
+    url: '/api/medical-records/{patientId}/evolutions';
+};
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsError = PostApiMedicalRecordsByPatientIdEvolutionsErrors[keyof PostApiMedicalRecordsByPatientIdEvolutionsErrors];
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsResponses = {
+    /**
+     * Created
+     */
+    201: EvolutionResponse;
+};
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsResponse = PostApiMedicalRecordsByPatientIdEvolutionsResponses[keyof PostApiMedicalRecordsByPatientIdEvolutionsResponses];
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaData = {
+    body: AddendumRequest;
+    path: {
+        patientId: string;
+        evolutionId: string;
+    };
+    query?: never;
+    url: '/api/medical-records/{patientId}/evolutions/{evolutionId}/addenda';
+};
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaError = PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaErrors[keyof PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaErrors];
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaResponses = {
+    /**
+     * Created
+     */
+    201: AddendumResponse;
+};
+
+export type PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaResponse = PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaResponses[keyof PostApiMedicalRecordsByPatientIdEvolutionsByEvolutionIdAddendaResponses];

@@ -1,6 +1,7 @@
 using Clinical.Catalog.Persistence;
 using Clinical.Identity;
 using Clinical.Identity.Persistence;
+using Clinical.MedicalRecords.Persistence;
 using Clinical.Organizations.Persistence;
 using Clinical.Patients;
 using Clinical.Patients.Persistence;
@@ -55,6 +56,8 @@ public static class SeedApp
         builder.Services.AddSingleton<IDevSeeder, CatalogSeeder>();
         builder.Services.AddModuleDbContext<SchedulingDbContext>(SchedulingDbContext.SchemaName, "Migrator");
         builder.Services.AddSingleton<IDevSeeder, SchedulingSeeder>();
+        builder.Services.AddModuleDbContext<MedicalRecordsDbContext>(MedicalRecordsDbContext.SchemaName, "Migrator");
+        builder.Services.AddSingleton<IDevSeeder, MedicalRecordsSeeder>();
         builder.Services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName, "Migrator");
         builder.Services.AddModuleDbContext<IdentityDbContext>(IdentityDbContext.SchemaName, "Migrator");
         builder.Services.AddIdentityAccounts();

@@ -17,6 +17,7 @@ public static class AuditModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IAccessDeniedRecorder, AccessDeniedRecorder>();
         services.AddScoped<IPatientChangeRecorder, PatientChangeRecorder>();
+        services.AddScoped<IClinicalAccessRecorder, ClinicalAccessRecorder>();
         return services;
     }
 }

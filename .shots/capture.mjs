@@ -10,12 +10,17 @@ const TODAY = '2026-12-23';
 async function api(path, { token, method = 'GET', body } = {}) {
   const r = await fetch(BASE + path, {
     method,
-    headers: { 'content-type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: {
+      'content-type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   return { status: r.status, json: await r.json().catch(() => null) };
 }
-const login = async (email) => (await api('/api/auth/login', { method: 'POST', body: { email, password: PASSWORD } })).json.accessToken;
+const login = async (email) =>
+  (await api('/api/auth/login', { method: 'POST', body: { email, password: PASSWORD } })).json
+    .accessToken;
 
 async function seedAppointments() {
   const sec = await login('secretaria@test.com');
@@ -36,11 +41,21 @@ async function seedAppointments() {
   for (const [patient, service, hhmm, confirmed] of plan) {
     const p = pick(patient);
     const s = svc(service);
-    if (!p || !s) { console.log('missing', patient, service); continue; }
+    if (!p || !s) {
+      console.log('missing', patient, service);
+      continue;
+    }
     const r = await api('/api/scheduling/appointments', {
       token: sec,
       method: 'POST',
-      body: { unitId, clinicianId: me.user.id, patientId: p.id, serviceId: s.id, startsAt: `${TODAY}T${hhmm}:00Z`, confirmed },
+      body: {
+        unitId,
+        clinicianId: me.user.id,
+        patientId: p.id,
+        serviceId: s.id,
+        startsAt: `${TODAY}T${hhmm}:00Z`,
+        confirmed,
+      },
     });
     console.log(patient, r.status, r.json?.id ?? '');
   }
@@ -65,14 +80,19 @@ async function theme(page, dark) {
 
 const browser = await chromium.launch();
 await seedAppointments();
-const sizes = { '360': { width: 360, height: 780 }, '1280': { width: 1280, height: 800 } };
+const sizes = { 360: { width: 360, height: 780 }, 1280: { width: 1280, height: 800 } };
 const only = process.env.ONLY?.split(',');
 for (const [name, viewport] of Object.entries(sizes)) {
   if (only && !only.includes(name)) continue;
   for (const dark of [false, true]) {
     const mode = dark ? 'dark' : 'light';
     // Clinician: Minha agenda (clock fixed at 09:10 local so the 09:00 visit reads "Agora") and a visit.
-    const ctx = await browser.newContext({ baseURL: BASE, viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+    const ctx = await browser.newContext({
+      baseURL: BASE,
+      viewport,
+      locale: 'pt-BR',
+      timezoneId: 'America/Sao_Paulo',
+    });
     const page = await ctx.newPage();
     await page.clock.install({ time: new Date('2026-12-23T12:10:00Z') });
     await signIn(page, 'clinico@test.com');
@@ -87,7 +107,12 @@ for (const [name, viewport] of Object.entries(sizes)) {
     await ctx.close();
 
     // Front desk: new appointment with the wheel, and visit detail.
-    const ctx2 = await browser.newContext({ baseURL: BASE, viewport, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+    const ctx2 = await browser.newContext({
+      baseURL: BASE,
+      viewport,
+      locale: 'pt-BR',
+      timezoneId: 'America/Sao_Paulo',
+    });
     const p2 = await ctx2.newPage();
     await signIn(p2, 'secretaria@test.com');
     await p2.goto('/app/agenda/nova');

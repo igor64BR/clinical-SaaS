@@ -1,7 +1,11 @@
 import { chromium } from '../front-end/node_modules/@playwright/test/index.mjs';
 const BASE = 'http://localhost:4211';
 const b = await chromium.launch();
-const c = await b.newContext({ baseURL: BASE, viewport: { width: 360, height: 780 }, locale: 'pt-BR' });
+const c = await b.newContext({
+  baseURL: BASE,
+  viewport: { width: 360, height: 780 },
+  locale: 'pt-BR',
+});
 const p = await c.newPage();
 p.on('console', (m) => console.log('console:', m.text().slice(0, 200)));
 await p.goto('/entrar');
@@ -20,7 +24,16 @@ await pick('Profissional', /Clinico/);
 const hour = p.getByRole('listbox', { name: 'Hora' });
 await hour.waitFor();
 await p.waitForTimeout(1500);
-const st = async () => console.log(await p.evaluate(() => [...document.querySelectorAll('[role=listbox]')].map((l) => [l.getAttribute('aria-label'), l.scrollTop, [...l.querySelectorAll('[aria-selected=true]')].map((o) => o.textContent.trim())])));
+const st = async () =>
+  console.log(
+    await p.evaluate(() =>
+      [...document.querySelectorAll('[role=listbox]')].map((l) => [
+        l.getAttribute('aria-label'),
+        l.scrollTop,
+        [...l.querySelectorAll('[aria-selected=true]')].map((o) => o.textContent.trim()),
+      ]),
+    ),
+  );
 await st();
 await hour.focus();
 await p.keyboard.press('ArrowDown');

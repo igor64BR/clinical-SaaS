@@ -17,6 +17,8 @@ export interface NavDestination {
    */
   readonly permission?: string;
   readonly profiles: readonly NavProfile[];
+  /** With `permission`: the profile list also has to match (Minha agenda is clinician only). */
+  readonly profileGated?: boolean;
   /** False while the module change has not shipped: route shows the "em construcao" page. */
   readonly built: boolean;
 }
@@ -25,7 +27,7 @@ const d = (
   id: string,
   icon: IconName,
   profiles: NavProfile[],
-  extra: Partial<Pick<NavDestination, 'permission' | 'built'>> = {},
+  extra: Partial<Pick<NavDestination, 'permission' | 'built' | 'profileGated'>> = {},
 ): NavDestination => ({
   id,
   path: id,
@@ -40,8 +42,15 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
   d('agendar', 'calendar-days', ['patient']),
   d('minhas-consultas', 'list', ['patient']),
   d('perfil', 'user', ['patient']),
-  d('minha-agenda', 'calendar-check', ['clinician']),
-  d('agenda', 'calendar', ['secretary', 'clinician', 'admin']),
+  d('minha-agenda', 'calendar-check', ['clinician'], {
+    permission: 'scheduling.read',
+    profileGated: true,
+    built: true,
+  }),
+  d('agenda', 'calendar', ['secretary', 'clinician', 'admin'], {
+    permission: 'scheduling.read',
+    built: true,
+  }),
   d('pacientes', 'users', ['secretary', 'clinician', 'admin'], {
     permission: 'patients.read',
     built: true,
@@ -95,8 +104,14 @@ export function profilesOf(context: MeContextResponse | null): NavProfile[] {
 
 export function isVisible(destination: NavDestination, context: MeContextResponse | null): boolean {
   if (!context) return false;
-  if (destination.permission) return context.permissions.includes(destination.permission);
   const profiles = profilesOf(context);
+  if (destination.permission) {
+    const allowed = context.permissions.includes(destination.permission);
+    return (
+      allowed &&
+      (!destination.profileGated || destination.profiles.some((p) => profiles.includes(p)))
+    );
+  }
   return destination.profiles.some((p) => profiles.includes(p));
 }
 

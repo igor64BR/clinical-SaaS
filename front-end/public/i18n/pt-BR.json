@@ -54,8 +54,8 @@
     "agendar": "Agendar",
     "minhas-consultas": "Consultas",
     "perfil": "Perfil",
-    "minha-agenda": "Agenda",
-    "agenda": "Unidade",
+    "minha-agenda": "Minha agenda",
+    "agenda": "Agenda",
     "pacientes": "Pacientes",
     "servicos": "Serviços",
     "caixa": "Caixa",
@@ -435,6 +435,94 @@
       "done": "CPF corrigido.",
       "duplicate": "Esse CPF já está cadastrado para outro paciente.",
       "failed": "Não foi possível corrigir o CPF. Confira o número e tente de novo."
+    }
+  },
+  "agenda": {
+    "title": "Agenda",
+    "mineTitle": "Minha agenda",
+    "new": "Nova consulta",
+    "navigate": "Navegar no calendário",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "today": "Hoje",
+    "viewLabel": "Visão do calendário",
+    "views": {
+      "dia": "Dia",
+      "semana": "Semana",
+      "mes": "Mês"
+    },
+    "clinician": "Profissional",
+    "allClinicians": "Todos",
+    "showCancelled": "Mostrar canceladas",
+    "zoneNote": "Horários no fuso da unidade ({{ zone }}).",
+    "emptyDay": "Nenhuma consulta neste dia",
+    "emptyShort": "Sem consultas",
+    "emptyWeek": "Nenhuma consulta nesta semana.",
+    "dayAria": "{{ day }}, consultas: {{ count }}",
+    "status": {
+      "AwaitingPayment": "Aguardando pagamento",
+      "AwaitingConfirmation": "Agendada",
+      "Confirmed": "Confirmada",
+      "Completed": "Realizada",
+      "NoShow": "Faltou",
+      "CancelledByPatient": "Cancelada",
+      "CancelledByClinic": "Cancelada",
+      "Expired": "Expirada"
+    },
+    "slots": {
+      "label": "Horários livres",
+      "empty": "Sem horários livres neste dia"
+    },
+    "create": {
+      "title": "Nova consulta",
+      "patient": "Paciente",
+      "patientHint": "Busque pelo nome (3 letras ou mais)",
+      "noPatient": "Nenhum paciente encontrado.",
+      "changePatient": "Trocar",
+      "service": "Serviço",
+      "clinician": "Profissional",
+      "choose": "Escolha",
+      "noClinician": "Nenhum profissional atende este serviço nesta unidade.",
+      "date": "Data",
+      "slot": "Horário",
+      "alreadyConfirmed": "Já confirmada com o paciente",
+      "save": "Marcar consulta",
+      "loadFailed": "Não foi possível carregar os serviços. Tente de novo.",
+      "conflict": "Esse horário acabou de ser ocupado. Escolha outro da lista atualizada.",
+      "saveFailed": "Não foi possível marcar a consulta. Tente de novo."
+    },
+    "detail": {
+      "title": "Consulta",
+      "patient": "Paciente",
+      "service": "Serviço",
+      "when": "Horário",
+      "status": "Situação",
+      "reason": "Motivo do cancelamento",
+      "loadFailed": "Não foi possível carregar a consulta.",
+      "conflict": "A situação da consulta mudou. Veja os dados atualizados.",
+      "actionFailed": "Não foi possível concluir a ação. Se a consulta ainda não começou, ela não pode ser marcada como realizada ou falta."
+    },
+    "actions": {
+      "confirm": "Confirmar",
+      "reschedule": "Remarcar",
+      "cancel": "Cancelar consulta",
+      "complete": "Marcar como realizada",
+      "noShow": "Marcar falta"
+    },
+    "cancel": {
+      "reason": "Motivo do cancelamento",
+      "submit": "Cancelar consulta",
+      "back": "Voltar"
+    },
+    "reschedule": {
+      "submit": "Remarcar"
+    },
+    "done": {
+      "confirm": "Consulta confirmada.",
+      "complete": "Consulta marcada como realizada.",
+      "noShow": "Falta registrada.",
+      "cancel": "Consulta cancelada.",
+      "reschedule": "Consulta remarcada."
     }
   }
 }

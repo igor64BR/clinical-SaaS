@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { client } from '../../api/generated/client.gen';
+import { getApiSchedulingClinicians } from '../../api/generated/sdk.gen';
 
 export interface ClinicianOption {
   readonly id: string;
@@ -8,19 +8,14 @@ export interface ClinicianOption {
 
 /**
  * Clinicians of a unit for the agenda filter.
- * Isolated on purpose: `GET /api/scheduling/clinicians?unitId=` (task 0.1) is not in the generated
- * client yet. It goes through the shared generated `client` (auth + base URL) with a local type.
- * When the generated function exists, swap the body of `list`; callers keep `{ id, name }`.
+ * Wraps `GET /api/scheduling/clinicians?unitId=` (generated client).
  * A failure yields an empty list (the filter then offers only "all").
  */
 @Injectable({ providedIn: 'root' })
 export class ClinicianDirectory {
   async list(unitId: string): Promise<ClinicianOption[]> {
     try {
-      const result = await client.get<{ 200: ClinicianOption[] }, unknown, false>({
-        url: '/api/scheduling/clinicians',
-        query: { unitId },
-      });
+      const result = await getApiSchedulingClinicians({ query: { unitId } });
       if (!result.response?.ok || !Array.isArray(result.data)) return [];
       return result.data.map(({ id, name }) => ({ id, name }));
     } catch {

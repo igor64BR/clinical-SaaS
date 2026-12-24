@@ -22,6 +22,7 @@ import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { AppStatusBadge } from '../../ui/status-badge/status-badge.component';
 import { Outcome } from '../patients/patients.service';
+import { PaymentPanel } from '../payments/payment-panel.component';
 import { SchedulingService, isConflict } from './scheduling.service';
 import { SlotPicker } from './slot-picker.component';
 import {
@@ -56,6 +57,7 @@ type Mode = 'view' | 'cancel' | 'reschedule';
     AppInnerHeader,
     AppSkeletonList,
     AppStatusBadge,
+    PaymentPanel,
     SlotPicker,
   ],
   styleUrl: './agenda-form.styles.scss',
@@ -140,6 +142,10 @@ type Mode = 'view' | 'cancel' | 'reschedule';
                 <p>{{ t('agenda.detail.reason') }}: {{ a.cancelReason }}</p>
               }
             </section>
+
+            @if (mode() === 'view') {
+              <app-payment-panel [appointmentId]="a.id" />
+            }
 
             @if (mode() === 'view' && canOpenRecord()) {
               <ul class="links" [attr.aria-label]="t('agenda.detail.clinicalLinks')">

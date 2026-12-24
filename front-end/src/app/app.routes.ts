@@ -126,6 +126,12 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'financeiro',
+        canActivate: [permissionGuard],
+        data: { destination: 'financeiro' },
+        loadComponent: () => import('./pages/payments/ledger.page').then((m) => m.LedgerPage),
+      },
+      {
         path: 'minha-agenda',
         canActivate: [permissionGuard],
         data: { destination: 'minha-agenda', mine: true },

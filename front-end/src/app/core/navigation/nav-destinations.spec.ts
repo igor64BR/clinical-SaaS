@@ -124,3 +124,12 @@ describe('agenda destinations', () => {
     expect(all).not.toContain('minha-agenda');
   });
 });
+
+describe('Financeiro destination', () => {
+  it('shows only with payments.read, never for the clinician', () => {
+    const secretary = context({ roles: ['secretary'], permissions: ['payments.read'] });
+    const clinician = context({ roles: ['clinician'], permissions: ['scheduling.read'] });
+    expect(ids(layoutFor(secretary).all)).toContain('financeiro');
+    expect(ids(layoutFor(clinician).all)).not.toContain('financeiro');
+  });
+});

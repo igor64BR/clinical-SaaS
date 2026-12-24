@@ -337,7 +337,7 @@ public sealed class SchedulingAppointmentTests(ApiFixture api) : SchedulingTestB
         var scene = await NewSceneAsync();
         var day = Next(DayOfWeek.Tuesday);
 
-        var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => BookAsync(scene.Secretary.Token, scene, At(day, 9, i * 5))));
+        var responses = await Task.WhenAll(Enumerable.Range(0, 16).Select(i => BookAsync(scene.Secretary.Token, scene, At(day, 9, i * 3))));
 
         Assert.All(responses, r => Assert.Contains(r.StatusCode, CreatedOrConflict));
         Assert.Equal(0L, await ScalarAsync<long>(

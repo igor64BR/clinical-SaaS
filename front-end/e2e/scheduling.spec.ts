@@ -346,10 +346,7 @@ test.describe('Agenda ponta a ponta', () => {
       // Opened from Minha agenda the detail keeps that tab active and back returns to it.
       await page.goto(`/app/minha-agenda/${id}`);
       await expect(page.getByRole('region', { name: 'Dados da consulta' })).toBeVisible();
-      await expect(page.locator('ion-tab-button.tab-selected')).toHaveAttribute(
-        'tab',
-        'minha-agenda',
-      );
+      await expect(page.locator('ion-tab-button.tab-selected')).toHaveText('Minha agenda');
       await page.getByRole('link', { name: 'Voltar' }).click();
       await expect(page).toHaveURL(/\/app\/minha-agenda(\?|$)/);
     }

@@ -21,7 +21,7 @@ public sealed class IdentitySeeder : IDevSeeder
     [
         new("paciente", "Paciente Dev", false, []),
         new("secretaria", "Secretaria Dev", false, [(1, 1, TeamRole.Secretary)]),
-        new("clinico", "Clinico Dev", false, [(1, 1, TeamRole.Clinician)]),
+        new("clinico", "Dra. Camila Rocha", false, [(1, 1, TeamRole.Clinician)]),
         new("admin", "Admin Dev", false, [(1, 1, TeamRole.Admin), (1, 2, TeamRole.Admin)]),
         new("admin2", "Admin Org 2 Dev", false, [(2, 1, TeamRole.Admin)]),
         new("superadmin", "Super Admin Dev", true, []),

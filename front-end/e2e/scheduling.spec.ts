@@ -213,7 +213,7 @@ test.describe('Agenda ponta a ponta', () => {
     await page.locator('#patient-q').fill(f.patientName.slice(0, 20));
     await page.getByRole('button', { name: new RegExp(f.patientName) }).click();
     await choose(page, 'Serviço', new RegExp(f.serviceName));
-    await choose(page, 'Profissional', /Clinico/);
+    await choose(page, 'Profissional', /Camila Rocha/);
     // Wait for the chosen day's slots: the wheel of the default day would book the wrong date.
     const daySlots = page.waitForResponse(
       (r) => r.url().includes('/api/scheduling/availability') && r.url().includes(`from=${f.day}`),
@@ -342,6 +342,14 @@ test.describe('Agenda ponta a ponta', () => {
     await page.goto('/app/minha-agenda');
     await expect(page.getByRole('heading', { name: 'Minha agenda' })).toBeVisible();
     await audit(page, 'minha', info.project.name);
+    if (info.project.name === 'mobile-360') {
+      // Opened from Minha agenda the detail keeps that tab active and back returns to it.
+      await page.goto(`/app/minha-agenda/${id}`);
+      await expect(page.getByRole('region', { name: 'Dados da consulta' })).toBeVisible();
+      await expect(page.locator('ion-tab-button.tab-selected')).toHaveText('Minha agenda');
+      await page.getByRole('link', { name: 'Voltar' }).click();
+      await expect(page).toHaveURL(/\/app\/minha-agenda(\?|$)/);
+    }
 
     await cancel(request, secretary, id);
   });
@@ -353,7 +361,7 @@ test.describe('Agenda ponta a ponta', () => {
     await signIn(page, 'secretaria@test.com');
     await page.goto('/app/agenda/nova');
     await choose(page, 'Serviço', new RegExp(f.serviceName));
-    await choose(page, 'Profissional', /Clinico/);
+    await choose(page, 'Profissional', /Camila Rocha/);
     await pickDate(page, 'Data', f.day);
     const [y, m, d] = f.day.split('-');
     await expect(page.getByRole('button', { name: 'Data', exact: true })).toContainText(
@@ -429,7 +437,7 @@ test.describe('Agenda ponta a ponta', () => {
     const change = await page.getByRole('button', { name: 'Trocar', exact: true }).boundingBox();
     expect(row!.x + row!.width - (change!.x + change!.width)).toBeLessThan(2);
     await choose(page, 'Serviço', new RegExp(f.serviceName));
-    await choose(page, 'Profissional', /Clinico/);
+    await choose(page, 'Profissional', /Camila Rocha/);
     const select = page
       .locator('app-field')
       .filter({ hasText: 'Profissional' })

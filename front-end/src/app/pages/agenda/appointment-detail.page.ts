@@ -122,7 +122,7 @@ type Mode = 'view' | 'cancel' | 'reschedule';
     <ng-container *transloco="let t">
       <ion-content
         ><main class="app-page">
-          <app-inner-header [title]="t('agenda.detail.title')" backLink="/app/agenda" />
+          <app-inner-header [title]="t('agenda.detail.title')" [backLink]="backLink" />
           @if (message(); as text) {
             <app-alert-banner [tone]="messageTone()" [title]="t(text)" />
           }
@@ -266,6 +266,10 @@ type Mode = 'view' | 'cancel' | 'reschedule';
 })
 export class AppointmentDetailPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  /** Opened from Minha agenda (data inherited from the parent route): back goes there. */
+  protected readonly backLink = this.route.snapshot.data?.['mine']
+    ? '/app/minha-agenda'
+    : '/app/agenda';
   private readonly scheduling = inject(SchedulingService);
   private readonly session = inject(SessionStore);
   private readonly confirmDialog = inject(ConfirmDialogService);

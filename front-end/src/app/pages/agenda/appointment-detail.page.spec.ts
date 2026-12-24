@@ -19,7 +19,7 @@ afterAll(() => server.close());
 
 const confirm = vi.fn(async () => false);
 
-async function render(permissions: string[], status: string) {
+async function render(permissions: string[], status: string, data: Record<string, unknown> = {}) {
   client.setConfig({ baseUrl: API, fetch: (...a) => globalThis.fetch(...a) });
   server.use(
     http.get(`${API}/api/units/unit-1`, () =>
@@ -33,7 +33,10 @@ async function render(permissions: string[], status: string) {
     imports: [translocoTesting()],
     providers: [
       provideRouter([]),
-      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: new Map([['id', 'a-1']]) } } },
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { paramMap: new Map([['id', 'a-1']]), data } },
+      },
       { provide: ConfirmDialogService, useValue: { confirm } },
       {
         provide: SessionStore,
@@ -78,6 +81,16 @@ describe('AppointmentDetailPage', () => {
     expect(bar()).toEqual(['Falta', 'Marcar realizada']);
     const links = [...el.querySelectorAll('.links a')].map((a) => a.textContent?.trim());
     expect(links).toEqual(['Prontuário', 'Evolução desta consulta']);
+  });
+
+  it('back goes to Agenda, or to Minha agenda when opened from it', async () => {
+    const agenda = await render(['scheduling.read'], 'Confirmed');
+    expect(agenda.el.querySelector('app-inner-header a')?.getAttribute('href')).toBe('/app/agenda');
+    TestBed.resetTestingModule();
+    const mine = await render(['scheduling.read'], 'Confirmed', { mine: true });
+    expect(mine.el.querySelector('app-inner-header a')?.getAttribute('href')).toBe(
+      '/app/minha-agenda',
+    );
   });
 
   it('read-only role gets no bar', async () => {

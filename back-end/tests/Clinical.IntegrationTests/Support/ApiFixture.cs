@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using Clinical.Notifications.Email;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -15,6 +17,29 @@ public sealed class TestClock : TimeProvider
     public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + Offset;
 }
 
+/// <summary>E-mail port double: records what was sent and can be told to fail like an unreachable SMTP server.</summary>
+public sealed class RecordingEmailSender : IEmailSender
+{
+    private readonly ConcurrentQueue<EmailMessage> _sent = new();
+
+    public bool Fail { get; set; }
+
+    public IReadOnlyList<EmailMessage> Sent => [.. _sent];
+
+    public IReadOnlyList<EmailMessage> To(string address) => [.. _sent.Where(message => message.To == address)];
+
+    public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
+    {
+        if (Fail)
+        {
+            throw new InvalidOperationException("SMTP unavailable");
+        }
+
+        _sent.Enqueue(message);
+        return Task.CompletedTask;
+    }
+}
+
 /// <summary>The real API (as <c>clinical_app</c>) over a migrated Postgres with tenants A and B.</summary>
 public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -29,6 +54,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     public TenantDatabaseFixture Database { get; } = new();
 
     public TestClock Clock { get; } = new();
+
+    public RecordingEmailSender Emails { get; } = new();
 
     public async ValueTask InitializeAsync() => await Database.InitializeAsync();
 
@@ -46,8 +73,12 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimiting:LoginPerMinute", "100000");
         builder.UseSetting("RateLimiting:RefreshPerMinute", "100000");
         builder.UseSetting("ForwardedHeaders:KnownProxies:0", TrustedProxy);
+        // Tests drive the dispatcher by hand so timing is deterministic.
+        builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
         builder.ConfigureTestServices(services =>
         {
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IStartupFilter, RemoteIpStartupFilter>();
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
@@ -88,5 +119,6 @@ public sealed class LimitedApiFactory(ApiFixture inner) : WebApplicationFactory<
         builder.UseSetting("ConnectionStrings:Postgres", inner.Database.ApiConnectionString);
         builder.UseSetting("Jwt:SigningKey", ApiFixture.SigningKey);
         builder.UseSetting("RateLimiting:LoginPerMinute", "2");
+        builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
     }
 }

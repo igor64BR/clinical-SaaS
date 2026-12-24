@@ -1,10 +1,12 @@
 using Clinical.Catalog.Contracts;
 using Clinical.Identity.Contracts;
+using Clinical.Notifications.Contracts;
 using Clinical.Patients.Contracts;
 using Clinical.Payments.Persistence;
 using Clinical.Scheduling.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
 namespace Clinical.Payments;
@@ -19,6 +21,7 @@ internal sealed class ChargeService(
     ICatalogDirectory catalog,
     IPatientDirectory patients,
     IMembershipDirectory members,
+    INotificationOutbox outbox,
     PaymentsDbContext db,
     TimeProvider clock)
 {
@@ -124,6 +127,28 @@ internal sealed class ChargeService(
             PaymentWire.Status(charge.Status),
             charge.CreatedAt,
             payments);
+    }
+
+    /// <summary>Queues the receipt on the transaction of the money movement, so both commit or neither does.</summary>
+    public Task EnqueueReceiptAsync(Charge charge, string type, Guid entryId, long amountCents, PaymentMethod method, CancellationToken cancellationToken)
+    {
+        var transaction = db.Database.CurrentTransaction?.GetDbTransaction()
+            ?? throw new InvalidOperationException("A receipt needs the open money transaction.");
+        return outbox.EnqueueAsync(
+            transaction,
+            charge.TenantId,
+            new OutboxMessage(
+                type,
+                charge.PatientId,
+                charge.UnitId,
+                new Dictionary<string, string>
+                {
+                    [NotificationPayload.AppointmentId] = charge.AppointmentId.ToString(),
+                    [NotificationPayload.AmountCents] = amountCents.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    [NotificationPayload.Method] = PaymentWire.Method(method),
+                },
+                DedupKey: $"{(type == NotificationTypes.PaymentReceipt ? "payment" : "refund")}:{entryId}"),
+            cancellationToken);
     }
 
     public void AddNew(Payment payment) => db.Payments.Add(payment);

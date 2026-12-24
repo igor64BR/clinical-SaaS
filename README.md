@@ -67,7 +67,7 @@ npm ci                                       # raiz: OpenSpec, Prettier e hooks 
 docker compose up -d --wait                  # front em :4200, API em :5080
 ```
 
-As dependências ficam instaladas na sua máquina também, não só dentro dos containers. Assim a IDE encontra todos os pacotes. O código entra nos containers por bind mount, e salvar um arquivo recompila sozinho. Para subir também o Mailpit (e-mail, :8025) e o Azurite (arquivos, :10000), use `docker compose --profile full up -d --wait`.
+As dependências ficam instaladas na sua máquina também, não só dentro dos containers. Assim a IDE encontra todos os pacotes. O código entra nos containers por bind mount, e salvar um arquivo recompila sozinho. O Mailpit (e-mail, :8025) já sobe junto. Para subir também o Azurite (arquivos, :10000), use `docker compose --profile full up -d --wait`.
 
 Outros comandos úteis:
 

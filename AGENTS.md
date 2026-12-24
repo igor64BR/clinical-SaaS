@@ -15,7 +15,7 @@ Requisitos: `docs/requisitos/requisitos-mvp.md`. Decisoes: `docs/decisoes/`. Spe
 docs/               requisitos, decisoes, ux e OpenSpec (docs/openspec: specs + changes)
 front-end/          Angular + Ionic + Capacitor (web, Android, iOS)
 back-end/           .NET 10, monolito modular
-compose.yaml        front, back, postgres, redis; perfil full: mailpit, azurite
+compose.yaml        front, back, postgres, redis, mailpit; perfil full: azurite
 package.json        so ferramentas de repo (OpenSpec, Prettier)
 .githooks/          hooks git (pre-push com Prettier)
 ```
@@ -116,8 +116,8 @@ Texto de UI so em `front-end/public/i18n/pt-BR.json` (Transloco). Ionic 9: provi
 Compose (raiz). Preparar o host uma vez (`npm ci` em `front-end/`, `dotnet restore` em `back-end/`), depois:
 
 ```bash
-docker compose up -d --wait               # front :4200, back :5080, postgres :5432, redis :6379
-docker compose --profile full up -d --wait   # + mailpit :8025/:1025, azurite :10000
+docker compose up -d --wait               # front :4200, back :5080, postgres :5432, redis :6379, mailpit :8025
+docker compose --profile full up -d --wait   # + azurite :10000 (mailpit :8025/:1025 ja sobe no perfil padrao)
 docker compose logs -f back
 docker compose down                       # -v apaga dados do postgres/redis
 ```

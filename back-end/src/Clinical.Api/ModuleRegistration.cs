@@ -15,7 +15,7 @@ namespace Clinical.Api;
 
 internal static class ModuleRegistration
 {
-    public static IServiceCollection AddModules(this IServiceCollection services) =>
+    public static IServiceCollection AddModules(this IServiceCollection services, IConfiguration configuration) =>
         services
             .AddIdentityModule()
             .AddOrganizationsModule()
@@ -23,7 +23,7 @@ internal static class ModuleRegistration
             .AddCatalogModule()
             .AddSchedulingModule()
             .AddPaymentsModule()
-            .AddNotificationsModule()
+            .AddNotificationsModule(configuration)
             .AddMedicalRecordsModule()
             .AddDentistryModule()
             .AddIndicatorsModule()

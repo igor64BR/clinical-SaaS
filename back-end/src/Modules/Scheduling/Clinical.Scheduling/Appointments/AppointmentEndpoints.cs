@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Clinical.Catalog.Contracts;
 using Clinical.Identity.Contracts;
 using Clinical.Patients.Contracts;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
 namespace Clinical.Scheduling.Appointments;
@@ -70,8 +72,8 @@ public static class AppointmentEndpoints
     private static void MapTransition(RouteGroupBuilder group, string pattern, AppointmentAction action) =>
         group.MapPost(
                 pattern,
-                (Guid id, SchedulingAccess access, SchedulingDbContext db, IPatientDirectory patients, TimeProvider clock, CancellationToken ct) =>
-                    TransitionAsync(id, action, null, access, db, patients, clock, ct))
+                (Guid id, SchedulingAccess access, SchedulingDbContext db, IPatientDirectory patients, AppointmentNotifications notifications, TimeProvider clock, CancellationToken ct) =>
+                    TransitionAsync(id, action, null, access, db, patients, notifications, clock, ct))
             .RequirePermission(Permissions.SchedulingWrite)
             .Produces<AppointmentResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -141,6 +143,7 @@ public static class AppointmentEndpoints
         ICatalogDirectory catalog,
         IMembershipDirectory memberships,
         IPatientDirectory patients,
+        AppointmentNotifications notifications,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
@@ -196,7 +199,7 @@ public static class AppointmentEndpoints
             CreatedBy = unit.UserId,
         };
         db.Appointments.Add(appointment);
-        if (await TrySaveAsync(db, cancellationToken) is { } conflict)
+        if (await TrySaveAsync(db, (transaction, token) => notifications.OnCreatedAsync(transaction, appointment, unit.Zone, token), cancellationToken) is { } conflict)
         {
             return conflict;
         }
@@ -212,6 +215,7 @@ public static class AppointmentEndpoints
         ICatalogDirectory catalog,
         IMembershipDirectory memberships,
         IPatientDirectory patients,
+        AppointmentNotifications notifications,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
@@ -247,9 +251,10 @@ public static class AppointmentEndpoints
             return rejected;
         }
 
+        var previousStart = appointment.StartsAt;
         (appointment.ClinicianUserId, appointment.StartsAt, appointment.EndsAt, appointment.Status) = (clinicianId, interval.Start, interval.End, next);
         Touch(appointment, unit, now);
-        if (await TrySaveAsync(db, cancellationToken) is { } conflict)
+        if (await TrySaveAsync(db, (transaction, token) => notifications.OnRescheduledAsync(transaction, appointment, previousStart, unit.Zone, token), cancellationToken) is { } conflict)
         {
             return conflict;
         }
@@ -263,6 +268,7 @@ public static class AppointmentEndpoints
         SchedulingAccess access,
         SchedulingDbContext db,
         IPatientDirectory patients,
+        AppointmentNotifications notifications,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
@@ -272,7 +278,7 @@ public static class AppointmentEndpoints
         }
 
         var action = request.CancelledBy == AppointmentRequestValidator.ByPatient ? AppointmentAction.CancelByPatient : AppointmentAction.CancelByClinic;
-        return await TransitionAsync(id, action, request.Reason!.Trim(), access, db, patients, clock, cancellationToken);
+        return await TransitionAsync(id, action, request.Reason!.Trim(), access, db, patients, notifications, clock, cancellationToken);
     }
 
     private static async Task<IResult> TransitionAsync(
@@ -282,6 +288,7 @@ public static class AppointmentEndpoints
         SchedulingAccess access,
         SchedulingDbContext db,
         IPatientDirectory patients,
+        AppointmentNotifications notifications,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
@@ -310,7 +317,10 @@ public static class AppointmentEndpoints
         appointment.Status = next;
         appointment.CancelReason = cancelReason ?? appointment.CancelReason;
         Touch(appointment, unit, now);
-        if (await TrySaveAsync(db, cancellationToken) is { } conflict)
+        Func<DbTransaction, CancellationToken, Task>? inTransaction = action is AppointmentAction.CancelByPatient or AppointmentAction.CancelByClinic
+            ? (transaction, token) => notifications.OnCancelledAsync(transaction, appointment, unit.Zone, token)
+            : null;
+        if (await TrySaveAsync(db, inTransaction, cancellationToken) is { } conflict)
         {
             return conflict;
         }
@@ -356,14 +366,14 @@ public static class AppointmentEndpoints
     /// Concurrent inserts checked by the GiST exclusion constraint can deadlock (40P01); the victim is rolled back,
     /// so the save is retried and then ends either committed or as an exclusion violation (409), never a 500.
     /// </remarks>
-    private static async Task<IResult?> TrySaveAsync(SchedulingDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult?> TrySaveAsync(SchedulingDbContext db, Func<DbTransaction, CancellationToken, Task>? inTransaction, CancellationToken cancellationToken)
     {
         const int maxAttempts = 5;
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                return await SaveOnceAsync(db, cancellationToken);
+                return await SaveOnceAsync(db, inTransaction, cancellationToken);
             }
             catch (Exception ex) when (attempt < maxAttempts && IsDeadlock(ex))
             {
@@ -389,7 +399,7 @@ public static class AppointmentEndpoints
     /// Saves inside a transaction that first takes a per-clinician advisory lock, so concurrent writes for the same
     /// clinician queue up instead of waiting on each other inside the exclusion check (the source of 40P01).
     /// </summary>
-    private static async Task<IResult?> SaveOnceAsync(SchedulingDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult?> SaveOnceAsync(SchedulingDbContext db, Func<DbTransaction, CancellationToken, Task>? inTransaction, CancellationToken cancellationToken)
     {
         try
         {
@@ -407,6 +417,12 @@ public static class AppointmentEndpoints
             }
 
             await db.SaveChangesAsync(cancellationToken);
+            if (inTransaction is not null)
+            {
+                // Outbox rows join the same transaction: a rollback drops them with the change.
+                await inTransaction(transaction.GetDbTransaction(), cancellationToken);
+            }
+
             await transaction.CommitAsync(cancellationToken);
             return null;
         }

@@ -51,6 +51,19 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
     }
 
     [Fact]
+    public async Task Seed_gives_the_patient_account_three_notifications_two_unread_and_is_idempotent()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var total = await database.QueryAsync<long>("SELECT count(*) FROM notifications.user_notifications");
+        var unread = await database.QueryAsync<long>("SELECT count(*) FROM notifications.user_notifications WHERE read_at IS NULL");
+
+        Assert.Equal(3L, total.Single());
+        Assert.Equal(2L, unread.Single());
+    }
+
+    [Fact]
     public async Task Seed_gives_the_organization_1_clinician_working_hours_and_is_idempotent()
     {
         Assert.Equal(0, await database.RunSeedAsync("Development"));

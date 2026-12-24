@@ -317,6 +317,22 @@ export type MethodTotalResponse = {
     refundedCents: number | string;
 };
 
+export type NotificationPageResponse = {
+    page: number | string;
+    pageSize: number | string;
+    total: number | string;
+    items: Array<NotificationResponse>;
+};
+
+export type NotificationResponse = {
+    id: string;
+    type: string;
+    title: string;
+    body: string;
+    createdAt: string;
+    isRead: boolean;
+};
+
 export type OdontogramResponse = {
     at: string;
     dentition: string;
@@ -482,6 +498,10 @@ export type ProcedureUpdateRequest = {
     active: null | boolean;
 };
 
+export type ReadAllResponse = {
+    updated: number | string;
+};
+
 export type RefreshRequest = {
     refreshToken: null | string;
 };
@@ -598,6 +618,10 @@ export type UnitResponse = {
     whatsApp: null | string;
     timeZone: string;
     specialty: string;
+};
+
+export type UnreadCountResponse = {
+    count: number | string;
 };
 
 export type UserDto = {
@@ -2379,6 +2403,131 @@ export type GetApiPaymentsLedgerResponses = {
 };
 
 export type GetApiPaymentsLedgerResponse = GetApiPaymentsLedgerResponses[keyof GetApiPaymentsLedgerResponses];
+
+export type GetApiNotificationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/notifications';
+};
+
+export type GetApiNotificationsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiNotificationsError = GetApiNotificationsErrors[keyof GetApiNotificationsErrors];
+
+export type GetApiNotificationsResponses = {
+    /**
+     * OK
+     */
+    200: NotificationPageResponse;
+};
+
+export type GetApiNotificationsResponse = GetApiNotificationsResponses[keyof GetApiNotificationsResponses];
+
+export type GetApiNotificationsUnreadCountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/notifications/unread-count';
+};
+
+export type GetApiNotificationsUnreadCountErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiNotificationsUnreadCountError = GetApiNotificationsUnreadCountErrors[keyof GetApiNotificationsUnreadCountErrors];
+
+export type GetApiNotificationsUnreadCountResponses = {
+    /**
+     * OK
+     */
+    200: UnreadCountResponse;
+};
+
+export type GetApiNotificationsUnreadCountResponse = GetApiNotificationsUnreadCountResponses[keyof GetApiNotificationsUnreadCountResponses];
+
+export type PostApiNotificationsByIdReadData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/notifications/{id}/read';
+};
+
+export type PostApiNotificationsByIdReadErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiNotificationsByIdReadError = PostApiNotificationsByIdReadErrors[keyof PostApiNotificationsByIdReadErrors];
+
+export type PostApiNotificationsByIdReadResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiNotificationsByIdReadResponse = PostApiNotificationsByIdReadResponses[keyof PostApiNotificationsByIdReadResponses];
+
+export type PostApiNotificationsReadAllData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/notifications/read-all';
+};
+
+export type PostApiNotificationsReadAllErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PostApiNotificationsReadAllError = PostApiNotificationsReadAllErrors[keyof PostApiNotificationsReadAllErrors];
+
+export type PostApiNotificationsReadAllResponses = {
+    /**
+     * OK
+     */
+    200: ReadAllResponse;
+};
+
+export type PostApiNotificationsReadAllResponse = PostApiNotificationsReadAllResponses[keyof PostApiNotificationsReadAllResponses];
 
 export type GetApiMedicalRecordsTemplatesAnamnesisData = {
     body?: never;

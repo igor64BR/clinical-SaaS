@@ -93,6 +93,12 @@ services:
       --startup-project src/Modules/Payments/Clinical.Payments
       --output .container/bundles/payments &&
       .container/bundles/payments --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/Notifications/Clinical.Notifications --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/Notifications/Clinical.Notifications
+      --startup-project src/Modules/Notifications/Clinical.Notifications
+      --output .container/bundles/notifications &&
+      .container/bundles/notifications --connection "$$MIGRATOR_CONNECTION" &&
       dotnet restore src/Modules/Dentistry/Clinical.Dentistry --locked-mode &&
       dotnet ef migrations bundle --force
       --project src/Modules/Dentistry/Clinical.Dentistry
@@ -150,6 +156,9 @@ services:
       DOTNET_USE_POLLING_FILE_WATCHER: '1'
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Postgres: 'Host=postgres;Port=5432;Database=clinical;Username=clinical_app;Password=${CLINICAL_APP_PASSWORD:-clinical_app_dev}'
+      ConnectionStrings__Redis: 'redis:6379'
+      Notifications__Smtp__Host: mailpit
+      Notifications__Smtp__Port: '1025'
     ports:
       - '5080:5080'
     volumes:
@@ -161,6 +170,8 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ['CMD-SHELL', 'curl -fsS http://localhost:5080/health/ready || exit 1']
       interval: 10s
@@ -197,7 +208,6 @@ services:
 
   mailpit:
     image: axllent/mailpit:v1.34.1
-    profiles: [full]
     ports:
       - '8025:8025'
       - '1025:1025'

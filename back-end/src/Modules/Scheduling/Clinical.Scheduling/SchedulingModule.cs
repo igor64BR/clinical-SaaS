@@ -17,6 +17,7 @@ public static class SchedulingModule
         services.AddModuleDbContext<SchedulingDbContext>(SchedulingDbContext.SchemaName);
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<SchedulingAccess>();
+        services.AddScoped<AppointmentNotifications>();
         services.AddScoped<IAppointmentDirectory, AppointmentDirectory>();
         return services;
     }

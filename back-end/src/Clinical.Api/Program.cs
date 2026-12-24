@@ -7,6 +7,7 @@ using Clinical.Dentistry;
 using Clinical.Identity;
 using Clinical.Identity.Endpoints;
 using Clinical.MedicalRecords;
+using Clinical.Notifications;
 using Clinical.Organizations.Units;
 using Clinical.Patients.Registry;
 using Clinical.Payments;
@@ -23,7 +24,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddClinicalTelemetry();
 builder.Services.AddOpenApi(options => options.AddBearerSecurity());
 builder.Services.AddProblemDetails();
-builder.Services.AddModules();
+builder.Services.AddModules(builder.Configuration);
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     // Only proxies listed per environment may set the client IP; otherwise X-Forwarded-For is ignored (spoofing).
@@ -83,6 +84,8 @@ app.MapPatientEndpoints();
 app.MapCatalogEndpoints();
 app.MapSchedulingEndpoints();
 app.MapPaymentEndpoints();
+app.MapNotificationEndpoints();
+app.MapNotificationsHub();
 app.MapMedicalRecordEndpoints();
 app.MapDentistryEndpoints();
 

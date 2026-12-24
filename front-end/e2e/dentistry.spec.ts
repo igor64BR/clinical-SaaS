@@ -265,7 +265,8 @@ test.describe('Odontograma ponta a ponta', () => {
     await audit(page, 'anular-dialog', project);
     await confirm.click();
 
-    await expect(page.getByText('Lançamento anulado', { exact: true })).toBeVisible();
+    // Toast and history badge share the text; scope to the tooth history to avoid strict-mode ambiguity.
+    await expect(history.getByText('Lançamento anulado', { exact: true }).first()).toBeVisible();
     await expect(history.getByText('Motivo: Dente errado, era o 46.').first()).toBeVisible();
     await audit(page, 'anulado-historico', project);
   });

@@ -90,6 +90,21 @@ export type CancelRequest = {
     reason: null | string;
 };
 
+export type ChargeResponse = {
+    id: string;
+    appointmentId: string;
+    patientId: string;
+    serviceName: string;
+    currency: string;
+    amountCents: number | string;
+    paidCents: number | string;
+    refundedCents: number | string;
+    balanceCents: number | string;
+    status: string;
+    createdAt: string;
+    payments: Array<PaymentResponse>;
+};
+
 export type ClinicalAlert = {
     source: string;
     key: string;
@@ -240,6 +255,29 @@ export type HttpValidationProblemDetails = {
 
 export type JsonElement = unknown;
 
+export type LedgerItemResponse = {
+    kind: string;
+    id: string;
+    paymentId: string;
+    appointmentId: string;
+    patientId: string;
+    patientName: string;
+    serviceName: string;
+    method: string;
+    amountCents: number | string;
+    occurredAt: string;
+    registeredBy: string;
+    registeredByName: null | string;
+};
+
+export type LedgerResponse = {
+    page: number | string;
+    pageSize: number | string;
+    totalItems: number | string;
+    items: Array<LedgerItemResponse>;
+    totalsByMethod: Array<MethodTotalResponse>;
+};
+
 export type LegendResponse = {
     conditions: Array<string>;
     wholeToothOnly: Array<string>;
@@ -271,6 +309,12 @@ export type MedicalRecordResponse = {
     alerts: Array<ClinicalAlert>;
     anamnesis: null | AnamnesisVersionResponse;
     evolutions: EvolutionPage;
+};
+
+export type MethodTotalResponse = {
+    method: string;
+    paidCents: number | string;
+    refundedCents: number | string;
 };
 
 export type OdontogramResponse = {
@@ -337,6 +381,20 @@ export type PatientUpdateRequest = {
     email: null | string;
     mobile: null | string;
     address: null | AddressDto;
+};
+
+export type PaymentResponse = {
+    id: string;
+    method: string;
+    amountCents: number | string;
+    refundedCents: number | string;
+    refundableCents: number | string;
+    note: null | string;
+    receiptReference: null | string;
+    recordedAt: string;
+    recordedBy: string;
+    recordedByName: null | string;
+    refunds: Array<RefundResponse>;
 };
 
 export type PlanItemRequest = {
@@ -426,6 +484,27 @@ export type ProcedureUpdateRequest = {
 
 export type RefreshRequest = {
     refreshToken: null | string;
+};
+
+export type RefundRequest = {
+    amountCents: number | string;
+    reason: string;
+};
+
+export type RefundResponse = {
+    id: string;
+    amountCents: number | string;
+    reason: string;
+    refundedAt: string;
+    refundedBy: string;
+    refundedByName: null | string;
+};
+
+export type RegisterPaymentRequest = {
+    method: string;
+    amountCents: number | string;
+    note: null | string;
+    receiptReference: null | string;
 };
 
 export type RescheduleRequest = {
@@ -2140,6 +2219,166 @@ export type GetApiSchedulingCliniciansResponses = {
 };
 
 export type GetApiSchedulingCliniciansResponse = GetApiSchedulingCliniciansResponses[keyof GetApiSchedulingCliniciansResponses];
+
+export type GetApiPaymentsAppointmentsByAppointmentIdData = {
+    body?: never;
+    path: {
+        appointmentId: string;
+    };
+    query?: never;
+    url: '/api/payments/appointments/{appointmentId}';
+};
+
+export type GetApiPaymentsAppointmentsByAppointmentIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type GetApiPaymentsAppointmentsByAppointmentIdError = GetApiPaymentsAppointmentsByAppointmentIdErrors[keyof GetApiPaymentsAppointmentsByAppointmentIdErrors];
+
+export type GetApiPaymentsAppointmentsByAppointmentIdResponses = {
+    /**
+     * OK
+     */
+    200: ChargeResponse;
+};
+
+export type GetApiPaymentsAppointmentsByAppointmentIdResponse = GetApiPaymentsAppointmentsByAppointmentIdResponses[keyof GetApiPaymentsAppointmentsByAppointmentIdResponses];
+
+export type PostApiPaymentsAppointmentsByAppointmentIdPaymentsData = {
+    body: RegisterPaymentRequest;
+    path: {
+        appointmentId: string;
+    };
+    query?: never;
+    url: '/api/payments/appointments/{appointmentId}/payments';
+};
+
+export type PostApiPaymentsAppointmentsByAppointmentIdPaymentsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type PostApiPaymentsAppointmentsByAppointmentIdPaymentsError = PostApiPaymentsAppointmentsByAppointmentIdPaymentsErrors[keyof PostApiPaymentsAppointmentsByAppointmentIdPaymentsErrors];
+
+export type PostApiPaymentsAppointmentsByAppointmentIdPaymentsResponses = {
+    /**
+     * Created
+     */
+    201: ChargeResponse;
+};
+
+export type PostApiPaymentsAppointmentsByAppointmentIdPaymentsResponse = PostApiPaymentsAppointmentsByAppointmentIdPaymentsResponses[keyof PostApiPaymentsAppointmentsByAppointmentIdPaymentsResponses];
+
+export type PostApiPaymentsPaymentsByPaymentIdRefundsData = {
+    body: RefundRequest;
+    path: {
+        paymentId: string;
+    };
+    query?: never;
+    url: '/api/payments/payments/{paymentId}/refunds';
+};
+
+export type PostApiPaymentsPaymentsByPaymentIdRefundsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Unprocessable Entity
+     */
+    422: HttpValidationProblemDetails;
+};
+
+export type PostApiPaymentsPaymentsByPaymentIdRefundsError = PostApiPaymentsPaymentsByPaymentIdRefundsErrors[keyof PostApiPaymentsPaymentsByPaymentIdRefundsErrors];
+
+export type PostApiPaymentsPaymentsByPaymentIdRefundsResponses = {
+    /**
+     * Created
+     */
+    201: ChargeResponse;
+};
+
+export type PostApiPaymentsPaymentsByPaymentIdRefundsResponse = PostApiPaymentsPaymentsByPaymentIdRefundsResponses[keyof PostApiPaymentsPaymentsByPaymentIdRefundsResponses];
+
+export type GetApiPaymentsLedgerData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+        from: string;
+        to: string;
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/payments/ledger';
+};
+
+export type GetApiPaymentsLedgerErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPaymentsLedgerError = GetApiPaymentsLedgerErrors[keyof GetApiPaymentsLedgerErrors];
+
+export type GetApiPaymentsLedgerResponses = {
+    /**
+     * OK
+     */
+    200: LedgerResponse;
+};
+
+export type GetApiPaymentsLedgerResponse = GetApiPaymentsLedgerResponses[keyof GetApiPaymentsLedgerResponses];
 
 export type GetApiMedicalRecordsTemplatesAnamnesisData = {
     body?: never;

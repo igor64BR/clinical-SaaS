@@ -1,6 +1,7 @@
 using Clinical.Identity.Contracts;
 using Clinical.IntegrationTests.Support;
 using Clinical.Patients.Contracts;
+using Clinical.Scheduling.Contracts;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinical.IntegrationTests.Scheduling;
@@ -40,5 +41,21 @@ public sealed class DirectoryTests(ApiFixture api) : SchedulingTestBase(api)
         Assert.Equal(("Maria Souza", true), (contact.FullName, contact.Mobile!.StartsWith("+55", StringComparison.Ordinal)));
         Assert.Empty(foreign);
         Assert.Empty(none);
+    }
+
+    [Fact]
+    public async Task Appointment_directory_finds_an_appointment_only_inside_its_tenant()
+    {
+        var scene = await NewSceneAsync();
+        var appointment = await BookOkAsync(scene.Secretary.Token, scene, At(Next(DayOfWeek.Tuesday), 9));
+
+        var own = await WithAsync<AppointmentSummary?, IAppointmentDirectory>(d => d.FindAsync(TenantA, appointment.Id, Ct));
+        var foreign = await WithAsync<AppointmentSummary?, IAppointmentDirectory>(d => d.FindAsync(TenantB, appointment.Id, Ct));
+        var unknown = await WithAsync<AppointmentSummary?, IAppointmentDirectory>(d => d.FindAsync(TenantA, Guid.NewGuid(), Ct));
+
+        Assert.Equal((scene.Unit, scene.PatientId, scene.ServiceId, false), (own!.UnitId, own.PatientId, own.ServiceId, own.IsCancelledOrExpired));
+        Assert.Equal("AwaitingConfirmation", own.Status);
+        Assert.Null(foreign);
+        Assert.Null(unknown);
     }
 }

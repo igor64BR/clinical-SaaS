@@ -6,6 +6,7 @@ using Clinical.MedicalRecords.Persistence;
 using Clinical.Organizations;
 using Clinical.Organizations.Persistence;
 using Clinical.Patients.Persistence;
+using Clinical.Payments.Persistence;
 using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Persistence;
 using DotNet.Testcontainers.Configurations;
@@ -149,6 +150,13 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
         await using (var medicalRecordsContext = new MedicalRecordsDbContext(medicalRecords.Options, tenantContext))
         {
             await medicalRecordsContext.Database.MigrateAsync();
+        }
+
+        var payments = new DbContextOptionsBuilder<PaymentsDbContext>();
+        payments.ConfigureModuleDb(MigratorConnectionString, PaymentsDbContext.SchemaName);
+        await using (var paymentsContext = new PaymentsDbContext(payments.Options, tenantContext))
+        {
+            await paymentsContext.Database.MigrateAsync();
         }
 
         var dentistry = new DbContextOptionsBuilder<DentistryDbContext>();

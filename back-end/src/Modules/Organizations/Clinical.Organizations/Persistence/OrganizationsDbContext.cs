@@ -12,6 +12,8 @@ public sealed class OrganizationsDbContext(DbContextOptions<OrganizationsDbConte
 
     public DbSet<Unit> Units => Set<Unit>();
 
+    public DbSet<AdminInvitation> AdminInvitations => Set<AdminInvitation>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -20,6 +22,24 @@ public sealed class OrganizationsDbContext(DbContextOptions<OrganizationsDbConte
         {
             tenant.HasKey(entity => entity.Id);
             tenant.Property(entity => entity.Name).HasMaxLength(200).IsRequired();
+            tenant.Property(entity => entity.LegalName).HasMaxLength(200).IsRequired();
+            tenant.Property(entity => entity.Cnpj).HasMaxLength(14);
+            tenant.Property(entity => entity.Slug).HasMaxLength(60).IsRequired();
+            tenant.Property(entity => entity.Status).HasMaxLength(12).IsRequired().HasDefaultValue(TenantStatus.Active);
+            tenant.HasIndex(entity => entity.Cnpj).IsUnique();
+            tenant.HasIndex(entity => entity.Slug).IsUnique();
+            tenant.ToTable(table => table.HasCheckConstraint("ck_tenants_status", "status IN ('active', 'suspended')"));
+        });
+
+        modelBuilder.Entity<AdminInvitation>(invitation =>
+        {
+            invitation.ToTable("admin_invitations");
+            invitation.HasKey(entity => entity.Id);
+            invitation.Property(entity => entity.Email).HasMaxLength(320).IsRequired();
+            invitation.Property(entity => entity.TokenHash).HasMaxLength(64).IsRequired();
+            invitation.HasOne<Tenant>().WithMany().HasForeignKey(entity => entity.TenantId).OnDelete(DeleteBehavior.Restrict);
+            invitation.HasIndex(entity => entity.TenantId);
+            invitation.HasIndex(entity => entity.TokenHash).IsUnique();
         });
 
         modelBuilder.Entity<Unit>(unit =>

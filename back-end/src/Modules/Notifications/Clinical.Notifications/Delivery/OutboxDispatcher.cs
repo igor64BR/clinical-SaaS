@@ -161,6 +161,12 @@ public sealed partial class OutboxDispatcher(
             return;
         }
 
+        if (row.Type == NotificationTypes.OrganizationAdminInvite)
+        {
+            await SendAdminInviteAsync(services, payload, cancellationToken);
+            return;
+        }
+
         if (!NotificationTemplates.IsKnown(row.Type))
         {
             throw new InvalidOperationException("Unknown outbox type.");
@@ -198,6 +204,20 @@ public sealed partial class OutboxDispatcher(
             var pushed = new NotificationEvent(entry.Id, entry.Type, entry.Title);
             pushes.Add((publisher, token) => publisher.NotifyAccountAsync(userId, pushed, token));
         }
+    }
+
+    private async Task SendAdminInviteAsync(IServiceProvider services, Dictionary<string, string> payload, CancellationToken cancellationToken)
+    {
+        if (!payload.TryGetValue(NotificationPayload.Email, out var email)
+            || !payload.TryGetValue(NotificationPayload.Token, out var token)
+            || string.IsNullOrWhiteSpace(email))
+        {
+            throw new InvalidOperationException("Invite payload is incomplete.");
+        }
+
+        var link = $"{options.Value.AppBaseUrl.TrimEnd('/')}/accept-invite?token={Uri.EscapeDataString(token)}";
+        var rendered = NotificationTemplates.RenderAdminInvite(payload.GetValueOrDefault(NotificationPayload.OrganizationName) ?? string.Empty, link);
+        await services.GetRequiredService<IEmailSender>().SendAsync(new EmailMessage(email, rendered.Subject, rendered.Html, rendered.Text), cancellationToken);
     }
 
     private async Task<TemplateModel> BuildModelAsync(

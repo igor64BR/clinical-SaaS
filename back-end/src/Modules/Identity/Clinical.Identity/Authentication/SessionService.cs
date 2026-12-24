@@ -28,6 +28,7 @@ internal sealed class SessionService(
     IdentityDbContext db,
     TenantContext tenantContext,
     IUnitDirectory units,
+    IOrganizationStatus organizationStatus,
     AccessTokenIssuer accessTokens,
     RefreshTokenStore refreshTokens,
     TimeProvider clock)
@@ -60,7 +61,12 @@ internal sealed class SessionService(
 
         await users.ResetAccessFailedCountAsync(user);
         tenantContext.UserId = user.Id;
-        var memberships = await MembershipsAsync(user.Id, cancellationToken);
+        var (memberships, blocked) = await LoadMembershipsAsync(user, cancellationToken);
+        if (blocked)
+        {
+            return null; // Every organization of the user is suspended: same answer as a wrong password.
+        }
+
         var (tenantId, unitId) = await ResolveContextAsync(memberships, null, null, cancellationToken);
         var refresh = await refreshTokens.StartFamilyAsync(user.Id, tenantId, unitId, cancellationToken);
         var familyId = (await refreshTokens.FamilyOfAsync(refresh, cancellationToken))!.Value;
@@ -83,7 +89,13 @@ internal sealed class SessionService(
         }
 
         tenantContext.UserId = user.Id;
-        var memberships = await MembershipsAsync(user.Id, cancellationToken);
+        var (memberships, blocked) = await LoadMembershipsAsync(user, cancellationToken);
+        if (blocked)
+        {
+            await refreshTokens.RevokeFamilyAsync(previous.FamilyId, cancellationToken);
+            return null;
+        }
+
         var (tenantId, unitId) = await ResolveContextAsync(memberships, previous.TenantId, previous.UnitId, cancellationToken);
         var refresh = await refreshTokens.IssueNextAsync(previous, tenantId, unitId, cancellationToken);
         return await BuildAsync(user.Id, previous.FamilyId, tenantId, unitId, refresh, memberships, cancellationToken);
@@ -165,11 +177,36 @@ internal sealed class SessionService(
         await users.AccessFailedAsync(user);
     }
 
-    private async Task<IReadOnlyList<Membership>> MembershipsAsync(Guid userId, CancellationToken cancellationToken) =>
-        await db.UnitMemberships.AsNoTracking()
-            .Where(m => m.UserId == userId)
+    private async Task<IReadOnlyList<Membership>> MembershipsAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await users.FindByIdAsync(userId.ToString());
+        return user is null ? [] : (await LoadMembershipsAsync(user, cancellationToken)).Active;
+    }
+
+    /// <summary>
+    /// Memberships of organizations that are not suspended. <c>Blocked</c> when the user has memberships and all of them are in
+    /// suspended organizations. The super admin is never filtered.
+    /// </summary>
+    private async Task<(IReadOnlyList<Membership> Active, bool Blocked)> LoadMembershipsAsync(AppUser user, CancellationToken cancellationToken)
+    {
+        var all = await db.UnitMemberships.AsNoTracking()
+            .Where(m => m.UserId == user.Id)
             .Select(m => new Membership(m.TenantId, m.UnitId))
             .ToListAsync(cancellationToken);
+        if (all.Count == 0 || user.IsPlatformAdmin)
+        {
+            return (all, false);
+        }
+
+        var suspended = await organizationStatus.FindSuspendedAsync(all.Select(m => m.TenantId).Distinct().ToList(), cancellationToken);
+        if (suspended.Count == 0)
+        {
+            return (all, false);
+        }
+
+        var active = all.Where(m => !suspended.Contains(m.TenantId)).ToList();
+        return (active, active.Count == 0);
+    }
 
     /// <summary>Single organization enters directly; several need an explicit choice. Only active units can be active.</summary>
     private async Task<(Guid? TenantId, Guid? UnitId)> ResolveContextAsync(

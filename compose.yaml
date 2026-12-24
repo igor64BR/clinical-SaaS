@@ -104,7 +104,13 @@ services:
       --project src/Modules/Dentistry/Clinical.Dentistry
       --startup-project src/Modules/Dentistry/Clinical.Dentistry
       --output .container/bundles/dentistry &&
-      .container/bundles/dentistry --connection "$$MIGRATOR_CONNECTION"'
+      .container/bundles/dentistry --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/Platform/Clinical.Platform --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/Platform/Clinical.Platform
+      --startup-project src/Modules/Platform/Clinical.Platform
+      --output .container/bundles/platform &&
+      .container/bundles/platform --connection "$$MIGRATOR_CONNECTION"'
     environment:
       HOME: /src/.container/home
       NUGET_PACKAGES: /src/.container/nuget
@@ -156,6 +162,7 @@ services:
       DOTNET_USE_POLLING_FILE_WATCHER: '1'
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Postgres: 'Host=postgres;Port=5432;Database=clinical;Username=clinical_app;Password=${CLINICAL_APP_PASSWORD:-clinical_app_dev}'
+      ConnectionStrings__PostgresPlatform: 'Host=postgres;Port=5432;Database=clinical;Username=clinical_platform;Password=${CLINICAL_PLATFORM_PASSWORD:-clinical_platform_dev}'
       ConnectionStrings__Redis: 'redis:6379'
       Notifications__Smtp__Host: mailpit
       Notifications__Smtp__Port: '1025'

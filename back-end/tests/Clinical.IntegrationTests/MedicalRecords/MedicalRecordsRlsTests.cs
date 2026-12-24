@@ -98,12 +98,11 @@ public sealed class MedicalRecordsRlsTests(TenantDatabaseFixture database) : ICl
     }
 
     [Fact]
-    public async Task Platform_role_can_only_select()
+    public async Task Platform_role_cannot_read_medical_records()
     {
         await using var connection = await TenantDatabaseFixture.OpenAsync(database.PlatformConnectionString);
 
-        Assert.NotNull(await ExecuteAsync(connection, "SELECT count(*) FROM medical_records.evolutions"));
-        var error = await Assert.ThrowsAsync<PostgresException>(() => ExecuteAsync(connection, "DELETE FROM medical_records.evolutions"));
+        var error = await Assert.ThrowsAsync<PostgresException>(() => ExecuteAsync(connection, "SELECT count(*) FROM medical_records.evolutions"));
         Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
     }
 }

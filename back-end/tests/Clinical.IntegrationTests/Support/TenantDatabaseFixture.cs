@@ -8,6 +8,7 @@ using Clinical.Organizations;
 using Clinical.Organizations.Persistence;
 using Clinical.Patients.Persistence;
 using Clinical.Payments.Persistence;
+using Clinical.Platform.Persistence;
 using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Persistence;
 using DotNet.Testcontainers.Configurations;
@@ -82,8 +83,8 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
             }
 
             migrator.Tenants.AddRange(
-                new Tenant { Id = TenantA, Name = "Tenant A", CreatedAt = DateTimeOffset.UtcNow },
-                new Tenant { Id = TenantB, Name = "Tenant B", CreatedAt = DateTimeOffset.UtcNow });
+                new Tenant { Id = TenantA, Name = "Tenant A", LegalName = "Tenant A LTDA", Slug = "tenant-a", CreatedAt = DateTimeOffset.UtcNow },
+                new Tenant { Id = TenantB, Name = "Tenant B", LegalName = "Tenant B LTDA", Slug = "tenant-b", CreatedAt = DateTimeOffset.UtcNow });
             await migrator.SaveChangesAsync();
         }
 
@@ -176,8 +177,16 @@ public sealed class TenantDatabaseFixture : IAsyncLifetime
 
         var audit = new DbContextOptionsBuilder<AuditDbContext>();
         audit.ConfigureModuleDb(MigratorConnectionString, AuditDbContext.SchemaName);
-        await using var auditContext = new AuditDbContext(audit.Options, tenantContext);
-        await auditContext.Database.MigrateAsync();
+        await using (var auditContext = new AuditDbContext(audit.Options, tenantContext))
+        {
+            await auditContext.Database.MigrateAsync();
+        }
+
+        // Last: the platform views read tables of every other module.
+        var platform = new DbContextOptionsBuilder<PlatformDbContext>();
+        platform.ConfigureModuleDb(MigratorConnectionString, PlatformDbContext.SchemaName);
+        await using var platformContext = new PlatformDbContext(platform.Options, tenantContext);
+        await platformContext.Database.MigrateAsync();
     }
 
     private async Task SeedUnitsAsync(Guid tenantId, IReadOnlyList<Guid> unitIds)

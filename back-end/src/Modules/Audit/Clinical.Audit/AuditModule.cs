@@ -18,6 +18,7 @@ public static class AuditModule
         services.AddScoped<IAccessDeniedRecorder, AccessDeniedRecorder>();
         services.AddScoped<IPatientChangeRecorder, PatientChangeRecorder>();
         services.AddScoped<IClinicalAccessRecorder, ClinicalAccessRecorder>();
+        services.AddScoped<IPlatformAccessRecorder, PlatformAccessRecorder>();
         return services;
     }
 }

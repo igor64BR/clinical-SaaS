@@ -212,7 +212,13 @@
         "resolved": "11.0.0",
         "contentHash": "+boRR9uSKiIPtFeRLGwO5xylhDF80xpwM+dmk5jgIqqeUKLbujGkGICMTKqQrBzKO6fIp8BU8DV6YZkQukqo3A=="
       },
+      "clinical.audit.contracts": {
+        "type": "Project"
+      },
       "clinical.identity.contracts": {
+        "type": "Project"
+      },
+      "clinical.notifications.contracts": {
         "type": "Project"
       },
       "clinical.organizations.contracts": {

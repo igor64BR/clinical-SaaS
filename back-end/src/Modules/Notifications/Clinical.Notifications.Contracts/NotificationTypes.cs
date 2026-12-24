@@ -17,6 +17,9 @@ public static class NotificationTypes
 
     public const string RefundReceipt = "payment.refund";
 
+    /// <summary>E-mail to the first admin of a new organization. Payload: <c>email</c>, <c>token</c>, <c>organizationName</c>.</summary>
+    public const string OrganizationAdminInvite = "organization.admin-invite";
+
     /// <summary>Realtime only (staff of the unit). No e-mail, no history.</summary>
     public const string AgendaChanged = "agenda.changed";
 }
@@ -37,4 +40,10 @@ public static class NotificationPayload
     public const string AmountCents = "amountCents";
 
     public const string Method = "method";
+
+    public const string Email = "email";
+
+    public const string Token = "token";
+
+    public const string OrganizationName = "organizationName";
 }

@@ -136,6 +136,25 @@ export type CreateAppointmentRequest = {
     confirmed: null | boolean;
 };
 
+export type CreatedOrganizationResponse = {
+    id: string;
+    name: string;
+    legalName: string;
+    cnpj: string;
+    slug: string;
+    status: string;
+    adminEmail: string;
+    inviteExpiresAt: string;
+};
+
+export type CreateOrganizationRequest = {
+    legalName: null | string;
+    name: null | string;
+    cnpj: null | string;
+    slug: null | string;
+    adminEmail: null | string;
+};
+
 export type CreatePlanRequest = {
     basedOn: null | string;
 };
@@ -467,6 +486,55 @@ export type PlanSummaryResponse = {
     total: number | string;
 };
 
+export type PlatformAuditItem = {
+    id: string;
+    kind: string;
+    occurredAt: string;
+    organizationId: null | string;
+    actorUserId: null | string;
+    action: string;
+    reason: null | string;
+    method: string;
+    route: string;
+    result: string;
+    traceId: null | string;
+};
+
+export type PlatformOrganizationItem = {
+    id: string;
+    name: string;
+    legalName: string;
+    cnpj: null | string;
+    slug: string;
+    status: string;
+    suspendedAt: null | string;
+    createdAt: string;
+    unitCount: number | string;
+    userCount: number | string;
+};
+
+export type PlatformOverviewResponse = {
+    activeOrganizations: number | string;
+    suspendedOrganizations: number | string;
+    activeUsers: number | string;
+    appointmentsThisMonth: number | string;
+    paymentsThisMonth: number | string;
+};
+
+export type PlatformPageOfPlatformAuditItem = {
+    items: Array<PlatformAuditItem>;
+    page: number | string;
+    pageSize: number | string;
+    total: number | string;
+};
+
+export type PlatformPageOfPlatformOrganizationItem = {
+    items: Array<PlatformOrganizationItem>;
+    page: number | string;
+    pageSize: number | string;
+    total: number | string;
+};
+
 export type ProblemDetails = {
     type?: null | string;
     title?: null | string;
@@ -563,6 +631,30 @@ export type SessionResponse = {
 export type SlotResponse = {
     startsAt: string;
     endsAt: string;
+};
+
+export type SupportOrganizationResponse = {
+    organization: PlatformOrganizationItem;
+    units: Array<SupportUnitItem>;
+    team: Array<SupportTeamItem>;
+};
+
+export type SupportTeamItem = {
+    userId: string;
+    fullName: string;
+    email: string;
+    unitId: string;
+    role: string;
+};
+
+export type SupportUnitItem = {
+    id: string;
+    name: string;
+    isActive: boolean;
+};
+
+export type SuspensionRequest = {
+    reason: null | string;
 };
 
 export type SwitchUnitRequest = {
@@ -3421,3 +3513,310 @@ export type PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateRes
 };
 
 export type PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateResponse = PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateResponses[keyof PostApiDentistryPatientsByPatientIdTreatmentPlansByPlanIdActivateResponses];
+
+export type GetApiPlatformOrganizationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        search?: string;
+        status?: string;
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/platform/organizations';
+};
+
+export type GetApiPlatformOrganizationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiPlatformOrganizationsError = GetApiPlatformOrganizationsErrors[keyof GetApiPlatformOrganizationsErrors];
+
+export type GetApiPlatformOrganizationsResponses = {
+    /**
+     * OK
+     */
+    200: PlatformPageOfPlatformOrganizationItem;
+};
+
+export type GetApiPlatformOrganizationsResponse = GetApiPlatformOrganizationsResponses[keyof GetApiPlatformOrganizationsResponses];
+
+export type PostApiPlatformOrganizationsData = {
+    body: CreateOrganizationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/platform/organizations';
+};
+
+export type PostApiPlatformOrganizationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPlatformOrganizationsError = PostApiPlatformOrganizationsErrors[keyof PostApiPlatformOrganizationsErrors];
+
+export type PostApiPlatformOrganizationsResponses = {
+    /**
+     * Created
+     */
+    201: CreatedOrganizationResponse;
+};
+
+export type PostApiPlatformOrganizationsResponse = PostApiPlatformOrganizationsResponses[keyof PostApiPlatformOrganizationsResponses];
+
+export type GetApiPlatformOrganizationsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/platform/organizations/{id}';
+};
+
+export type GetApiPlatformOrganizationsByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPlatformOrganizationsByIdError = GetApiPlatformOrganizationsByIdErrors[keyof GetApiPlatformOrganizationsByIdErrors];
+
+export type GetApiPlatformOrganizationsByIdResponses = {
+    /**
+     * OK
+     */
+    200: PlatformOrganizationItem;
+};
+
+export type GetApiPlatformOrganizationsByIdResponse = GetApiPlatformOrganizationsByIdResponses[keyof GetApiPlatformOrganizationsByIdResponses];
+
+export type GetApiPlatformOrganizationsByIdSupportData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        reason?: string;
+    };
+    url: '/api/platform/organizations/{id}/support';
+};
+
+export type GetApiPlatformOrganizationsByIdSupportErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPlatformOrganizationsByIdSupportError = GetApiPlatformOrganizationsByIdSupportErrors[keyof GetApiPlatformOrganizationsByIdSupportErrors];
+
+export type GetApiPlatformOrganizationsByIdSupportResponses = {
+    /**
+     * OK
+     */
+    200: SupportOrganizationResponse;
+};
+
+export type GetApiPlatformOrganizationsByIdSupportResponse = GetApiPlatformOrganizationsByIdSupportResponses[keyof GetApiPlatformOrganizationsByIdSupportResponses];
+
+export type GetApiPlatformAuditData = {
+    body?: never;
+    path?: never;
+    query?: {
+        organizationId?: string;
+        actorUserId?: string;
+        from?: string;
+        to?: string;
+        kind?: string;
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/platform/audit';
+};
+
+export type GetApiPlatformAuditErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiPlatformAuditError = GetApiPlatformAuditErrors[keyof GetApiPlatformAuditErrors];
+
+export type GetApiPlatformAuditResponses = {
+    /**
+     * OK
+     */
+    200: PlatformPageOfPlatformAuditItem;
+};
+
+export type GetApiPlatformAuditResponse = GetApiPlatformAuditResponses[keyof GetApiPlatformAuditResponses];
+
+export type GetApiPlatformOverviewData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/platform/overview';
+};
+
+export type GetApiPlatformOverviewErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiPlatformOverviewError = GetApiPlatformOverviewErrors[keyof GetApiPlatformOverviewErrors];
+
+export type GetApiPlatformOverviewResponses = {
+    /**
+     * OK
+     */
+    200: PlatformOverviewResponse;
+};
+
+export type GetApiPlatformOverviewResponse = GetApiPlatformOverviewResponses[keyof GetApiPlatformOverviewResponses];
+
+export type PostApiPlatformOrganizationsByIdSuspendData = {
+    body: SuspensionRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/platform/organizations/{id}/suspend';
+};
+
+export type PostApiPlatformOrganizationsByIdSuspendErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPlatformOrganizationsByIdSuspendError = PostApiPlatformOrganizationsByIdSuspendErrors[keyof PostApiPlatformOrganizationsByIdSuspendErrors];
+
+export type PostApiPlatformOrganizationsByIdSuspendResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiPlatformOrganizationsByIdSuspendResponse = PostApiPlatformOrganizationsByIdSuspendResponses[keyof PostApiPlatformOrganizationsByIdSuspendResponses];
+
+export type PostApiPlatformOrganizationsByIdReactivateData = {
+    body: SuspensionRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/platform/organizations/{id}/reactivate';
+};
+
+export type PostApiPlatformOrganizationsByIdReactivateErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPlatformOrganizationsByIdReactivateError = PostApiPlatformOrganizationsByIdReactivateErrors[keyof PostApiPlatformOrganizationsByIdReactivateErrors];
+
+export type PostApiPlatformOrganizationsByIdReactivateResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiPlatformOrganizationsByIdReactivateResponse = PostApiPlatformOrganizationsByIdReactivateResponses[keyof PostApiPlatformOrganizationsByIdReactivateResponses];

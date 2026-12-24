@@ -7,6 +7,7 @@ using Clinical.MedicalRecords;
 using Clinical.Notifications;
 using Clinical.Organizations;
 using Clinical.Patients;
+using Clinical.Platform;
 using Clinical.Payments;
 using Clinical.PublicSearch;
 using Clinical.Scheduling;
@@ -28,5 +29,6 @@ internal static class ModuleRegistration
             .AddDentistryModule()
             .AddIndicatorsModule()
             .AddAuditModule()
+            .AddPlatformModule()
             .AddPublicSearchModule();
 }

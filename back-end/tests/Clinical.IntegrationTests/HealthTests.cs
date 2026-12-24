@@ -29,7 +29,7 @@ public sealed class HealthTests(PostgresApiFactory factory) : IClassFixture<Post
             .ToHashSet();
 
         Assert.Equal(
-            ["AGE", "AUD", "BUS", "CAT", "IAM", "IND", "NOT", "ODO", "ORG", "PAC", "PAG", "PRO"],
+            ["AGE", "AUD", "BUS", "CAT", "IAM", "IND", "NOT", "ODO", "ORG", "PAC", "PAG", "PLT", "PRO"],
             codes.Order());
         Assert.True(factory.Services.GetServices<Clinical.SharedKernel.Modules.ModuleDescriptor>().Single(m => m.Code == "ODO").IsSpecialty);
     }

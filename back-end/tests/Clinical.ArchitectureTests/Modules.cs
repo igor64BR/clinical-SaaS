@@ -7,7 +7,7 @@ internal static class Modules
     public const string Specialty = "Dentistry";
 
     public static readonly string[] All =
-        ["Identity", "Organizations", "Patients", "Catalog", "Scheduling", "Payments", "Notifications", "MedicalRecords", "Dentistry", "Indicators", "Audit", "PublicSearch"];
+        ["Identity", "Organizations", "Patients", "Catalog", "Scheduling", "Payments", "Notifications", "MedicalRecords", "Dentistry", "Indicators", "Audit", "Platform", "PublicSearch"];
 
     public static IEnumerable<string> Core => All.Where(m => m != Specialty);
 

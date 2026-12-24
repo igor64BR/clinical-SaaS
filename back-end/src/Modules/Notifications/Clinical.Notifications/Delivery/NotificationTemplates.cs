@@ -53,6 +53,15 @@ public static class NotificationTemplates
         };
     }
 
+    /// <summary>Invite for the first admin of a new organization. The link carries the single-use token (valid for 72 hours).</summary>
+    public static RenderedNotification RenderAdminInvite(string organizationName, string link)
+    {
+        var sentence = $"Você foi convidado para administrar a organização {organizationName} na plataforma. O convite vale por 72 horas e só pode ser usado uma vez.";
+        var text = $"Olá.\n\n{sentence}\n\nAceitar o convite: {link}\n";
+        var html = $"<p>Olá.</p><p>{WebUtility.HtmlEncode(sentence)}</p><p><a href=\"{WebUtility.HtmlEncode(link)}\">Aceitar o convite</a></p>";
+        return new RenderedNotification("Convite para administrar sua organização", html, text, "Convite", sentence);
+    }
+
     private static string Money(long cents) =>
         $"R$ {(cents / 100).ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.')},{cents % 100:00}";
 

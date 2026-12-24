@@ -63,6 +63,28 @@ public static class Permissions
     /// <summary>Reads the own notification history (never someone else's). Every team role holds it.</summary>
     public const string NotificationsRead = "notifications.read";
 
+    /// <summary>Lists and reads organizations across tenants through the platform views. Super admin only (global flag).</summary>
+    public const string PlatformOrganizationsRead = "platform.organizations.read";
+
+    /// <summary>Creates, suspends and reactivates organizations. Super admin only.</summary>
+    public const string PlatformOrganizationsManage = "platform.organizations.manage";
+
+    /// <summary>Reads the platform audit trail. Super admin only.</summary>
+    public const string PlatformAuditRead = "platform.audit.read";
+
+    /// <summary>Support view of the registry data of one organization (team and units, never patients). Needs a reason.</summary>
+    public const string PlatformSupportAccess = "platform.support-access";
+
+    /// <summary>Prefix shared by every platform permission. Granted by the global super admin flag only, never by a unit role.</summary>
+    public const string PlatformPrefix = "platform.";
+
+    /// <summary>Permissions of the super admin flag. Never clinical, never unit scoped.</summary>
+    public static IReadOnlyList<string> Platform { get; } =
+    [
+        PlatformOrganizationsRead, PlatformOrganizationsManage, PlatformAuditRead, PlatformSupportAccess,
+    ];
+
+    /// <summary>Permissions a unit role can hold. Platform permissions are deliberately not in this list.</summary>
     public static IReadOnlyList<string> All { get; } =
     [
         UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument, CatalogRead, CatalogManage,

@@ -2,7 +2,9 @@ using Clinical.Organizations.Contracts;
 using Clinical.Organizations.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
+using Clinical.Organizations.Platform;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Clinical.Organizations;
 
@@ -14,6 +16,8 @@ public static class OrganizationsModule
         services.AddSingleton(new ModuleDescriptor("ORG", IsSpecialty: false));
         services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName);
         services.AddScoped<IUnitDirectory, UnitDirectory>();
+        services.AddScoped<IOrganizationStatus, OrganizationStatus>();
+        services.TryAddSingleton(TimeProvider.System);
         return services;
     }
 }

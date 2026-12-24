@@ -27,6 +27,8 @@
     <Project Path="src/Modules/Indicators/Clinical.Indicators.Contracts/Clinical.Indicators.Contracts.csproj" />
     <Project Path="src/Modules/Audit/Clinical.Audit/Clinical.Audit.csproj" />
     <Project Path="src/Modules/Audit/Clinical.Audit.Contracts/Clinical.Audit.Contracts.csproj" />
+    <Project Path="src/Modules/Platform/Clinical.Platform/Clinical.Platform.csproj" />
+    <Project Path="src/Modules/Platform/Clinical.Platform.Contracts/Clinical.Platform.Contracts.csproj" />
     <Project Path="src/Modules/PublicSearch/Clinical.PublicSearch/Clinical.PublicSearch.csproj" />
     <Project Path="src/Modules/PublicSearch/Clinical.PublicSearch.Contracts/Clinical.PublicSearch.Contracts.csproj" />
   </Folder>

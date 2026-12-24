@@ -59,4 +59,16 @@ public sealed class PolicyCoverageTests(ApiFixture api)
 
         Assert.All(withoutAuth, route => Assert.Contains(route, AnonymousRoutes));
     }
+
+    [Fact]
+    public void Every_platform_endpoint_requires_a_platform_permission()
+    {
+        var platform = Endpoints(api).Where(endpoint => endpoint.RoutePattern.RawText!.StartsWith("/api/platform", StringComparison.Ordinal)).ToList();
+
+        Assert.NotEmpty(platform);
+        Assert.All(platform, endpoint =>
+            Assert.Contains(
+                endpoint.Metadata.OfType<IAuthorizeData>(),
+                data => data.Policy?.StartsWith(PermissionEndpointExtensions.PolicyPrefix + Permissions.PlatformPrefix, StringComparison.Ordinal) == true));
+    }
 }

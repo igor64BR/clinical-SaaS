@@ -14,6 +14,8 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options, ITe
 
     public DbSet<ClinicalAccessEvent> ClinicalAccessEvents => Set<ClinicalAccessEvent>();
 
+    public DbSet<PlatformAccessEvent> PlatformAccessEvents => Set<PlatformAccessEvent>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -34,6 +36,20 @@ public sealed class AuditDbContext(DbContextOptions<AuditDbContext> options, ITe
             entity.Property(row => row.Resource).HasMaxLength(40).IsRequired();
             entity.Property(row => row.Action).HasMaxLength(20).IsRequired();
             entity.HasIndex(row => new { row.TenantId, row.PatientId, row.OccurredAt });
+        });
+
+        modelBuilder.Entity<PlatformAccessEvent>(entity =>
+        {
+            entity.ToTable("platform_access_events");
+            entity.HasKey(row => row.Id);
+            entity.Property(row => row.Action).HasMaxLength(320).IsRequired();
+            entity.Property(row => row.Reason).HasMaxLength(500);
+            entity.Property(row => row.Method).HasMaxLength(10).IsRequired();
+            entity.Property(row => row.Route).HasMaxLength(300).IsRequired();
+            entity.Property(row => row.TraceId).HasMaxLength(64);
+            entity.Property(row => row.Result).HasMaxLength(10).IsRequired();
+            entity.HasIndex(row => row.OccurredAt);
+            entity.HasIndex(row => new { row.TargetTenantId, row.OccurredAt });
         });
 
         modelBuilder.Entity<AccessDeniedEvent>(entity =>

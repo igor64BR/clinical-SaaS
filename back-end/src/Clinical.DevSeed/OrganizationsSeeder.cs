@@ -14,6 +14,9 @@ public sealed class OrganizationsSeeder : IDevSeeder
     private const int TenantCount = 2;
     private const int UnitsPerTenant = 2;
 
+    /// <summary>Valid (check digits) fake CNPJs, one per seeded tenant.</summary>
+    private static readonly string[] SeedCnpjs = ["11222333000181", "11444777000161"];
+
     public static Guid TenantId(int tenantIndex) => DeterministicGuid.Create($"organizations:tenant:{tenantIndex}");
 
     public static Guid UnitId(int tenantIndex, int unitIndex) =>
@@ -32,6 +35,8 @@ public sealed class OrganizationsSeeder : IDevSeeder
             .Select(tenantIndex => (
                 Id: TenantId(tenantIndex),
                 Name: faker.Company.CompanyName(),
+                Cnpj: SeedCnpjs[tenantIndex - 1],
+                Slug: $"clinica-{tenantIndex}",
                 Units: Enumerable.Range(1, UnitsPerTenant)
                     .Select(unitIndex => (
                         Id: UnitId(tenantIndex, unitIndex),
@@ -48,12 +53,14 @@ public sealed class OrganizationsSeeder : IDevSeeder
                 var row = await context.Tenants.FirstOrDefaultAsync(t => t.Id == tenant.Id, cancellationToken);
                 if (row is null)
                 {
-                    context.Tenants.Add(new Tenant { Id = tenant.Id, Name = tenant.Name, CreatedAt = now });
+                    row = new Tenant { Id = tenant.Id, CreatedAt = now };
+                    context.Tenants.Add(row);
                 }
-                else
-                {
-                    row.Name = tenant.Name;
-                }
+
+                row.Name = tenant.Name;
+                row.LegalName = $"{tenant.Name} LTDA";
+                row.Cnpj = tenant.Cnpj;
+                row.Slug = tenant.Slug;
             }
 
             await context.SaveChangesAsync(cancellationToken);

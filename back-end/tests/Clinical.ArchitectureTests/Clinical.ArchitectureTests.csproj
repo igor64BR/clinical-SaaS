@@ -22,6 +22,7 @@
     <ProjectReference Include="../../src/Modules/Dentistry/Clinical.Dentistry/Clinical.Dentistry.csproj" />
     <ProjectReference Include="../../src/Modules/Indicators/Clinical.Indicators/Clinical.Indicators.csproj" />
     <ProjectReference Include="../../src/Modules/Audit/Clinical.Audit/Clinical.Audit.csproj" />
+    <ProjectReference Include="../../src/Modules/Platform/Clinical.Platform/Clinical.Platform.csproj" />
     <ProjectReference Include="../../src/Modules/PublicSearch/Clinical.PublicSearch/Clinical.PublicSearch.csproj" />
   </ItemGroup>
 </Project>

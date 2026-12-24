@@ -8,9 +8,12 @@ using Clinical.Identity;
 using Clinical.Identity.Endpoints;
 using Clinical.MedicalRecords;
 using Clinical.Notifications;
+using Clinical.Audit;
+using Clinical.Organizations.Platform;
 using Clinical.Organizations.Units;
 using Clinical.Patients.Registry;
 using Clinical.Payments;
+using Clinical.Platform;
 using Clinical.Scheduling;
 using Clinical.SharedKernel.Observability;
 using Microsoft.AspNetCore.Builder;
@@ -68,6 +71,8 @@ app.UseCorrelationId();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseTenantContext();
+app.UseSuspendedOrganizationGuard();
+app.UsePlatformAccessAudit();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
@@ -88,6 +93,8 @@ app.MapNotificationEndpoints();
 app.MapNotificationsHub();
 app.MapMedicalRecordEndpoints();
 app.MapDentistryEndpoints();
+app.MapPlatformEndpoints();
+app.MapPlatformOrganizationWriteEndpoints();
 
 await app.RunAsync();
 

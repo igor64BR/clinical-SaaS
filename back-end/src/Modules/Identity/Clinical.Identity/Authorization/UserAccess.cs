@@ -19,9 +19,17 @@ internal sealed class UserAccess(IHttpContextAccessor httpContextAccessor, Ident
 
         var user = httpContextAccessor.HttpContext?.User;
         var (userId, tenantId, unitId) = (user?.UserId(), user?.TenantId(), user?.UnitId());
-        if (userId is null || tenantId is null || unitId is null)
+        if (userId is null)
         {
             return _permissions = new HashSet<string>();
+        }
+
+        // Platform permissions come from the global flag, read from the database on every request. Never from the token.
+        var isPlatformAdmin = await db.Users.AsNoTracking().AnyAsync(u => u.Id == userId && u.IsPlatformAdmin, cancellationToken);
+        var platform = isPlatformAdmin ? Permissions.Platform : [];
+        if (tenantId is null || unitId is null)
+        {
+            return _permissions = platform.ToHashSet(StringComparer.Ordinal);
         }
 
         var roles = await db.UnitMemberships
@@ -29,7 +37,7 @@ internal sealed class UserAccess(IHttpContextAccessor httpContextAccessor, Ident
             .Where(m => m.UserId == userId && m.TenantId == tenantId && m.UnitId == unitId)
             .Select(m => m.Role)
             .ToListAsync(cancellationToken);
-        return _permissions = RolePermissionMap.For(roles);
+        return _permissions = RolePermissionMap.For(roles).Concat(platform).ToHashSet(StringComparer.Ordinal);
     }
 
     public async Task<IReadOnlyCollection<Guid>> GetAccessibleUnitIdsAsync(CancellationToken cancellationToken)

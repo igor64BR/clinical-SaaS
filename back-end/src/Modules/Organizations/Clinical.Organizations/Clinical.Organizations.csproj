@@ -11,6 +11,8 @@
   <ItemGroup>
     <ProjectReference Include="../../../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
     <ProjectReference Include="../Clinical.Organizations.Contracts/Clinical.Organizations.Contracts.csproj" />
+    <ProjectReference Include="../../Audit/Clinical.Audit.Contracts/Clinical.Audit.Contracts.csproj" />
+    <ProjectReference Include="../../Notifications/Clinical.Notifications.Contracts/Clinical.Notifications.Contracts.csproj" />
     <ProjectReference Include="../../Identity/Clinical.Identity.Contracts/Clinical.Identity.Contracts.csproj" />
   </ItemGroup>
 </Project>

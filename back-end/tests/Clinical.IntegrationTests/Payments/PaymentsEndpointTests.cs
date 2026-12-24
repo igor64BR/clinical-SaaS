@@ -221,6 +221,19 @@ public sealed class PaymentsEndpointTests(ApiFixture api) : PaymentsTestBase(api
     }
 
     [Fact]
+    public async Task Ledger_survives_absurd_paging_values()
+    {
+        var scene = await NewSceneAsync();
+        var (from, to) = AroundNow();
+
+        var huge = await ReadAsync<LedgerResponse>(await LedgerAsync(scene.Secretary.Token, scene.Unit, from, to, $"&page={int.MaxValue}&pageSize={int.MaxValue}"));
+        var negative = await ReadAsync<LedgerResponse>(await LedgerAsync(scene.Secretary.Token, scene.Unit, from, to, "&page=-3&pageSize=-1"));
+
+        Assert.Empty(huge.Items);
+        Assert.Equal((1, 1), (negative.Page, negative.PageSize));
+    }
+
+    [Fact]
     public async Task Ledger_window_over_31_days_or_unordered_is_400()
     {
         var scene = await NewSceneAsync();

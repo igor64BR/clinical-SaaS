@@ -13,6 +13,7 @@ public static class PaymentEndpoints
     public const int MaxLedgerDays = 31;
     private const int DefaultPageSize = 20;
     private const int MaxPageSize = 100;
+    private const int MaxPage = 100_000;
     private const long MaxAmountCents = 10_000_000_00;
 
     public static IEndpointRouteBuilder MapPaymentEndpoints(this IEndpointRouteBuilder routes)
@@ -166,7 +167,7 @@ public static class PaymentEndpoints
         }
 
         var size = Math.Clamp(pageSize ?? DefaultPageSize, 1, MaxPageSize);
-        var number = Math.Max(page ?? 1, 1);
+        var number = Math.Clamp(page ?? 1, 1, MaxPage);
         return Results.Ok(await charges.LedgerAsync(scope, from.ToUniversalTime(), to.ToUniversalTime(), number, size, cancellationToken));
     }
 

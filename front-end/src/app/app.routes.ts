@@ -135,7 +135,18 @@ export const routes: Routes = [
         path: 'minha-agenda',
         canActivate: [permissionGuard],
         data: { destination: 'minha-agenda', mine: true },
-        loadComponent: () => import('./pages/agenda/agenda.page').then((m) => m.AgendaPage),
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/agenda/agenda.page').then((m) => m.AgendaPage),
+          },
+          {
+            // Detail under Minha agenda keeps that tab active and back returns to it.
+            path: ':id',
+            loadComponent: () =>
+              import('./pages/agenda/appointment-detail.page').then((m) => m.AppointmentDetailPage),
+          },
+        ],
       },
       ...destinationRoutes,
     ],

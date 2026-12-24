@@ -278,7 +278,7 @@ import {
             >
               <a
                 class="item__link"
-                [routerLink]="['/app/agenda', a.id]"
+                [routerLink]="[mine ? '/app/minha-agenda' : '/app/agenda', a.id]"
                 queryParamsHandling="preserve"
               >
                 <span class="item__time">{{ time(a) }}</span>

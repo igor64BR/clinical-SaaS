@@ -1,8 +1,8 @@
 using Clinical.Organizations.Contracts;
 using Clinical.Organizations.Persistence;
+using Clinical.Organizations.Platform;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
-using Clinical.Organizations.Platform;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 

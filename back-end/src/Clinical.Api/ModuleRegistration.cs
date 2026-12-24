@@ -7,8 +7,8 @@ using Clinical.MedicalRecords;
 using Clinical.Notifications;
 using Clinical.Organizations;
 using Clinical.Patients;
-using Clinical.Platform;
 using Clinical.Payments;
+using Clinical.Platform;
 using Clinical.PublicSearch;
 using Clinical.Scheduling;
 

@@ -23,7 +23,7 @@ MFA TOTP (RF-IAM-09, change de IAM propria); impersonacao (nao existe, proibida)
 
 ## Decisoes para o Gate 1 (recomendadas)
 
-1. Quebra em 4 changes na ordem acima. 
+1. Quebra em 4 changes na ordem acima.
 2. Super admin sem nenhum acesso a paciente identificado, nem por suporte (suporte ve so equipe/unidades da org).
 3. Leitura cross-tenant via `clinical_platform` + visoes agregadas; escrita como `clinical_app`.
 4. Suspensao corta login/refresh e invalida sessao na proxima requisicao.
@@ -32,9 +32,11 @@ MFA TOTP (RF-IAM-09, change de IAM propria); impersonacao (nao existe, proibida)
 ## Capabilities
 
 ### New Capabilities
+
 - `platform-admin`: organizacoes, suspensao, auditoria de plataforma, visao geral.
 
 ### Modified Capabilities
+
 - `identity-access`: permissoes `platform.*`; login/refresh negam org suspensa.
 
 ## Impact

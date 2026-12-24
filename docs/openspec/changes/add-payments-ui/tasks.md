@@ -16,5 +16,5 @@
 
 ## 4. Fechamento
 
-- [ ] 4.1 E2E: secretaria parcial/quita/estorna; clinico sem painel e menu
-- [ ] 4.2 Prints 360/1280 claro/escuro; acessibilidade; `openspec validate --all --strict`
+- [x] 4.1 E2E: secretaria parcial/quita/estorna; clinico sem painel e menu
+- [x] 4.2 Prints 360/1280 claro/escuro; acessibilidade; `openspec validate --all --strict`

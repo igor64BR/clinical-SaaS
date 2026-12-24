@@ -1,4 +1,5 @@
 using Clinical.Identity.Contracts;
+using Clinical.Notifications.Contracts;
 using Clinical.Patients.Contracts;
 using Clinical.Payments.Persistence;
 using Microsoft.AspNetCore.Builder;
@@ -104,6 +105,7 @@ public static class PaymentEndpoints
 
             charges.AddNew(payment!);
             await charges.SaveAsync(cancellationToken);
+            await charges.EnqueueReceiptAsync(charge, NotificationTypes.PaymentReceipt, payment!.Id, payment.AmountCents, payment.Method, cancellationToken);
             return Results.Created($"/api/payments/appointments/{appointmentId}", await charges.ToResponseAsync(scope.TenantId, charge, cancellationToken));
         }, cancellationToken);
     }
@@ -143,6 +145,7 @@ public static class PaymentEndpoints
 
             charges.AddNew(refund!);
             await charges.SaveAsync(cancellationToken);
+            await charges.EnqueueReceiptAsync(charge, NotificationTypes.RefundReceipt, refund!.Id, refund.AmountCents, payment.Method, cancellationToken);
             return Results.Created($"/api/payments/appointments/{charge.AppointmentId}", await charges.ToResponseAsync(scope.TenantId, charge, cancellationToken));
         }, cancellationToken);
     }

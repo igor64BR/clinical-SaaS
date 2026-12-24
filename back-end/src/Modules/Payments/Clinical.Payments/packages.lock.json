@@ -218,6 +218,9 @@
       "clinical.identity.contracts": {
         "type": "Project"
       },
+      "clinical.notifications.contracts": {
+        "type": "Project"
+      },
       "clinical.patients.contracts": {
         "type": "Project"
       },

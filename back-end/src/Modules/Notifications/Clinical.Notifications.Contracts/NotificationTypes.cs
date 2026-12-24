@@ -1,0 +1,40 @@
+namespace Clinical.Notifications.Contracts;
+
+/// <summary>Outbox message types. Payloads carry identifiers and non-clinical values only.</summary>
+public static class NotificationTypes
+{
+    public const string AppointmentCreated = "appointment.created";
+
+    public const string AppointmentRescheduled = "appointment.rescheduled";
+
+    public const string AppointmentCancelled = "appointment.cancelled";
+
+    public const string Reminder24h = "appointment.reminder_24h";
+
+    public const string Reminder2h = "appointment.reminder_2h";
+
+    public const string PaymentReceipt = "payment.receipt";
+
+    public const string RefundReceipt = "payment.refund";
+
+    /// <summary>Realtime only (staff of the unit). No e-mail, no history.</summary>
+    public const string AgendaChanged = "agenda.changed";
+}
+
+/// <summary>Payload keys shared by producers and the dispatcher.</summary>
+public static class NotificationPayload
+{
+    public const string AppointmentId = "appointmentId";
+
+    public const string UnitId = "unitId";
+
+    public const string ClinicianId = "clinicianId";
+
+    public const string StartsAt = "startsAt";
+
+    public const string Date = "date";
+
+    public const string AmountCents = "amountCents";
+
+    public const string Method = "method";
+}

@@ -28,9 +28,9 @@ internal sealed class PatientDirectory(IServiceScopeFactory scopes) : IPatientDi
         var ids = patientIds.Distinct().ToList();
         var rows = await db.Patients.AsNoTracking()
             .Where(patient => ids.Contains(patient.Id))
-            .Select(patient => new { patient.Id, patient.FullName, patient.SocialName, patient.MobileCipher })
+            .Select(patient => new { patient.Id, patient.FullName, patient.SocialName, patient.MobileCipher, patient.Email, patient.UserId })
             .ToListAsync(cancellationToken);
-        return rows.Select(row => new PatientContact(row.Id, row.FullName, row.SocialName, Mobile(protector, tenantId, row.MobileCipher))).ToList();
+        return rows.Select(row => new PatientContact(row.Id, row.FullName, row.SocialName, Mobile(protector, tenantId, row.MobileCipher), row.Email, row.UserId)).ToList();
     }
 
     private static string? Mobile(IFieldProtector protector, Guid tenantId, byte[] cipher)

@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3" />
@@ -15,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Clinical.Api/Clinical.Api.csproj" />
     <ProjectReference Include="../../src/Modules/Identity/Clinical.Identity/Clinical.Identity.csproj" />
+    <ProjectReference Include="../../src/Modules/Notifications/Clinical.Notifications/Clinical.Notifications.csproj" />
     <ProjectReference Include="../../src/Modules/Audit/Clinical.Audit/Clinical.Audit.csproj" />
     <ProjectReference Include="../../src/Clinical.DevSeed/Clinical.DevSeed.csproj" />
   </ItemGroup>

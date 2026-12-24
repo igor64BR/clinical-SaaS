@@ -3,6 +3,7 @@ using Clinical.Dentistry.Persistence;
 using Clinical.Identity;
 using Clinical.Identity.Persistence;
 using Clinical.MedicalRecords.Persistence;
+using Clinical.Notifications.Persistence;
 using Clinical.Organizations.Persistence;
 using Clinical.Patients;
 using Clinical.Patients.Persistence;
@@ -62,6 +63,8 @@ public static class SeedApp
         builder.Services.AddSingleton<IDevSeeder, MedicalRecordsSeeder>();
         builder.Services.AddModuleDbContext<PaymentsDbContext>(PaymentsDbContext.SchemaName, "Migrator");
         builder.Services.AddSingleton<IDevSeeder, PaymentsSeeder>();
+        builder.Services.AddModuleDbContext<NotificationsDbContext>(NotificationsDbContext.SchemaName, "Migrator");
+        builder.Services.AddSingleton<IDevSeeder, NotificationsSeeder>();
         builder.Services.AddModuleDbContext<DentistryDbContext>(DentistryDbContext.SchemaName, "Migrator");
         builder.Services.AddSingleton<IDevSeeder, DentistrySeeder>();
         builder.Services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName, "Migrator");

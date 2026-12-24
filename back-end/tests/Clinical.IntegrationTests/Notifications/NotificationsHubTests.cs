@@ -159,4 +159,93 @@ public sealed class NotificationsHubTests(ApiFixture api) : NotificationsTestBas
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Patient_account_joins_only_its_account_group_never_the_unit_group()
+    {
+        var (tenant, unit, user) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var groups = new RecordingGroups();
+        var hub = NewHub(PrincipalOf(user, tenant, unit), groups, false);
+
+        await hub.OnConnectedAsync();
+
+        Assert.Equal([NotificationsHub.AccountGroup(user)], groups.Joined);
+    }
+
+    [Fact]
+    public async Task Staff_account_joins_account_and_unit_groups()
+    {
+        var (tenant, unit, user) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var groups = new RecordingGroups();
+        var hub = NewHub(PrincipalOf(user, tenant, unit), groups, true);
+
+        await hub.OnConnectedAsync();
+
+        Assert.Equal([NotificationsHub.AccountGroup(user), NotificationsHub.UnitGroup(tenant, unit)], groups.Joined);
+    }
+
+    [Fact]
+    public async Task Staff_of_tenant_B_never_joins_a_unit_group_of_tenant_A()
+    {
+        var (unitOfA, user) = (Guid.NewGuid(), Guid.NewGuid());
+        var groups = new RecordingGroups();
+        var hub = NewHub(PrincipalOf(user, TenantB, unitOfA), groups, true);
+
+        await hub.OnConnectedAsync();
+
+        Assert.DoesNotContain(NotificationsHub.UnitGroup(TenantA, unitOfA), groups.Joined);
+        Assert.Contains(NotificationsHub.UnitGroup(TenantB, unitOfA), groups.Joined);
+    }
+
+    private static System.Security.Claims.ClaimsPrincipal PrincipalOf(Guid user, Guid tenant, Guid unit) =>
+        new(new System.Security.Claims.ClaimsIdentity(
+            [new("sub", user.ToString()), new("tid", tenant.ToString()), new("uid", unit.ToString())],
+            "test"));
+
+    private static NotificationsHub NewHub(System.Security.Claims.ClaimsPrincipal principal, RecordingGroups groups, bool isStaff) =>
+        new(new FakeDirectory(isStaff)) { Context = new FakeContext(principal), Groups = groups };
+
+    private sealed class FakeDirectory(bool isStaff) : Clinical.Identity.Contracts.IMembershipDirectory
+    {
+        public Task<bool> HasRoleAsync(Guid tenantId, Guid unitId, Guid userId, Clinical.Identity.Contracts.TeamRole role, CancellationToken cancellationToken) =>
+            Task.FromResult(isStaff && role == Clinical.Identity.Contracts.TeamRole.Secretary);
+
+        public Task<IReadOnlyList<Clinical.Identity.Contracts.UnitMember>> ListByRoleAsync(Guid tenantId, Guid unitId, Clinical.Identity.Contracts.TeamRole role, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Clinical.Identity.Contracts.UnitMember>>([]);
+
+        public Task<IReadOnlyDictionary<Guid, string>> FindNamesAsync(Guid tenantId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
+    }
+
+    private sealed class RecordingGroups : Microsoft.AspNetCore.SignalR.IGroupManager
+    {
+        public List<string> Joined { get; } = [];
+
+        public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+        {
+            Joined.Add(groupName);
+            return Task.CompletedTask;
+        }
+
+        public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) => Task.CompletedTask;
+    }
+
+    private sealed class FakeContext(System.Security.Claims.ClaimsPrincipal user) : Microsoft.AspNetCore.SignalR.HubCallerContext
+    {
+        public override string ConnectionId => "test";
+
+        public override string? UserIdentifier => null;
+
+        public override System.Security.Claims.ClaimsPrincipal? User => user;
+
+        public override IDictionary<object, object?> Items { get; } = new Dictionary<object, object?>();
+
+        public override Microsoft.AspNetCore.Http.Features.IFeatureCollection Features { get; } = new Microsoft.AspNetCore.Http.Features.FeatureCollection();
+
+        public override CancellationToken ConnectionAborted => CancellationToken.None;
+
+        public override void Abort()
+        {
+        }
+    }
 }

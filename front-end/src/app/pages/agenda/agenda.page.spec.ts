@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { RealtimeService } from '../../core/realtime/realtime.service';
 import { translocoTesting } from '../../i18n/testing';
 import { client } from '../../api/generated/client.gen';
 import { SessionStore } from '../../core/session/session.store';
@@ -19,6 +20,11 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 let lastFixture: ComponentFixture<AgendaPage>;
+let realtime: {
+  agendaChanged$: Subject<{ unitId: string; date: string }>;
+  connected$: Subject<void>;
+  longOffline: ReturnType<typeof signal<boolean>>;
+};
 
 async function render(
   query: Record<string, string>,
@@ -32,9 +38,15 @@ async function render(
     ),
     http.get(`${API}/api/scheduling/appointments`, () => list()),
   );
+  realtime = {
+    agendaChanged$: new Subject(),
+    connected$: new Subject(),
+    longOffline: signal(false),
+  };
   TestBed.configureTestingModule({
     imports: [translocoTesting()],
     providers: [
+      { provide: RealtimeService, useValue: realtime },
       provideRouter([]),
       {
         provide: ActivatedRoute,
@@ -157,5 +169,75 @@ describe('AgendaPage', () => {
       HttpResponse.json([appointment()]),
     );
     expect(el.querySelector('.item__chevron')).not.toBeNull();
+  });
+
+  describe('realtime', () => {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    async function renderCounting(query: Record<string, string>, mine = false) {
+      let calls = 0;
+      const el = await render(
+        query,
+        () => {
+          calls++;
+          return HttpResponse.json([]);
+        },
+        mine,
+      );
+      calls = 0;
+      return { el, calls: () => calls };
+    }
+
+    it('reloads once for a burst of agendaChanged of the active unit and day', async () => {
+      const { calls } = await renderCounting({ d: '2026-12-22', v: 'dia' });
+      for (let i = 0; i < 3; i++) {
+        realtime.agendaChanged$.next({ unitId: 'unit-1', date: '2026-12-22' });
+      }
+      await wait(300);
+      expect(calls()).toBe(0);
+      await wait(500);
+      expect(calls()).toBe(1);
+    });
+
+    it('does not reload for another day or another unit', async () => {
+      const { calls } = await renderCounting({ d: '2026-12-23', v: 'dia' });
+      realtime.agendaChanged$.next({ unitId: 'unit-1', date: '2026-12-22' });
+      realtime.agendaChanged$.next({ unitId: 'unit-2', date: '2026-12-23' });
+      await wait(800);
+      expect(calls()).toBe(0);
+    });
+
+    it('reloads the week view when the changed day falls inside the week', async () => {
+      const { calls } = await renderCounting({ d: '2026-12-22', v: 'semana' });
+      realtime.agendaChanged$.next({ unitId: 'unit-1', date: '2026-12-25' });
+      await wait(800);
+      expect(calls()).toBe(1);
+    });
+
+    it('reloads on reconnect', async () => {
+      const { calls } = await renderCounting({ d: '2026-12-22', v: 'dia' });
+      realtime.connected$.next();
+      await wait(100);
+      expect(calls()).toBe(1);
+    });
+
+    it('keeps the list on screen while reloading silently', async () => {
+      const el = await render({ d: '2026-12-22', v: 'dia' }, () =>
+        HttpResponse.json([appointment()]),
+      );
+      realtime.agendaChanged$.next({ unitId: 'unit-1', date: '2026-12-22' });
+      await wait(550);
+      expect(el.querySelector('app-skeleton-list')).toBeNull();
+    });
+
+    it('shows the paused notice only after a long outage', async () => {
+      const el = await render({ d: '2026-12-22', v: 'dia' }, () => HttpResponse.json([]));
+      expect(el.textContent).not.toContain('Atualização automática pausada');
+      realtime.longOffline.set(true);
+      lastFixture.detectChanges();
+      expect(el.querySelector('[role="status"]')?.textContent).toContain(
+        'Atualização automática pausada',
+      );
+    });
   });
 });

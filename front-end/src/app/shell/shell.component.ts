@@ -37,6 +37,8 @@ import { Viewport } from '../core/navigation/viewport';
 import { SessionStore } from '../core/session/session.store';
 import { ConfirmDialogService } from '../ui/confirm-dialog/confirm-dialog.service';
 import { AppIcon } from '../ui/icon/icon.component';
+import { NotificationBell } from '../core/notifications/notification-bell.component';
+import { RealtimeService } from '../core/realtime/realtime.service';
 
 /**
  * D-64 shell. Below lg: bottom bar, no top toolbar (slim context row, title in the content).
@@ -69,6 +71,7 @@ import { AppIcon } from '../ui/icon/icon.component';
     IonTabButton,
     IonModal,
     IonPopover,
+    NotificationBell,
   ],
   styles: `
     #main {
@@ -290,6 +293,7 @@ import { AppIcon } from '../ui/icon/icon.component';
             }
           </ion-button>
         }
+        <app-notification-bell />
         <ion-button
           fill="clear"
           [attr.aria-label]="t('shell.account')"
@@ -375,6 +379,8 @@ export class ShellComponent {
   private readonly nav = inject(NavController);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly transloco = inject(TranslocoService);
+  /** Starts the realtime connection for the signed-in session (lives as long as the shell). */
+  private readonly realtime = inject(RealtimeService);
 
   readonly layout = computed(() => layoutFor(this.session.context()));
   readonly organizationName = computed(() => this.session.context()?.organization?.name ?? null);

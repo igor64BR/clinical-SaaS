@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Clinical.Identity.Contracts;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Clinical.Notifications.Realtime;
@@ -7,7 +8,7 @@ namespace Clinical.Notifications.Realtime;
 /// Realtime channel. Group names come from the validated token only, never from the client, so a connection can
 /// never join a group of another tenant or another account.
 /// </summary>
-public sealed class NotificationsHub : Hub
+public sealed class NotificationsHub(IMembershipDirectory memberships) : Hub
 {
     public const string Path = "/hubs/notifications";
 
@@ -29,12 +30,26 @@ public sealed class NotificationsHub : Hub
         }
 
         await Groups.AddToGroupAsync(Context.ConnectionId, AccountGroup(userId));
-        if (GuidClaim(principal, "uid") is { } unitId)
+        if (GuidClaim(principal, "uid") is { } unitId && await IsStaffAsync(tenantId, unitId, userId))
         {
             await Groups.AddToGroupAsync(Context.ConnectionId, UnitGroup(tenantId, unitId));
         }
 
         await base.OnConnectedAsync();
+    }
+
+    // Unit events carry agenda data: only accounts with a team role in the active unit may listen (patients never).
+    private async Task<bool> IsStaffAsync(Guid tenantId, Guid unitId, Guid userId)
+    {
+        foreach (var role in Enum.GetValues<TeamRole>())
+        {
+            if (await memberships.HasRoleAsync(tenantId, unitId, userId, role, Context.ConnectionAborted))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Token claim names are owned by Identity (sub = user, tid = tenant, uid = active unit); the token is already validated here.

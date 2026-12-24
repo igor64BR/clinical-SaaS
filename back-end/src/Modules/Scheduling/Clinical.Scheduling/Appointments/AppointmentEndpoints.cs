@@ -385,11 +385,29 @@ public static class AppointmentEndpoints
         return false;
     }
 
+    /// <summary>
+    /// Saves inside a transaction that first takes a per-clinician advisory lock, so concurrent writes for the same
+    /// clinician queue up instead of waiting on each other inside the exclusion check (the source of 40P01).
+    /// </summary>
     private static async Task<IResult?> SaveOnceAsync(SchedulingDbContext db, CancellationToken cancellationToken)
     {
         try
         {
+            var keys = db.ChangeTracker.Entries<Appointment>()
+                .Where(e => e.State is EntityState.Added or EntityState.Modified)
+                .Select(e => $"scheduling.appointments:{e.Entity.TenantId}:{e.Entity.ClinicianUserId}")
+                .Distinct()
+                .Order(StringComparer.Ordinal)
+                .ToList();
+
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            foreach (var key in keys)
+            {
+                await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
+            }
+
             await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return null;
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation })

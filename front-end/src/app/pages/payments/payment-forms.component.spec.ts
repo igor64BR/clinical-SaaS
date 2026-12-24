@@ -48,6 +48,16 @@ describe('RegisterPaymentForm', () => {
     expect(el.querySelector<HTMLInputElement>('input[name=receipt]')!.value).toBe('R-1');
   });
 
+  it('drops the stale server error once the amount is edited', () => {
+    const { fixture, el, type } = setup(RegisterPaymentForm, { balanceCents: 15000 });
+    type('input[name=amount]', '30000');
+    fixture.componentRef.setInput('error', 'payments.errors.exceedsBalance');
+    fixture.detectChanges();
+    expect(el.textContent).toContain('O valor é maior que o saldo da consulta.');
+    type('input[name=amount]', '5000');
+    expect(el.textContent).not.toContain('O valor é maior que o saldo da consulta.');
+  });
+
   it('blocks a zero amount', () => {
     const { el, type, component } = setup(RegisterPaymentForm, { balanceCents: 15000 });
     const sent: unknown[] = [];

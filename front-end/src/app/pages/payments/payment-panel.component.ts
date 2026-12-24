@@ -37,6 +37,10 @@ import { formatBrl, methodKey, statusKey, statusTone } from './payments-rules';
     PaymentsWriteForms,
   ],
   styles: `
+    ion-modal:not(.modal-sheet) {
+      --height: auto;
+      --max-height: 90%;
+    }
     .panel {
       display: grid;
       gap: var(--app-space-3);

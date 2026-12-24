@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { IonButton } from '@ionic/angular/ion-button';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { RefundRequest, RegisterPaymentRequest } from '../../api/generated/types.gen';
@@ -59,7 +68,7 @@ function mask(event: Event): string {
           inputmode="numeric"
           autocomplete="off"
           [value]="shown()"
-          (input)="amount.set(mask($event))"
+          (input)="edit($event)"
         />
       </app-text-field>
       <app-text-field [label]="t('payments.register.receipt')">
@@ -103,13 +112,28 @@ export class RegisterPaymentForm {
   protected readonly receipt = signal('');
   protected readonly note = signal('');
   protected readonly invalid = signal(false);
+  protected readonly edited = signal(false);
   protected readonly shown = computed(() => this.amount() ?? centsToMasked(this.balanceCents()));
   protected readonly amountError = computed(() =>
     this.invalid() && parseBrlCents(this.shown()) <= 0
       ? 'payments.errors.amountRequired'
-      : this.error(),
+      : this.serverError(),
   );
-  protected readonly mask = mask;
+  protected readonly serverError = computed(() => (this.edited() ? '' : this.error()));
+
+  constructor() {
+    // A new server answer is about the amount as it is now.
+    effect(() => {
+      this.error();
+      untracked(() => this.edited.set(false));
+    });
+  }
+
+  /** Typing a new amount makes the previous server error stale. */
+  protected edit(event: Event): void {
+    this.amount.set(mask(event));
+    this.edited.set(true);
+  }
 
   protected options(t: (key: string) => string) {
     return PAYMENT_METHODS.map((value) => ({ value, label: t(methodKey(value)) }));
@@ -126,6 +150,7 @@ export class RegisterPaymentForm {
       return;
     }
     this.invalid.set(false);
+    this.edited.set(false);
     this.submitted.emit({
       method: this.method(),
       amountCents: cents,
@@ -154,7 +179,7 @@ export class RegisterPaymentForm {
             inputmode="numeric"
             autocomplete="off"
             [value]="shown()"
-            (input)="amount.set(mask($event))"
+            (input)="edit($event)"
           />
         </app-text-field>
         <app-text-field
@@ -212,19 +237,34 @@ export class RefundForm {
   protected readonly amount = signal<string | null>(null);
   protected readonly reason = signal('');
   protected readonly touched = signal(false);
+  protected readonly edited = signal(false);
   protected readonly confirming = signal(false);
   protected readonly shown = computed(() => this.amount() ?? centsToMasked(this.refundableCents()));
   protected readonly cents = computed(() => parseBrlCents(this.shown()));
   protected readonly reasonMissing = computed(() => !this.reason().trim());
   protected readonly amountError = computed(() =>
-    this.cents() <= 0 ? 'payments.errors.amountRequired' : this.error(),
+    this.cents() <= 0 ? 'payments.errors.amountRequired' : this.serverError(),
   );
+  protected readonly serverError = computed(() => (this.edited() ? '' : this.error()));
+
+  constructor() {
+    // A new server answer is about the amount as it is now.
+    effect(() => {
+      this.error();
+      untracked(() => this.edited.set(false));
+    });
+  }
   protected readonly amountLabel = computed(() => formatBrl(this.cents()));
   protected readonly methodKey = methodKey;
-  protected readonly mask = mask;
 
   protected text(event: Event): string {
     return (event.target as HTMLInputElement).value;
+  }
+
+  /** Typing a new amount makes the previous server error stale. */
+  protected edit(event: Event): void {
+    this.amount.set(mask(event));
+    this.edited.set(true);
   }
 
   protected next(): void {
@@ -237,6 +277,7 @@ export class RefundForm {
 
   protected confirm(): void {
     if (this.reasonMissing() || this.cents() <= 0) return;
+    this.edited.set(false);
     this.submitted.emit({ amountCents: this.cents(), reason: this.reason().trim() });
     this.confirming.set(false);
   }

@@ -244,3 +244,13 @@ Catalogo SHALL ganhar `dentistry.read` e `dentistry.write` so para clinico, e `d
 - **GIVEN** usuario clinico em U1 e admin em U2
 - **WHEN** ativa U2
 - **THEN** contexto tem `dentistry.catalog.manage` e nao tem `dentistry.read`
+
+### Requirement: Permissoes financeiras
+
+Catalogo SHALL ter `payments.read` e `payments.write`, concedidas a secretario e admin. Clinico, paciente e super admin MUST NOT receber.
+
+#### Scenario: Clinico le extrato
+
+- **GIVEN** clinico da unidade
+- **WHEN** pede `GET /api/payments/ledger`
+- **THEN** resposta 403

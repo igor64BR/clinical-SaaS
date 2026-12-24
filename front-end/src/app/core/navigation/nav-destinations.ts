@@ -56,7 +56,7 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
     built: true,
   }),
   d('servicos', 'tags', ['secretary', 'clinician', 'admin']),
-  d('caixa', 'wallet', ['secretary', 'clinician', 'admin']),
+  d('financeiro', 'wallet', ['secretary', 'admin'], { permission: 'payments.read', built: true }),
   d('painel', 'chart-column', ['admin']),
   d('indicadores-operacionais', 'chart-column', ['secretary']),
   d('meus-indicadores', 'chart-column', ['clinician']),
@@ -81,7 +81,7 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
 const TABS: Record<string, readonly string[]> = {
   patient: ['agendar', 'minhas-consultas', 'perfil'],
   platform: ['organizacoes', 'plataforma', 'auditoria-plataforma'],
-  secretary: ['agenda', 'pacientes', 'servicos', 'caixa'],
+  secretary: ['agenda', 'pacientes', 'servicos', 'financeiro'],
   clinician: ['minha-agenda', 'agenda', 'pacientes'],
   admin: ['agenda', 'pacientes', 'servicos', 'painel'],
   'admin+clinician': ['minha-agenda', 'agenda', 'pacientes', 'painel'],

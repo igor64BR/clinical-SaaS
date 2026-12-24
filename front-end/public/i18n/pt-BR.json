@@ -68,7 +68,7 @@
     "agenda": "Agenda",
     "pacientes": "Pacientes",
     "servicos": "Serviços",
-    "caixa": "Caixa",
+    "financeiro": "Financeiro",
     "painel": "Painel",
     "indicadores-operacionais": "Indicadores",
     "meus-indicadores": "Meus indicadores",
@@ -1002,6 +1002,94 @@
       "done": "Lançamento anulado",
       "forbidden": "Só quem fez o lançamento pode anular.",
       "gone": "Esse lançamento já foi anulado ou não existe mais."
+    }
+  },
+  "payments": {
+    "title": "Pagamento",
+    "financeTitle": "Financeiro",
+    "amount": "Valor",
+    "paid": "Pago",
+    "refunded": "Estornado",
+    "balance": "Saldo",
+    "list": "Pagamentos",
+    "none": "Nenhum pagamento registrado.",
+    "receipt": "Comprovante {{value}}",
+    "by": "por {{name}}",
+    "refundOf": "Estorno: {{reason}}",
+    "loadFailed": "Não deu para carregar o pagamento.",
+    "status": {
+      "pending": "Pendente",
+      "partially_paid": "Parcial",
+      "paid": "Pago",
+      "partially_refunded": "Parcialmente estornado",
+      "refunded": "Estornado"
+    },
+    "method": {
+      "cash": "Dinheiro",
+      "pix_offline": "Pix",
+      "card_machine_credit": "Crédito",
+      "card_machine_debit": "Débito"
+    },
+    "register": {
+      "open": "Registrar pagamento",
+      "title": "Registrar pagamento",
+      "method": "Meio de pagamento",
+      "amount": "Valor (R$)",
+      "receipt": "Comprovante (opcional)",
+      "note": "Observação (opcional)",
+      "submit": "Registrar",
+      "done": "Pagamento registrado."
+    },
+    "refund": {
+      "open": "Estornar",
+      "title": "Estornar pagamento",
+      "amount": "Valor a estornar (R$)",
+      "reason": "Motivo",
+      "submit": "Estornar",
+      "confirmTitle": "Confirmar estorno?",
+      "confirmText": "Estorno de {{amount}} em {{method}}. O registro não pode ser desfeito.",
+      "confirm": "Confirmar estorno",
+      "back": "Voltar",
+      "done": "Estorno registrado."
+    },
+    "errors": {
+      "amountRequired": "Informe um valor maior que zero.",
+      "exceedsBalance": "O valor é maior que o saldo da consulta.",
+      "notPayable": "Consulta cancelada não recebe pagamento.",
+      "exceedsPaid": "O valor é maior que o disponível para estornar.",
+      "reasonRequired": "Informe o motivo do estorno.",
+      "generic": "Não deu para salvar. Tente de novo."
+    },
+    "period": {
+      "label": "Período",
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "week": "7 dias",
+      "custom": "Personalizado",
+      "from": "De",
+      "to": "Até",
+      "apply": "Aplicar",
+      "tooLong": "O período pode ter no máximo 31 dias.",
+      "invalid": "A data final precisa ser igual ou depois da inicial.",
+      "datePlaceholder": "dd/mm/aaaa"
+    },
+    "ledger": {
+      "totals": "Totais por meio",
+      "list": "Lançamentos",
+      "caption": "Lançamentos do período",
+      "empty": "Sem lançamentos no período.",
+      "emptyHint": "Troque o período para ver outros dias.",
+      "patient": "Paciente",
+      "service": "Serviço",
+      "method": "Meio",
+      "kind": "Tipo",
+      "value": "Valor",
+      "when": "Quando",
+      "payment": "Pagamento",
+      "refund": "Estorno",
+      "prev": "Anterior",
+      "next": "Próxima",
+      "page": "Página {{page}} de {{pages}}"
     }
   }
 }

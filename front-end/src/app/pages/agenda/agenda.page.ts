@@ -9,7 +9,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime, filter } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonCheckbox } from '@ionic/angular/ion-checkbox';
@@ -24,6 +25,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { AppointmentResponse } from '../../api/generated/types.gen';
 import { Viewport } from '../../core/navigation/viewport';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
+import { RealtimeService } from '../../core/realtime/realtime.service';
 import { SessionStore } from '../../core/session/session.store';
 import { AppField } from '../../ui/field/field.component';
 import { AppSegmented } from '../../ui/segmented/segmented.component';
@@ -56,6 +58,8 @@ import {
   todayInZone,
   windowFor,
 } from './scheduling-rules';
+
+const REALTIME_DEBOUNCE_MS = 500;
 
 /** Day / week / month calendar of the active unit. State lives in the URL (d, v, c). */
 @Component({
@@ -193,6 +197,10 @@ import {
             </div>
           }
 
+          @if (realtime.longOffline()) {
+            <p class="zone-note" role="status">{{ t('agenda.realtimePaused') }}</p>
+          }
+
           @if (zoneDiffers()) {
             <p class="zone-note">{{ t('agenda.zoneNote', { zone: zone() }) }}</p>
           }
@@ -304,6 +312,7 @@ export class AgendaPage {
   private readonly session = inject(SessionStore);
   private readonly scheduling = inject(SchedulingService);
   private readonly directory = inject(ClinicianDirectory);
+  protected readonly realtime = inject(RealtimeService);
   protected readonly viewport = inject(Viewport);
 
   protected readonly views = VIEWS;
@@ -370,6 +379,15 @@ export class AgendaPage {
       if (unit)
         untracked(() => void this.directory.list(unit).then((list) => this.clinicians.set(list)));
     });
+    this.realtime.agendaChanged$
+      .pipe(
+        filter((e) => e.unitId === this.unitId() && this.inWindow(e.date)),
+        debounceTime(REALTIME_DEBOUNCE_MS),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => void this.load(true));
+    // Events may have been missed while disconnected.
+    this.realtime.connected$.pipe(takeUntilDestroyed()).subscribe(() => void this.load(true));
     effect(() => {
       this.unitId();
       this.day();
@@ -380,12 +398,15 @@ export class AgendaPage {
     });
   }
 
-  async load(): Promise<void> {
+  /** `silent` keeps the list on screen (realtime reloads): no skeleton, and a failure keeps the old data. */
+  async load(silent = false): Promise<void> {
     const unit = this.unitId();
     if (!unit) return;
     const request = ++this.requestId;
-    this.loading.set(true);
-    this.failed.set(false);
+    if (!silent) {
+      this.loading.set(true);
+      this.failed.set(false);
+    }
     const zone = await this.scheduling.timeZoneOf(unit);
     this.zone.set(zone);
     const w = windowFor(this.view(), this.day(), zone);
@@ -397,9 +418,19 @@ export class AgendaPage {
       this.showCancelled(),
     );
     if (request !== this.requestId) return;
-    if (result.ok) this.appointments.set(result.data);
-    else this.failed.set(true);
+    if (result.ok) {
+      this.appointments.set(result.data);
+      this.failed.set(false);
+    } else if (!silent) {
+      this.failed.set(true);
+    }
     this.loading.set(false);
+  }
+
+  /** True when the changed day is inside what the page shows (day, week or month window). */
+  private inWindow(date: string): boolean {
+    const w = windowFor(this.view(), this.day(), this.zone());
+    return date >= w.firstDay && date <= w.lastDay;
   }
 
   protected go(change: Record<string, string | null>): void {

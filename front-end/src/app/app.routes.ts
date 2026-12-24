@@ -45,6 +45,12 @@ export const routes: Routes = [
         path: 'inicio',
         loadComponent: () => import('./shell/home.page').then((m) => m.HomePage),
       },
+      {
+        path: 'notificacoes',
+        canActivate: [permissionsGuard('notifications.read')],
+        loadComponent: () =>
+          import('./pages/notifications/notifications.page').then((m) => m.NotificationsPage),
+      },
       { path: 'mais', loadComponent: () => import('./shell/shell-pages').then((m) => m.MorePage) },
       {
         path: 'sem-permissao',

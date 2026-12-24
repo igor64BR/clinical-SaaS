@@ -586,7 +586,8 @@
       "cancel": "Cancelar",
       "complete": "Marcar realizada",
       "noShow": "Falta"
-    }
+    },
+    "realtimePaused": "Atualização automática pausada"
   },
   "expediente": {
     "title": "Expediente e exceções",
@@ -1091,5 +1092,20 @@
       "next": "Próxima",
       "page": "Página {{page}} de {{pages}}"
     }
+  },
+  "notifications": {
+    "title": "Notificações",
+    "bell": "Notificações",
+    "bellUnread": "Notificações, {{ count }} não lidas",
+    "bellUnreadOne": "Notificações, 1 não lida",
+    "badgeOverflow": "99+",
+    "markAll": "Marcar todas como lidas",
+    "unreadMarker": "Não lida",
+    "emptyTitle": "Nada por aqui",
+    "emptyText": "Quando houver novidades, elas aparecem nesta lista.",
+    "loadMore": "Carregar mais",
+    "loadingMore": "Carregando mais notificações",
+    "markFailed": "Não foi possível marcar como lida. Tente de novo.",
+    "now": "agora"
   }
 }

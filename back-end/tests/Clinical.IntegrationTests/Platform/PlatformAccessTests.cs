@@ -131,7 +131,8 @@ public sealed class PlatformAccessTests(ApiFixture api) : PlatformTestBase(api)
         Assert.Contains(support.Team, member => member.UserId == teamA && member.Email == emailA);
         Assert.DoesNotContain(support.Team, member => member.UserId == teamB);
         Assert.Equal(TenantA, support.Organization.Id);
-        Assert.All(support.Units, unit => Assert.Contains(unit.Id, Database.UnitsOfA));
+        Assert.Contains(support.Units, unit => unit.Id == Database.UnitsOfA[0]);
+        Assert.DoesNotContain(support.Units, unit => Database.UnitsOfB.Contains(unit.Id));
         Assert.DoesNotContain("patient", body, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(reason, await ScalarAsync<string>("SELECT reason FROM audit.platform_access_events WHERE target_tenant_id = @t AND status_code = 200 AND reason IS NOT NULL ORDER BY occurred_at DESC LIMIT 1", ("t", TenantA)));
     }

@@ -249,7 +249,11 @@
       "clinical.payments": {
         "type": "Project",
         "dependencies": {
+          "Clinical.Catalog.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )",
+          "Clinical.Patients.Contracts": "[1.0.0, )",
           "Clinical.Payments.Contracts": "[1.0.0, )",
+          "Clinical.Scheduling.Contracts": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )"
         }
       },

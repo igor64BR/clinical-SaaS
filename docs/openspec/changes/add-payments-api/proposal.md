@@ -1,4 +1,4 @@
-> Aguardando Gate 1.
+> Gate 1 aprovado.
 
 ## Why
 

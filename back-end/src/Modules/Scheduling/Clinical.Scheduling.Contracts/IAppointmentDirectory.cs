@@ -1,5 +1,16 @@
 namespace Clinical.Scheduling.Contracts;
 
+/// <summary>Appointment facts other modules may use (ids, service name snapshot, status, start). No clinical data.</summary>
+public sealed record AppointmentSummary(
+    Guid Id,
+    Guid UnitId,
+    Guid PatientId,
+    Guid ServiceId,
+    string ServiceName,
+    string Status,
+    bool IsCancelledOrExpired,
+    DateTimeOffset StartsAt);
+
 /// <summary>Read access to appointments for other modules (no table access across modules). Answers carry no appointment data.</summary>
 public interface IAppointmentDirectory
 {
@@ -17,4 +28,7 @@ public interface IAppointmentDirectory
         Guid patientId,
         Guid unitId,
         CancellationToken cancellationToken);
+
+    /// <summary>Appointment of one tenant by id. Unknown ids and ids of other tenants come back as null.</summary>
+    Task<AppointmentSummary?> FindAsync(Guid tenantId, Guid appointmentId, CancellationToken cancellationToken);
 }

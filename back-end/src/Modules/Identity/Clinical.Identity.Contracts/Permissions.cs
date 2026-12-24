@@ -54,11 +54,18 @@ public static class Permissions
     /// <summary>Creates, edits and deactivates the procedure catalog of the active unit. Unit admin only (not clinical data).</summary>
     public const string DentistryCatalogManage = "dentistry.catalog.manage";
 
+    /// <summary>Reads charges, payments, refunds and the ledger of the active unit (financial, never clinical). Secretary and admin.</summary>
+    public const string PaymentsRead = "payments.read";
+
+    /// <summary>Registers counter payments and manual refunds in the active unit. Secretary and admin.</summary>
+    public const string PaymentsWrite = "payments.write";
+
     public static IReadOnlyList<string> All { get; } =
     [
         UnitsRead, UnitsManage, ClinicalRecordsRead, PatientsRead, PatientsWrite, PatientsChangeDocument, CatalogRead, CatalogManage,
         SchedulingRead, SchedulingWrite, SchedulingWriteUnit, SchedulingManageHours,
         MedicalRecordsRead, MedicalRecordsWrite,
         DentistryRead, DentistryWrite, DentistryCatalogManage,
+        PaymentsRead, PaymentsWrite,
     ];
 }

@@ -11,7 +11,7 @@ namespace Clinical.IntegrationTests.Identity;
 public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
 {
     private static readonly string[] SecretaryPermissions =
-        [Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit];
+        [Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.PaymentsRead, Permissions.PaymentsWrite];
 
     private async Task<MeContextResponse> ContextAsync(string accessToken)
     {
@@ -167,7 +167,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         var context = await ContextAsync(session.AccessToken);
 
         Assert.Equal(["admin", "clinician"], context.Roles.Order());
-        Assert.Equal([Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.DentistryCatalogManage, Permissions.DentistryRead, Permissions.DentistryWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
+        Assert.Equal([Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.DentistryCatalogManage, Permissions.DentistryRead, Permissions.DentistryWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PaymentsRead, Permissions.PaymentsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead], context.Permissions.Order());
     }
 
     [Fact]
@@ -274,6 +274,9 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         Assert.Contains(Permissions.MedicalRecordsRead, RolePermissionMap.For(TeamRole.Clinician));
         Assert.Contains(Permissions.MedicalRecordsWrite, RolePermissionMap.For(TeamRole.Clinician));
         Assert.Equal(SecretaryPermissions, RolePermissionMap.For(TeamRole.Secretary));
+        Assert.DoesNotContain(Permissions.PaymentsRead, RolePermissionMap.For(TeamRole.Clinician));
+        Assert.DoesNotContain(Permissions.PaymentsWrite, RolePermissionMap.For(TeamRole.Clinician));
+        Assert.Contains(Permissions.PaymentsWrite, RolePermissionMap.For(TeamRole.Admin));
         await Task.CompletedTask;
     }
 

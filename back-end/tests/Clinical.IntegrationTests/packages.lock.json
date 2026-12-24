@@ -767,6 +767,7 @@
           "Clinical.MedicalRecords": "[1.0.0, )",
           "Clinical.Organizations": "[1.0.0, )",
           "Clinical.Patients": "[1.0.0, )",
+          "Clinical.Payments": "[1.0.0, )",
           "Clinical.Scheduling": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )",
           "Microsoft.Extensions.Hosting": "[10.0.16, )"
@@ -851,7 +852,11 @@
       "clinical.payments": {
         "type": "Project",
         "dependencies": {
+          "Clinical.Catalog.Contracts": "[1.0.0, )",
+          "Clinical.Identity.Contracts": "[1.0.0, )",
+          "Clinical.Patients.Contracts": "[1.0.0, )",
           "Clinical.Payments.Contracts": "[1.0.0, )",
+          "Clinical.Scheduling.Contracts": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )"
         }
       },

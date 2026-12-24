@@ -43,6 +43,26 @@ internal sealed class AppointmentDirectory(IServiceScopeFactory scopes) : IAppoi
             .AnyAsync(a => a.Id == appointmentId && a.TenantId == tenantId && a.PatientId == patientId && a.UnitId == unitId && !NotCounted.Contains(a.Status), cancellationToken);
     }
 
+    public async Task<AppointmentSummary?> FindAsync(Guid tenantId, Guid appointmentId, CancellationToken cancellationToken)
+    {
+        await using var scope = Bind(tenantId);
+        var db = scope.ServiceProvider.GetRequiredService<SchedulingDbContext>();
+        var found = await db.Appointments.AsNoTracking()
+            .Where(a => a.Id == appointmentId && a.TenantId == tenantId)
+            .FirstOrDefaultAsync(cancellationToken);
+        return found is null
+            ? null
+            : new AppointmentSummary(
+                found.Id,
+                found.UnitId,
+                found.PatientId,
+                found.ServiceId,
+                found.ServiceName,
+                found.Status.ToString(),
+                NotCounted.Contains(found.Status),
+                found.StartsAt);
+    }
+
     private AsyncServiceScope Bind(Guid tenantId)
     {
         var scope = scopes.CreateAsyncScope();

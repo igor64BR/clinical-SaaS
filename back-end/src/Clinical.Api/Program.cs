@@ -9,6 +9,7 @@ using Clinical.Identity.Endpoints;
 using Clinical.MedicalRecords;
 using Clinical.Organizations.Units;
 using Clinical.Patients.Registry;
+using Clinical.Payments;
 using Clinical.Scheduling;
 using Clinical.SharedKernel.Observability;
 using Microsoft.AspNetCore.Builder;
@@ -81,6 +82,7 @@ app.MapUnitEndpoints();
 app.MapPatientEndpoints();
 app.MapCatalogEndpoints();
 app.MapSchedulingEndpoints();
+app.MapPaymentEndpoints();
 app.MapMedicalRecordEndpoints();
 app.MapDentistryEndpoints();
 

@@ -1207,7 +1207,7 @@
         "name": "Nome fantasia",
         "legalName": "Razão social",
         "cnpj": "CNPJ",
-        "slug": "Endereço",
+        "slug": "Endereço da organização",
         "status": "Situação",
         "createdAt": "Criada em",
         "suspendedAt": "Suspensa em",

@@ -224,6 +224,73 @@ test.describe('accessibility', () => {
   }
 });
 
+/** Keys that would mean identified clinical data reached the platform UI (LGPD). */
+const CLINICAL_KEY =
+  /patient|paciente|birth|nascimento|diagnos|anamnes|prescri|medicalrecord|prontuario|allerg|odontogram|clinicalnote|evolution|cid10/i;
+
+function clinicalKeys(value: unknown, path = '$'): string[] {
+  if (Array.isArray(value)) return value.flatMap((item, i) => clinicalKeys(item, `${path}[${i}]`));
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, child]) => [
+      ...(CLINICAL_KEY.test(key) ? [`${path}.${key}`] : []),
+      ...clinicalKeys(child, `${path}.${key}`),
+    ]);
+  }
+  return [];
+}
+
+test.describe('privacy', () => {
+  test('no platform response or screen carries identified clinical data', async ({
+    page,
+    request,
+  }) => {
+    const bodies: { url: string; body: unknown }[] = [];
+    page.on('response', async (response) => {
+      if (response.url().includes('/api/platform/') && response.ok()) {
+        try {
+          bodies.push({ url: response.url(), body: await response.json() });
+        } catch {
+          /* non-JSON (204) */
+        }
+      }
+    });
+    const token = await apiToken(request, 'superadmin@test.com');
+    const list = await request.get('/api/platform/organizations?pageSize=1', {
+      headers: auth(token),
+    });
+    const { items } = (await list.json()) as { items: { id: string }[] };
+    const secretary = await apiToken(request, 'secretaria@test.com');
+    const patients = await request.get('/api/patients', { headers: auth(secretary) });
+    const names = ((await patients.json()) as { items: { fullName: string }[] }).items.map(
+      (p) => p.fullName,
+    );
+    expect(names.length).toBeGreaterThan(0);
+    await signIn(page, 'superadmin@test.com');
+
+    for (const path of [
+      '/app/plataforma',
+      '/app/organizacoes',
+      `/app/organizacoes/${items[0].id}`,
+      `/app/organizacoes/${items[0].id}/suporte`,
+      '/app/auditoria-plataforma',
+    ]) {
+      await page.goto(path);
+      await expect(page.getByRole('heading').first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      const text = await page.locator('app-shell').innerText();
+      expect(
+        names.filter((name) => text.includes(name)),
+        path,
+      ).toEqual([]);
+    }
+
+    expect(bodies.length).toBeGreaterThan(0);
+    expect(bodies.flatMap(({ url, body }) => clinicalKeys(body).map((k) => `${url} ${k}`))).toEqual(
+      [],
+    );
+  });
+});
+
 test.describe('clinic staff', () => {
   test('gets "sem permissão" at /app/organizacoes and no platform call succeeds', async ({
     page,

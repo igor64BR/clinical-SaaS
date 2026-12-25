@@ -1,14 +1,6 @@
 import { Capacitor } from '@capacitor/core';
-import { Filesystem } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { saveFile } from './save-file';
-
-vi.mock('@capacitor/filesystem', () => ({
-  Directory: { Cache: 'CACHE' },
-  Filesystem: { writeFile: vi.fn() },
-}));
-vi.mock('@capacitor/share', () => ({ Share: { share: vi.fn() } }));
+import { nativeFiles, saveFile } from './save-file';
 
 describe('saveFile', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -25,14 +17,10 @@ describe('saveFile', () => {
 
   it('writes to cache and shares on native', async () => {
     vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
-    const write = vi
-      .mocked(Filesystem.writeFile)
-      .mockResolvedValue({ uri: 'file:///c/dados.json' });
-    const share = vi.mocked(Share.share).mockResolvedValue({});
+    const write = vi.spyOn(nativeFiles, 'write').mockResolvedValue({ uri: 'file:///c/dados.json' });
+    const share = vi.spyOn(nativeFiles, 'share').mockResolvedValue({});
     await saveFile(new Blob(['{}']), 'dados.json');
-    expect(write).toHaveBeenCalledWith(
-      expect.objectContaining({ path: 'dados.json', data: btoa('{}') }),
-    );
-    expect(share).toHaveBeenCalledWith({ title: 'dados.json', files: ['file:///c/dados.json'] });
+    expect(write).toHaveBeenCalledWith('dados.json', btoa('{}'));
+    expect(share).toHaveBeenCalledWith('dados.json', 'file:///c/dados.json');
   });
 });

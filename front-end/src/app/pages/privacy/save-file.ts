@@ -7,14 +7,17 @@ import { Share } from '@capacitor/share';
  * Native (Capacitor): writes to the app cache and opens the share sheet, since the
  * WebView ignores `<a download>`.
  */
+/** Native calls behind a seam, so tests spy on them instead of mocking the plugin modules. */
+export const nativeFiles = {
+  write: (path: string, data: string) =>
+    Filesystem.writeFile({ path, data, directory: Directory.Cache }),
+  share: (title: string, uri: string) => Share.share({ title, files: [uri] }),
+};
+
 export async function saveFile(blob: Blob, fileName: string): Promise<void> {
   if (Capacitor.isNativePlatform()) {
-    const written = await Filesystem.writeFile({
-      path: fileName,
-      data: await toBase64(blob),
-      directory: Directory.Cache,
-    });
-    await Share.share({ title: fileName, files: [written.uri] });
+    const written = await nativeFiles.write(fileName, await toBase64(blob));
+    await nativeFiles.share(fileName, written.uri);
     return;
   }
   const url = URL.createObjectURL(blob);

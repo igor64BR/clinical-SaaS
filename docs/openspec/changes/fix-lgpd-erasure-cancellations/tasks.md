@@ -16,10 +16,10 @@
 
 ## 3. Front
 
-- [ ] 3.1 Regenerar cliente da API
-- [ ] 3.2 Contador e lista de pendentes no Extrato (cards, 360/1280, claro/escuro)
-- [ ] 3.3 Estorno pre-preenchido a partir da pendencia
-- [ ] 3.4 Atualizar contador no evento `refundDue`
+- [x] 3.1 Regenerar cliente da API
+- [x] 3.2 Contador e lista de pendentes no Extrato (cards, 360/1280, claro/escuro)
+- [x] 3.3 Estorno pre-preenchido a partir da pendencia
+- [x] 3.4 Atualizar contador no evento `refundDue`
 
 ## 4. Entrega
 

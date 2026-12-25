@@ -20,6 +20,12 @@ export interface NotificationEvent {
   title: string;
 }
 
+export interface RefundDueEvent {
+  unitId: string;
+  appointmentId: string;
+  amountCents: number;
+}
+
 export interface AgendaChangedEvent {
   unitId: string;
   date: string;
@@ -69,6 +75,7 @@ export class RealtimeService {
   readonly longOffline = this.longOfflineSignal.asReadonly();
   readonly notification$ = new Subject<NotificationEvent>();
   readonly agendaChanged$ = new Subject<AgendaChangedEvent>();
+  readonly refundDue$ = new Subject<RefundDueEvent>();
   /** Fires on the first connection and on every reconnection: events may have been missed. */
   readonly connected$ = new Subject<void>();
 
@@ -116,6 +123,7 @@ export class RealtimeService {
     this.hub = hub;
     hub.on('notification', (payload) => this.notification$.next(payload as NotificationEvent));
     hub.on('agendaChanged', (payload) => this.agendaChanged$.next(payload as AgendaChangedEvent));
+    hub.on('refundDue', (payload) => this.refundDue$.next(payload as RefundDueEvent));
     hub.onreconnecting(() => this.setState('reconnecting'));
     hub.onreconnected(() => this.markConnected());
     hub.onclose(() => {

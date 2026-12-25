@@ -86,6 +86,7 @@ public sealed class PatientsDbContext(DbContextOptions<PatientsDbContext> option
             request.Property(entity => entity.Details).HasMaxLength(2000);
             request.Property(entity => entity.Response).HasMaxLength(2000);
             request.Property(entity => entity.LegalBasis).HasMaxLength(300);
+            request.Property(entity => entity.Version).HasColumnName("xmin").HasColumnType("xid").ValueGeneratedOnAddOrUpdate().IsConcurrencyToken();
             request.HasOne<Patient>().WithMany().HasForeignKey(entity => entity.PatientId).OnDelete(DeleteBehavior.Restrict);
             request.HasIndex(entity => new { entity.TenantId, entity.Status, entity.OpenedAt, entity.Id });
             request.HasIndex(entity => new { entity.TenantId, entity.PatientId, entity.OpenedAt });

@@ -52,16 +52,23 @@ async function audit(page: Page, name: string, project: string): Promise<void> {
 async function seededPatient(request: APIRequestContext): Promise<string> {
   const secretary = await token(request, 'secretaria@test.com');
   const clinician = await token(request, 'clinico@test.com');
-  const list = await request.get('/api/patients', {
-    headers: { Authorization: `Bearer ${secretary}` },
-  });
-  const { items } = (await list.json()) as { items: { id: string }[] };
-  for (const { id } of items) {
-    const response = await request.get(`/api/dentistry/patients/${id}/odontogram`, {
-      headers: { Authorization: `Bearer ${clinician}` },
+  // Walk every page: other specs create patients, so the seeded one may not be on page one.
+  let cursor: string | null = null;
+  do {
+    const query: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+    const list = await request.get(`/api/patients?pageSize=50${query}`, {
+      headers: { Authorization: `Bearer ${secretary}` },
     });
-    if (response.ok() && ((await response.json()) as { teeth: unknown[] }).teeth.length) return id;
-  }
+    const page = (await list.json()) as { items: { id: string }[]; nextCursor: string | null };
+    for (const { id } of page.items) {
+      const response = await request.get(`/api/dentistry/patients/${id}/odontogram`, {
+        headers: { Authorization: `Bearer ${clinician}` },
+      });
+      if (response.ok() && ((await response.json()) as { teeth: unknown[] }).teeth.length)
+        return id;
+    }
+    cursor = page.nextCursor;
+  } while (cursor);
   throw new Error('no seeded patient with an odontogram');
 }
 

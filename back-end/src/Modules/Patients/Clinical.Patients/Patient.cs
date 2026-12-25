@@ -48,6 +48,9 @@ public sealed class Patient : ITenantOwned
     /// <summary>Set once the registry data was erased on request (RN-20). The record stays for the medical record and the payments.</summary>
     public DateTimeOffset? AnonymizedAt { get; set; }
 
+    /// <summary>Minor left without any guardian because the only guardian was anonymized. A pending item, never a block.</summary>
+    public bool NeedsGuardian { get; set; }
+
     public Guid OriginUnitId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

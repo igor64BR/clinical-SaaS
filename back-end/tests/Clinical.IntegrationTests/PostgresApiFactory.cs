@@ -23,6 +23,7 @@ public sealed class PostgresApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Postgres", _postgres.GetConnectionString());
         builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
+        builder.UseSetting("Privacy:ExportPurge:Enabled", "false");
     }
 }
 

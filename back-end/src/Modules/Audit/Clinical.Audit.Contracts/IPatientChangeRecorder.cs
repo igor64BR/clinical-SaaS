@@ -1,3 +1,5 @@
+using System.Data.Common;
+
 namespace Clinical.Audit.Contracts;
 
 /// <summary>
@@ -15,4 +17,7 @@ public sealed record PatientChangeEntry(
 public interface IPatientChangeRecorder
 {
     Task RecordAsync(PatientChangeEntry entry, CancellationToken cancellationToken);
+
+    /// <summary>Records inside a transaction owned by the caller: the trail commits or rolls back with the change.</summary>
+    Task RecordAsync(PatientChangeEntry entry, DbTransaction transaction, CancellationToken cancellationToken);
 }

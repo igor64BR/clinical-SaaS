@@ -11,6 +11,9 @@ internal sealed class AccessLogReader(AuditDbContext db) : IAccessLogReader
     private const string RegistryResource = "patient-registry";
     private const string DeniedAction = "denied";
 
+    // Views of the log itself are kept in the trail but not listed back: every page view would push the real accesses away.
+    private const string ViewedAction = "access_log_viewed";
+
     public async Task<AccessLogRows> ListAsync(Guid patientId, int skip, int take, CancellationToken cancellationToken)
     {
         // Denied attempts are not accesses to the data: they stay in the denial trail only.
@@ -18,7 +21,7 @@ internal sealed class AccessLogReader(AuditDbContext db) : IAccessLogReader
             .Where(row => row.PatientId == patientId && row.Action != DeniedAction)
             .Select(row => new { row.OccurredAt, row.UserId, row.UnitId, Kind = Clinical, row.Resource, row.Action, row.Id });
         var registry = db.PatientChangedEvents.AsNoTracking()
-            .Where(row => row.PatientId == patientId)
+            .Where(row => row.PatientId == patientId && row.Action != ViewedAction)
             .Select(row => new { row.OccurredAt, row.UserId, row.UnitId, Kind = Registry, Resource = RegistryResource, row.Action, row.Id });
         var all = clinical.Concat(registry);
 

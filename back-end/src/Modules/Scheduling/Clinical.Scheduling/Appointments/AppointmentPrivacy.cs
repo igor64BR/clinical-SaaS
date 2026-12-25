@@ -1,8 +1,9 @@
+using System.Data.Common;
 using Clinical.Organizations.Contracts;
 using Clinical.Scheduling.Persistence;
+using Clinical.SharedKernel.Persistence;
 using Clinical.SharedKernel.Privacy;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Clinical.Scheduling.Appointments;
 
@@ -21,8 +22,8 @@ internal sealed class AppointmentDataSource(SchedulingDbContext db) : IPatientDa
 
 /// <summary>
 /// Erasure of a patient: appointments still ahead are cancelled by the clinic. Past appointments stay (they back the medical
-/// record and the payments). Reminders are dropped and the agenda is told, in the same transaction; the erased contact gets no
-/// message. Money already paid becomes a pending refund for the staff (RN-12), never an automatic refund.
+/// record and the payments). Reminders are dropped and the agenda is told, in the shared erasure transaction; the erased
+/// contact gets no message. Money already paid becomes a pending refund for the staff (RN-12), never an automatic refund.
 /// </summary>
 internal sealed class AppointmentErasureStep(SchedulingDbContext db, AppointmentNotifications notifications, IUnitDirectory units) : IPatientErasureStep
 {
@@ -32,34 +33,39 @@ internal sealed class AppointmentErasureStep(SchedulingDbContext db, Appointment
 
     private static readonly AppointmentStatus[] Live = [AppointmentStatus.AwaitingPayment, AppointmentStatus.AwaitingConfirmation, AppointmentStatus.Confirmed];
 
-    public async Task EraseAsync(Guid patientId, DateTimeOffset now, CancellationToken cancellationToken)
+    public async Task EraseAsync(Guid patientId, DateTimeOffset now, DbTransaction transaction, CancellationToken cancellationToken)
     {
-        var future = await db.Appointments
-            .Where(a => a.PatientId == patientId && a.StartsAt > now && Live.Contains(a.Status))
-            .ToListAsync(cancellationToken);
-        if (future.Count == 0)
+        await db.Database.JoinAsync(transaction, cancellationToken);
+        try
         {
-            return;
-        }
+            var future = await db.Appointments
+                .Where(a => a.PatientId == patientId && a.StartsAt > now && Live.Contains(a.Status))
+                .ToListAsync(cancellationToken);
+            if (future.Count == 0)
+            {
+                return;
+            }
 
-        foreach (var appointment in future)
+            foreach (var appointment in future)
+            {
+                appointment.Status = AppointmentStatus.CancelledByClinic;
+                appointment.CancelReason = Reason;
+                appointment.UpdatedAt = now;
+            }
+
+            var zones = (await units.FindUnitsAsync(future[0].TenantId, [.. future.Select(a => a.UnitId).Distinct()], cancellationToken))
+                .ToDictionary(unit => unit.Id, unit => ZoneOf(unit.TimeZone));
+            await db.SaveChangesAsync(cancellationToken);
+            foreach (var appointment in future)
+            {
+                var zone = zones.GetValueOrDefault(appointment.UnitId) ?? ZoneOf(DefaultZone);
+                await notifications.OnCancelledAsync(transaction, appointment, zone, cancellationToken, notifyPatient: false);
+            }
+        }
+        finally
         {
-            appointment.Status = AppointmentStatus.CancelledByClinic;
-            appointment.CancelReason = Reason;
-            appointment.UpdatedAt = now;
+            await db.Database.LeaveAsync(cancellationToken);
         }
-
-        var zones = (await units.FindUnitsAsync(future[0].TenantId, [.. future.Select(a => a.UnitId).Distinct()], cancellationToken))
-            .ToDictionary(unit => unit.Id, unit => ZoneOf(unit.TimeZone));
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.SaveChangesAsync(cancellationToken);
-        foreach (var appointment in future)
-        {
-            var zone = zones.GetValueOrDefault(appointment.UnitId) ?? ZoneOf(DefaultZone);
-            await notifications.OnCancelledAsync(transaction.GetDbTransaction(), appointment, zone, cancellationToken, notifyPatient: false);
-        }
-
-        await transaction.CommitAsync(cancellationToken);
     }
 
     private static TimeZoneInfo ZoneOf(string id)

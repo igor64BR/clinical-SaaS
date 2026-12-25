@@ -462,6 +462,7 @@ export type PatientResponse = {
     originUnitId: string;
     userId: null | string;
     guardians: Array<GuardianshipResponse>;
+    needsGuardian: boolean;
 };
 
 export type PatientSummary = {

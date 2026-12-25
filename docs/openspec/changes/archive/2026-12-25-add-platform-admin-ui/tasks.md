@@ -26,3 +26,11 @@
 - [x] Auditoria: filtro por ator (`actorUserId`)
 - [x] Auditoria: sanitização do motivo e descarte de campos fora do contrato
 - [x] Testes: indicadores, filtros, loading/vazio/erro e privacidade (sem CPF, nome de paciente ou prontuário no DOM)
+
+## Integração final
+
+- [x] Branch atualizada com main (sem conflitos) e suíte completa rodada
+- [x] E2E de privacidade: respostas de `/api/platform/*` sem chaves clínicas e nenhum nome de paciente seedado no DOM das 4 áreas (360 e 1280)
+- [x] i18n: sem string fixa nos templates; chaves pt-BR usadas preenchidas; rótulo do slug no detalhe passa a "Endereço da organização"
+- [x] Seed: nome de organização sem "and" (pt-BR)
+- [x] Prints finais das 4 áreas (360/1280, claro/escuro) enviados

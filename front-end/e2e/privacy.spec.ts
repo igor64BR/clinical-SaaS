@@ -238,7 +238,11 @@ test('titular aceita os termos, baixa a exportação e pede correção que a equ
   // The API prepares the export on the spot: the holder downloads it right away.
   await region.getByRole('button', { name: 'Exportar meus dados' }).click();
   await page.getByTestId('privacy-modal-confirm').click();
-  await expect(page.getByText('Exportação pronta.')).toBeVisible();
+  // One export per 24 h: the second viewport of the same run reuses the file of the first one.
+  const ready = page.getByText('Exportação pronta.');
+  const limited = page.getByText('Já existe um pedido aberto deste tipo.');
+  await expect(ready.or(limited)).toBeVisible();
+  if (await limited.isVisible()) await page.getByRole('button', { name: 'Cancelar' }).click();
   const download = region.getByRole('button', { name: 'Baixar (JSON)' }).first();
   await expect(download).toBeVisible();
   await expect(page.getByText(/Disponível até/).first()).toBeVisible();

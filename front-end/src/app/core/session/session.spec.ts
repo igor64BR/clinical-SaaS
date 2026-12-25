@@ -199,7 +199,7 @@ describe('guards', () => {
     expect(url(run(() => platformGuard({} as never, {} as never)))).toBe('/app/sem-permissao');
   });
 
-  it('homeRedirectGuard sends a profile without a built destination to the neutral home, not a 403', async () => {
+  it('homeRedirectGuard sends a patient account to Perfil, not a 403', async () => {
     server.use(
       http.get(`${API}/api/me/context`, () =>
         HttpResponse.json(
@@ -216,6 +216,6 @@ describe('guards', () => {
     );
     const store = setup();
     await store.login('paciente@test.com', 'pw');
-    expect(url(run(() => homeRedirectGuard({} as never, {} as never)))).toBe('/app/inicio');
+    expect(url(run(() => homeRedirectGuard({} as never, {} as never)))).toBe('/app/perfil');
   });
 });

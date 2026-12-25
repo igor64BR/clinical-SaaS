@@ -4,6 +4,7 @@ import { designRoutes } from './design/design.routes';
 import { dentistryRoutes } from './pages/dentistry/dentistry.routes';
 import { medicalRecordsRoutes } from './pages/medical-records/medical-records.routes';
 import { platformRoutes } from './pages/platform/platform.routes';
+import { consentGuard } from './pages/privacy/consent.guard';
 import {
   authGuard,
   guestGuard,
@@ -37,8 +38,14 @@ export const routes: Routes = [
       import('./pages/organization/organization-picker.page').then((m) => m.OrganizationPickerPage),
   },
   {
-    path: 'app',
+    // Outside the shell: no navigation while the terms are pending (RNF-LGPD-02).
+    path: 'app/aceite',
     canActivate: [authGuard, orgGuard],
+    loadComponent: () => import('./pages/privacy/consent.page').then((m) => m.ConsentPage),
+  },
+  {
+    path: 'app',
+    canActivate: [authGuard, orgGuard, consentGuard],
     loadComponent: () => import('./shell/shell.component').then((m) => m.ShellComponent),
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },
@@ -74,6 +81,39 @@ export const routes: Routes = [
           {
             path: ':id',
             loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
+        ],
+      },
+      {
+        path: 'perfil',
+        canActivate: [permissionGuard],
+        data: { destination: 'perfil' },
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/privacy/profile.page').then((m) => m.ProfilePage),
+          },
+          {
+            path: 'acessos',
+            loadComponent: () =>
+              import('./pages/privacy/access-log.page').then((m) => m.AccessLogPage),
+          },
+        ],
+      },
+      {
+        path: 'pedidos-lgpd',
+        canActivate: [permissionGuard],
+        data: { destination: 'pedidos-lgpd' },
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/privacy/queue.page').then((m) => m.PrivacyQueuePage),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./pages/privacy/request-detail.page').then((m) => m.PrivacyRequestDetailPage),
           },
         ],
       },

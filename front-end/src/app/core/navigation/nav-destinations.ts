@@ -19,6 +19,8 @@ export interface NavDestination {
   readonly profiles: readonly NavProfile[];
   /** With `permission`: the profile list also has to match (Minha agenda is clinician only). */
   readonly profileGated?: boolean;
+  /** Never a tab: lives under "Mais" (needs a "Mais" entry even when the bar has room). */
+  readonly moreOnly?: boolean;
   /** False while the module change has not shipped: route shows the "em construcao" page. */
   readonly built: boolean;
 }
@@ -27,7 +29,7 @@ const d = (
   id: string,
   icon: IconName,
   profiles: NavProfile[],
-  extra: Partial<Pick<NavDestination, 'permission' | 'built' | 'profileGated'>> = {},
+  extra: Partial<Pick<NavDestination, 'permission' | 'built' | 'profileGated' | 'moreOnly'>> = {},
 ): NavDestination => ({
   id,
   path: id,
@@ -41,7 +43,7 @@ const d = (
 export const NAV_DESTINATIONS: readonly NavDestination[] = [
   d('agendar', 'calendar-days', ['patient']),
   d('minhas-consultas', 'list', ['patient']),
-  d('perfil', 'user', ['patient']),
+  d('perfil', 'user', ['patient'], { built: true }),
   d('minha-agenda', 'calendar-check', ['clinician'], {
     permission: 'scheduling.read',
     profileGated: true,
@@ -70,6 +72,11 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
   d('equipe', 'users-round', ['admin']),
   d('recebimento', 'credit-card', ['admin']),
   d('pagina-publica', 'qr-code', ['admin']),
+  d('pedidos-lgpd', 'shield-check', ['secretary', 'admin'], {
+    permission: 'privacy-requests.manage',
+    built: true,
+    moreOnly: true,
+  }),
   d('auditoria', 'shield-check', ['admin']),
   d('conciliacao', 'git-compare', ['admin']),
   // /me/context does not list platform permissions (only the account kind), so the profile decides.
@@ -151,7 +158,9 @@ export function layoutFor(context: MeContextResponse | null): NavLayout {
     ...visible.filter((dest) => !order.includes(dest.id)),
   ];
   // Everything fits in the bar: no "Mais". Otherwise MAX_TABS tabs and the rest under "Mais".
-  const tabs = ordered.length <= MAX_TABS + 1 ? ordered : ordered.slice(0, MAX_TABS);
+  const pinned = ordered.filter((dest) => !dest.moreOnly);
+  const fits = ordered.length <= MAX_TABS + 1 && pinned.length === ordered.length;
+  const tabs = fits ? ordered : pinned.slice(0, MAX_TABS);
   const more = ordered.filter((dest) => !tabs.includes(dest));
   return { all: [...tabs, ...more], tabs, more };
 }

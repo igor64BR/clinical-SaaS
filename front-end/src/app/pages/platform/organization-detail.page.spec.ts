@@ -144,4 +144,32 @@ describe('OrganizationDetailPage', () => {
     await page.load();
     expect(navigate).toHaveBeenCalledWith(['/app/sem-permissao']);
   });
+
+  it('never renders identified clinical fields even if the payload carries them', async () => {
+    server.use(
+      http.get(`${API}/api/platform/organizations/org-1`, () =>
+        HttpResponse.json({ ...orgItem({ status: 'active' }), ...{ patientName: 'Maria Paciente Sigilosa', cpf: '123.456.789-09', medicalRecord: 'PRONTUARIO-XYZ', diagnosis: 'CID-SIGILO' } }),
+      ),
+    );
+    const page = create();
+    const fixture = TestBed.createComponent(OrganizationDetailPage);
+    fixture.componentRef.setInput('id', 'org-1');
+    await fixture.componentInstance.load();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text.length).toBeGreaterThan(0);
+    for (const v of ['Maria Paciente Sigilosa', '123.456.789-09', 'PRONTUARIO-XYZ', 'CID-SIGILO']) {
+      expect(text).not.toContain(v);
+    }
+    expect(JSON.stringify(fixture.componentInstance.org())).not.toContain('123.456.789-09');
+    expect(page).toBeTruthy();
+  });
+
+  it('starts in loading state with no data and no error', () => {
+    state('active');
+    const page = create();
+    expect(page.org()).toBeNull();
+    expect(page.failed()).toBe(false);
+    expect(page.notFound()).toBe(false);
+  });
 });

@@ -148,7 +148,15 @@ describe('OrganizationDetailPage', () => {
   it('never renders identified clinical fields even if the payload carries them', async () => {
     server.use(
       http.get(`${API}/api/platform/organizations/org-1`, () =>
-        HttpResponse.json({ ...orgItem({ status: 'active' }), ...{ patientName: 'Maria Paciente Sigilosa', cpf: '123.456.789-09', medicalRecord: 'PRONTUARIO-XYZ', diagnosis: 'CID-SIGILO' } }),
+        HttpResponse.json({
+          ...orgItem({ status: 'active' }),
+          ...{
+            patientName: 'Maria Paciente Sigilosa',
+            cpf: '123.456.789-09',
+            medicalRecord: 'PRONTUARIO-XYZ',
+            diagnosis: 'CID-SIGILO',
+          },
+        }),
       ),
     );
     const page = create();

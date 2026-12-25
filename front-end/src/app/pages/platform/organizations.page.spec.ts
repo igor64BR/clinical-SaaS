@@ -139,7 +139,22 @@ describe('OrganizationsPage', () => {
   it('never exposes identified clinical fields from a leaky list payload', async () => {
     server.use(
       http.get(`${API}/api/platform/organizations`, () =>
-        HttpResponse.json({ items: [{ ...orgItem({ id: 'org-x' }), ...{ patientName: 'Maria Paciente Sigilosa', cpf: '123.456.789-09', medicalRecord: 'PRONTUARIO-XYZ', diagnosis: 'CID-SIGILO' } }], page: 1, pageSize: 20, total: 1 }),
+        HttpResponse.json({
+          items: [
+            {
+              ...orgItem({ id: 'org-x' }),
+              ...{
+                patientName: 'Maria Paciente Sigilosa',
+                cpf: '123.456.789-09',
+                medicalRecord: 'PRONTUARIO-XYZ',
+                diagnosis: 'CID-SIGILO',
+              },
+            },
+          ],
+          page: 1,
+          pageSize: 20,
+          total: 1,
+        }),
       ),
     );
     const p = create();

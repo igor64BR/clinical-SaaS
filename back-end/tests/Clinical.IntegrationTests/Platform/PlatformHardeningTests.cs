@@ -6,6 +6,7 @@ using Clinical.IntegrationTests.Support;
 using Clinical.Platform;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -186,6 +187,57 @@ public sealed class PlatformHardeningTests(ApiFixture api) : PlatformTestBase(ap
     }
 
     [Fact]
+    public async Task Failure_to_audit_a_write_rolls_the_write_back()
+    {
+        var superToken = await SuperAdminTokenAsync();
+        var created = await CreateOrganizationAsync(superToken);
+        using var factory = Api.WithWebHostBuilder(host => host.ConfigureServices(services =>
+        {
+            services.RemoveAll<IPlatformAccessRecorder>();
+            services.AddScoped<IPlatformAccessRecorder, FailingRecorder>();
+        }));
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        var (_, email) = await NewUserAsync(isPlatformAdmin: true);
+        var token = (await client.LoginOkAsync(email)).AccessToken;
+        var slug = $"rb-{Guid.NewGuid():N}"[..20];
+
+        var suspend = await client.SendAsync(HttpMethod.Post, $"/api/platform/organizations/{created.Id}/suspend", token, new { reason = "Inadimplencia reiterada" });
+        var create = await client.SendAsync(HttpMethod.Post, "/api/platform/organizations/", token, NewOrganization(slug: slug));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, suspend.StatusCode);
+        Assert.Equal(HttpStatusCode.InternalServerError, create.StatusCode);
+        Assert.Equal("active", await ScalarAsync<string>("SELECT status FROM organizations.tenants WHERE id = @id", ("id", created.Id)));
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM organizations.tenants WHERE slug = @s", ("s", slug)));
+    }
+
+    [Fact]
+    public async Task Successful_write_is_audited_once_in_its_transaction()
+    {
+        var superToken = await SuperAdminTokenAsync();
+        var created = await CreateOrganizationAsync(superToken);
+
+        var response = await Client.SendAsync(HttpMethod.Post, $"/api/platform/organizations/{created.Id}/suspend", superToken, new { reason = "Inadimplencia reiterada" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(
+            "success:204:Inadimplencia reiterada",
+            await ScalarAsync<string>(
+                "SELECT string_agg(result || ':' || status_code || ':' || reason, ',') FROM audit.platform_access_events WHERE target_tenant_id = @t AND route LIKE '%suspend'",
+                ("t", created.Id)));
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.platform_access_events WHERE target_tenant_id = @t AND method = 'POST' AND route = '/api/platform/organizations'", ("t", created.Id)));
+    }
+
+    [Fact]
+    public void Ef_sensitive_data_logging_is_off()
+    {
+        using var scope = Api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<Clinical.Organizations.Persistence.OrganizationsDbContext>();
+        var options = db.GetService<Microsoft.EntityFrameworkCore.Infrastructure.IDbContextOptions>()
+            .FindExtension<Microsoft.EntityFrameworkCore.Infrastructure.CoreOptionsExtension>();
+        Assert.False(options?.IsSensitiveDataLoggingEnabled ?? false);
+    }
+
+    [Fact]
     public async Task Suspended_organization_401_on_platform_routes_is_audited()
     {
         var superToken = await SuperAdminTokenAsync();
@@ -229,6 +281,9 @@ public sealed class PlatformHardeningTests(ApiFixture api) : PlatformTestBase(ap
     private sealed class FailingRecorder : IPlatformAccessRecorder
     {
         public Task RecordAsync(PlatformAccessEntry entry, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Audit store unavailable");
+
+        public Task RecordAsync(System.Data.Common.DbTransaction transaction, PlatformAccessEntry entry, CancellationToken cancellationToken) =>
             throw new InvalidOperationException("Audit store unavailable");
     }
 

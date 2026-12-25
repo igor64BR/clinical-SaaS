@@ -65,6 +65,7 @@ public static partial class PlatformOrganizationEndpoints
         OrganizationsDbContext db,
         TenantContext tenantContext,
         INotificationOutbox outbox,
+        IPlatformAccessRecorder recorder,
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
@@ -154,6 +155,8 @@ public static partial class PlatformOrganizationEndpoints
                     },
                     DedupKey: $"org-invite:{invite.Id}"),
                 cancellationToken);
+            http.SetTarget(tenantId);
+            await http.RecordWriteAsync(recorder, transaction.GetDbTransaction(), StatusCodes.Status201Created, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
@@ -161,21 +164,20 @@ public static partial class PlatformOrganizationEndpoints
             return Conflict();
         }
 
-        http.SetTarget(tenantId);
         return Results.Created(
             $"/api/platform/organizations/{tenantId}",
             new CreatedOrganizationResponse(tenantId, name!, legalName!, cnpj!, slug!, TenantStatus.Active, email!, invite.ExpiresAt));
     }
 
-    private static Task<IResult> SuspendAsync(Guid id, SuspensionRequest request, HttpContext http, OrganizationsDbContext db, TimeProvider clock, CancellationToken cancellationToken) =>
-        ChangeStatusAsync(id, request, http, db, TenantStatus.Active, tenant =>
+    private static Task<IResult> SuspendAsync(Guid id, SuspensionRequest request, HttpContext http, OrganizationsDbContext db, IPlatformAccessRecorder recorder, TimeProvider clock, CancellationToken cancellationToken) =>
+        ChangeStatusAsync(id, request, http, db, recorder, TenantStatus.Active, tenant =>
         {
             tenant.Status = TenantStatus.Suspended;
             tenant.SuspendedAt = clock.GetUtcNow();
         }, cancellationToken);
 
-    private static Task<IResult> ReactivateAsync(Guid id, SuspensionRequest request, HttpContext http, OrganizationsDbContext db, CancellationToken cancellationToken) =>
-        ChangeStatusAsync(id, request, http, db, TenantStatus.Suspended, tenant =>
+    private static Task<IResult> ReactivateAsync(Guid id, SuspensionRequest request, HttpContext http, OrganizationsDbContext db, IPlatformAccessRecorder recorder, CancellationToken cancellationToken) =>
+        ChangeStatusAsync(id, request, http, db, recorder, TenantStatus.Suspended, tenant =>
         {
             tenant.Status = TenantStatus.Active;
             tenant.SuspendedAt = null;
@@ -186,6 +188,7 @@ public static partial class PlatformOrganizationEndpoints
         SuspensionRequest request,
         HttpContext http,
         OrganizationsDbContext db,
+        IPlatformAccessRecorder recorder,
         string requiredStatus,
         Action<Tenant> apply,
         CancellationToken cancellationToken)
@@ -201,6 +204,8 @@ public static partial class PlatformOrganizationEndpoints
             });
         }
 
+        // The status change and its audit row commit together: a failed audit leaves the organization untouched.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var tenant = await db.Tenants.FirstOrDefaultAsync(row => row.Id == id, cancellationToken);
         if (tenant is null)
         {
@@ -214,6 +219,8 @@ public static partial class PlatformOrganizationEndpoints
 
         apply(tenant);
         await db.SaveChangesAsync(cancellationToken);
+        await http.RecordWriteAsync(recorder, transaction.GetDbTransaction(), StatusCodes.Status204NoContent, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return Results.NoContent();
     }
 

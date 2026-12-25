@@ -1,3 +1,5 @@
+using System.Data.Common;
+
 namespace Clinical.Audit.Contracts;
 
 /// <summary>Outcome of one platform call.</summary>
@@ -28,4 +30,10 @@ public sealed record PlatformAccessEntry(
 public interface IPlatformAccessRecorder
 {
     Task RecordAsync(PlatformAccessEntry entry, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Appends the entry on the caller's transaction (same connection, same commit). Platform writes use it so the
+    /// change and its audit row commit or roll back together.
+    /// </summary>
+    Task RecordAsync(DbTransaction transaction, PlatformAccessEntry entry, CancellationToken cancellationToken);
 }

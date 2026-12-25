@@ -85,14 +85,19 @@ td {
   }
 }
 
+/* List item = card, same as the patients list (design-system spec). */
 .stack {
+  display: grid;
+  gap: var(--app-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .stack li {
-  border-bottom: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-color-surface-raised);
+  box-shadow: var(--app-shadow-floating);
 }
 
 .stack__item {
@@ -102,8 +107,9 @@ td {
   gap: var(--app-space-3);
   width: 100%;
   min-height: var(--app-row-height);
-  padding: var(--app-space-2) var(--app-space-4);
+  padding: var(--app-space-3) var(--app-space-4);
   border: 0;
+  border-radius: var(--app-radius-lg);
   background: transparent;
   color: var(--app-color-text);
   font: inherit;

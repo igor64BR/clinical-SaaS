@@ -60,13 +60,20 @@ ul {
   }
 }
 
+.items {
+  display: grid;
+  gap: var(--app-space-3);
+}
+
 .items li {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--app-space-2);
-  padding: var(--app-space-2) 0;
-  border-bottom: 1px solid var(--app-color-border);
+  padding: var(--app-space-3) var(--app-space-4);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-color-surface-raised);
+  box-shadow: var(--app-shadow-floating);
 }
 
 .line {

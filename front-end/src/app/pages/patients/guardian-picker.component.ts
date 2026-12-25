@@ -54,6 +54,7 @@ const MAX_SHOWN = 6;
     }
     ul {
       display: grid;
+      gap: var(--app-space-3);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -64,10 +65,11 @@ const MAX_SHOWN = 6;
       align-items: flex-start;
       width: 100%;
       min-height: 48px;
-      padding: var(--app-space-2) var(--app-space-3);
+      padding: var(--app-space-3) var(--app-space-4);
       border: 0;
-      border-bottom: 1px solid var(--app-color-border);
-      background: transparent;
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      box-shadow: var(--app-shadow-floating);
       color: var(--app-color-text);
       font: inherit;
       text-align: left;

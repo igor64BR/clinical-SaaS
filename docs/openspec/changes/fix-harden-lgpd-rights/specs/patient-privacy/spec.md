@@ -2,7 +2,7 @@
 
 ### Requirement: Exportacao gerada pelo sistema
 
-Exportacao SHALL ser JSON com cadastro, consultas, pagamentos e prontuario integral, montada pelo sistema sem leitura humana nao clinica. Arquivo SHALL ficar cifrado e expirar em 7 dias; payload vencido SHALL ser apagado por rotina periodica mesmo sem tentativa de download. Download SHALL ser so do titular (ou responsavel legal), com `Cache-Control: no-store`. Equipe MUST NOT baixar conteudo. Titular MUST NOT ter mais de um pedido de exportacao ativo nem mais de uma exportacao gerada em 24 h (409). Pedido e download auditados.
+Exportacao SHALL ser JSON com cadastro, consultas, pagamentos e prontuario integral, montada sem leitura humana nao clinica, cifrada e com validade de 7 dias; payload vencido SHALL ser apagado por rotina periodica. Download SHALL ser so do titular (ou responsavel), com `Cache-Control: no-store`; equipe MUST NOT baixar. Mais de um pedido ativo ou de uma exportacao em 24 h MUST dar 409. Pedido e download auditados.
 
 #### Scenario: Export vencido apagado sem download
 
@@ -16,9 +16,21 @@ Exportacao SHALL ser JSON com cadastro, consultas, pagamentos e prontuario integ
 - **WHEN** titular abre outro
 - **THEN** 409
 
+#### Scenario: Secretario tenta baixar
+
+- **GIVEN** exportacao pronta do paciente P
+- **WHEN** secretario pede o arquivo
+- **THEN** 403 e nenhum dado
+
+#### Scenario: Titular baixa exportacao
+
+- **GIVEN** exportacao pronta
+- **WHEN** titular baixa
+- **THEN** recebe JSON com prontuario integral e download auditado
+
 ### Requirement: Eliminacao com guarda do prontuario
 
-Admin SHALL resolver pedido `erasure` com `confirm=true`. Sistema SHALL, numa unica transacao, anonimizar cadastro (nome substituto, CPF, celular, e-mail, endereco e nome social apagados, data de nascimento reduzida ao ano, responsaveis removidos, vinculos em que o titular e responsavel removidos, conta desvinculada), apagar o texto livre dos pedidos do titular, cancelar consultas futuras e preservar prontuario, pagamentos e trilhas. Menor que ficar sem responsavel SHALL ser marcado `needs_guardian`. Falha em qualquer passo MUST desfazer tudo. Resposta SHALL citar base legal (RN-20). Sem `confirm` MUST dar 400. Resolucao concorrente do mesmo pedido MUST dar 409.
+Admin SHALL resolver pedido `erasure` com `confirm=true` (sem ele, 400). Numa unica transacao o sistema SHALL anonimizar cadastro, remover vinculos de responsavel, desvincular conta, apagar texto livre dos pedidos, cancelar consultas futuras e preservar prontuario, pagamentos e trilhas; menor sem responsavel fica `needs_guardian`. Falha MUST desfazer tudo. Resposta cita base legal (RN-20). Resolucao concorrente MUST dar 409.
 
 #### Scenario: Falha no meio desfaz tudo
 
@@ -31,6 +43,12 @@ Admin SHALL resolver pedido `erasure` com `confirm=true`. Sistema SHALL, numa un
 - **GIVEN** menor M com unico responsavel R
 - **WHEN** R e anonimizado
 - **THEN** vinculo M-R some e M fica `needs_guardian`
+
+#### Scenario: Anonimizacao preserva prontuario
+
+- **GIVEN** paciente com prontuario e consulta futura
+- **WHEN** admin resolve exclusao com confirmacao
+- **THEN** cadastro anonimizado, consulta futura cancelada, prontuario intacto
 
 ## ADDED Requirements
 

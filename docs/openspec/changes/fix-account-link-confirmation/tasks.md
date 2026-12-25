@@ -17,3 +17,11 @@
 - `DELETE /api/me/account-link` (privacy.self) -> 204
 - `PUT /api/patients/{id}` trocando e-mail com vinculo pendente/ativo -> 409
 - Link do e-mail: `{AppBaseUrl}/confirm-account-link?token=...`
+
+## Front
+
+- [x] Ficha do paciente: seção "Acesso ao app" com estado (sem vínculo, aguardando confirmação com validade, vinculada), convidar/reenviar, cancelar convite e desvincular com confirmação (só com `privacy-requests.manage`)
+- [x] Rota `/confirm-account-link?token=` (conta logada, sem org): confirma só no clique e entra na organização; token inválido/expirado/usado/de outra conta com mensagem própria
+- [x] Editar paciente: 409 na troca de e-mail com vínculo vira erro no campo e-mail (i18n pt-BR)
+- [x] `PatientsService.unlinkMyAccount()` pronto para o espaço do titular; o botão entra na tela do titular da change `add-lgpd-rights-ui`, que ainda não está na `main`
+- [x] Testes Vitest e prints 360/1280 claro/escuro

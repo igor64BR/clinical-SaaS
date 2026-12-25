@@ -414,6 +414,7 @@ export class PatientFormComponent implements OnInit {
   /** i18n key for the first error of a field: server error wins, then client validators. */
   errorKey(field: Field): string {
     const errors = this.form.controls[field].errors;
+    if (typeof errors?.['server'] === 'string') return errors['server'] as string;
     if (errors?.['server']) return `patients.errors.${field}`;
     if (errors?.['required']) return 'patients.errors.required';
     if (errors?.['maxlength']) return 'patients.errors.tooLong';
@@ -441,7 +442,12 @@ export class PatientFormComponent implements OnInit {
       return;
     }
     if (result.status === 409) {
-      this.setServerError('cpf');
+      // With an app account linked the e-mail is locked; otherwise 409 is a duplicate CPF.
+      if (existing && this.emailChanged(existing)) {
+        this.setServerError('email', 'patients.errors.emailLinked');
+      } else {
+        this.setServerError('cpf');
+      }
       this.revealFirstError();
       return;
     }
@@ -503,9 +509,14 @@ export class PatientFormComponent implements OnInit {
   }
 
   /** Server errors never echo the value (CPF stays out of messages). */
-  private setServerError(field: Field): void {
+  private emailChanged(existing: PatientResponse): boolean {
+    const typed = this.form.getRawValue().email.trim().toLowerCase();
+    return typed !== (existing.email ?? '').trim().toLowerCase();
+  }
+
+  private setServerError(field: Field, key?: string): void {
     const control = this.form.controls[field];
-    control.setErrors({ ...control.errors, server: true });
+    control.setErrors({ ...control.errors, server: key ?? true });
     control.markAsTouched();
   }
 

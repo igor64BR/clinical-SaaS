@@ -36,7 +36,7 @@ public static class PrivacyEndpoints
             .Produces<PrivacyRequestResponse>(StatusCodes.Status201Created).ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         me.MapGet("/exports/{id:guid}", DownloadExportAsync).RequirePermission(Permissions.PrivacySelf)
-            .Produces(StatusCodes.Status200OK, contentType: "application/json").ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status200OK, contentType: "application/json", additionalContentTypes: "application/pdf").ProducesValidationProblem().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status410Gone);
         me.MapGet("/access-log", AccessLogAsync).RequirePermission(Permissions.PrivacySelf)
             .Produces<AccessLogPage>().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
@@ -209,11 +209,18 @@ public static class PrivacyEndpoints
     private static async Task<IResult> DownloadExportAsync(
         Guid id,
         Guid? patientId,
+        string? format,
         SubjectResolver resolver,
         PatientsDbContext db,
         ExportService exports,
         CancellationToken cancellationToken)
     {
+        var pdf = string.Equals(format, "pdf", StringComparison.OrdinalIgnoreCase);
+        if (!pdf && format is not null && !string.Equals(format, "json", StringComparison.OrdinalIgnoreCase))
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["format"] = ["Format must be json or pdf."] });
+        }
+
         var (subject, failure) = await resolver.ResolveAsync(patientId, cancellationToken);
         if (failure is not null)
         {
@@ -228,8 +235,13 @@ public static class PrivacyEndpoints
         }
 
         var json = await exports.ReadAsync(export, cancellationToken);
-        return json is null
-            ? Results.Problem(title: "The export expired. Open a new request.", statusCode: StatusCodes.Status410Gone)
+        if (json is null)
+        {
+            return Results.Problem(title: "The export expired. Open a new request.", statusCode: StatusCodes.Status410Gone);
+        }
+
+        return pdf
+            ? Results.File(ExportPdfRenderer.Render(json), "application/pdf", $"export-{export.Id:N}.pdf")
             : Results.File(System.Text.Encoding.UTF8.GetBytes(json), "application/json", $"export-{export.Id:N}.json");
     }
 

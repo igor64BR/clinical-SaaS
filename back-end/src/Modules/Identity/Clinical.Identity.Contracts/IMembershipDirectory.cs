@@ -14,7 +14,13 @@ public interface IMembershipDirectory
     /// tenant (or unknown) are simply absent: no N+1, no name of another tenant.
     /// </summary>
     Task<IReadOnlyDictionary<Guid, string>> FindNamesAsync(Guid tenantId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
+
+    /// <summary>Roles held by the users in the units of the tenant, in one query. Users without membership in the tenant are absent.</summary>
+    Task<IReadOnlyList<UnitRole>> FindRolesAsync(Guid tenantId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken);
 }
+
+/// <summary>Role of one user in one unit.</summary>
+public sealed record UnitRole(Guid UserId, Guid UnitId, TeamRole Role);
 
 /// <summary>Non-clinical identification of a team member (id and display name only).</summary>
 public sealed record UnitMember(Guid UserId, string FullName);

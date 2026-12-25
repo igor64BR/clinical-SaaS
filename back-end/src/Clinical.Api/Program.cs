@@ -11,6 +11,7 @@ using Clinical.MedicalRecords;
 using Clinical.Notifications;
 using Clinical.Organizations.Platform;
 using Clinical.Organizations.Units;
+using Clinical.Patients.Privacy;
 using Clinical.Patients.Registry;
 using Clinical.Payments;
 using Clinical.Platform;
@@ -87,6 +88,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 app.MapIdentityEndpoints();
 app.MapUnitEndpoints();
 app.MapPatientEndpoints();
+app.MapPrivacyEndpoints();
 app.MapCatalogEndpoints();
 app.MapSchedulingEndpoints();
 app.MapPaymentEndpoints();

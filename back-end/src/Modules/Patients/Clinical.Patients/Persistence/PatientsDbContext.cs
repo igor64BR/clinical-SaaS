@@ -1,3 +1,4 @@
+using Clinical.Patients.Privacy;
 using Clinical.SharedKernel.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,12 @@ public sealed class PatientsDbContext(DbContextOptions<PatientsDbContext> option
     public DbSet<Patient> Patients => Set<Patient>();
 
     public DbSet<Guardianship> Guardianships => Set<Guardianship>();
+
+    public DbSet<Consent> Consents => Set<Consent>();
+
+    public DbSet<DataSubjectRequest> DataSubjectRequests => Set<DataSubjectRequest>();
+
+    public DbSet<DataExport> DataExports => Set<DataExport>();
 
     protected override string Schema => SchemaName;
 
@@ -51,6 +58,48 @@ public sealed class PatientsDbContext(DbContextOptions<PatientsDbContext> option
             link.HasOne<Patient>().WithMany().HasForeignKey(entity => entity.GuardianPatientId).OnDelete(DeleteBehavior.Restrict);
             link.HasIndex(entity => new { entity.TenantId, entity.PatientId, entity.GuardianPatientId }).IsUnique();
             link.HasIndex(entity => entity.GuardianPatientId);
+        });
+
+        modelBuilder.Entity<Patient>().HasIndex(entity => new { entity.TenantId, entity.UserId }).IsUnique().HasFilter("user_id IS NOT NULL");
+
+        modelBuilder.Entity<Consent>(consent =>
+        {
+            consent.ToTable("consents");
+            consent.HasKey(entity => entity.Id);
+            consent.Property(entity => entity.Document).HasMaxLength(20).IsRequired();
+            consent.Property(entity => entity.Version).HasMaxLength(40).IsRequired();
+            consent.Property(entity => entity.Purpose).HasMaxLength(60).IsRequired();
+            consent.Property(entity => entity.LegalBasis).HasMaxLength(60).IsRequired();
+            consent.Property(entity => entity.Channel).HasMaxLength(10).IsRequired();
+            consent.HasOne<Patient>().WithMany().HasForeignKey(entity => entity.PatientId).OnDelete(DeleteBehavior.Restrict);
+            consent.HasIndex(entity => new { entity.TenantId, entity.PatientId, entity.Document, entity.AcceptedAt });
+        });
+
+        modelBuilder.Entity<DataSubjectRequest>(request =>
+        {
+            request.ToTable("data_subject_requests");
+            request.HasKey(entity => entity.Id);
+            request.Property(entity => entity.Type).HasMaxLength(20).IsRequired();
+            request.Property(entity => entity.Status).HasMaxLength(20).IsRequired();
+            request.Property(entity => entity.Details).HasMaxLength(2000);
+            request.Property(entity => entity.Response).HasMaxLength(2000);
+            request.Property(entity => entity.LegalBasis).HasMaxLength(300);
+            request.HasOne<Patient>().WithMany().HasForeignKey(entity => entity.PatientId).OnDelete(DeleteBehavior.Restrict);
+            request.HasIndex(entity => new { entity.TenantId, entity.Status, entity.OpenedAt, entity.Id });
+            request.HasIndex(entity => new { entity.TenantId, entity.PatientId, entity.OpenedAt });
+            request.ToTable(table => table.HasCheckConstraint("ck_data_subject_requests_type", "type IN ('export', 'erasure', 'correction')"));
+            request.ToTable(table => table.HasCheckConstraint("ck_data_subject_requests_status", "status IN ('open', 'done', 'rejected')"));
+        });
+
+        modelBuilder.Entity<DataExport>(export =>
+        {
+            export.ToTable("data_exports");
+            export.HasKey(entity => entity.Id);
+            export.Property(entity => entity.Payload).IsRequired();
+            export.HasOne<Patient>().WithMany().HasForeignKey(entity => entity.PatientId).OnDelete(DeleteBehavior.Restrict);
+            export.HasOne<DataSubjectRequest>().WithMany().HasForeignKey(entity => entity.RequestId).OnDelete(DeleteBehavior.Restrict);
+            export.HasIndex(entity => new { entity.TenantId, entity.PatientId, entity.CreatedAt });
+            export.HasIndex(entity => entity.RequestId);
         });
     }
 }

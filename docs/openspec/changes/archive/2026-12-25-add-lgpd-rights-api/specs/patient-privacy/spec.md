@@ -1,0 +1,78 @@
+## ADDED Requirements
+
+### Requirement: Vinculo conta-paciente
+
+Secretario ou admin SHALL vincular a ficha a conta cujo e-mail verificado e igual ao e-mail da ficha. E-mail diferente MUST dar 409. Vinculo SHALL ser auditado. Ficha de outra org MUST dar 404.
+
+#### Scenario: Vinculo com e-mail igual
+
+- **GIVEN** ficha com e-mail X e conta com e-mail X
+- **WHEN** secretario vincula
+- **THEN** ficha guarda a conta e evento de alteracao e gravado
+
+#### Scenario: Vinculo isolado por org
+
+- **GIVEN** ficha da org B
+- **WHEN** secretario da org A tenta vincular
+- **THEN** 404
+
+### Requirement: Aceite versionado
+
+Titular SHALL aceitar termos e politica na versao vigente. Aceite SHALL guardar documento, versao, base legal, instante, canal e autor; append-only. Sem aceite vigente, `GET /api/me/privacy` MUST devolver `consentRequired=true`. Responsavel legal SHALL aceitar pelo menor.
+
+#### Scenario: Nova versao de politica
+
+- **GIVEN** titular aceitou versao 1
+- **WHEN** versao vigente vira 2
+- **THEN** `consentRequired=true` ate novo aceite
+
+### Requirement: Pedidos do titular
+
+Titular SHALL abrir pedido `export`, `erasure` ou `correction`; secretario ou admin SHALL abrir no balcao. Pedido SHALL nascer `open` com prazo de 15 dias. Equipe com `privacy-requests.manage` SHALL listar e resolver/rejeitar com resposta. Tudo auditado. Listagem MUST ser isolada por tenant.
+
+#### Scenario: Prazo legal
+
+- **WHEN** titular abre pedido de exportacao
+- **THEN** pedido `open` com prazo = abertura + 15 dias
+
+#### Scenario: Pedidos isolados
+
+- **GIVEN** pedido aberto na org B
+- **WHEN** secretario da org A lista pedidos
+- **THEN** pedido de B nao aparece
+
+### Requirement: Exportacao gerada pelo sistema
+
+Exportacao SHALL ser JSON com cadastro, convenios, consultas, pagamentos e prontuario integral, montada pelo sistema sem leitura humana nao clinica. Arquivo SHALL ficar cifrado e expirar em 7 dias. Download SHALL ser so do titular (ou responsavel legal). Equipe MUST NOT baixar conteudo. Pedido e download auditados.
+
+#### Scenario: Secretario tenta baixar
+
+- **GIVEN** exportacao pronta do paciente P
+- **WHEN** secretario pede o arquivo
+- **THEN** 403 e nenhum dado
+
+#### Scenario: Titular baixa exportacao
+
+- **GIVEN** exportacao pronta
+- **WHEN** titular baixa
+- **THEN** recebe JSON com prontuario integral e download auditado
+
+### Requirement: Eliminacao com guarda do prontuario
+
+Admin SHALL resolver pedido `erasure` com `confirm=true`. Sistema SHALL anonimizar cadastro (nome substituto, CPF, celular, e-mail, endereco e nome social apagados, convenios e responsaveis removidos, conta desvinculada), cancelar consultas futuras e preservar prontuario, pagamentos e trilhas. Resposta SHALL citar base legal (RN-20). Sem `confirm` MUST dar 400.
+
+#### Scenario: Anonimizacao preserva prontuario
+
+- **GIVEN** paciente com prontuario e consulta futura
+- **WHEN** admin resolve exclusao com confirmacao
+- **THEN** cadastro anonimizado, consulta futura cancelada, prontuario intacto
+
+### Requirement: Registro de acessos visivel ao titular
+
+Titular SHALL ver lista paginada de acessos ao proprio dado clinico e cadastral: instante, unidade, papel, nome do profissional e acao. Item MUST NOT conter dado clinico. Lista MUST ser isolada por tenant.
+
+#### Scenario: Leitura de prontuario aparece
+
+- **GIVEN** clinico leu o prontuario do titular
+- **WHEN** titular abre o registro de acessos
+- **THEN** ve instante, unidade, papel e nome do clinico, sem conteudo clinico

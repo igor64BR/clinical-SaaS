@@ -3,6 +3,7 @@ using Clinical.Scheduling.Contracts;
 using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
+using Clinical.SharedKernel.Privacy;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -19,6 +20,8 @@ public static class SchedulingModule
         services.AddScoped<SchedulingAccess>();
         services.AddScoped<AppointmentNotifications>();
         services.AddScoped<IAppointmentDirectory, AppointmentDirectory>();
+        services.AddScoped<IPatientDataSource, AppointmentDataSource>();
+        services.AddScoped<IPatientErasureStep, AppointmentErasureStep>();
         return services;
     }
 }

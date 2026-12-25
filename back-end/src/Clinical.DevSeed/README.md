@@ -45,4 +45,6 @@ Expediente do clinico da org 1 na unidade 1: segunda a sexta, 08:00-12:00 e 14:0
 
 `PaymentsSeeder` (ordem 650): cobranca da consulta concluida semeada (R$ 150,00), pagamento de R$ 100,00 em dinheiro e estorno parcial de R$ 20,00, na unidade 1 da org 1. Leitura so por secretaria e admin.
 
+`PrivacySeeder` (ordem 800): vincula `paciente@test.com` ao paciente `adult1` da org 1 (mesmo e-mail), com termos e politica v1 aceitos e um pedido de correcao aberto (prazo de 15 dias).
+
 `DentistrySeeder` (ordem 700): catalogo padrao de procedimentos em cada uma das 4 unidades (`DefaultProcedureCatalog`) e odontograma do paciente `adult1` da org 1 (carie no 36-O, ausente no 18), ligado as evolucoes semeadas do prontuario. Mais o plano v1 ativo do mesmo paciente: restauracao 36-O (etapa 1) e profilaxia (etapa 2).

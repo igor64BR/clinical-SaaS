@@ -215,6 +215,9 @@ public sealed class NotificationsHubTests(ApiFixture api) : NotificationsTestBas
 
         public Task<IReadOnlyDictionary<Guid, string>> FindNamesAsync(Guid tenantId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
+
+        public Task<IReadOnlyList<Clinical.Identity.Contracts.UnitRole>> FindRolesAsync(Guid tenantId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Clinical.Identity.Contracts.UnitRole>>([]);
     }
 
     private sealed class RecordingGroups : Microsoft.AspNetCore.SignalR.IGroupManager

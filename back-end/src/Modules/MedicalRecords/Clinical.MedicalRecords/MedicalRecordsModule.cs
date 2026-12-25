@@ -2,6 +2,7 @@ using Clinical.MedicalRecords.Contracts;
 using Clinical.MedicalRecords.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
+using Clinical.SharedKernel.Privacy;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -18,6 +19,7 @@ public static class MedicalRecordsModule
         services.AddScoped<MedicalRecordAccess>();
         services.AddScoped<IClinicalScopeGuard>(sp => sp.GetRequiredService<MedicalRecordAccess>());
         services.AddScoped<IEvolutionDirectory, EvolutionDirectory>();
+        services.AddScoped<IPatientDataSource, MedicalRecordDataSource>();
         return services;
     }
 }

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Http;
 namespace Clinical.Identity.Authorization;
 
 /// <summary>Checks the permission against the membership in the token unit, read from the database on every request.</summary>
-internal sealed class PermissionHandler(IUserAccess access) : AuthorizationHandler<PermissionRequirement>
+internal sealed class PermissionHandler(IUserAccess access, IPatientAccountLinks links) : AuthorizationHandler<PermissionRequirement>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, PermissionRequirement requirement)
     {
@@ -24,8 +24,20 @@ internal sealed class PermissionHandler(IUserAccess access) : AuthorizationHandl
             return;
         }
 
-        var permissions = await access.GetPermissionsAsync(httpContext?.RequestAborted ?? CancellationToken.None);
-        if (requirement.Permission.Split(PermissionEndpointExtensions.AnyOfSeparator).Any(permissions.Contains))
+        var cancellationToken = httpContext?.RequestAborted ?? CancellationToken.None;
+        var wanted = requirement.Permission.Split(PermissionEndpointExtensions.AnyOfSeparator);
+        var permissions = await access.GetPermissionsAsync(cancellationToken);
+        if (wanted.Any(permissions.Contains))
+        {
+            context.Succeed(requirement);
+            return;
+        }
+
+        // privacy.self is never part of a role: it comes from an account linked to a patient of the active organization.
+        if (wanted.Contains(Permissions.PrivacySelf)
+            && tenantId is { } tenant
+            && context.User.UserId() is { } userId
+            && await links.IsLinkedAsync(tenant, userId, cancellationToken))
         {
             context.Succeed(requirement);
         }

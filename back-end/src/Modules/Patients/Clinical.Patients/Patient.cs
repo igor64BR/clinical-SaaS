@@ -42,8 +42,11 @@ public sealed class Patient : ITenantOwned
 
     public string? State { get; set; }
 
-    /// <summary>Linked account, if any. Always null until the account invite change.</summary>
+    /// <summary>Account linked by the desk (same verified e-mail). Cleared when the patient is anonymized.</summary>
     public Guid? UserId { get; set; }
+
+    /// <summary>Set once the registry data was erased on request (RN-20). The record stays for the medical record and the payments.</summary>
+    public DateTimeOffset? AnonymizedAt { get; set; }
 
     public Guid OriginUnitId { get; set; }
 

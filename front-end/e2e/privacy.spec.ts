@@ -73,6 +73,22 @@ async function closeOpenOfPatient(request: APIRequestContext, name: string): Pro
   }
 }
 
+/** Rejects every open request left by earlier runs so the queue shows only this run's data. */
+async function clearQueue(request: APIRequestContext): Promise<void> {
+  const token = await apiToken(request, 'secretaria@test.com');
+  for (let round = 0; round < 20; round++) {
+    const items = await openQueue(request, token, 'open');
+    if (items.length === 0) return;
+    for (const item of items) {
+      const response = await request.post(`/api/privacy-requests/${item.id}/reject`, {
+        headers: auth(token),
+        data: { response: 'Encerrado pela preparação do teste.' },
+      });
+      expect(response.ok(), await response.text()).toBe(true);
+    }
+  }
+}
+
 async function staffPage(browser: Browser, email: string, project: string): Promise<Page> {
   const size =
     project === 'mobile-360' ? { width: 360, height: 780 } : { width: 1280, height: 800 };
@@ -128,32 +144,48 @@ test('titular aceita os termos, baixa a exportação e pede correção que a equ
 
   // Queue with a request on file. The API always sets the deadline 15 days ahead, so the capture
   // moves two deadlines (2 days ahead and 3 days late) to show the highlight; the rule is unit-tested.
+  await clearQueue(request);
   const secretaryToken = await apiToken(request, 'secretaria@test.com');
-  const queued = `Fila Prazo ${Date.now()}`;
-  const queuedId = await createPatient(request, secretaryToken, queued, null);
-  const counter = await request.post(`/api/patients/${queuedId}/privacy-requests`, {
-    headers: auth(secretaryToken),
-    data: { type: 'correction', details: 'Corrigir o endereço do cadastro.' },
-  });
-  expect(counter.status(), await counter.text()).toBe(201);
+  const queue = [
+    {
+      name: 'Mariana Alves',
+      type: 'correction',
+      details: 'Corrigir o endereço do cadastro.',
+      days: -3,
+    },
+    {
+      name: 'João Pereira',
+      type: 'erasure',
+      details: 'Não sou mais paciente da clínica.',
+      days: 2,
+    },
+    {
+      name: 'Ana Beatriz Rocha',
+      type: 'correction',
+      details: 'Atualizar o sobrenome de casada.',
+      days: null,
+    },
+  ];
+  for (const entry of queue) {
+    const id = await createPatient(request, secretaryToken, entry.name, null);
+    const opened = await request.post(`/api/patients/${id}/privacy-requests`, {
+      headers: auth(secretaryToken),
+      data: { type: entry.type, details: entry.details },
+    });
+    expect(opened.status(), await opened.text()).toBe(201);
+  }
 
   const staff = await staffPage(browser, 'secretaria@test.com', project);
   await staff.route('**/api/privacy-requests?status=open*', async (route) => {
     const response = await route.fetch();
     const body = (await response.json()) as { items: Record<string, unknown>[] };
     const day = 86_400_000;
-    const shifted = (item: Record<string, unknown>, id: string, days: number) => ({
-      ...item,
-      id,
-      dueAt: new Date(Date.now() + days * day).toISOString(),
+    body.items = body.items.map((item) => {
+      const days = queue.find((entry) => entry.name === item['patientName'])?.days;
+      return days == null
+        ? item
+        : { ...item, dueAt: new Date(Date.now() + days * day).toISOString() };
     });
-    if (body.items[0]) {
-      body.items = [
-        shifted(body.items[0], 'late', -3),
-        shifted(body.items[0], 'soon', 2),
-        ...body.items,
-      ];
-    }
     await route.fulfill({ response, json: body });
   });
   await staff.goto('/app/pedidos-lgpd');
@@ -263,13 +295,8 @@ test('titular abre o pedido de eliminação e a administração anonimiza digita
   test.setTimeout(300_000);
   const project = info.project.name;
   const secretaryToken = await apiToken(request, 'secretaria@test.com');
-  const name = `Titular Eliminação ${Date.now()}`;
-  const patientId = await createPatient(
-    request,
-    secretaryToken,
-    name,
-    `sem-conta-${Date.now()}@test.com`,
-  );
+  const name = 'Carlos Henrique Lima';
+  const patientId = await createPatient(request, secretaryToken, name, 'carlos.lima@email.com');
 
   // The holder's own dialog (the seeded account is not erased: that is irreversible).
   await signIn(page, 'paciente@test.com');

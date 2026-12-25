@@ -6,6 +6,10 @@ Baixa fidelidade (D-62). Caixa de 36 colunas = tela de 360 px. `[ Botao ]` = aca
 Texto entre aspas ou dentro da caixa e texto final de UI em pt-BR.
 Notas por tela: heuristica de Nielsen (N1..N10), acessibilidade (A11y) e regra de origem.
 
+## Regra de lista
+
+Todo item de lista e cartao separado (como W-PAC-01), nunca linha com divisoria. Vale para toda listagem: organizacoes, auditoria, notificacoes, financeiro, agenda, seletores. Tabela densa no desktop e excecao.
+
 ## Shell
 
 ### W-SHL-01 Shell mobile (< 992 px)
@@ -406,12 +410,14 @@ Notas por tela: heuristica de Nielsen (N1..N10), acessibilidade (A11y) e regra d
 | Nome, CPF ou telefone            |
 | ______________________________   |
 +----------------------------------+
-| Camila Souza                  >  |
-| CPF ***.456.789-** . (41) 9...21 |
-|----------------------------------|
-| Camila Rocha                  >  |
-| CPF ***.111.222-** . (41) 9...07 |
-|----------------------------------|
+| .------------------------------. |
+| | Camila Souza               > | |
+| | CPF ***.456.789-** . (41)... | |
+| '------------------------------' |
+| .------------------------------. |
+| | Camila Rocha               > | |
+| | CPF ***.111.222-** . (41)... | |
+| '------------------------------' |
 | Nao encontrou?                   |
 | ( Cadastrar paciente )           |
 +----------------------------------+

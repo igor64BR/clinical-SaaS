@@ -30,7 +30,15 @@ import { SessionStore } from '../../core/session/session.store';
       padding-top: var(--app-space-7);
     }
     ion-list {
-      border-top: 1px solid var(--app-color-border);
+      display: grid;
+      gap: var(--app-space-3);
+      background: transparent;
+    }
+    ion-item {
+      --background: var(--app-color-surface-raised);
+      --border-radius: var(--app-radius-lg);
+      border-radius: var(--app-radius-lg);
+      box-shadow: var(--app-shadow-floating);
     }
     app-alert-banner {
       display: block;
@@ -45,7 +53,7 @@ import { SessionStore } from '../../core/session/session.store';
           @if (failed()) {
             <app-alert-banner tone="critical" [title]="t('organization.failed')" />
           }
-          <ion-list lines="full">
+          <ion-list lines="none">
             @for (org of session.organizations(); track org.id) {
               <ion-item button [detail]="false" [disabled]="busy()" (click)="choose(org.id)">
                 <ion-label>{{ org.name }}</ion-label>

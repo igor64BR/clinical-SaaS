@@ -102,9 +102,10 @@ Numero tabular (`tabular-nums`) em hora, data, CPF, telefone, valor e contador. 
 ## Espaco, forma, densidade
 
 - Espaco base 4 px: `--app-space-1..8` = 4, 8, 12, 16, 24, 32, 48, 64. Margem lateral 16 px ate 576 px; 24 px acima.
-- Raio: `--app-radius-sm` 4 px (controle), `-md` 6 px (cartao, popover), `-lg` 8 px (so topo de folha e modal), `-pill` so badge, contador, avatar.
+- Raio: `--app-radius-sm` 4 px (controle), `-md` 6 px (popover), `-lg` 8 px (cartao de item de lista, topo de folha e modal), `-pill` so badge, contador, avatar.
 - Densidade: `--app-row-height` e `--app-control-height` = 44 px; 40 px quando `width >= 992px` e `pointer: fine` (tablet com toque fica 44 px).
-- Sombra: uma elevacao (`--app-shadow-floating`), so em overlay. Lista sem inset, separador 1 px cheio.
+- Sombra: uma elevacao (`--app-shadow-floating`), em overlay e em cartao de item de lista.
+- Item de lista = cartao, igual Pacientes (`app-patient-list-item`): `surface-raised`, `--app-radius-lg`, `--app-shadow-floating`, 12 px entre cartoes. Nunca linha com divisoria. Vale para toda lista (organizacoes, auditoria, notificacoes, financeiro, agenda, seletores). Tabela densa no desktop segue com separador 1 px.
 
 ## Movimento
 

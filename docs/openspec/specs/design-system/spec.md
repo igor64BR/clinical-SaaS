@@ -28,11 +28,12 @@ App SHALL ter o mesmo visual em iOS, Android e web, com `mode` unico no Ionic. V
 
 ### Requirement: Forma e profundidade contidas
 
-Raio SHALL ser 4 px em controle, 6 px em cartao e popover, 8 px so no topo de folha e modal. Pilula SHALL existir so em badge, contador e avatar. Lista MUST NOT usar inset; separador SHALL ser 1 px. Sombra SHALL existir so em camada flutuante. Gradiente decorativo, sombra colorida e cartao aninhado MUST NOT existir.
+Raio SHALL ser 4 px em controle, 6 px em popover, 8 px em cartao de item de lista e no topo de folha e modal. Pilula SHALL existir so em badge, contador e avatar. Sombra SHALL existir so em camada flutuante e em cartao de item de lista. Tabela densa no desktop SHALL usar separador 1 px, sem inset. Gradiente decorativo, sombra colorida e cartao aninhado MUST NOT existir.
 
 #### Scenario: Cartao na lista
 
-- **WHEN** lista de unidades renderiza
+- **GIVEN** viewport 1280 px
+- **WHEN** lista de unidades renderiza como tabela
 - **THEN** linhas tem separador 1 px, sem inset, sem sombra
 
 ### Requirement: Campo com rotulo flutuante
@@ -151,3 +152,13 @@ Acao irreversivel SHALL pedir confirmacao em `app-confirm-dialog` com verbo, obj
 - **GIVEN** horario 14:00 ocupado
 - **WHEN** grade renderiza
 - **THEN** 14:00 aparece desativado, com texto "ocupado" acessivel, e nao pode ser escolhido
+
+### Requirement: Item de lista em cartao
+
+Todo item de lista SHALL ser cartao igual ao item de Pacientes: superficie `surface-raised`, raio `--app-radius-lg`, sombra `--app-shadow-floating`, 12 px entre cartoes. Lista MUST NOT usar linha com divisoria nem inset.
+
+#### Scenario: Lista no celular
+
+- **GIVEN** viewport 360 px
+- **WHEN** lista de organizacoes, auditoria ou notificacoes renderiza
+- **THEN** cada item e um cartao separado, sem divisoria entre itens

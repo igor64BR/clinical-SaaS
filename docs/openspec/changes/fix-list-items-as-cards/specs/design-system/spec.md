@@ -2,7 +2,7 @@
 
 ### Requirement: Forma e profundidade contidas
 
-Raio SHALL ser 4 px em controle, 6 px em popover, 8 px em cartao de item de lista e no topo de folha e modal. Pilula SHALL existir so em badge, contador e avatar. Sombra SHALL existir so em camada flutuante e em cartao de item de lista. Tabela densa no desktop SHALL usar separador 1 px. Gradiente decorativo, sombra colorida e cartao aninhado MUST NOT existir.
+Raio SHALL ser 4 px em controle, 6 px em popover, 8 px em cartao de item de lista e no topo de folha e modal. Pilula SHALL existir so em badge, contador e avatar. Sombra SHALL existir so em camada flutuante e em cartao de item de lista. Tabela densa no desktop SHALL usar separador 1 px, sem inset. Gradiente decorativo, sombra colorida e cartao aninhado MUST NOT existir.
 
 #### Scenario: Cartao na lista
 

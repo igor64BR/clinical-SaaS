@@ -6,7 +6,7 @@
 ## 2. Front
 
 - [x] 2.1 `app-data-table` empilhado em cartoes
-- [x] 2.2 Notificacoes, suporte, plano, seletor de responsavel, seletor de organizacao em cartoes
+- [x] 2.2 Notificacoes, plano, seletor de responsavel, seletor de organizacao em cartoes
 - [x] 2.3 Lint, testes, build
 
 ## 3. Evidencia

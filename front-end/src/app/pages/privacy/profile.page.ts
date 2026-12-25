@@ -269,7 +269,10 @@ export class ProfilePage implements OnInit {
       return;
     }
     this.dialog.set(null);
-    this.message.set({ tone: 'success', key: `privacy.opened.${type}` });
+    this.message.set({
+      tone: 'success',
+      key: result.data.status === 'done' ? 'privacy.opened.exportReady' : `privacy.opened.${type}`,
+    });
     await this.load();
   }
 

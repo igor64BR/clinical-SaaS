@@ -1365,11 +1365,12 @@
       "dueAt": "Prazo: {{ date }}",
       "dueSoon": "Prazo vencendo: {{ date }}",
       "overdue": "Prazo vencido em {{ date }}",
-      "response": "Resposta"
+      "response": "Resposta",
+      "exportReady": "Arquivo pronto para baixar."
     },
     "export": {
       "dialogTitle": "Exportar meus dados?",
-      "dialogText": "A clínica prepara um arquivo JSON com os seus dados. Quando estiver pronto, o botão de baixar aparece no pedido. O arquivo fica disponível por 7 dias.",
+      "dialogText": "Geramos agora um arquivo JSON com os seus dados. Ele aparece no pedido, com botão para baixar, e fica disponível por 7 dias.",
       "download": "Baixar (JSON)",
       "validUntil": "Disponível até {{ date }}",
       "expired": "Arquivo expirado, peça de novo",
@@ -1391,7 +1392,8 @@
     "opened": {
       "export": "Pedido de exportação aberto.",
       "correction": "Pedido de correção aberto.",
-      "erasure": "Pedido de eliminação aberto."
+      "erasure": "Pedido de eliminação aberto.",
+      "exportReady": "Exportação pronta. Baixe o arquivo no pedido abaixo."
     },
     "errors": {
       "alreadyOpen": "Já existe um pedido aberto deste tipo.",
@@ -1459,7 +1461,8 @@
       "title": "Anonimizar {{ name }}?",
       "text": "O cadastro do titular será anonimizado de forma definitiva.",
       "irreversible": "Não há como desfazer.",
-      "typeName": "Digite \"{{ name }}\" para confirmar"
+      "typeName": "Digite \"{{ name }}\" para confirmar",
+      "nameLabel": "Nome do paciente"
     },
     "account": {
       "title": "Conta do paciente",

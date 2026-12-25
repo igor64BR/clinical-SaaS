@@ -6,6 +6,8 @@ import { AppIcon } from '../../ui/icon/icon.component';
 import { AppStatusBadge } from '../../ui/status-badge/status-badge.component';
 import { dueState, formatDate, statusTone } from './privacy-rules';
 
+const EXPORT_READY = 'export_ready';
+
 /**
  * Card for one data-subject request (DS rule: every list item is a card, like Pacientes).
  * `staff` adds the patient name and makes the card open the detail. Projected content is the footer.
@@ -129,10 +131,12 @@ import { dueState, formatDate, statusTone } from './privacy-rules';
           @if (request().details) {
             <span class="text">{{ request().details }}</span>
           }
-          @if (request().response) {
+          @if (answer(); as text) {
             <span class="text"
-              ><strong>{{ t('privacy.card.response') }}:</strong> {{ request().response }}</span
+              ><strong>{{ t('privacy.card.response') }}:</strong> {{ text }}</span
             >
+          } @else if (request().type === 'export' && request().status === 'done') {
+            <span class="text">{{ t('privacy.card.exportReady') }}</span>
           }
         </span>
         <app-status-badge
@@ -154,6 +158,11 @@ export class PrivacyRequestCard {
   readonly activate = output<PrivacyRequestResponse>();
 
   protected readonly due = computed(() => dueState(this.request(), this.now()));
+  /** The API closes an export on the spot with the code `export_ready`: not a text for people. */
+  protected readonly answer = computed(() => {
+    const text = this.request().response;
+    return text && text !== EXPORT_READY ? text : '';
+  });
   protected readonly tone = computed(() => statusTone(this.request().status));
   protected readonly opened = computed(() => formatDate(this.request().openedAt));
   protected readonly deadline = computed(() => formatDate(this.request().dueAt));

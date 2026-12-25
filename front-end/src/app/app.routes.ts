@@ -45,7 +45,8 @@ export const routes: Routes = [
   },
   {
     path: 'app',
-    canActivate: [authGuard, orgGuard, consentGuard],
+    canActivate: [authGuard, orgGuard],
+    canActivateChild: [consentGuard],
     loadComponent: () => import('./shell/shell.component').then((m) => m.ShellComponent),
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirectGuard], children: [] },

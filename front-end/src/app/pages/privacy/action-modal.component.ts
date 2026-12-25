@@ -89,7 +89,8 @@ import { TEXT_MAX, isValidText, nameMatches } from './privacy-rules';
           }
           @if (confirmName()) {
             <app-text-field
-              [label]="t('privacy.erase.typeName', { name: confirmName() })"
+              [label]="t('privacy.erase.nameLabel')"
+              [hint]="t('privacy.erase.typeName', { name: confirmName() })"
               [required]="true"
               [requiredLabel]="t('privacy.required')"
             >

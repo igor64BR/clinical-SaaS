@@ -4,7 +4,34 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AccessLogItem = {
+    occurredAt: string;
+    unitId: null | string;
+    unitName: null | string;
+    role: null | string;
+    professionalName: null | string;
+    kind: string;
+    resource: string;
+    action: string;
+};
+
+export type AccessLogPage = {
+    page: number | string;
+    pageSize: number | string;
+    total: number | string;
+    items: Array<AccessLogItem>;
+};
+
 export type AccountKind = 'patient' | 'team' | 'platform';
+
+export type AccountLinkRequest = {
+    email: null | string;
+};
+
+export type AccountLinkResponse = {
+    patientId: string;
+    userId: string;
+};
 
 export type AddendumRequest = {
     reason: null | string;
@@ -121,6 +148,21 @@ export type ClinicianSetRequest = {
     clinicianIds: null | Array<string>;
 };
 
+export type ConsentRequest = {
+    document: null | string;
+    version: null | string;
+};
+
+export type ConsentResponse = {
+    id: string;
+    document: string;
+    version: string;
+    purpose: string;
+    legalBasis: string;
+    acceptedAt: string;
+    channel: string;
+};
+
 export type ContextUnitDto = {
     id: string;
     name: string;
@@ -157,6 +199,11 @@ export type CreateOrganizationRequest = {
 
 export type CreatePlanRequest = {
     basedOn: null | string;
+};
+
+export type DependentResponse = {
+    patientId: string;
+    name: string;
 };
 
 export type DocumentChangeRequest = {
@@ -359,6 +406,11 @@ export type OdontogramResponse = {
     planned: Array<PlannedMark>;
 };
 
+export type OpenRequestRequest = {
+    type: null | string;
+    details: null | string;
+};
+
 export type OrganizationDto = {
     id: string;
     name: string;
@@ -535,6 +587,38 @@ export type PlatformPageOfPlatformOrganizationItem = {
     total: number | string;
 };
 
+export type PrivacyRequestPage = {
+    page: number | string;
+    pageSize: number | string;
+    total: number | string;
+    items: Array<PrivacyRequestResponse>;
+};
+
+export type PrivacyRequestResponse = {
+    id: string;
+    patientId: string;
+    patientName: string;
+    type: string;
+    status: string;
+    details: null | string;
+    openedAt: string;
+    dueAt: string;
+    resolvedAt: null | string;
+    response: null | string;
+    legalBasis: null | string;
+    exportId: null | string;
+    exportExpiresAt: null | string;
+};
+
+export type PrivacyStatusResponse = {
+    patientId: string;
+    patientName: string;
+    consentRequired: boolean;
+    termsVersion: string;
+    policyVersion: string;
+    dependents: Array<DependentResponse>;
+};
+
 export type ProblemDetails = {
     type?: null | string;
     title?: null | string;
@@ -595,9 +679,18 @@ export type RegisterPaymentRequest = {
     receiptReference: null | string;
 };
 
+export type RejectRequestRequest = {
+    response: null | string;
+};
+
 export type RescheduleRequest = {
     startsAt: null | string;
     clinicianId: null | string;
+};
+
+export type ResolveRequestRequest = {
+    response: null | string;
+    confirm: null | boolean;
 };
 
 export type SelectOrganizationRequest = {
@@ -747,6 +840,92 @@ export type WorkingRange = {
     start: string;
     end: string;
 };
+
+export type PostApiPatientsByIdAccountLinkData = {
+    body: AccountLinkRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/account-link';
+};
+
+export type PostApiPatientsByIdAccountLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPatientsByIdAccountLinkError = PostApiPatientsByIdAccountLinkErrors[keyof PostApiPatientsByIdAccountLinkErrors];
+
+export type PostApiPatientsByIdAccountLinkResponses = {
+    /**
+     * OK
+     */
+    200: AccountLinkResponse;
+};
+
+export type PostApiPatientsByIdAccountLinkResponse = PostApiPatientsByIdAccountLinkResponses[keyof PostApiPatientsByIdAccountLinkResponses];
+
+export type PostApiPatientsByIdPrivacyRequestsData = {
+    body: OpenRequestRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/privacy-requests';
+};
+
+export type PostApiPatientsByIdPrivacyRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPatientsByIdPrivacyRequestsError = PostApiPatientsByIdPrivacyRequestsErrors[keyof PostApiPatientsByIdPrivacyRequestsErrors];
+
+export type PostApiPatientsByIdPrivacyRequestsResponses = {
+    /**
+     * Created
+     */
+    201: PrivacyRequestResponse;
+};
+
+export type PostApiPatientsByIdPrivacyRequestsResponse = PostApiPatientsByIdPrivacyRequestsResponses[keyof PostApiPatientsByIdPrivacyRequestsResponses];
 
 export type GetApiDentistryLegendData = {
     body?: never;
@@ -1484,6 +1663,396 @@ export type PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses = {
 };
 
 export type PostApiPatientsByIdGuardiansByGuardianIdVerifyResponse = PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses[keyof PostApiPatientsByIdGuardiansByGuardianIdVerifyResponses];
+
+export type GetApiMePrivacyData = {
+    body?: never;
+    path?: never;
+    query?: {
+        patientId?: string;
+    };
+    url: '/api/me/privacy';
+};
+
+export type GetApiMePrivacyErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMePrivacyError = GetApiMePrivacyErrors[keyof GetApiMePrivacyErrors];
+
+export type GetApiMePrivacyResponses = {
+    /**
+     * OK
+     */
+    200: PrivacyStatusResponse;
+};
+
+export type GetApiMePrivacyResponse = GetApiMePrivacyResponses[keyof GetApiMePrivacyResponses];
+
+export type GetApiMePrivacyConsentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        patientId?: string;
+    };
+    url: '/api/me/privacy/consents';
+};
+
+export type GetApiMePrivacyConsentsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMePrivacyConsentsError = GetApiMePrivacyConsentsErrors[keyof GetApiMePrivacyConsentsErrors];
+
+export type GetApiMePrivacyConsentsResponses = {
+    /**
+     * OK
+     */
+    200: Array<ConsentResponse>;
+};
+
+export type GetApiMePrivacyConsentsResponse = GetApiMePrivacyConsentsResponses[keyof GetApiMePrivacyConsentsResponses];
+
+export type PostApiMePrivacyConsentsData = {
+    body: ConsentRequest;
+    path?: never;
+    query?: {
+        patientId?: string;
+    };
+    url: '/api/me/privacy/consents';
+};
+
+export type PostApiMePrivacyConsentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PostApiMePrivacyConsentsError = PostApiMePrivacyConsentsErrors[keyof PostApiMePrivacyConsentsErrors];
+
+export type PostApiMePrivacyConsentsResponses = {
+    /**
+     * OK
+     */
+    200: ConsentResponse;
+    /**
+     * Created
+     */
+    201: ConsentResponse;
+};
+
+export type PostApiMePrivacyConsentsResponse = PostApiMePrivacyConsentsResponses[keyof PostApiMePrivacyConsentsResponses];
+
+export type GetApiMePrivacyRequestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        patientId?: string;
+    };
+    url: '/api/me/privacy/requests';
+};
+
+export type GetApiMePrivacyRequestsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMePrivacyRequestsError = GetApiMePrivacyRequestsErrors[keyof GetApiMePrivacyRequestsErrors];
+
+export type GetApiMePrivacyRequestsResponses = {
+    /**
+     * OK
+     */
+    200: Array<PrivacyRequestResponse>;
+};
+
+export type GetApiMePrivacyRequestsResponse = GetApiMePrivacyRequestsResponses[keyof GetApiMePrivacyRequestsResponses];
+
+export type PostApiMePrivacyRequestsData = {
+    body: OpenRequestRequest;
+    path?: never;
+    query?: {
+        patientId?: string;
+    };
+    url: '/api/me/privacy/requests';
+};
+
+export type PostApiMePrivacyRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiMePrivacyRequestsError = PostApiMePrivacyRequestsErrors[keyof PostApiMePrivacyRequestsErrors];
+
+export type PostApiMePrivacyRequestsResponses = {
+    /**
+     * Created
+     */
+    201: PrivacyRequestResponse;
+};
+
+export type PostApiMePrivacyRequestsResponse = PostApiMePrivacyRequestsResponses[keyof PostApiMePrivacyRequestsResponses];
+
+export type GetApiMePrivacyExportsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: {
+        patientId?: string;
+    };
+    url: '/api/me/privacy/exports/{id}';
+};
+
+export type GetApiMePrivacyExportsByIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Gone
+     */
+    410: ProblemDetails;
+};
+
+export type GetApiMePrivacyExportsByIdError = GetApiMePrivacyExportsByIdErrors[keyof GetApiMePrivacyExportsByIdErrors];
+
+export type GetApiMePrivacyExportsByIdResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetApiMePrivacyAccessLogData = {
+    body?: never;
+    path?: never;
+    query?: {
+        patientId?: string;
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/me/privacy/access-log';
+};
+
+export type GetApiMePrivacyAccessLogErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiMePrivacyAccessLogError = GetApiMePrivacyAccessLogErrors[keyof GetApiMePrivacyAccessLogErrors];
+
+export type GetApiMePrivacyAccessLogResponses = {
+    /**
+     * OK
+     */
+    200: AccessLogPage;
+};
+
+export type GetApiMePrivacyAccessLogResponse = GetApiMePrivacyAccessLogResponses[keyof GetApiMePrivacyAccessLogResponses];
+
+export type GetApiPrivacyRequestsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        status?: string;
+        page?: number | string;
+        pageSize?: number | string;
+    };
+    url: '/api/privacy-requests';
+};
+
+export type GetApiPrivacyRequestsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiPrivacyRequestsError = GetApiPrivacyRequestsErrors[keyof GetApiPrivacyRequestsErrors];
+
+export type GetApiPrivacyRequestsResponses = {
+    /**
+     * OK
+     */
+    200: PrivacyRequestPage;
+};
+
+export type GetApiPrivacyRequestsResponse = GetApiPrivacyRequestsResponses[keyof GetApiPrivacyRequestsResponses];
+
+export type PostApiPrivacyRequestsByIdResolveData = {
+    body: ResolveRequestRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/privacy-requests/{id}/resolve';
+};
+
+export type PostApiPrivacyRequestsByIdResolveErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPrivacyRequestsByIdResolveError = PostApiPrivacyRequestsByIdResolveErrors[keyof PostApiPrivacyRequestsByIdResolveErrors];
+
+export type PostApiPrivacyRequestsByIdResolveResponses = {
+    /**
+     * OK
+     */
+    200: PrivacyRequestResponse;
+};
+
+export type PostApiPrivacyRequestsByIdResolveResponse = PostApiPrivacyRequestsByIdResolveResponses[keyof PostApiPrivacyRequestsByIdResolveResponses];
+
+export type PostApiPrivacyRequestsByIdRejectData = {
+    body: RejectRequestRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/privacy-requests/{id}/reject';
+};
+
+export type PostApiPrivacyRequestsByIdRejectErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPrivacyRequestsByIdRejectError = PostApiPrivacyRequestsByIdRejectErrors[keyof PostApiPrivacyRequestsByIdRejectErrors];
+
+export type PostApiPrivacyRequestsByIdRejectResponses = {
+    /**
+     * OK
+     */
+    200: PrivacyRequestResponse;
+};
+
+export type PostApiPrivacyRequestsByIdRejectResponse = PostApiPrivacyRequestsByIdRejectResponses[keyof PostApiPrivacyRequestsByIdRejectResponses];
 
 export type GetApiCatalogServicesData = {
     body?: never;

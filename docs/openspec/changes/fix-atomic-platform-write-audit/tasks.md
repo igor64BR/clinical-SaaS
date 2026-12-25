@@ -13,4 +13,4 @@
 
 ## 3. Entrega
 
-- [ ] 3.1 Suite back verde, PR, CI
+- [x] 3.1 Suite back verde, PR, CI

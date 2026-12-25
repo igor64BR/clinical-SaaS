@@ -639,6 +639,10 @@ export type SupportOrganizationResponse = {
     team: Array<SupportTeamItem>;
 };
 
+export type SupportRequest = {
+    reason: null | string;
+};
+
 export type SupportTeamItem = {
     userId: string;
     fullName: string;
@@ -3624,18 +3628,16 @@ export type GetApiPlatformOrganizationsByIdResponses = {
 
 export type GetApiPlatformOrganizationsByIdResponse = GetApiPlatformOrganizationsByIdResponses[keyof GetApiPlatformOrganizationsByIdResponses];
 
-export type GetApiPlatformOrganizationsByIdSupportData = {
-    body?: never;
+export type PostApiPlatformOrganizationsByIdSupportData = {
+    body: SupportRequest;
     path: {
         id: string;
     };
-    query?: {
-        reason?: string;
-    };
+    query?: never;
     url: '/api/platform/organizations/{id}/support';
 };
 
-export type GetApiPlatformOrganizationsByIdSupportErrors = {
+export type PostApiPlatformOrganizationsByIdSupportErrors = {
     /**
      * Bad Request
      */
@@ -3654,16 +3656,16 @@ export type GetApiPlatformOrganizationsByIdSupportErrors = {
     404: ProblemDetails;
 };
 
-export type GetApiPlatformOrganizationsByIdSupportError = GetApiPlatformOrganizationsByIdSupportErrors[keyof GetApiPlatformOrganizationsByIdSupportErrors];
+export type PostApiPlatformOrganizationsByIdSupportError = PostApiPlatformOrganizationsByIdSupportErrors[keyof PostApiPlatformOrganizationsByIdSupportErrors];
 
-export type GetApiPlatformOrganizationsByIdSupportResponses = {
+export type PostApiPlatformOrganizationsByIdSupportResponses = {
     /**
      * OK
      */
     200: SupportOrganizationResponse;
 };
 
-export type GetApiPlatformOrganizationsByIdSupportResponse = GetApiPlatformOrganizationsByIdSupportResponses[keyof GetApiPlatformOrganizationsByIdSupportResponses];
+export type PostApiPlatformOrganizationsByIdSupportResponse = PostApiPlatformOrganizationsByIdSupportResponses[keyof PostApiPlatformOrganizationsByIdSupportResponses];
 
 export type GetApiPlatformAuditData = {
     body?: never;

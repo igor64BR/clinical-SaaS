@@ -5667,7 +5667,7 @@
       }
     },
     "/api/platform/organizations/{id}/support": {
-      "get": {
+      "post": {
         "tags": [
           "Platform"
         ],
@@ -5680,15 +5680,18 @@
               "type": "string",
               "format": "uuid"
             }
-          },
-          {
-            "name": "reason",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -9204,6 +9207,20 @@
             "items": {
               "$ref": "#/components/schemas/SupportTeamItem"
             }
+          }
+        }
+      },
+      "SupportRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

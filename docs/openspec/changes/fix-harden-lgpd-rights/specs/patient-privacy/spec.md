@@ -28,6 +28,23 @@ Exportacao SHALL ser JSON com cadastro, consultas, pagamentos e prontuario integ
 - **WHEN** titular baixa
 - **THEN** recebe JSON com prontuario integral e download auditado
 
+#### Scenario: Titular baixa exportacao em PDF
+
+- **GIVEN** exportacao pronta
+- **WHEN** titular baixa com `format=pdf`
+- **THEN** recebe `application/pdf` em pt-BR com o mesmo conteudo do JSON, incluindo prontuario, e download auditado
+
+#### Scenario: Formato invalido
+
+- **WHEN** titular pede `format` diferente de `json` ou `pdf`
+- **THEN** 400 e nada e baixado
+
+#### Scenario: PDF isolado
+
+- **GIVEN** exportacao do titular P na org A
+- **WHEN** outro titular da org A ou titular da org B pede o PDF
+- **THEN** 404
+
 ### Requirement: Eliminacao com guarda do prontuario
 
 Admin SHALL resolver pedido `erasure` com `confirm=true` (sem ele, 400). Numa unica transacao o sistema SHALL anonimizar cadastro, remover vinculos de responsavel, desvincular conta, apagar texto livre dos pedidos, cancelar consultas futuras e preservar prontuario, pagamentos e trilhas; menor sem responsavel fica `needs_guardian`. Falha MUST desfazer tudo. Resposta cita base legal (RN-20). Resolucao concorrente MUST dar 409.

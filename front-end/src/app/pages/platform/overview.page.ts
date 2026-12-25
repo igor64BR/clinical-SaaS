@@ -4,12 +4,14 @@ import type { ViewWillEnter } from '@ionic/angular';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppIcon } from '../../ui/icon/icon.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { PlatformService, type PlatformOverview } from './platform.service';
 
 const CARDS = [
+  'totalOrganizations',
   'activeOrganizations',
   'suspendedOrganizations',
   'activeUsers',
@@ -27,6 +29,7 @@ const CARDS = [
     IonContent,
     IonButton,
     AppIcon,
+    AppEmptyState,
     AppErrorState,
     AppSkeletonList,
   ],
@@ -94,6 +97,11 @@ const CARDS = [
             <app-error-state (retry)="load()" />
           } @else if (!data()) {
             <app-skeleton-list [rows]="5" />
+          } @else if (empty()) {
+            <app-empty-state
+              [title]="t('platform.overview.emptyTitle')"
+              [description]="t('platform.overview.emptyHint')"
+            />
           } @else {
             <dl class="cards" [attr.aria-label]="t('platform.overview.region')">
               @for (card of cards(); track card.key) {
@@ -120,7 +128,16 @@ export class OverviewPage implements ViewWillEnter {
     const data = this.data();
     if (!data) return [];
     const format = new Intl.NumberFormat('pt-BR');
-    return CARDS.map((key) => ({ key, value: format.format(data[key]) }));
+    const totals = {
+      ...data,
+      totalOrganizations: data.activeOrganizations + data.suspendedOrganizations,
+    };
+    return CARDS.map((key) => ({ key, value: format.format(totals[key]) }));
+  });
+
+  readonly empty = computed(() => {
+    const data = this.data();
+    return !!data && data.activeOrganizations + data.suspendedOrganizations === 0;
   });
 
   ionViewWillEnter(): void {

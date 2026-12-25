@@ -5,6 +5,8 @@ import {
   isValidCnpj,
   isValidReason,
   isValidSlug,
+  pickAuditItem,
+  sanitizeFreeText,
   shortId,
   slugify,
 } from './platform-rules';
@@ -97,5 +99,20 @@ describe('audit helpers', () => {
     expect(new Date(range.from!).getTime()).toBe(new Date(2026, 2, 10).getTime());
     expect(new Date(range.to!).getTime()).toBe(new Date(2026, 2, 13).getTime());
     expect(auditRange(null, null)).toEqual({ from: undefined, to: undefined });
+  });
+});
+
+describe('sanitizeFreeText', () => {
+  it('masks CPF, e-mail, phone and long identifiers but keeps the prose', () => {
+    expect(
+      sanitizeFreeText('CPF 123.456.789-09, tel (27) 99876-5432, prontuário 4471823, a@b.com'),
+    ).toBe('CPF •••, tel •••, prontuário •••, •••');
+    expect(sanitizeFreeText('Inadimplência há 60 dias')).toBe('Inadimplência há 60 dias');
+    expect(sanitizeFreeText(null)).toBe('');
+  });
+
+  it('drops payload keys outside the contract', () => {
+    const raw = { id: 'e', patientName: 'X' } as unknown as Parameters<typeof pickAuditItem>[0];
+    expect(Object.keys(pickAuditItem(raw))).not.toContain('patientName');
   });
 });

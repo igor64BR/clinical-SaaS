@@ -1,3 +1,4 @@
+import type { PlatformAuditItem } from '../../api/generated/types.gen';
 import { applyMask } from '../../ui/mask/mask';
 import { addDays, parseIso } from '../../ui/date-time-picker/date-utils';
 
@@ -91,5 +92,45 @@ export function auditRange(from: string | null, to: string | null): AuditRange {
   return {
     from: from ? start(from) : undefined,
     to: to ? start(addDays(to, 1)) : undefined,
+  };
+}
+
+/** Mask that replaces anything that could identify a person in free text. */
+export const REDACTED = '•••';
+
+const FREE_TEXT_PATTERNS: RegExp[] = [
+  /[\w.+-]+@[\w-]+(\.[\w-]+)+/g, // e-mail
+  /\d{3}\.?\d{3}\.?\d{3}-?\d{2}/g, // CPF
+  /\(?\d{2}\)?\s?9?\d{4}-?\d{4}/g, // phone
+  /\d{5,}/g, // record numbers and other long identifiers
+];
+
+/**
+ * Free text of an audit event (the support/suspension reason) is written by a person and may carry
+ * identifiers by mistake. Masks e-mails, CPFs, phones and long digit runs before it reaches the DOM.
+ * Only fields known by the contract are ever rendered; unknown payload keys are dropped upstream.
+ */
+export function sanitizeFreeText(value: string | null | undefined): string {
+  if (!value) return '';
+  return FREE_TEXT_PATTERNS.reduce(
+    (text, pattern) => text.replace(pattern, REDACTED),
+    value,
+  ).trim();
+}
+
+/** Keeps only the contract fields of an audit event: extra payload keys never reach a template. */
+export function pickAuditItem(raw: PlatformAuditItem): PlatformAuditItem {
+  return {
+    id: raw.id,
+    kind: raw.kind,
+    occurredAt: raw.occurredAt,
+    organizationId: raw.organizationId,
+    actorUserId: raw.actorUserId,
+    action: raw.action,
+    reason: raw.reason,
+    method: raw.method,
+    route: raw.route,
+    result: raw.result,
+    traceId: raw.traceId,
   };
 }

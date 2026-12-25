@@ -68,6 +68,25 @@ function mapPage<T>(raw: {
   };
 }
 
+/**
+ * Allowlist projection of an organization: only registry metadata and aggregates
+ * reach the screens, whatever extra field the payload may carry (LGPD).
+ */
+export function pickOrganization(raw: PlatformOrganizationItem): PlatformOrganizationItem {
+  return {
+    id: raw.id,
+    name: raw.name,
+    legalName: raw.legalName,
+    cnpj: raw.cnpj,
+    slug: raw.slug,
+    status: raw.status,
+    suspendedAt: raw.suspendedAt,
+    createdAt: raw.createdAt,
+    unitCount: raw.unitCount,
+    userCount: raw.userCount,
+  };
+}
+
 function mapOutcome<A, B>(result: Outcome<A>, map: (data: A) => B): Outcome<B> {
   return result.ok ? { ok: true, data: map(result.data) } : result;
 }
@@ -102,11 +121,15 @@ export class PlatformService {
         },
       }),
     );
-    return mapOutcome(result, mapPage);
+    return mapOutcome(result, (raw) => {
+      const page = mapPage(raw);
+      return { ...page, items: page.items.map(pickOrganization) };
+    });
   }
 
-  getOrganization(id: string): Promise<Outcome<PlatformOrganizationItem>> {
-    return guarded(() => getApiPlatformOrganizationsById({ path: { id } }));
+  async getOrganization(id: string): Promise<Outcome<PlatformOrganizationItem>> {
+    const result = await guarded(() => getApiPlatformOrganizationsById({ path: { id } }));
+    return mapOutcome(result, pickOrganization);
   }
 
   createOrganization(

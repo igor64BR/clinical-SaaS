@@ -329,7 +329,7 @@ const PENDING = 'pending_document';
                   <app-status-badge tone="success" [label]="t('patients.account.active')" />
                 </p>
                 <p class="hint">{{ t('patients.account.activeHint') }}</p>
-                <ion-button fill="outline" color="danger" (click)="unlinkAccount(p)">
+                <ion-button fill="outline" class="btn-danger" (click)="unlinkAccount(p)">
                   {{ t('patients.account.unlink') }}
                 </ion-button>
               }
@@ -345,7 +345,7 @@ const PENDING = 'pending_document';
                     {{ t('patients.account.resend') }}
                   </ion-button>
                 }
-                <ion-button fill="outline" color="danger" (click)="unlinkAccount(p)">
+                <ion-button fill="outline" class="btn-danger" (click)="unlinkAccount(p)">
                   {{ t('patients.account.cancel') }}
                 </ion-button>
               }

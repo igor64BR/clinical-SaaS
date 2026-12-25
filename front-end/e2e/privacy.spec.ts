@@ -346,6 +346,18 @@ test('fila no menu Mais e ficha com a conta vinculada', async ({ page, request }
   await shoot(page, 'ficha-conta-vinculada', project);
 });
 
+test('fila vazia mostra o estado vazio', async ({ page }, info) => {
+  await signIn(page, 'secretaria@test.com');
+  await page.route('**/api/privacy-requests?status=*', (route) =>
+    route.fulfill({ json: { items: [], total: 0, page: 1, pageSize: 100 } }),
+  );
+  await page.goto('/app/pedidos-lgpd');
+  await expect(page.getByRole('heading', { name: 'Pedidos LGPD', level: 1 })).toBeVisible();
+  await expect(page.locator('app-privacy-request-card')).toHaveCount(0);
+  await expect(page.locator('app-empty-state, .empty-state').first()).toBeVisible();
+  await shoot(page, 'fila-vazia', info.project.name);
+});
+
 test('clínico recebe sem permissão em /app/pedidos-lgpd', async ({ page }) => {
   await signIn(page, 'clinico@test.com');
   await page.goto('/app/pedidos-lgpd');

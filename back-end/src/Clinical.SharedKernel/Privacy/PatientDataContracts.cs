@@ -1,3 +1,5 @@
+using System.Data.Common;
+
 namespace Clinical.SharedKernel.Privacy;
 
 /// <summary>
@@ -12,8 +14,12 @@ public interface IPatientDataSource
     Task<object> ExportAsync(Guid patientId, CancellationToken cancellationToken);
 }
 
-/// <summary>A module step of the erasure of one patient. The module keeps what the law requires and cleans the rest.</summary>
+/// <summary>
+/// A module step of the erasure of one patient. The module keeps what the law requires and cleans the rest. The step MUST
+/// write inside <paramref name="transaction"/> (see <c>SharedTransaction.JoinAsync</c>) and never commit: the erasure is
+/// all or nothing.
+/// </summary>
 public interface IPatientErasureStep
 {
-    Task EraseAsync(Guid patientId, DateTimeOffset now, CancellationToken cancellationToken);
+    Task EraseAsync(Guid patientId, DateTimeOffset now, DbTransaction transaction, CancellationToken cancellationToken);
 }

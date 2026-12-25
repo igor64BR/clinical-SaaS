@@ -29,6 +29,9 @@ public static class PatientsModule
         services.AddScoped<ExportService>();
         services.AddScoped<ErasureService>();
         services.AddScoped<PrivacyRequestService>();
+        services.AddOptions<ExportPurgeOptions>().BindConfiguration(ExportPurgeOptions.Section);
+        services.AddSingleton<ExportPurger>();
+        services.AddHostedService<ExportPurgeService>();
         return services;
     }
 }

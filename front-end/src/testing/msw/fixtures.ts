@@ -71,6 +71,7 @@ export function patient(overrides: Partial<PatientResponse> = {}): PatientRespon
     originUnitId: 'unit-1',
     userId: null,
     guardians: [],
+    needsGuardian: false,
     ...overrides,
   };
 }

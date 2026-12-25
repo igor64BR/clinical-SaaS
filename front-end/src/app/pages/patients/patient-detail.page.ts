@@ -26,6 +26,7 @@ import { AppIcon } from '../../ui/icon/icon.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { AppStatusBadge } from '../../ui/status-badge/status-badge.component';
+import { PatientAccountBlock } from '../privacy/patient-account-block.component';
 import { CorrectCpfModal } from './correct-cpf-modal.component';
 import { GuardianPicker } from './guardian-picker.component';
 import {
@@ -59,6 +60,7 @@ const PENDING = 'pending_document';
     AppStatusBadge,
     CorrectCpfModal,
     GuardianPicker,
+    PatientAccountBlock,
     PatientListItem,
   ],
   styles: `
@@ -327,7 +329,7 @@ const PENDING = 'pending_document';
                   <app-status-badge tone="success" [label]="t('patients.account.active')" />
                 </p>
                 <p class="hint">{{ t('patients.account.activeHint') }}</p>
-                <ion-button fill="outline" color="danger" (click)="unlinkAccount(p)">
+                <ion-button fill="outline" class="btn-danger" (click)="unlinkAccount(p)">
                   {{ t('patients.account.unlink') }}
                 </ion-button>
               }
@@ -343,7 +345,7 @@ const PENDING = 'pending_document';
                     {{ t('patients.account.resend') }}
                   </ion-button>
                 }
-                <ion-button fill="outline" color="danger" (click)="unlinkAccount(p)">
+                <ion-button fill="outline" class="btn-danger" (click)="unlinkAccount(p)">
                   {{ t('patients.account.cancel') }}
                 </ion-button>
               }
@@ -360,6 +362,8 @@ const PENDING = 'pending_document';
             }
           </section>
         }
+
+        <app-patient-account-block *hasPermission="'privacy-requests.manage'" [patient]="p" />
 
         <app-correct-cpf-modal
           [open]="cpfOpen()"

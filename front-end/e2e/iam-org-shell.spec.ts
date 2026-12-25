@@ -84,7 +84,14 @@ test('secretary does not see Unidades and gets the forbidden page by URL', async
 });
 
 // The super admin lands on the Painel (platform-admin-ui): see platform-admin.spec.ts.
-for (const email of ['paciente@test.com', 'admin@test.com']) {
+test('paciente@test.com lands on Perfil, never on a 403', async ({ page }) => {
+  await signIn(page, 'paciente@test.com');
+  await expect(page).toHaveURL(/\/app\/perfil/);
+  await expect(page.getByRole('heading', { name: 'Perfil', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sem acesso' })).toHaveCount(0);
+});
+
+for (const email of ['admin@test.com']) {
   test(`${email} lands on the neutral home, never on a 403`, async ({ page }) => {
     await signIn(page, email);
     await expect(page).toHaveURL(/\/app\/inicio/);

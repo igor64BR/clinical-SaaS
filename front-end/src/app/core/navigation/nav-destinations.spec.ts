@@ -28,10 +28,23 @@ describe('layoutFor', () => {
     }
   });
 
-  it('patient sees no destination until their screens exist', () => {
-    expect(layoutFor(context({ accountKind: 'patient', roles: [], permissions: [] })).all).toEqual(
-      [],
-    );
+  it('patient sees only Perfil until the other screens exist', () => {
+    const layout = layoutFor(context({ accountKind: 'patient', roles: [], permissions: [] }));
+    expect(ids(layout.all)).toEqual(['perfil']);
+  });
+
+  it('puts Pedidos LGPD under "Mais", never in the tab bar, for secretary and admin only', () => {
+    for (const roles of [['secretary'], ['admin']]) {
+      const layout = layoutFor(
+        context({ roles, permissions: ['patients.read', 'privacy-requests.manage'] }),
+      );
+      expect(ids(layout.tabs)).not.toContain('pedidos-lgpd');
+      expect(ids(layout.more)).toContain('pedidos-lgpd');
+    }
+    const clinician = layoutFor(context({ roles: ['clinician'], permissions: ['patients.read'] }));
+    expect(ids(clinician.all)).not.toContain('pedidos-lgpd');
+    const withoutPermission = layoutFor(context({ roles: ['secretary'], permissions: [] }));
+    expect(ids(withoutPermission.all)).not.toContain('pedidos-lgpd');
   });
 
   it('secretary never sees Unidades or clinical-only destinations', () => {
@@ -65,12 +78,13 @@ describe('Pacientes destination', () => {
 
 describe('homePathFor', () => {
   it('opens the neutral home for profiles without a built destination', () => {
-    for (const ctx of [
-      context({ accountKind: 'patient', roles: [], permissions: [] }),
-      context({ roles: ['secretary'], permissions: [] }),
-    ]) {
-      expect(homePathFor(ctx)).toBe('inicio');
-    }
+    expect(homePathFor(context({ roles: ['secretary'], permissions: [] }))).toBe('inicio');
+  });
+
+  it('opens Perfil for the patient account', () => {
+    expect(homePathFor(context({ accountKind: 'patient', roles: [], permissions: [] }))).toBe(
+      'perfil',
+    );
   });
 
   it('sends the secretary to Pacientes', () => {

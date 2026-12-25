@@ -56,7 +56,8 @@
   "roles": {
     "secretary": "secretaria",
     "clinician": "clínico",
-    "admin": "administração"
+    "admin": "administração",
+    "patient": "você"
   },
   "nav": {
     "mais": "Mais",
@@ -86,7 +87,8 @@
     "conciliacao": "Conciliação",
     "organizacoes": "Organizações",
     "plataforma": "Painel",
-    "auditoria-plataforma": "Auditoria"
+    "auditoria-plataforma": "Auditoria",
+    "pedidos-lgpd": "Pedidos LGPD"
   },
   "home": {
     "title": "Início",
@@ -1362,6 +1364,147 @@
     "page": "Página {{ page }} de {{ pages }}",
     "pagination": "Páginas da auditoria",
     "loadMore": "Carregar mais"
+  },
+  "privacy": {
+    "title": "Privacidade e dados",
+    "lead": "Você decide sobre os seus dados. Peça uma cópia, uma correção ou a eliminação. A clínica responde em até 15 dias.",
+    "required": "obrigatório",
+    "minChars": "Mínimo de {{ min }} caracteres",
+    "actions": {
+      "export": "Exportar meus dados",
+      "correction": "Pedir correção",
+      "erasure": "Pedir eliminação",
+      "accessLog": "Quem acessou meus dados",
+      "correctionSend": "Enviar pedido",
+      "erasureSend": "Pedir eliminação"
+    },
+    "requests": {
+      "title": "Meus pedidos",
+      "emptyTitle": "Nenhum pedido ainda",
+      "emptyText": "Quando você abrir um pedido, ele aparece aqui com o prazo e a resposta."
+    },
+    "type": {
+      "export": "Exportação dos dados",
+      "correction": "Correção de dados",
+      "erasure": "Eliminação dos dados"
+    },
+    "status": {
+      "open": "Aberto",
+      "done": "Concluído",
+      "rejected": "Recusado"
+    },
+    "card": {
+      "openedAt": "Aberto em {{ date }}",
+      "dueAt": "Prazo: {{ date }}",
+      "dueSoon": "Prazo vencendo: {{ date }}",
+      "overdue": "Prazo vencido em {{ date }}",
+      "response": "Resposta",
+      "exportReady": "Arquivo pronto para baixar."
+    },
+    "export": {
+      "dialogTitle": "Exportar meus dados?",
+      "dialogText": "Geramos agora um arquivo JSON com os seus dados. Ele aparece no pedido, com botão para baixar, e fica disponível por 7 dias.",
+      "download": "Baixar (JSON)",
+      "validUntil": "Disponível até {{ date }}",
+      "expired": "Arquivo expirado, peça de novo",
+      "downloaded": "Arquivo baixado.",
+      "failed": "Não foi possível baixar o arquivo. Tente de novo."
+    },
+    "correction": {
+      "dialogTitle": "Pedir correção",
+      "dialogText": "Conte o que está errado e como deve ficar.",
+      "label": "O que precisa mudar"
+    },
+    "erasure": {
+      "dialogTitle": "Pedir eliminação dos dados?",
+      "dialogText": "A administração da clínica analisa o pedido e, ao confirmar, anonimiza o seu cadastro. Isso não pode ser desfeito.",
+      "erased": "Apagado: nome, contatos, documento e endereço do cadastro.",
+      "kept": "Guardado por lei: prontuário por 20 anos e registros fiscais de pagamento.",
+      "admin": "Só a administração conclui este pedido."
+    },
+    "opened": {
+      "export": "Pedido de exportação aberto.",
+      "correction": "Pedido de correção aberto.",
+      "erasure": "Pedido de eliminação aberto.",
+      "exportReady": "Exportação pronta. Baixe o arquivo no pedido abaixo."
+    },
+    "errors": {
+      "alreadyOpen": "Já existe um pedido aberto deste tipo.",
+      "openFailed": "Não foi possível abrir o pedido. Tente de novo."
+    },
+    "accessLog": {
+      "title": "Quem acessou meus dados",
+      "lead": "Cada acesso ao seu cadastro e ao seu prontuário fica registrado. Aqui aparece quem, quando e onde, nunca o conteúdo.",
+      "emptyTitle": "Nenhum acesso registrado",
+      "emptyText": "Quando alguém da clínica abrir os seus dados, o registro aparece aqui.",
+      "unknown": "Profissional não identificado",
+      "kind": {
+        "clinical": "Prontuário",
+        "registry": "Cadastro"
+      },
+      "action": {
+        "read": "Leitura",
+        "write": "Escrita"
+      }
+    },
+    "consent": {
+      "title": "Termos e privacidade",
+      "lead": "Olá, {{ name }}. Para continuar, leia e aceite os documentos abaixo.",
+      "draft": "Texto provisório (minuta), sem valor jurídico até a revisão final.",
+      "termsLabel": "Li e aceito os Termos de uso",
+      "policyLabel": "Li e aceito a Política de privacidade",
+      "read": "Ler o texto",
+      "version": "Versão {{ version }}",
+      "accept": "Aceitar e continuar",
+      "leave": "Sair da conta",
+      "saveFailed": "Não foi possível registrar o aceite. Tente de novo."
+    },
+    "queue": {
+      "filter": "Filtrar pedidos",
+      "filters": {
+        "open": "Abertos",
+        "done": "Concluídos",
+        "rejected": "Recusados"
+      },
+      "emptyTitle": "Nenhum pedido aqui",
+      "emptyText": "Os pedidos dos titulares aparecem nesta fila."
+    },
+    "detail": {
+      "title": "Pedido LGPD",
+      "notFound": "Pedido não encontrado.",
+      "openRecord": "Abrir ficha do paciente",
+      "exportNote": "A equipe vê só o status. O conteúdo da exportação vai direto para o titular.",
+      "resolve": "Concluir pedido",
+      "resolveTitle": "Concluir pedido",
+      "resolveText": "A resposta fica visível para o titular.",
+      "answerLabel": "Resposta ao titular",
+      "reject": "Recusar pedido",
+      "rejectTitle": "Recusar pedido",
+      "rejectText": "Explique o motivo. O titular vê o texto.",
+      "reasonLabel": "Motivo da recusa",
+      "erase": "Anonimizar titular",
+      "resolved": "Pedido concluído.",
+      "rejected": "Pedido recusado.",
+      "erased": "Titular anonimizado.",
+      "alreadyClosed": "Este pedido já foi encerrado.",
+      "forbidden": "Você não tem permissão para esta ação.",
+      "failed": "Não foi possível concluir a ação. Tente de novo."
+    },
+    "erase": {
+      "title": "Anonimizar {{ name }}?",
+      "text": "O cadastro do titular será anonimizado de forma definitiva.",
+      "irreversible": "Não há como desfazer.",
+      "typeName": "Digite \"{{ name }}\" para confirmar",
+      "nameLabel": "Nome do paciente"
+    },
+    "account": {
+      "deskTitle": "Pedido no balcão",
+      "deskText": "O paciente pediu algo pessoalmente? Registre aqui para valer o prazo de 15 dias.",
+      "deskDialogTitle": "Registrar pedido: {{ type }}",
+      "deskDialogText": "O pedido entra na fila de pedidos LGPD.",
+      "register": "Registrar pedido",
+      "registered": "Pedido registrado. Acompanhe em Pedidos LGPD."
+    }
   },
   "accountLink": {
     "title": "Vincular sua conta",

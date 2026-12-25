@@ -2,7 +2,7 @@
 
 ### Requirement: Estornos pendentes de cancelamento pela clinica
 
-Toda consulta cancelada pela clinica (RN-12) com pago - estornado > 0 SHALL aparecer como estorno pendente da unidade. Sistema MUST NOT lancar estorno automatico: o estorno so existe quando a equipe registra em `POST /api/payments/payments/{id}/refunds`. `GET /api/payments/refunds/pending?unitId=` SHALL listar consulta, paciente, servico, valor devido e, por pagamento, meio original e valor estornavel (RN-13). `GET /api/payments/refunds/pending/count?unitId=` SHALL devolver o total. Exige `payments.read`; outra unidade ou org MUST dar 404.
+Consulta cancelada pela clinica (RN-12) com pago - estornado > 0 SHALL ser estorno pendente da unidade; MUST NOT haver estorno automatico (so via `POST /api/payments/payments/{id}/refunds`). `GET /api/payments/refunds/pending?unitId=` SHALL listar paciente, servico, valor devido e meio/valor estornavel por pagamento (RN-13); `/pending/count` SHALL devolver o total. Exige `payments.read`; outra unidade ou org MUST dar 404.
 
 #### Scenario: Cancelamento pela clinica com pagamento
 

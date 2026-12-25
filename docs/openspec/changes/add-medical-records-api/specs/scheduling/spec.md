@@ -2,7 +2,13 @@
 
 ### Requirement: Diretorio de consultas
 
-`Scheduling.Contracts` SHALL expor consulta se paciente tem ou teve consulta nao cancelada em conjunto de unidades, no tenant pedido.
+`Scheduling.Contracts` SHALL expor `IAppointmentDirectory` com id, unidade, paciente, servico, status e inicio da consulta, respeitando o tenant atual. Consulta de outro tenant MUST retornar ausente. Diretorio SHALL expor tambem se paciente tem ou teve consulta nao cancelada em conjunto de unidades e `IsLiveAppointmentOfPatientAsync` (consulta do paciente, da unidade, nao cancelada), para evolucao so ligar consulta valida.
+
+#### Scenario: Consulta de outro tenant
+
+- **GIVEN** consulta C no tenant A
+- **WHEN** modulo do tenant B busca C no diretorio
+- **THEN** resultado ausente
 
 #### Scenario: Consulta so cancelada
 
@@ -15,5 +21,3 @@
 - **GIVEN** consulta viva do paciente P1 na unidade U
 - **WHEN** diretorio pergunta se consulta e viva de P2 em U
 - **THEN** resposta falso
-
-Diretorio SHALL expor tambem `IsLiveAppointmentOfPatientAsync` (consulta existe no tenant, e do paciente, da unidade, nao cancelada): evolucao so liga consulta valida.

@@ -62,6 +62,17 @@ public static class NotificationTemplates
         return new RenderedNotification("Convite para administrar sua organização", html, text, "Convite", sentence);
     }
 
+    /// <summary>Asks the account to confirm the link to its patient record. Single-use link, valid for 72 hours.</summary>
+    public static RenderedNotification RenderAccountLink(string organizationName, string link)
+    {
+        var where = string.IsNullOrWhiteSpace(organizationName) ? "uma clínica" : $"a clínica {organizationName}";
+        var sentence = $"Recebemos um pedido para ligar sua conta ao seu cadastro de paciente em {where}. Com a ligação, você vê seus dados, baixa uma cópia e faz pedidos sobre eles. O link vale por 72 horas e só pode ser usado uma vez.";
+        const string ignore = "Se você não reconhece este pedido, ignore este e-mail. Nada muda na sua conta.";
+        var text = $"Olá.\n\n{sentence}\n\nConfirmar: {link}\n\n{ignore}\n";
+        var html = $"<p>Olá.</p><p>{WebUtility.HtmlEncode(sentence)}</p><p><a href=\"{WebUtility.HtmlEncode(link)}\">Confirmar a ligação</a></p><p>{WebUtility.HtmlEncode(ignore)}</p>";
+        return new RenderedNotification("Confirme a ligação da sua conta", html, text, "Ligação de conta", sentence);
+    }
+
     private static string Money(long cents) =>
         $"R$ {(cents / 100).ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.')},{cents % 100:00}";
 

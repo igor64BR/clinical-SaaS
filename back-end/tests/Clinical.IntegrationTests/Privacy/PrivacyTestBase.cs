@@ -23,9 +23,17 @@ public abstract class PrivacyTestBase(ApiFixture api) : PatientsTestBase(api)
         var secretary = await TokenAsync(TeamRole.Secretary, tenant);
         var link = await Client.SendAsync(HttpMethod.Post, $"/api/patients/{patient.Id}/account-link", secretary, new AccountLinkRequest(email));
         Assert.Equal(HttpStatusCode.OK, link.StatusCode);
+        var confirm = await Client.SendAsync(HttpMethod.Post, "/api/me/account-link/confirm", (await Client.LoginOkAsync(email)).AccessToken, new AccountLinkConfirmRequest(await LinkTokenAsync(email)));
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
         var session = await Client.LoginOkAsync(email);
         return new Subject(patient.Id, userId, email, session.AccessToken, tenant);
     }
+
+    /// <summary>Token of the last link e-mail queued for this address (read from the outbox, as the e-mail would carry it).</summary>
+    protected async Task<string> LinkTokenAsync(string email) =>
+        await ScalarAsync<string>(
+            "SELECT payload->>'token' FROM notifications.outbox_messages WHERE type = 'patient.account-link' AND payload->>'email' = @e ORDER BY created_at DESC, id DESC LIMIT 1",
+            ("e", email));
 
     protected async Task ExecAsync(string sql, params (string Name, object Value)[] parameters)
     {

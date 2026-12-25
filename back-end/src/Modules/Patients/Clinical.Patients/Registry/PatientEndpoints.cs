@@ -305,6 +305,13 @@ public static class PatientEndpoints
             return Results.ValidationProblem(errors);
         }
 
+        var newEmail = PatientMapper.Clean(request.Email);
+        if (!string.Equals(patient.Email, newEmail, StringComparison.OrdinalIgnoreCase)
+            && (patient.UserId is not null || await db.AccountLinks.AnyAsync(link => link.PatientId == id, cancellationToken)))
+        {
+            return Results.Problem(title: "The patient record is linked to an account. Unlink it before changing the e-mail.", statusCode: StatusCodes.Status409Conflict);
+        }
+
         var changed = new List<string>();
         var mobile = PatientIdentifiers.NormalizeMobile(request.Mobile)!;
         var before = (patient.FullName, patient.SocialName, patient.BirthDate, patient.Email, Address: PatientMapper.AddressOf(patient));

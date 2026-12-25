@@ -167,6 +167,12 @@ public sealed partial class OutboxDispatcher(
             return;
         }
 
+        if (row.Type == NotificationTypes.PatientAccountLink)
+        {
+            await SendAccountLinkAsync(services, payload, cancellationToken);
+            return;
+        }
+
         if (!NotificationTemplates.IsKnown(row.Type))
         {
             throw new InvalidOperationException("Unknown outbox type.");
@@ -217,6 +223,20 @@ public sealed partial class OutboxDispatcher(
 
         var link = $"{options.Value.AppBaseUrl.TrimEnd('/')}/accept-invite?token={Uri.EscapeDataString(token)}";
         var rendered = NotificationTemplates.RenderAdminInvite(payload.GetValueOrDefault(NotificationPayload.OrganizationName) ?? string.Empty, link);
+        await services.GetRequiredService<IEmailSender>().SendAsync(new EmailMessage(email, rendered.Subject, rendered.Html, rendered.Text), cancellationToken);
+    }
+
+    private async Task SendAccountLinkAsync(IServiceProvider services, Dictionary<string, string> payload, CancellationToken cancellationToken)
+    {
+        if (!payload.TryGetValue(NotificationPayload.Email, out var email)
+            || !payload.TryGetValue(NotificationPayload.Token, out var token)
+            || string.IsNullOrWhiteSpace(email))
+        {
+            throw new InvalidOperationException("Account link payload is incomplete.");
+        }
+
+        var link = $"{options.Value.AppBaseUrl.TrimEnd('/')}/confirm-account-link?token={Uri.EscapeDataString(token)}";
+        var rendered = NotificationTemplates.RenderAccountLink(payload.GetValueOrDefault(NotificationPayload.OrganizationName) ?? string.Empty, link);
         await services.GetRequiredService<IEmailSender>().SendAsync(new EmailMessage(email, rendered.Subject, rendered.Html, rendered.Text), cancellationToken);
     }
 

@@ -423,7 +423,8 @@
       "cep": "O CEP tem 8 números.",
       "state": "Use a sigla de 2 letras.",
       "street": "Confira o endereço.",
-      "guardian": "Escolha o responsável legal para salvar."
+      "guardian": "Escolha o responsável legal para salvar.",
+      "emailLinked": "Esse paciente tem conta vinculada ao app. Desvincule a conta antes de trocar o e-mail."
     },
     "guardian": {
       "title": "Responsável legal",
@@ -475,6 +476,27 @@
       "address": "Endereço",
       "addressHint": "Opcional. Preencha se quiser registrar o endereço.",
       "invalid": "com erro"
+    },
+    "account": {
+      "title": "Acesso ao app",
+      "active": "Conta vinculada",
+      "activeHint": "O paciente acessa os próprios dados pelo app com essa conta.",
+      "pending": "Aguardando confirmação",
+      "pendingHint": "Enviamos um link para o e-mail do paciente. Ele vale até {{date}}.",
+      "noneHint": "O paciente ainda não acessa os dados pelo app. O convite vai para o e-mail da ficha e só vale depois que ele confirmar.",
+      "noEmail": "Cadastre um e-mail na ficha para convidar o paciente para o app.",
+      "invite": "Convidar para o app",
+      "resend": "Reenviar convite",
+      "cancel": "Cancelar convite",
+      "unlink": "Desvincular conta",
+      "unlinkTitle": "Desvincular a conta de {{name}}?",
+      "unlinkMessage": "O paciente perde o acesso aos dados desta clínica pelo app. A ficha e o histórico continuam aqui.",
+      "unlinkConfirm": "Desvincular",
+      "invited": "Convite enviado. O vínculo vale depois que o paciente confirmar.",
+      "unlinked": "Conta desvinculada.",
+      "noAccount": "Não há conta verificada com esse e-mail. Peça ao paciente para criar a conta no app e tente de novo.",
+      "conflict": "Essa ficha já tem outra conta vinculada ou aguardando confirmação.",
+      "failed": "Não foi possível concluir. Tente de novo."
     }
   },
   "agenda": {
@@ -1329,5 +1351,13 @@
     "page": "Página {{ page }} de {{ pages }}",
     "pagination": "Páginas da auditoria",
     "loadMore": "Carregar mais"
+  },
+  "accountLink": {
+    "title": "Vincular sua conta",
+    "explain": "Uma clínica pediu para ligar a sua ficha de paciente a esta conta. Depois de confirmar, você vê os seus dados dessa clínica no app.",
+    "confirm": "Confirmar vínculo",
+    "notNow": "Agora não",
+    "invalid": "Esse link não vale mais. Ele pode ter expirado, já ter sido usado ou ser de outra conta. Peça um novo convite à clínica.",
+    "failed": "Não foi possível confirmar agora. Tente de novo."
   }
 }

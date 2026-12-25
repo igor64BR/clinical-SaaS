@@ -4,7 +4,9 @@ using Clinical.Audit.Contracts;
 using Clinical.Identity.Contracts;
 using Clinical.IntegrationTests.Support;
 using Clinical.Platform;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -225,6 +227,49 @@ public sealed class PlatformHardeningTests(ApiFixture api) : PlatformTestBase(ap
                 "SELECT string_agg(result || ':' || status_code || ':' || reason, ',') FROM audit.platform_access_events WHERE target_tenant_id = @t AND route LIKE '%suspend'",
                 ("t", created.Id)));
         Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.platform_access_events WHERE target_tenant_id = @t AND method = 'POST' AND route = '/api/platform/organizations'", ("t", created.Id)));
+    }
+
+    [Fact]
+    public async Task Oversized_platform_response_fails_closed_without_data()
+    {
+        using var factory = Api.WithWebHostBuilder(host => host.ConfigureServices(services =>
+            services.AddTransient<Microsoft.AspNetCore.Hosting.IStartupFilter, OversizedPlatformRoute>()));
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        var (userId, email) = await NewUserAsync(isPlatformAdmin: true);
+        var token = (await client.LoginOkAsync(email)).AccessToken;
+
+        var response = await client.SendAsync(HttpMethod.Post, OversizedPlatformRoute.Path, token, new { });
+        var content = await response.Content.ReadAsStringAsync(Ct);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.DoesNotContain("xxxx", content, StringComparison.Ordinal);
+        Assert.Contains("may have been applied", content, StringComparison.Ordinal);
+        Assert.Equal("error:500", await ScalarAsync<string>("SELECT string_agg(result || ':' || status_code, ',') FROM audit.platform_access_events WHERE actor_user_id = @u", ("u", userId)));
+    }
+
+    /// <summary>Terminal handler after the endpoints: still inside the platform audit middleware.</summary>
+    private sealed class OversizedPlatformRoute : Microsoft.AspNetCore.Hosting.IStartupFilter
+    {
+        public const string Path = "/api/platform/test-oversized";
+
+        public Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> Configure(Action<Microsoft.AspNetCore.Builder.IApplicationBuilder> next) => app =>
+        {
+            next(app);
+            app.Run(async context =>
+            {
+                if (context.Request.Path != Path)
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+
+                var chunk = System.Text.Encoding.ASCII.GetBytes(new string('x', 64 * 1024));
+                for (var i = 0; i < 40; i++)
+                {
+                    await context.Response.Body.WriteAsync(chunk);
+                }
+            });
+        };
     }
 
     [Fact]

@@ -31,7 +31,7 @@ internal sealed partial class PlatformAccessMiddleware(RequestDelegate next, ILo
         }
 
         var original = context.Features.Get<IHttpResponseBodyFeature>()!;
-        var buffer = new MemoryStream();
+        var buffer = new CappedBuffer(MaxBufferedBytes);
         context.Features.Set<IHttpResponseBodyFeature>(new StreamResponseBodyFeature(buffer));
         try
         {
@@ -45,23 +45,23 @@ internal sealed partial class PlatformAccessMiddleware(RequestDelegate next, ILo
                 throw;
             }
 
-            if (buffer.Length > MaxBufferedBytes)
+            var recorded = context.IsAuditRecorded() && context.Response.StatusCode is >= 200 and < 300;
+            if (buffer.Overflowed)
             {
-                LogResponseTooLarge(buffer.Length);
-                await TryRecordAsync(context, recorder, StatusCodes.Status500InternalServerError);
-                await WriteFailureAsync(context, original, "Response too large for an audited platform call", null);
+                // The write (if any) already committed with its own row; only unrecorded calls get the error row.
+                LogResponseTooLarge(MaxBufferedBytes);
+                if (!recorded)
+                {
+                    await TryRecordAsync(context, recorder, StatusCodes.Status500InternalServerError);
+                }
+
+                await WriteFailureAsync(context, original, "Response too large for an audited platform call", MayHaveApplied(context));
                 return;
             }
 
-            var recorded = context.IsAuditRecorded() && context.Response.StatusCode is >= 200 and < 300;
             if (!recorded && !await TryRecordAsync(context, recorder, context.Response.StatusCode))
             {
-                // Writes on the transactional path never get here with success. Any other unsafe method may have
-                // changed state before the audit failed, so say so instead of implying nothing happened.
-                var detail = HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method)
-                    ? null
-                    : "The operation may have been applied. Check the current state before retrying.";
-                await WriteFailureAsync(context, original, "Request could not be audited", detail);
+                await WriteFailureAsync(context, original, "Request could not be audited", MayHaveApplied(context));
                 return;
             }
 
@@ -74,6 +74,12 @@ internal sealed partial class PlatformAccessMiddleware(RequestDelegate next, ILo
             context.Features.Set(original);
         }
     }
+
+    /// <summary>An unsafe method may have changed state before the failure: say so instead of implying nothing happened.</summary>
+    private static string? MayHaveApplied(HttpContext context) =>
+        HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method) || HttpMethods.IsOptions(context.Request.Method)
+            ? null
+            : "The operation may have been applied. Check the current state before retrying.";
 
     private static async Task WriteFailureAsync(HttpContext context, IHttpResponseBodyFeature original, string title, string? detail)
     {
@@ -106,8 +112,51 @@ internal sealed partial class PlatformAccessMiddleware(RequestDelegate next, ILo
     [LoggerMessage(Level = LogLevel.Error, Message = "Platform access audit could not be stored; request failed closed")]
     private partial void LogAuditFailed(Exception exception);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Platform response of {Bytes} bytes exceeds the audit buffer; request failed closed")]
-    private partial void LogResponseTooLarge(long bytes);
+    [LoggerMessage(Level = LogLevel.Error, Message = "Platform response exceeds the {Limit} byte audit buffer; request failed closed")]
+    private partial void LogResponseTooLarge(int limit);
+
+    /// <summary>Memory buffer that stops growing at the limit: excess bytes are dropped and the overflow is flagged.</summary>
+    internal sealed class CappedBuffer(int limit) : MemoryStream
+    {
+        public bool Overflowed { get; private set; }
+
+        // Every overload funnels here; the base span overload of a derived MemoryStream calls back into this one.
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (Overflowed || Length + count > limit)
+            {
+                Overflowed = true;
+                return;
+            }
+
+            base.Write(buffer, offset, count);
+        }
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            if (Overflowed || Length + buffer.Length > limit)
+            {
+                Overflowed = true;
+                return;
+            }
+
+            base.Write(buffer.ToArray(), 0, buffer.Length);
+        }
+
+        public override void WriteByte(byte value) => Write([value]);
+
+        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        {
+            Write(buffer, offset, count);
+            return Task.CompletedTask;
+        }
+
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            Write(buffer.Span);
+            return ValueTask.CompletedTask;
+        }
+    }
 
     private static Task RecordAsync(HttpContext context, IPlatformAccessRecorder recorder, int status) =>
         recorder.RecordAsync(PlatformAuditItems.BuildEntry(context, status), CancellationToken.None);

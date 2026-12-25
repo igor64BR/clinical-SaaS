@@ -8,4 +8,4 @@
 - [x] 6. Dedup/limite de exportacao (409)
 - [x] 7. `xmin` em resolve/reject (409)
 - [x] 8. Spec: tirar convenios
-- [ ] 9. Cliente gerado + i18n do 409; evidencias Gate 2
+- [x] 9. Cliente gerado + aviso needs_guardian na ficha; evidencias Gate 2 (i18n do 409 export_limit fica para a UI de privacidade, ainda fora da main)

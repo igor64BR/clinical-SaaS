@@ -426,6 +426,7 @@
       "guardian": "Escolha o responsável legal para salvar."
     },
     "guardian": {
+      "needsGuardian": "O responsável anterior foi removido pela eliminação LGPD. Cadastre um novo responsável legal.",
       "title": "Responsável legal",
       "hint": "Paciente menor de 18 anos precisa de um responsável adulto já cadastrado.",
       "search": "Buscar responsável",

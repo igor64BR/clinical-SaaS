@@ -443,3 +443,35 @@ for (const theme of THEMES) {
     await audit(page, 'patient-form-edit', project, theme);
   });
 }
+
+for (const theme of THEMES) {
+  test(`minor whose guardian was erased shows the needs-guardian warning, tema ${theme}`, async ({
+    page,
+    request,
+  }, info) => {
+    await page.emulateMedia({ colorScheme: theme });
+    const project = info.project.name;
+    const token = await apiToken(request, 'secretaria@test.com');
+    const stamp = Date.now();
+    const guardian = await createPatient(request, token, { name: `Mae Elim ${stamp}`, years: 40 });
+    const minor = await createPatient(request, token, {
+      name: `Filho Elim ${stamp}`,
+      years: 9,
+      guardianPatientId: guardian.id,
+    });
+    // Erasing the guardian leaves the minor flagged (RN-37); simulate that response here.
+    await page.route(`**/api/patients/${minor.id}`, async (route) => {
+      if (route.request().method() !== 'GET') return route.continue();
+      const response = await route.fetch();
+      const body = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({ response, json: { ...body, guardians: [], needsGuardian: true } });
+    });
+
+    await signIn(page, 'secretaria@test.com');
+    await page.goto(`/app/pacientes/${minor.id}`);
+    await expect(page.getByTestId('needs-guardian')).toContainText('eliminação LGPD', {
+      timeout: 30_000,
+    });
+    await audit(page, 'patient-detail-needs-guardian', project, theme);
+  });
+}

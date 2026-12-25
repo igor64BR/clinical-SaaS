@@ -156,7 +156,7 @@ public sealed class NotificationEventsTests(ApiFixture api) : NotificationsTestB
     {
         var scene = await NewSceneAsync();
         var outbox = new CapturingOutbox();
-        var notifications = new AppointmentNotifications(outbox, TimeProvider.System);
+        var notifications = new AppointmentNotifications(outbox, new NoMoneyHeld(), TimeProvider.System);
         var appointment = SoonAppointment(scene, TimeSpan.FromHours(1));
 
         await notifications.OnCreatedAsync(new NullTransaction(), appointment, TimeZoneInfo.Utc, Ct);
@@ -170,7 +170,7 @@ public sealed class NotificationEventsTests(ApiFixture api) : NotificationsTestB
     {
         var scene = await NewSceneAsync();
         var outbox = new CapturingOutbox();
-        var notifications = new AppointmentNotifications(outbox, TimeProvider.System);
+        var notifications = new AppointmentNotifications(outbox, new NoMoneyHeld(), TimeProvider.System);
         var appointment = SoonAppointment(scene, TimeSpan.FromHours(10));
 
         await notifications.OnCreatedAsync(new NullTransaction(), appointment, TimeZoneInfo.Utc, Ct);
@@ -253,4 +253,10 @@ public sealed class NotificationEventsTests(ApiFixture api) : NotificationsTestB
         {
         }
     }
+}
+
+/// <summary>No charge behind the appointment: the refund warning never fires.</summary>
+internal sealed class NoMoneyHeld : Clinical.Payments.Contracts.IRefundDirectory
+{
+    public Task<long> NetPaidCentsAsync(Guid tenantId, Guid appointmentId, CancellationToken cancellationToken) => Task.FromResult(0L);
 }

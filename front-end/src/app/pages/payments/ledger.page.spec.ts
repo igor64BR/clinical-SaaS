@@ -4,6 +4,8 @@ import { provideRouter } from '@angular/router';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { client } from '../../api/generated/client.gen';
+import { Subject } from 'rxjs';
+import { RealtimeService } from '../../core/realtime/realtime.service';
 import { SessionStore } from '../../core/session/session.store';
 import { API, unit } from '../../../testing/msw/fixtures';
 import { handlers } from '../../../testing/msw/handlers';
@@ -46,7 +48,14 @@ async function render(ledger: () => Response | Promise<Response>) {
       provideRouter([]),
       {
         provide: SessionStore,
-        useValue: { activeUnit: signal({ id: 'unit-1', name: 'Centro', isActive: true }) },
+        useValue: {
+          activeUnit: signal({ id: 'unit-1', name: 'Centro', isActive: true }),
+          hasPermission: () => false,
+        },
+      },
+      {
+        provide: RealtimeService,
+        useValue: { refundDue$: new Subject(), connected$: new Subject() },
       },
     ],
   });

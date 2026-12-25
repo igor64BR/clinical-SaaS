@@ -52,6 +52,20 @@ public static class PaymentEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapGet("/refunds/pending", PendingRefundsAsync)
+            .RequirePermission(Permissions.PaymentsRead)
+            .Produces<PendingRefundsResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapGet("/refunds/pending/count", PendingRefundCountAsync)
+            .RequirePermission(Permissions.PaymentsRead)
+            .Produces<PendingRefundCountResponse>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
         return routes;
     }
 
@@ -172,6 +186,27 @@ public static class PaymentEndpoints
         var size = Math.Clamp(pageSize ?? DefaultPageSize, 1, MaxPageSize);
         var number = Math.Clamp(page ?? 1, 1, MaxPage);
         return Results.Ok(await charges.LedgerAsync(scope, from.ToUniversalTime(), to.ToUniversalTime(), number, size, cancellationToken));
+    }
+
+    private static async Task<IResult> PendingRefundsAsync(Guid unitId, ChargeService charges, PendingRefundService pending, CancellationToken cancellationToken)
+    {
+        if (charges.Scope is not { } scope || scope.UnitId != unitId)
+        {
+            return Results.NotFound();
+        }
+
+        var items = await pending.ListAsync(scope, cancellationToken);
+        return Results.Ok(new PendingRefundsResponse(items.Count, items.Sum(item => item.DueCents), items));
+    }
+
+    private static async Task<IResult> PendingRefundCountAsync(Guid unitId, ChargeService charges, PendingRefundService pending, CancellationToken cancellationToken)
+    {
+        if (charges.Scope is not { } scope || scope.UnitId != unitId)
+        {
+            return Results.NotFound();
+        }
+
+        return Results.Ok(new PendingRefundCountResponse((await pending.ListAsync(scope, cancellationToken)).Count));
     }
 
     private static IResult? Validate(RegisterPaymentRequest request)

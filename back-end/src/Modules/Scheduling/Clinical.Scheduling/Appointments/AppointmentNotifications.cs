@@ -1,5 +1,6 @@
 using System.Data.Common;
 using Clinical.Notifications.Contracts;
+using Clinical.Payments.Contracts;
 
 namespace Clinical.Scheduling.Appointments;
 
@@ -7,7 +8,7 @@ namespace Clinical.Scheduling.Appointments;
 /// What each appointment change puts in the outbox, inside the transaction of the change itself.
 /// Payloads carry ids and times only: no service, no clinical text (RN-31).
 /// </summary>
-internal sealed class AppointmentNotifications(INotificationOutbox outbox, TimeProvider clock)
+internal sealed class AppointmentNotifications(INotificationOutbox outbox, IRefundDirectory refunds, TimeProvider clock)
 {
     private static readonly TimeSpan Early = TimeSpan.FromHours(24);
 
@@ -34,11 +35,39 @@ internal sealed class AppointmentNotifications(INotificationOutbox outbox, TimeP
         }
     }
 
-    public async Task OnCancelledAsync(DbTransaction transaction, Appointment appointment, TimeZoneInfo zone, CancellationToken cancellationToken)
+    /// <summary>
+    /// Drops the reminders and tells the agenda. The patient is told unless <paramref name="notifyPatient"/> is false (LGPD erasure:
+    /// the contact is being erased at the request of the holder). A cancellation by the clinic with money kept also warns the
+    /// staff of the unit that a manual refund is due (RN-12); nothing is refunded automatically.
+    /// </summary>
+    public async Task OnCancelledAsync(DbTransaction transaction, Appointment appointment, TimeZoneInfo zone, CancellationToken cancellationToken, bool notifyPatient = true)
     {
         await outbox.DiscardAsync(transaction, ReminderKeys(appointment.Id), cancellationToken);
-        await outbox.EnqueueAsync(transaction, appointment.TenantId, Message(NotificationTypes.AppointmentCancelled, appointment), cancellationToken);
+        if (notifyPatient)
+        {
+            await outbox.EnqueueAsync(transaction, appointment.TenantId, Message(NotificationTypes.AppointmentCancelled, appointment), cancellationToken);
+        }
+
         await AgendaChangedAsync(transaction, appointment, appointment.StartsAt, zone, cancellationToken);
+        if (appointment.Status == AppointmentStatus.CancelledByClinic
+            && await refunds.NetPaidCentsAsync(appointment.TenantId, appointment.Id, cancellationToken) is var due and > 0)
+        {
+            await outbox.EnqueueAsync(
+                transaction,
+                appointment.TenantId,
+                new OutboxMessage(
+                    NotificationTypes.RefundDue,
+                    null,
+                    appointment.UnitId,
+                    new Dictionary<string, string>
+                    {
+                        [NotificationPayload.AppointmentId] = appointment.Id.ToString(),
+                        [NotificationPayload.UnitId] = appointment.UnitId.ToString(),
+                        [NotificationPayload.AmountCents] = due.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    },
+                    DedupKey: $"refund_due:{appointment.Id}"),
+                cancellationToken);
+        }
     }
 
     private static string[] ReminderKeys(Guid appointmentId) => [ReminderKey(appointmentId, "24h"), ReminderKey(appointmentId, "2h")];

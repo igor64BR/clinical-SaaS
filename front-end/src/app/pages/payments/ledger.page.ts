@@ -26,6 +26,7 @@ import { AppSegmented } from '../../ui/segmented/segmented.component';
 import { SchedulingService } from '../agenda/scheduling.service';
 import { FALLBACK_TIME_ZONE, todayInZone } from '../agenda/scheduling-rules';
 import { formatDateTime } from '../medical-records/medical-records-rules';
+import { PendingRefunds } from './pending-refunds.component';
 import { LEDGER_PAGE_SIZE, PaymentsService } from './payments.service';
 import { PeriodPreset, formatBrl, methodKey, presetDays, windowOf } from './payments-rules';
 
@@ -41,6 +42,7 @@ import { PeriodPreset, formatBrl, methodKey, presetDays, windowOf } from './paym
     AppDataTable,
     AppDateTimePicker,
     AppSegmented,
+    PendingRefunds,
   ],
   styles: `
     .app-page {
@@ -87,6 +89,7 @@ import { PeriodPreset, formatBrl, methodKey, presetDays, windowOf } from './paym
     <ion-content *transloco="let t">
       <main class="app-page">
         <h1 class="app-page__title">{{ t('payments.financeTitle') }}</h1>
+        <app-pending-refunds [unitId]="unitId()" />
         <app-segmented
           [ariaLabel]="t('payments.period.label')"
           [options]="presets(t)"
@@ -179,7 +182,7 @@ export class LedgerPage implements OnInit {
   protected readonly state = computed<DataTableState>(() =>
     this.loading() ? 'loading' : this.failed() ? 'error' : this.rows().length ? 'ready' : 'empty',
   );
-  private readonly unitId = computed(() => this.session.activeUnit()?.id ?? null);
+  protected readonly unitId = computed(() => this.session.activeUnit()?.id ?? null);
   private zone = FALLBACK_TIME_ZONE;
   private period: { from: string; to: string } | null = null;
 

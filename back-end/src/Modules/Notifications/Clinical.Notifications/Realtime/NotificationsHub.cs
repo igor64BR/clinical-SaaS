@@ -16,6 +16,8 @@ public sealed class NotificationsHub(IMembershipDirectory memberships) : Hub
 
     public const string AgendaChangedMethod = "agendaChanged";
 
+    public const string RefundDueMethod = "refundDue";
+
     public static string AccountGroup(Guid userId) => $"account:{userId}";
 
     public static string UnitGroup(Guid tenantId, Guid unitId) => $"unit:{tenantId}:{unitId}";

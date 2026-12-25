@@ -2,12 +2,16 @@ import { Injectable } from '@angular/core';
 import {
   getApiPaymentsAppointmentsByAppointmentId,
   getApiPaymentsLedger,
+  getApiPaymentsRefundsPending,
+  getApiPaymentsRefundsPendingCount,
   postApiPaymentsAppointmentsByAppointmentIdPayments,
   postApiPaymentsPaymentsByPaymentIdRefunds,
 } from '../../api/generated/sdk.gen';
 import type {
   ChargeResponse,
   LedgerResponse,
+  PendingRefundCountResponse,
+  PendingRefundsResponse,
   RefundRequest,
   RegisterPaymentRequest,
 } from '../../api/generated/types.gen';
@@ -30,6 +34,14 @@ export class PaymentsService {
 
   refund(paymentId: string, body: RefundRequest): Promise<Outcome<ChargeResponse>> {
     return guarded(() => postApiPaymentsPaymentsByPaymentIdRefunds({ path: { paymentId }, body }));
+  }
+
+  pendingRefundCount(unitId: string): Promise<Outcome<PendingRefundCountResponse>> {
+    return guarded(() => getApiPaymentsRefundsPendingCount({ query: { unitId } }));
+  }
+
+  pendingRefunds(unitId: string): Promise<Outcome<PendingRefundsResponse>> {
+    return guarded(() => getApiPaymentsRefundsPending({ query: { unitId } }));
   }
 
   ledger(

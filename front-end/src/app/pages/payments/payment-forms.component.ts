@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -229,13 +230,15 @@ export class RegisterPaymentForm {
 export class RefundForm {
   readonly refundableCents = input.required<number>();
   readonly method = input.required<string>();
+  /** Pre-filled reason (editable), e.g. when refunding a pending cancellation. */
+  readonly initialReason = input('');
   readonly busy = input(false);
   readonly error = input('');
   readonly submitted = output<RefundRequest>();
   readonly cancelled = output<void>();
 
   protected readonly amount = signal<string | null>(null);
-  protected readonly reason = signal('');
+  protected readonly reason = linkedSignal(() => this.initialReason());
   protected readonly touched = signal(false);
   protected readonly edited = signal(false);
   protected readonly confirming = signal(false);

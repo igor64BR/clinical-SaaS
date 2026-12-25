@@ -72,21 +72,10 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
   d('pagina-publica', 'qr-code', ['admin']),
   d('auditoria', 'shield-check', ['admin']),
   d('conciliacao', 'git-compare', ['admin']),
-  d('organizacoes', 'building-2', ['platform'], {
-    permission: 'platform.organizations.read',
-    profileGated: true,
-    built: true,
-  }),
-  d('plataforma', 'gauge', ['platform'], {
-    permission: 'platform.organizations.read',
-    profileGated: true,
-    built: true,
-  }),
-  d('auditoria-plataforma', 'shield-check', ['platform'], {
-    permission: 'platform.audit.read',
-    profileGated: true,
-    built: true,
-  }),
+  // /me/context does not list platform permissions (only the account kind), so the profile decides.
+  d('organizacoes', 'building-2', ['platform'], { built: true }),
+  d('plataforma', 'gauge', ['platform'], { built: true }),
+  d('auditoria-plataforma', 'shield-check', ['platform'], { built: true }),
 ];
 
 /** Mobile tab order per profile. Anything visible and not listed goes to "Mais". */

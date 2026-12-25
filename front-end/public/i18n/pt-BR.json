@@ -1158,7 +1158,8 @@
       "previous": "Anterior",
       "next": "Próxima",
       "pagination": "Páginas de organizações",
-      "total": "{{ count }} organizações"
+      "total": "{{ count }} organizações",
+      "usersCountOne": "1 usuário"
     },
     "newOrg": {
       "title": "Nova organização",

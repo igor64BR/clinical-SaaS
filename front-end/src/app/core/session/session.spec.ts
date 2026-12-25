@@ -7,7 +7,7 @@ import type { PostApiAuthLoginResponse } from '../../api/generated/types.gen';
 import { API, context, session } from '../../../testing/msw/fixtures';
 import { handlers } from '../../../testing/msw/handlers';
 import { createSessionFetch } from './api-client';
-import { authGuard, homeRedirectGuard, orgGuard, permissionGuard } from './guards';
+import { authGuard, homeRedirectGuard, orgGuard, permissionGuard, platformGuard } from './guards';
 import { InMemoryRefreshTokenStore, REFRESH_TOKEN_STORE } from './refresh-token-store';
 import { SessionStore } from './session.store';
 
@@ -177,6 +177,26 @@ describe('guards', () => {
     expect(
       run(() => permissionGuard({ data: { destination: 'servicos' } } as never, {} as never)),
     ).toBe(true);
+  });
+
+  it('platformGuard lets only a platform account in; the home of the super admin is the Painel', async () => {
+    const platform = context({
+      accountKind: 'platform',
+      organization: null,
+      activeUnit: null,
+      units: [],
+      roles: [],
+      permissions: [],
+    });
+    server.use(http.get(`${API}/api/me/context`, () => HttpResponse.json(platform)));
+    const store = setup();
+    await store.login('superadmin@test.com', 'pw');
+    expect(run(() => platformGuard({} as never, {} as never))).toBe(true);
+    expect(url(run(() => homeRedirectGuard({} as never, {} as never)))).toBe('/app/plataforma');
+
+    server.use(http.get(`${API}/api/me/context`, () => HttpResponse.json(context())));
+    await store.loadContext();
+    expect(url(run(() => platformGuard({} as never, {} as never)))).toBe('/app/sem-permissao');
   });
 
   it('homeRedirectGuard sends a profile without a built destination to the neutral home, not a 403', async () => {

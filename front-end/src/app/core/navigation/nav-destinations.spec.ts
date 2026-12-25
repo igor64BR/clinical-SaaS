@@ -140,7 +140,8 @@ describe('platform destinations', () => {
       units: [],
       permissions,
     });
-  const all = ['platform.organizations.read', 'platform.audit.read'];
+  // The API sends no permission for a platform account: the account kind is what counts.
+  const all: string[] = [];
 
   it('shows Organizacoes, Painel and Auditoria as the three tabs, in that order, without "Mais"', () => {
     const layout = layoutFor(platform(all));
@@ -152,24 +153,17 @@ describe('platform destinations', () => {
     expect(homePathFor(platform(all))).toBe('plataforma');
   });
 
-  it('hides each destination without its own permission', () => {
-    expect(ids(layoutFor(platform(['platform.audit.read'])).all)).toEqual(['auditoria-plataforma']);
-    expect(ids(layoutFor(platform(['platform.organizations.read'])).all)).toEqual([
-      'organizacoes',
-      'plataforma',
-    ]);
-  });
-
   it('never shows team destinations to a platform account', () => {
     const visible = ids(layoutFor(platform([...all, 'scheduling.read', 'units.manage'])).all);
     expect(visible).toEqual(['organizacoes', 'plataforma', 'auditoria-plataforma']);
   });
 
   it('never shows platform destinations to team or patient accounts, even with the permission', () => {
+    const granted = ['platform.organizations.read', 'platform.audit.read'];
     for (const ctx of [
-      context({ permissions: all }),
-      context({ roles: ['secretary'], permissions: all }),
-      context({ accountKind: 'patient', roles: [], permissions: all }),
+      context({ permissions: granted }),
+      context({ roles: ['secretary'], permissions: granted }),
+      context({ accountKind: 'patient', roles: [], permissions: granted }),
     ]) {
       const visible = ids(layoutFor(ctx).all);
       expect(visible).not.toContain('organizacoes');

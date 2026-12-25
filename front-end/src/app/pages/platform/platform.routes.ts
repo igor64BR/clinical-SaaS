@@ -1,8 +1,5 @@
 import type { Routes } from '@angular/router';
-import { permissionGuard, permissionsGuard } from '../../core/session/guards';
-
-const manageGuard = permissionsGuard('platform.organizations.manage');
-const supportGuard = permissionsGuard('platform.support-access');
+import { permissionGuard, platformGuard } from '../../core/session/guards';
 
 /** Super admin screens (D-96). Every destination is also guarded by the server (RNF-SEG-04). */
 export const platformRoutes: Routes = [
@@ -17,12 +14,12 @@ export const platformRoutes: Routes = [
       },
       {
         path: 'nova',
-        canActivate: [manageGuard],
+        canActivate: [platformGuard],
         loadComponent: () => import('./organization-form.page').then((m) => m.OrganizationFormPage),
       },
       {
         path: ':id/suporte',
-        canActivate: [supportGuard],
+        canActivate: [platformGuard],
         loadComponent: () => import('./support.page').then((m) => m.SupportPage),
       },
       {

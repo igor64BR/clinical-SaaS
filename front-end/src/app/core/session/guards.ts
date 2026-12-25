@@ -62,3 +62,12 @@ export const permissionMatch =
   (permission: string): CanMatchFn =>
   () =>
     inject(SessionStore).hasPermission(permission);
+
+/**
+ * Platform-only route. `/me/context` carries no platform permissions, only the account kind, so the
+ * kind is what the UI can check. The server still authorizes every `/api/platform/*` call.
+ */
+export const platformGuard: CanActivateFn = () =>
+  inject(SessionStore).accountKind() === 'platform'
+    ? true
+    : inject(Router).createUrlTree(['/app/sem-permissao']);

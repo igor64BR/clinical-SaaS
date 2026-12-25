@@ -211,7 +211,10 @@ export class OrganizationsPage implements ViewWillEnter {
         header: t('platform.organizations.columns.users'),
         meta: true,
         kind: 'tabular',
-        render: (org) => t('platform.organizations.usersCount', { count: Number(org.userCount) }),
+        render: (org) =>
+          Number(org.userCount) === 1
+            ? t('platform.organizations.usersCountOne')
+            : t('platform.organizations.usersCount', { count: Number(org.userCount) }),
       },
       {
         key: 'status',

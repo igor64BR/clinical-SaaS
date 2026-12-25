@@ -71,8 +71,9 @@ app.UseCorrelationId();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseTenantContext();
-app.UseSuspendedOrganizationGuard();
+// Audit wraps the suspended guard so the 401 of a suspended organization on /api/platform is recorded too.
 app.UsePlatformAccessAudit();
+app.UseSuspendedOrganizationGuard();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())

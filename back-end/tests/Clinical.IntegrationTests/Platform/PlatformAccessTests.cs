@@ -16,7 +16,7 @@ public sealed class PlatformAccessTests(ApiFixture api) : PlatformTestBase(api)
     [
         (HttpMethod.Get, "/api/platform/organizations"),
         (HttpMethod.Get, "/api/platform/organizations/a0000000-0000-0000-0000-00000000000a"),
-        (HttpMethod.Get, "/api/platform/organizations/a0000000-0000-0000-0000-00000000000a/support?reason=Chamado%20de%20suporte%201234"),
+        (HttpMethod.Post, "/api/platform/organizations/a0000000-0000-0000-0000-00000000000a/support"),
         (HttpMethod.Get, "/api/platform/audit"),
         (HttpMethod.Get, "/api/platform/overview"),
         (HttpMethod.Post, "/api/platform/organizations"),
@@ -106,8 +106,8 @@ public sealed class PlatformAccessTests(ApiFixture api) : PlatformTestBase(api)
         var (superId, email) = await NewUserAsync(isPlatformAdmin: true);
         var token = (await Client.LoginOkAsync(email)).AccessToken;
 
-        var response = await Client.SendAsync(HttpMethod.Get, $"/api/platform/organizations/{TenantA}/support", token);
-        var tooShort = await Client.SendAsync(HttpMethod.Get, $"/api/platform/organizations/{TenantA}/support?reason=curto", token);
+        var response = await Client.SendAsync(HttpMethod.Post, $"/api/platform/organizations/{TenantA}/support", token, new { });
+        var tooShort = await Client.SendAsync(HttpMethod.Post, $"/api/platform/organizations/{TenantA}/support", token, new { reason = "curto" });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, tooShort.StatusCode);
@@ -123,7 +123,7 @@ public sealed class PlatformAccessTests(ApiFixture api) : PlatformTestBase(api)
         var (teamB, _) = await NewUserAsync(false, (TenantB, Database.UnitsOfB[0], TeamRole.Clinician));
         const string reason = "Chamado 4521: erro ao entrar na unidade";
 
-        var response = await Client.SendAsync(HttpMethod.Get, $"/api/platform/organizations/{TenantA}/support?reason={Uri.EscapeDataString(reason)}", token);
+        var response = await Client.SendAsync(HttpMethod.Post, $"/api/platform/organizations/{TenantA}/support", token, new { reason });
         var body = await response.Content.ReadAsStringAsync(Ct);
         var support = System.Text.Json.JsonSerializer.Deserialize<SupportOrganizationResponse>(body, Web)!;
 

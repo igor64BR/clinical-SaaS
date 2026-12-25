@@ -1,15 +1,20 @@
 using Clinical.Audit.Contracts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Logging;
 
 namespace Clinical.Audit;
 
 /// <summary>
 /// Records every authenticated call to <c>/api/platform/*</c>, including the ones authorization refuses (403).
 /// Runs around the authorization middleware so the outcome is known. The endpoint hands over target and reason.
+/// Fail-closed (LGPD): the response is held in memory until the audit row is stored. If the write fails, the caller
+/// gets a 500 and none of the held data leaves the server.
 /// </summary>
-internal sealed class PlatformAccessMiddleware(RequestDelegate next)
+internal sealed partial class PlatformAccessMiddleware(RequestDelegate next, ILogger<PlatformAccessMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context, IPlatformAccessRecorder recorder)
     {
@@ -19,18 +24,58 @@ internal sealed class PlatformAccessMiddleware(RequestDelegate next)
             return;
         }
 
+        var original = context.Features.Get<IHttpResponseBodyFeature>()!;
+        var buffer = new MemoryStream();
+        context.Features.Set<IHttpResponseBodyFeature>(new StreamResponseBodyFeature(buffer));
         try
         {
-            await next(context);
-        }
-        catch
-        {
-            await RecordAsync(context, recorder, StatusCodes.Status500InternalServerError);
-            throw;
-        }
+            try
+            {
+                await next(context);
+            }
+            catch
+            {
+                await TryRecordAsync(context, recorder, StatusCodes.Status500InternalServerError);
+                throw;
+            }
 
-        await RecordAsync(context, recorder, context.Response.StatusCode);
+            if (!await TryRecordAsync(context, recorder, context.Response.StatusCode))
+            {
+                context.Features.Set(original);
+                context.Response.Headers.Clear();
+                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                await context.Response.WriteAsJsonAsync(
+                    new ProblemDetails { Status = StatusCodes.Status500InternalServerError, Title = "Request could not be audited" },
+                    context.RequestAborted);
+                return;
+            }
+
+            context.Features.Set(original);
+            buffer.Position = 0;
+            await buffer.CopyToAsync(context.Response.Body, context.RequestAborted);
+        }
+        finally
+        {
+            context.Features.Set(original);
+        }
     }
+
+    private async Task<bool> TryRecordAsync(HttpContext context, IPlatformAccessRecorder recorder, int status)
+    {
+        try
+        {
+            await RecordAsync(context, recorder, status);
+            return true;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogAuditFailed(exception);
+            return false;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Platform access audit could not be stored; request failed closed")]
+    private partial void LogAuditFailed(Exception exception);
 
     private static async Task RecordAsync(HttpContext context, IPlatformAccessRecorder recorder, int status)
     {

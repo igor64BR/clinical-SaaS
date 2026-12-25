@@ -22,6 +22,9 @@ public sealed record PlatformOrganizationItem(
     int UnitCount,
     int UserCount);
 
+/// <summary>Reason travels in the body, never in the URL or query string.</summary>
+public sealed record SupportRequest(string? Reason);
+
 public sealed record SupportUnitItem(Guid Id, string Name, bool IsActive);
 
 public sealed record SupportTeamItem(Guid UserId, string FullName, string Email, Guid UnitId, string Role);
@@ -80,7 +83,7 @@ public static class PlatformEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapGet("/organizations/{id:guid}/support", SupportAsync)
+        group.MapPost("/organizations/{id:guid}/support", SupportAsync)
             .RequirePermission(Permissions.PlatformSupportAccess)
             .AllowWithoutTenant()
             .Produces<SupportOrganizationResponse>()
@@ -150,11 +153,11 @@ public static class PlatformEndpoints
         return row is null ? Results.NotFound() : Results.Ok(ToItem(row));
     }
 
-    private static async Task<IResult> SupportAsync(Guid id, string? reason, HttpContext http, PlatformDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> SupportAsync(Guid id, SupportRequest request, HttpContext http, PlatformDbContext db, CancellationToken cancellationToken)
     {
         // Target and reason are audited even when the request is refused.
         http.SetTarget(id);
-        var trimmed = reason?.Trim();
+        var trimmed = request.Reason?.Trim();
         http.SetReason(trimmed);
         if (trimmed is null || trimmed.Length < MinReasonLength || trimmed.Length > MaxReasonLength)
         {

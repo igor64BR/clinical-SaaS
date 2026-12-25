@@ -1,6 +1,6 @@
+using Clinical.Organizations.Contracts;
 using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Privacy;
-using Clinical.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 

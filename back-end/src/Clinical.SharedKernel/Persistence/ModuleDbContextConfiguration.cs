@@ -17,6 +17,9 @@ public static class ModuleDbContextConfiguration
         TenantConnectionInterceptor? tenantInterceptor = null)
     {
         options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable(MigrationsHistoryTable, schema));
+        // LGPD: parameter values (patient data, reasons, tokens) must never reach logs. Keep this off in every
+        // environment; PlatformHardeningTests asserts it on the running host.
+        options.EnableSensitiveDataLogging(false);
         if (tenantInterceptor is not null)
         {
             options.AddInterceptors(tenantInterceptor);

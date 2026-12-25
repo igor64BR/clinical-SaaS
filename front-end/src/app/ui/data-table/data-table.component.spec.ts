@@ -134,4 +134,20 @@ describe('AppDataTable', () => {
     const el = render({ columns: meta }, true).nativeElement as HTMLElement;
     expect(el.querySelector('.stack__meta')?.textContent).toBe('R$ 10,00 · #1');
   });
+
+  it.each([false, true])(
+    'read-only rows have no row target and never activate (stacked: %s)',
+    (stacked) => {
+      {
+        const fixture = render({ interactive: false }, stacked);
+        let activated = 0;
+        fixture.componentInstance.rowActivate.subscribe(() => activated++);
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.querySelector('button.row-target, button.stack__item')).toBeNull();
+        (el.querySelector('tbody tr, ul.stack > li > *') as HTMLElement).click();
+        expect(activated).toBe(0);
+        expect(el.textContent).toContain('Centro');
+      }
+    },
+  );
 });

@@ -85,7 +85,7 @@
     "auditoria": "Auditoria",
     "conciliacao": "Conciliação",
     "organizacoes": "Organizações",
-    "plataforma": "Plataforma",
+    "plataforma": "Painel",
     "auditoria-plataforma": "Auditoria"
   },
   "home": {
@@ -1107,5 +1107,220 @@
     "loadingMore": "Carregando mais notificações",
     "markFailed": "Não foi possível marcar como lida. Tente de novo.",
     "now": "agora"
+  },
+  "platform": {
+    "status": {
+      "active": "Ativa",
+      "suspended": "Suspensa"
+    },
+    "required": "obrigatório",
+    "noValue": "—",
+    "you": "você",
+    "overview": {
+      "title": "Painel da plataforma",
+      "lead": "Números de todas as organizações. Só contagens, sem dados de pacientes.",
+      "newOrganization": "Nova organização",
+      "cards": {
+        "activeOrganizations": "Organizações ativas",
+        "suspendedOrganizations": "Organizações suspensas",
+        "activeUsers": "Usuários ativos",
+        "appointmentsThisMonth": "Consultas no mês",
+        "paymentsThisMonth": "Pagamentos no mês"
+      },
+      "region": "Resumo da plataforma"
+    },
+    "organizations": {
+      "title": "Organizações",
+      "new": "Nova organização",
+      "search": "Buscar organização",
+      "searchHint": "Nome, razão social, CNPJ ou endereço",
+      "filter": "Situação",
+      "filters": {
+        "all": "Todas",
+        "active": "Ativas",
+        "suspended": "Suspensas"
+      },
+      "empty": "Nenhuma organização encontrada.",
+      "emptyHint": "Mude a busca ou o filtro. Para cadastrar uma clínica nova, use \"Nova organização\".",
+      "emptyFirst": "Nenhuma organização cadastrada ainda.",
+      "columns": {
+        "name": "Organização",
+        "cnpj": "CNPJ",
+        "units": "Unidades",
+        "users": "Usuários",
+        "status": "Situação"
+      },
+      "unitsCount": "{{ count }} unid.",
+      "usersCount": "{{ count }} usuários",
+      "loadMore": "Carregar mais",
+      "loadingMore": "Carregando",
+      "page": "Página {{ page }} de {{ pages }}",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "pagination": "Páginas de organizações",
+      "total": "{{ count }} organizações"
+    },
+    "newOrg": {
+      "title": "Nova organização",
+      "lead": "Cadastre a clínica e convide quem vai administrar. O convite vale 72 horas.",
+      "fields": {
+        "legalName": "Razão social",
+        "name": "Nome fantasia",
+        "cnpj": "CNPJ",
+        "slug": "Endereço da organização",
+        "adminEmail": "E-mail do primeiro administrador"
+      },
+      "hints": {
+        "name": "Se ficar vazio, usamos a razão social.",
+        "slug": "Só letras minúsculas, números e hífen. Ex.: sorriso-vivo.",
+        "adminEmail": "O convite chega neste e-mail."
+      },
+      "errors": {
+        "required": "Preencha este campo.",
+        "tooLong": "Texto longo demais.",
+        "cnpj": "CNPJ inválido. Confira os números.",
+        "cnpjInUse": "CNPJ já cadastrado.",
+        "slug": "Use de 3 a 60 letras minúsculas, números ou hífen.",
+        "slugInUse": "Endereço já em uso.",
+        "adminEmail": "E-mail inválido."
+      },
+      "submit": "Criar organização",
+      "failed": "Não foi possível criar a organização. Tente de novo.",
+      "conflict": "CNPJ ou endereço já em uso.",
+      "done": {
+        "title": "Organização criada",
+        "message": "Enviamos o convite para {{ email }}. O link vale até {{ date }}.",
+        "openOrganization": "Ver organização",
+        "backToList": "Voltar à lista"
+      }
+    },
+    "organization": {
+      "title": "Organização",
+      "loadFailed": "Não foi possível carregar a organização.",
+      "notFound": "Organização não encontrada.",
+      "data": "Dados cadastrais",
+      "fields": {
+        "name": "Nome fantasia",
+        "legalName": "Razão social",
+        "cnpj": "CNPJ",
+        "slug": "Endereço",
+        "status": "Situação",
+        "createdAt": "Criada em",
+        "suspendedAt": "Suspensa em",
+        "units": "Unidades ativas",
+        "users": "Usuários"
+      },
+      "actions": {
+        "suspend": "Suspender",
+        "reactivate": "Reativar",
+        "support": "Acesso de suporte",
+        "audit": "Ver auditoria",
+        "label": "Ações da organização"
+      },
+      "suspendedBanner": "Organização suspensa desde {{ date }}",
+      "suspendedBannerBody": "Ninguém da organização entra até reativar. Os dados ficam guardados.",
+      "suspended": "Organização suspensa.",
+      "reactivated": "Organização reativada.",
+      "staleStatus": "A situação da organização mudou. Atualizamos a tela.",
+      "actionFailed": "Não foi possível concluir. Tente de novo."
+    },
+    "reason": {
+      "label": "Motivo",
+      "hint": "Mínimo {{ min }} caracteres. Fica registrado na auditoria.",
+      "tooShort": "Faltam {{ missing }} caracteres para o mínimo de {{ min }}.",
+      "count": "{{ count }}/{{ max }}",
+      "cancel": "Cancelar",
+      "retry": "Tentar de novo",
+      "suspend": {
+        "title": "Suspender {{ name }}?",
+        "consequence": "Ninguém da organização entra até reativar. Dados ficam guardados.",
+        "confirm": "Suspender"
+      },
+      "reactivate": {
+        "title": "Reativar {{ name }}?",
+        "consequence": "Todos da organização voltam a entrar.",
+        "confirm": "Reativar"
+      }
+    },
+    "support": {
+      "title": "Acesso de suporte",
+      "lead": "Mostra só dados cadastrais: unidades e equipe. Nunca pacientes nem prontuário.",
+      "reason": "Motivo do acesso",
+      "reasonHint": "Mínimo {{ min }} caracteres. O motivo fica registrado na auditoria.",
+      "open": "Abrir acesso",
+      "opening": "Abrindo",
+      "failed": "Não foi possível abrir o acesso. Tente de novo.",
+      "banner": "Acesso registrado na auditoria",
+      "bannerReason": "Motivo: {{ reason }}",
+      "units": "Unidades",
+      "team": "Equipe",
+      "noUnits": "Nenhuma unidade cadastrada.",
+      "noTeam": "Nenhuma pessoa na equipe.",
+      "unitInactive": "Inativa",
+      "unitActive": "Ativa",
+      "close": "Encerrar acesso",
+      "discardNote": "Ao sair desta tela o acesso é descartado. Para ver de novo, informe um novo motivo.",
+      "teamColumns": {
+        "name": "Nome",
+        "email": "E-mail",
+        "role": "Papel",
+        "unit": "Unidade"
+      }
+    }
+  },
+  "platformAudit": {
+    "title": "Auditoria da plataforma",
+    "lead": "Acessos e ações de super admin. Sem conteúdo clínico.",
+    "filters": {
+      "label": "Filtros",
+      "organization": "Organização",
+      "allOrganizations": "Todas as organizações",
+      "kind": "Tipo",
+      "from": "De",
+      "to": "Até",
+      "clear": "Limpar filtros",
+      "period": "Período",
+      "pickerPlaceholder": "dd/mm/aaaa",
+      "unknownOrganization": "Organização {{ id }}"
+    },
+    "kinds": {
+      "all": "Todos",
+      "platform": "Ações da plataforma",
+      "denied": "Acessos negados"
+    },
+    "columns": {
+      "when": "Quando",
+      "action": "Ação",
+      "organization": "Organização",
+      "result": "Resultado",
+      "actor": "Ator",
+      "reason": "Motivo"
+    },
+    "results": {
+      "success": "Sucesso",
+      "denied": "Negado",
+      "error": "Erro"
+    },
+    "actions": {
+      "create": "Criou organização",
+      "listOrganizations": "Listou organizações",
+      "viewOrganization": "Abriu dados da organização",
+      "support": "Abriu acesso de suporte",
+      "suspend": "Suspendeu organização",
+      "reactivate": "Reativou organização",
+      "viewAudit": "Consultou a auditoria",
+      "viewOverview": "Abriu o painel",
+      "denied": "Acesso negado",
+      "unknown": "Outra ação"
+    },
+    "actor": "Ator {{ id }}",
+    "empty": "Nenhum evento nesse filtro.",
+    "emptyHint": "Amplie o período ou limpe os filtros.",
+    "noReason": "—",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "page": "Página {{ page }} de {{ pages }}",
+    "pagination": "Páginas da auditoria",
+    "loadMore": "Carregar mais"
   }
 }

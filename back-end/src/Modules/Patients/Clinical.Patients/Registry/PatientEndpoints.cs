@@ -432,6 +432,7 @@ public static class PatientEndpoints
         var link = NewLink(id, guardianId, patient.TenantId, clock.GetUtcNow());
         db.Guardianships.Add(link);
         await db.SaveChangesAsync(cancellationToken);
+        await db.Patients.Where(p => p.Id == id && p.NeedsGuardian).ExecuteUpdateAsync(set => set.SetProperty(p => p.NeedsGuardian, false), cancellationToken);
         await RecordAsync(audit, user, patient.TenantId, id, "guardian_added", [], cancellationToken);
         var body = new GuardianshipResponse(guardianId, guardian.FullName, link.Status, null);
         return Results.Created($"/api/patients/{id}/guardians/{guardianId}", body);

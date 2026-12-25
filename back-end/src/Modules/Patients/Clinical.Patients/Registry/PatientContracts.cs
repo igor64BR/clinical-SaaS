@@ -39,7 +39,8 @@ public sealed record PatientResponse(
     AddressDto? Address,
     Guid OriginUnitId,
     Guid? UserId,
-    IReadOnlyList<GuardianshipResponse> Guardians);
+    IReadOnlyList<GuardianshipResponse> Guardians,
+    bool NeedsGuardian);
 
 public sealed record PatientSummary(Guid Id, string FullName, string? SocialName, DateOnly BirthDate);
 

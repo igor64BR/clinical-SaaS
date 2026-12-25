@@ -70,6 +70,9 @@ public sealed class DataSubjectRequest : ITenantOwned
     public string? Response { get; set; }
 
     public string? LegalBasis { get; set; }
+
+    /// <summary>Postgres <c>xmin</c>: two staff members resolving the same request get 409 instead of a lost update.</summary>
+    public uint Version { get; set; }
 }
 
 /// <summary>Encrypted export file. Only the data subject can read it; it expires 7 days after generation.</summary>

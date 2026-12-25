@@ -76,6 +76,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ForwardedHeaders:KnownProxies:0", TrustedProxy);
         // Tests drive the dispatcher by hand so timing is deterministic.
         builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
+        builder.UseSetting("Privacy:ExportPurge:Enabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IEmailSender>();
@@ -121,5 +122,6 @@ public sealed class LimitedApiFactory(ApiFixture inner) : WebApplicationFactory<
         builder.UseSetting("Jwt:SigningKey", ApiFixture.SigningKey);
         builder.UseSetting("RateLimiting:LoginPerMinute", "2");
         builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
+        builder.UseSetting("Privacy:ExportPurge:Enabled", "false");
     }
 }

@@ -17,7 +17,13 @@ import { pickerLabels } from '../../ui/date-time-picker/picker-labels';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { formatDateTime } from '../medical-records/medical-records-rules';
 import { InViewDirective } from './in-view.directive';
-import { auditActionKey, auditRange, shortId } from './platform-rules';
+import {
+  auditActionKey,
+  auditRange,
+  pickAuditItem,
+  sanitizeFreeText,
+  shortId,
+} from './platform-rules';
 import { PLATFORM_PAGE_SIZE, PlatformService } from './platform.service';
 
 const ORG_OPTIONS_PAGE_SIZE = 100;
@@ -97,6 +103,18 @@ const ALL = 'all';
                 @for (option of organizationOptions(); track option.id) {
                   <option [value]="option.id" [selected]="option.id === orgFilter()">
                     {{ option.name }}
+                  </option>
+                }
+              </select>
+            </app-text-field>
+            <app-text-field [label]="t('platformAudit.filters.actor')">
+              <select (change)="onActor($any($event.target).value)">
+                <option [value]="ALL" [selected]="actorFilter() === ''">
+                  {{ t('platformAudit.filters.allActors') }}
+                </option>
+                @for (option of actorOptions(); track option.id) {
+                  <option [value]="option.id" [selected]="option.id === actorFilter()">
+                    {{ option.label }}
                   </option>
                 }
               </select>
@@ -201,6 +219,9 @@ export class PlatformAuditPage implements ViewWillEnter {
 
   readonly orgFilter = signal('');
   readonly kind = signal('');
+  readonly actorFilter = signal('');
+  /** Platform admins seen in the trail; the API has no list of admins (gap noted in the change). */
+  readonly seenActors = signal<string[]>([]);
   readonly from = signal<string | null>(null);
   readonly to = signal<string | null>(null);
   readonly page = signal(1);
@@ -218,7 +239,7 @@ export class PlatformAuditPage implements ViewWillEnter {
   readonly pages = computed(() => Math.max(1, Math.ceil(this.total() / PLATFORM_PAGE_SIZE)));
   readonly hasMore = computed(() => this.rows().length < this.total());
   readonly filtered = computed(
-    () => !!(this.orgFilter() || this.kind() || this.from() || this.to()),
+    () => !!(this.orgFilter() || this.actorFilter() || this.kind() || this.from() || this.to()),
   );
   readonly tableState = computed<DataTableState>(() =>
     this.loading()
@@ -232,6 +253,17 @@ export class PlatformAuditPage implements ViewWillEnter {
   readonly organizationOptions = computed(() =>
     [...this.organizations()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
   );
+  readonly actorOptions = computed(() => {
+    const me = this.session.userId();
+    const others = this.seenActors().filter((id) => id !== me);
+    return [
+      ...(me ? [{ id: me, label: this.transloco.translate('platformAudit.filters.me') }] : []),
+      ...others.map((id) => ({
+        id,
+        label: this.transloco.translate('platformAudit.actor', { id: shortId(id) }),
+      })),
+    ];
+  });
   readonly kindOptions = computed(() =>
     [ALL, 'platform', 'denied'].map((value) => ({
       value,
@@ -286,7 +318,7 @@ export class PlatformAuditPage implements ViewWillEnter {
         key: 'reason',
         header: t('platformAudit.columns.reason'),
         meta: true,
-        render: (item) => item.reason ?? '',
+        render: (item) => sanitizeFreeText(item.reason),
       },
     ];
   });
@@ -302,6 +334,11 @@ export class PlatformAuditPage implements ViewWillEnter {
 
   onOrganization(value: string): void {
     this.orgFilter.set(value === ALL ? '' : value);
+    void this.reload();
+  }
+
+  onActor(value: string): void {
+    this.actorFilter.set(value === ALL ? '' : value);
     void this.reload();
   }
 
@@ -322,6 +359,7 @@ export class PlatformAuditPage implements ViewWillEnter {
 
   clear(): void {
     this.orgFilter.set('');
+    this.actorFilter.set('');
     this.kind.set('');
     this.from.set(null);
     this.to.set(null);
@@ -386,6 +424,7 @@ export class PlatformAuditPage implements ViewWillEnter {
     const range = auditRange(this.from(), this.to());
     const result = await this.platform.audit({
       organizationId: this.orgFilter(),
+      actorUserId: this.actorFilter(),
       kind: this.kind(),
       from: range.from,
       to: range.to,
@@ -403,8 +442,9 @@ export class PlatformAuditPage implements ViewWillEnter {
     this.failed.set(false);
     this.page.set(result.data.page);
     this.total.set(result.data.total);
-    this.rows.update((current) =>
-      append ? [...current, ...result.data.items] : result.data.items,
-    );
+    const items = result.data.items.map(pickAuditItem);
+    this.rows.update((current) => (append ? [...current, ...items] : items));
+    const actors = items.map((item) => item.actorUserId).filter((id): id is string => !!id);
+    this.seenActors.update((known) => [...new Set([...known, ...actors])]);
   }
 }

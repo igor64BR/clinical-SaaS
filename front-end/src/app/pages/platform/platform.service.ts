@@ -45,6 +45,7 @@ export interface OrganizationQuery {
 
 export interface AuditQuery {
   organizationId?: string;
+  actorUserId?: string;
   kind?: string;
   from?: string;
   to?: string;
@@ -161,6 +162,7 @@ export class PlatformService {
       getApiPlatformAudit({
         query: {
           organizationId: or(query.organizationId),
+          actorUserId: or(query.actorUserId),
           kind: or(query.kind),
           from: query.from,
           to: query.to,

@@ -30,6 +30,7 @@ describe('OverviewPage', () => {
     const page = create();
     await page.load();
     expect(page.cards().map((c) => c.key)).toEqual([
+      'totalOrganizations',
       'activeOrganizations',
       'suspendedOrganizations',
       'activeUsers',
@@ -37,6 +38,7 @@ describe('OverviewPage', () => {
       'paymentsThisMonth',
     ]);
     expect(page.cards().find((c) => c.key === 'appointmentsThisMonth')?.value).toBe('1.310');
+    expect(page.cards().find((c) => c.key === 'totalOrganizations')?.value).toBe('5');
   });
 
   it('shows the error state on failure and recovers on retry', async () => {
@@ -48,6 +50,38 @@ describe('OverviewPage', () => {
     await page.load();
     expect(page.failed()).toBe(false);
     expect(page.data()?.activeOrganizations).toBe(4);
+  });
+
+  it('renders the indicators and walks loading, empty and error states in the DOM', async () => {
+    let reply: () => Response = () => HttpResponse.json(overview());
+    server.use(http.get(`${API}/api/platform/overview`, () => reply()));
+    TestBed.configureTestingModule({
+      imports: [translocoTesting()],
+      providers: [provideRouter([])],
+    });
+    client.setConfig({ baseUrl: API, fetch: (...a) => globalThis.fetch(...a) });
+    const fixture = TestBed.createComponent(OverviewPage);
+    const el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(el.querySelector('app-skeleton-list')).not.toBeNull();
+
+    await fixture.componentInstance.load();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.card')).toHaveLength(6);
+    expect(el.textContent).toContain('Organizações no total');
+    expect(el.textContent).toContain('Organizações suspensas');
+
+    reply = () =>
+      HttpResponse.json(overview({ activeOrganizations: 0, suspendedOrganizations: 0 }));
+    await fixture.componentInstance.load();
+    fixture.detectChanges();
+    expect(el.querySelector('app-empty-state')).not.toBeNull();
+    expect(el.textContent).toContain('Nenhuma organização ainda');
+
+    reply = () => HttpResponse.error() as unknown as Response;
+    await fixture.componentInstance.load();
+    fixture.detectChanges();
+    expect(el.querySelector('app-error-state')).not.toBeNull();
   });
 
   it('sends a 403 to the forbidden page', async () => {

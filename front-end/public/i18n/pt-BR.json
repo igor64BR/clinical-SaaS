@@ -1125,9 +1125,12 @@
         "suspendedOrganizations": "Organizações suspensas",
         "activeUsers": "Usuários ativos",
         "appointmentsThisMonth": "Consultas no mês",
-        "paymentsThisMonth": "Pagamentos no mês"
+        "paymentsThisMonth": "Pagamentos no mês",
+        "totalOrganizations": "Organizações no total"
       },
-      "region": "Resumo da plataforma"
+      "region": "Resumo da plataforma",
+      "emptyTitle": "Nenhuma organização ainda",
+      "emptyHint": "Crie a primeira organização para ver os números aqui."
     },
     "organizations": {
       "title": "Organizações",
@@ -1282,7 +1285,10 @@
       "clear": "Limpar filtros",
       "period": "Período",
       "pickerPlaceholder": "dd/mm/aaaa",
-      "unknownOrganization": "Organização {{ id }}"
+      "unknownOrganization": "Organização {{ id }}",
+      "actor": "Ator",
+      "allActors": "Todos os atores",
+      "me": "Você"
     },
     "kinds": {
       "all": "Todos",

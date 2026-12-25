@@ -19,3 +19,10 @@
 - [x] 3.2 E2E superadmin + equipe barrada
 - [x] 3.3 Prints 360/1280 claro/escuro; acessibilidade; `openspec validate --all --strict`
 - [x] 3.4 Arquivar `add-platform-admin-api`, `fix-harden-platform-admin`, `fix-atomic-platform-write-audit` e esta change
+
+## Ajustes visão geral e auditoria (sub-branch overview-audit)
+
+- [x] Painel: indicador de total de organizações e estado vazio
+- [x] Auditoria: filtro por ator (`actorUserId`)
+- [x] Auditoria: sanitização do motivo e descarte de campos fora do contrato
+- [x] Testes: indicadores, filtros, loading/vazio/erro e privacidade (sem CPF, nome de paciente ou prontuário no DOM)

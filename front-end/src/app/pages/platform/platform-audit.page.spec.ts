@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -16,6 +16,7 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 const queries: URLSearchParams[] = [];
+let lastFixture: ComponentFixture<PlatformAuditPage>;
 
 function create(param?: string): PlatformAuditPage {
   queries.length = 0;
@@ -45,6 +46,7 @@ function create(param?: string): PlatformAuditPage {
   TestBed.configureTestingModule({ imports: [translocoTesting()], providers: [provideRouter([])] });
   client.setConfig({ baseUrl: API, fetch: (...a) => globalThis.fetch(...a) });
   const fixture = TestBed.createComponent(PlatformAuditPage);
+  lastFixture = fixture;
   if (param) fixture.componentRef.setInput('organizationId', param);
   return fixture.componentInstance;
 }
@@ -145,6 +147,66 @@ describe('PlatformAuditPage', () => {
     expect(cols[1].render!(row)).toBe('Acesso negado');
     expect(cols[2].render!(row)).toBe('Organização aaaaaaaa');
     expect(cols[3].badge!(row)).toEqual({ tone: 'critical', label: 'Negado' });
+  });
+
+  it('filters by actor, offering "você" and the admins seen in the trail', async () => {
+    const page = create();
+    vi.spyOn(TestBed.inject(SessionStore), 'userId').mockReturnValue('me-0000-0000');
+    await page.start();
+    const other = '0198a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
+    expect(page.actorOptions().map((o) => o.label)).toContain('Ator 0198a1b2');
+    page.onActor(other);
+    await vi.waitFor(() => expect(queries.at(-1)?.get('actorUserId')).toBe(other));
+    expect(page.filtered()).toBe(true);
+    page.clear();
+    await vi.waitFor(() => expect(queries.at(-1)?.has('actorUserId')).toBe(false));
+  });
+
+  it('shows the loading skeleton before the trail arrives', () => {
+    const page = create();
+    expect(page.tableState()).toBe('loading');
+  });
+
+  it('never puts clinical data from the payload in the DOM', async () => {
+    const page = create();
+    server.use(
+      http.get(`${API}/api/platform/audit`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              ...auditItem({
+                reason: 'Suporte: paciente CPF 123.456.789-09, prontuário 4471823, maria@x.com',
+              }),
+              patientName: 'Maria Aparecida Souza',
+              cpf: '98765432100',
+              medicalRecord: 'PRONT-55821',
+              payload: { patientName: 'Maria Aparecida Souza', diagnosis: 'Periodontite' },
+            },
+          ],
+          page: 1,
+          pageSize: 20,
+          total: 1,
+        }),
+      ),
+    );
+    const fixture = lastFixture;
+    await page.start();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Suporte');
+    for (const leak of [
+      'Maria Aparecida',
+      '123.456.789-09',
+      '98765432100',
+      '4471823',
+      'PRONT-55821',
+      'maria@x.com',
+      'Periodontite',
+    ]) {
+      expect(text).not.toContain(leak);
+    }
   });
 
   it('maps the "everything" option of the selects back to no filter', async () => {

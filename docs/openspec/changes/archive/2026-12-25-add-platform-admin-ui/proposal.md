@@ -38,3 +38,9 @@ MFA TOTP do super admin, painel de falhas de integracao, exportar auditoria, edi
 ## Impact
 
 RF-ORG-01, RF-ORG-04, RF-AUD-03, RF-AUD-04, RF-IND-08 (parcial). D-43, D-86, D-96. Depende de #72, #73, #74 (em main).
+
+## Lacunas de API registradas (sem backend nesta change)
+
+- **Lista de atores da plataforma**: `/api/platform/audit` aceita `actorUserId`, mas não existe endpoint que liste os super admins. O filtro de ator oferece "Você" e os atores já vistos na trilha carregada, identificados pelo id curto. Um endpoint de listagem de usuários de plataforma (id + nome) resolveria.
+- **Total de organizações**: o painel deriva o total de `activeOrganizations + suspendedOrganizations`; não há campo próprio em `/api/platform/overview`.
+- **Texto livre da auditoria**: o único campo livre é `reason`. A UI renderiza só os campos do contrato (`pickAuditItem`) e mascara CPF, e-mail, telefone e sequências longas de dígitos (`sanitizeFreeText`). Nomes próprios em texto livre não são detectáveis no front; a regra do backend (motivo sem dado de paciente) continua sendo a garantia primária.

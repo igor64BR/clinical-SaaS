@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { apiToken, auth, signIn } from './support';
 
@@ -182,6 +183,45 @@ test.describe('super admin', () => {
     await expect(page.getByText('Chamado 4512: admin sem acesso').first()).toBeVisible();
     await expect(page.getByText(/você/).first()).toBeVisible();
   });
+});
+
+test.describe('accessibility', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`platform screens have no WCAG 2.2 AA violations (${theme})`, async ({
+      page,
+      request,
+    }) => {
+      await page.addInitScript((value) => localStorage.setItem('clinical.theme', value), theme);
+      const token = await apiToken(request, 'superadmin@test.com');
+      const list = await request.get('/api/platform/organizations?pageSize=1', {
+        headers: auth(token),
+      });
+      const { items } = (await list.json()) as { items: { id: string }[] };
+      await signIn(page, 'superadmin@test.com');
+
+      const paths = [
+        '/app/plataforma',
+        '/app/organizacoes',
+        '/app/organizacoes/nova',
+        `/app/organizacoes/${items[0].id}`,
+        `/app/organizacoes/${items[0].id}/suporte`,
+        '/app/auditoria-plataforma',
+      ];
+      for (const path of paths) {
+        await page.goto(path);
+        await expect(page.getByRole('heading').first()).toBeVisible();
+        await page.waitForTimeout(700);
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          violations.map(
+            (v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+          ),
+        ).toEqual([]);
+      }
+    });
+  }
 });
 
 test.describe('clinic staff', () => {

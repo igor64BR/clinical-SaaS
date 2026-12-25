@@ -146,4 +146,16 @@ describe('PlatformAuditPage', () => {
     expect(cols[2].render!(row)).toBe('Organização aaaaaaaa');
     expect(cols[3].badge!(row)).toEqual({ tone: 'critical', label: 'Negado' });
   });
+
+  it('maps the "everything" option of the selects back to no filter', async () => {
+    const page = create();
+    page.orgFilter.set('org-1');
+    page.kind.set('denied');
+    page.onOrganization('all');
+    page.onKind('all');
+    await vi.waitFor(() => expect(queries.length).toBeGreaterThan(1));
+    expect(page.orgFilter()).toBe('');
+    expect(page.kind()).toBe('');
+    expect(queries.at(-1)?.get('kind')).toBeNull();
+  });
 });

@@ -79,7 +79,7 @@ export type StatusAction = 'suspend' | 'reactivate';
                   t('platform.organization.actions.reactivate')
                 }}</ion-button>
               } @else {
-                <ion-button fill="outline" class="destructive" (click)="openDialog('suspend')">{{
+                <ion-button fill="outline" (click)="openDialog('suspend')">{{
                   t('platform.organization.actions.suspend')
                 }}</ion-button>
               }

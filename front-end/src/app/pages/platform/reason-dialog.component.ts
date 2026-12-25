@@ -30,10 +30,6 @@ export type ReasonDialogError = 'invalid' | 'stale' | 'failed' | null;
       display: block;
       margin-bottom: var(--app-space-4);
     }
-    textarea {
-      padding-block: var(--app-space-3);
-      resize: vertical;
-    }
     .count {
       margin: calc(var(--app-space-3) * -1) 0 var(--app-space-4);
       color: var(--app-color-text-muted);

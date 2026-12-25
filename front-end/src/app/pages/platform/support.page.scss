@@ -17,17 +17,18 @@ app-text-field {
   width: 100%;
 }
 
-textarea {
-  padding-block: var(--app-space-3);
-  resize: vertical;
-}
-
 .org {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   margin: 0 0 var(--app-space-4);
 }
 
 .tabular {
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-label);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .card {

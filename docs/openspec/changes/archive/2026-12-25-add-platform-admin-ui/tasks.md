@@ -17,5 +17,5 @@
 
 - [x] 3.1 Seed com orgs realistas para prints
 - [x] 3.2 E2E superadmin + equipe barrada
-- [ ] 3.3 Prints 360/1280 claro/escuro; acessibilidade; `openspec validate --all --strict`
-- [ ] 3.4 Arquivar `add-platform-admin-api`, `fix-harden-platform-admin`, `fix-atomic-platform-write-audit` e esta change
+- [x] 3.3 Prints 360/1280 claro/escuro; acessibilidade; `openspec validate --all --strict`
+- [x] 3.4 Arquivar `add-platform-admin-api`, `fix-harden-platform-admin`, `fix-atomic-platform-write-audit` e esta change

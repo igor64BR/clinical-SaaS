@@ -21,6 +21,8 @@ import { auditActionKey, auditRange, shortId } from './platform-rules';
 import { PLATFORM_PAGE_SIZE, PlatformService } from './platform.service';
 
 const ORG_OPTIONS_PAGE_SIZE = 100;
+/** Option value of "everything": an empty value would leave the floating label on top of the text. */
+const ALL = 'all';
 
 /** W-AUD-03 / D-SUP-04: platform audit. Newest first, filtered by organization, kind and period. */
 @Component({
@@ -42,10 +44,18 @@ const ORG_OPTIONS_PAGE_SIZE = 100;
       gap: var(--app-space-3);
       margin-bottom: var(--app-space-4);
     }
+    .periods {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--app-space-3);
+    }
     @media (width >= 768px) {
       .filters {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         align-items: start;
+      }
+      .periods {
+        grid-column: span 2;
       }
     }
     .period {
@@ -80,8 +90,8 @@ const ORG_OPTIONS_PAGE_SIZE = 100;
             (submit)="$event.preventDefault()"
           >
             <app-text-field [label]="t('platformAudit.filters.organization')">
-              <select [value]="orgFilter()" (change)="onOrganization($any($event.target).value)">
-                <option value="" [selected]="orgFilter() === ''">
+              <select (change)="onOrganization($any($event.target).value)">
+                <option [value]="ALL" [selected]="orgFilter() === ''">
                   {{ t('platformAudit.filters.allOrganizations') }}
                 </option>
                 @for (option of organizationOptions(); track option.id) {
@@ -92,39 +102,41 @@ const ORG_OPTIONS_PAGE_SIZE = 100;
               </select>
             </app-text-field>
             <app-text-field [label]="t('platformAudit.filters.kind')">
-              <select [value]="kind()" (change)="onKind($any($event.target).value)">
+              <select (change)="onKind($any($event.target).value)">
                 @for (option of kindOptions(); track option.value) {
-                  <option [value]="option.value" [selected]="option.value === kind()">
+                  <option [value]="option.value" [selected]="option.value === (kind() || ALL)">
                     {{ option.label }}
                   </option>
                 }
               </select>
             </app-text-field>
-            <div class="period">
-              <span class="period__label">{{ t('platformAudit.filters.from') }}</span>
-              <app-date-time-picker
-                dateOnly
-                [labels]="labels(t)"
-                [ariaLabel]="t('platformAudit.filters.from')"
-                [placeholder]="t('platformAudit.filters.pickerPlaceholder')"
-                [doneLabel]="t('common.done')"
-                [max]="to()"
-                [date]="from()"
-                (dateChange)="onFrom($event)"
-              />
-            </div>
-            <div class="period">
-              <span class="period__label">{{ t('platformAudit.filters.to') }}</span>
-              <app-date-time-picker
-                dateOnly
-                [labels]="labels(t)"
-                [ariaLabel]="t('platformAudit.filters.to')"
-                [placeholder]="t('platformAudit.filters.pickerPlaceholder')"
-                [doneLabel]="t('common.done')"
-                [min]="from()"
-                [date]="to()"
-                (dateChange)="onTo($event)"
-              />
+            <div class="periods">
+              <div class="period">
+                <span class="period__label">{{ t('platformAudit.filters.from') }}</span>
+                <app-date-time-picker
+                  dateOnly
+                  [labels]="labels(t)"
+                  [ariaLabel]="t('platformAudit.filters.from')"
+                  [placeholder]="t('platformAudit.filters.pickerPlaceholder')"
+                  [doneLabel]="t('common.done')"
+                  [max]="to()"
+                  [date]="from()"
+                  (dateChange)="onFrom($event)"
+                />
+              </div>
+              <div class="period">
+                <span class="period__label">{{ t('platformAudit.filters.to') }}</span>
+                <app-date-time-picker
+                  dateOnly
+                  [labels]="labels(t)"
+                  [ariaLabel]="t('platformAudit.filters.to')"
+                  [placeholder]="t('platformAudit.filters.pickerPlaceholder')"
+                  [doneLabel]="t('common.done')"
+                  [min]="from()"
+                  [date]="to()"
+                  (dateChange)="onTo($event)"
+                />
+              </div>
             </div>
             @if (filtered()) {
               <ion-button class="clear" fill="clear" size="small" (click)="clear()">{{
@@ -177,6 +189,8 @@ const ORG_OPTIONS_PAGE_SIZE = 100;
 })
 export class PlatformAuditPage implements ViewWillEnter {
   /** Query param `organizationId`: the detail page opens the audit already filtered. */
+  protected readonly ALL = ALL;
+
   readonly organizationId = input<string | undefined>();
 
   private readonly platform = inject(PlatformService);
@@ -219,9 +233,9 @@ export class PlatformAuditPage implements ViewWillEnter {
     [...this.organizations()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
   );
   readonly kindOptions = computed(() =>
-    ['', 'platform', 'denied'].map((value) => ({
+    [ALL, 'platform', 'denied'].map((value) => ({
       value,
-      label: this.transloco.translate(`platformAudit.kinds.${value || 'all'}`),
+      label: this.transloco.translate(`platformAudit.kinds.${value}`),
     })),
   );
 
@@ -287,12 +301,12 @@ export class PlatformAuditPage implements ViewWillEnter {
   }
 
   onOrganization(value: string): void {
-    this.orgFilter.set(value);
+    this.orgFilter.set(value === ALL ? '' : value);
     void this.reload();
   }
 
   onKind(value: string): void {
-    this.kind.set(value);
+    this.kind.set(value === ALL ? '' : value);
     void this.reload();
   }
 

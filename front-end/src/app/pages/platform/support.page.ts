@@ -54,7 +54,7 @@ import { PlatformService } from './platform.service';
             <p class="org">
               <strong>{{ support.organization.name }}</strong>
               @if (support.organization.cnpj) {
-                · <span class="tabular">{{ cnpj() }}</span>
+                <span class="tabular">{{ cnpj() }}</span>
               }
             </p>
 

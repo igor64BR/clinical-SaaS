@@ -58,8 +58,3 @@ app-alert-banner {
     flex: 1 1 100%;
   }
 }
-
-.destructive {
-  --color: var(--app-status-critical-fg);
-  --border-color: var(--app-status-critical-border);
-}

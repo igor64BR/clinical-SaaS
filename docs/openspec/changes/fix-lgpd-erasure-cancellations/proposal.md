@@ -27,3 +27,8 @@ Hoje nenhum cancelamento pela clínica estorna sozinho: o estorno é lançado à
 
 - A. Estorno: pendência manual (recomendado) ou lançamento automático?
 - B. Escopo: só eliminação LGPD ou todo cancelamento pela clínica (recomendado, a RN-12 é geral)?
+
+## Decisões do Gate 1 (2026-12-25)
+
+- A. Estorno vira pendência manual para a equipe, sem lançamento automático.
+- B. Vale para todo cancelamento pela clínica (RN-12), não só para a eliminação LGPD.

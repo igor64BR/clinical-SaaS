@@ -260,9 +260,16 @@ const PENDING = 'pending_document';
           </dl>
         </section>
 
-        @if (p.isMinor || p.guardians.length) {
+        @if (p.isMinor || p.guardians.length || p.needsGuardian) {
           <section [attr.aria-label]="t('patients.guardian.listTitle')">
             <h2>{{ t('patients.guardian.listTitle') }}</h2>
+            @if (p.needsGuardian) {
+              <app-alert-banner
+                tone="warning"
+                [title]="t('patients.guardian.needsGuardian')"
+                data-testid="needs-guardian"
+              />
+            }
             @if (!p.guardians.length) {
               <p class="hint">{{ t('patients.guardian.none') }}</p>
             }

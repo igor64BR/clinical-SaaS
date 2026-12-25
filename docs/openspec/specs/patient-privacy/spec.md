@@ -49,7 +49,19 @@ Titular SHALL abrir pedido `export`, `erasure` ou `correction`; secretario ou ad
 
 ### Requirement: Exportacao gerada pelo sistema
 
-Exportacao SHALL ser JSON com cadastro, convenios, consultas, pagamentos e prontuario integral, montada pelo sistema sem leitura humana nao clinica. Titular SHALL poder baixar o mesmo conteudo como PDF legivel em pt-BR (`format=pdf`), gerado no download a partir do arquivo cifrado, sem persistir copia. Arquivo SHALL ficar cifrado e expirar em 7 dias. Download SHALL ser so do titular (ou responsavel legal). Equipe MUST NOT baixar conteudo. Pedido e download auditados.
+Exportacao SHALL ser JSON com cadastro, consultas, pagamentos e prontuario integral, montada sem leitura humana nao clinica, cifrada e com validade de 7 dias; payload vencido SHALL ser apagado por rotina periodica. Download SHALL ser so do titular (ou responsavel), com `Cache-Control: no-store`; equipe MUST NOT baixar. Mais de um pedido ativo ou de uma exportacao em 24 h MUST dar 409. Pedido e download auditados.
+
+#### Scenario: Export vencido apagado sem download
+
+- **GIVEN** exportacao com `expires_at` no passado e nunca baixada
+- **WHEN** a rotina de purga roda
+- **THEN** payload fica vazio e nenhuma outra org e afetada
+
+#### Scenario: Pedido duplicado
+
+- **GIVEN** pedido de exportacao aberto do titular
+- **WHEN** titular abre outro
+- **THEN** 409
 
 #### Scenario: Secretario tenta baixar
 
@@ -82,7 +94,19 @@ Exportacao SHALL ser JSON com cadastro, convenios, consultas, pagamentos e pront
 
 ### Requirement: Eliminacao com guarda do prontuario
 
-Admin SHALL resolver pedido `erasure` com `confirm=true`. Sistema SHALL anonimizar cadastro (nome substituto, CPF, celular, e-mail, endereco e nome social apagados, convenios e responsaveis removidos, conta desvinculada), cancelar consultas futuras e preservar prontuario, pagamentos e trilhas. Resposta SHALL citar base legal (RN-20). Sem `confirm` MUST dar 400.
+Admin SHALL resolver pedido `erasure` com `confirm=true` (sem ele, 400). Numa unica transacao o sistema SHALL anonimizar cadastro, remover vinculos de responsavel, desvincular conta, apagar texto livre dos pedidos, cancelar consultas futuras e preservar prontuario, pagamentos e trilhas; menor sem responsavel fica `needs_guardian`. Falha MUST desfazer tudo. Resposta cita base legal (RN-20). Resolucao concorrente MUST dar 409.
+
+#### Scenario: Falha no meio desfaz tudo
+
+- **GIVEN** passo de cancelamento de consultas falha
+- **WHEN** admin confirma eliminacao
+- **THEN** cadastro, consultas e pedido ficam como antes
+
+#### Scenario: Menor perde responsavel anonimizado
+
+- **GIVEN** menor M com unico responsavel R
+- **WHEN** R e anonimizado
+- **THEN** vinculo M-R some e M fica `needs_guardian`
 
 #### Scenario: Anonimizacao preserva prontuario
 
@@ -99,3 +123,13 @@ Titular SHALL ver lista paginada de acessos ao proprio dado clinico e cadastral:
 - **GIVEN** clinico leu o prontuario do titular
 - **WHEN** titular abre o registro de acessos
 - **THEN** ve instante, unidade, papel e nome do clinico, sem conteudo clinico
+
+### Requirement: Consulta ao registro de acessos auditada
+
+`GET /me/access-log` SHALL gravar `access_log_viewed` com ator e paciente, indicando quando o ator e responsavel. Falha na gravacao MUST responder 500 sem dado.
+
+#### Scenario: Responsavel ve log do menor
+
+- **GIVEN** responsavel R do menor M
+- **WHEN** R consulta o log de M
+- **THEN** trilha `access_log_viewed` com ator R, paciente M, via responsavel

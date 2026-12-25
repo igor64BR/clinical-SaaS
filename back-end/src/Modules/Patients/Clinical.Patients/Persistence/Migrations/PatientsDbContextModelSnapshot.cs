@@ -156,6 +156,10 @@ namespace Clinical.Patients.Persistence.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("mobile_index");
 
+                    b.Property<bool>("NeedsGuardian")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_guardian");
+
                     b.Property<string>("Number")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
@@ -407,6 +411,12 @@ namespace Clinical.Patients.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("type");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id")
                         .HasName("pk_data_subject_requests");

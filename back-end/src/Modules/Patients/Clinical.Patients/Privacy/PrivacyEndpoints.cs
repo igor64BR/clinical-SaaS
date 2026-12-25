@@ -14,6 +14,8 @@ namespace Clinical.Patients.Privacy;
 /// <summary>Rights of the data subject (LGPD art. 18): consent, requests, export, erasure and the access log.</summary>
 public static class PrivacyEndpoints
 {
+    public const string AccessLogViewed = "access_log_viewed";
+
     private const int DefaultPageSize = 20;
     private const int MaxPageSize = 50;
     private const int MaxPage = 10_000;
@@ -209,6 +211,7 @@ public static class PrivacyEndpoints
     private static async Task<IResult> DownloadExportAsync(
         Guid id,
         Guid? patientId,
+        HttpContext http,
         string? format,
         SubjectResolver resolver,
         PatientsDbContext db,
@@ -234,6 +237,9 @@ public static class PrivacyEndpoints
             return Results.NotFound();
         }
 
+        // The file holds the whole record: no browser, proxy or app cache may keep a copy.
+        http.Response.Headers.CacheControl = "no-store";
+        http.Response.Headers.Pragma = "no-cache";
         var json = await exports.ReadAsync(export, cancellationToken);
         if (json is null)
         {
@@ -254,6 +260,7 @@ public static class PrivacyEndpoints
         IMembershipDirectory members,
         IUnitDirectory units,
         ICurrentUser user,
+        IPatientChangeRecorder audit,
         CancellationToken cancellationToken)
     {
         var (subject, failure) = await resolver.ResolveAsync(patientId, cancellationToken);
@@ -262,9 +269,15 @@ public static class PrivacyEndpoints
             return failure;
         }
 
+        // Fail-closed: the view is recorded before any row is read; if the trail fails, the request fails with no data.
+        var viaGuardian = subject!.Own.Id != subject.Target.Id;
+        await audit.RecordAsync(
+            new PatientChangeEntry(subject.Target.TenantId, user.UserId, user.UnitId, subject.Target.Id, AccessLogViewed, [viaGuardian ? "guardian" : "self"]),
+            cancellationToken);
+
         var size = Math.Clamp(pageSize ?? DefaultPageSize, 1, MaxPageSize);
         var number = Math.Clamp(page ?? 1, 1, MaxPage);
-        var tenantId = subject!.Target.TenantId;
+        var tenantId = subject.Target.TenantId;
         var rows = await reader.ListAsync(subject.Target.Id, (number - 1) * size, size, cancellationToken);
 
         var userIds = rows.Items.Where(r => r.UserId is not null).Select(r => r.UserId!.Value).Distinct().ToList();
@@ -347,7 +360,7 @@ public static class PrivacyEndpoints
 
         if (request.Status != DataSubjectRequest.Open)
         {
-            return Results.Problem(title: "The request is already closed.", statusCode: StatusCodes.Status409Conflict);
+            return AlreadyClosed();
         }
 
         var response = PatientMapper.Clean(body.Response);
@@ -358,7 +371,14 @@ public static class PrivacyEndpoints
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["confirm"] = ["Erasure is irreversible. Send confirm=true."] });
             }
 
-            await erasure.EraseAsync(request.PatientId, request, cancellationToken);
+            try
+            {
+                await erasure.EraseAsync(request.PatientId, request, cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return AlreadyClosed();
+            }
         }
         else
         {
@@ -371,7 +391,15 @@ public static class PrivacyEndpoints
             request.ResolvedAt = clock.GetUtcNow();
             request.ResolvedBy = user.UserId;
             request.Response = response;
-            await db.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return AlreadyClosed();
+            }
+
             await audit.RecordAsync(new PatientChangeEntry(request.TenantId, user.UserId, user.UnitId, request.PatientId, "privacy_request_resolved", [request.Type]), cancellationToken);
         }
 
@@ -396,7 +424,7 @@ public static class PrivacyEndpoints
 
         if (request.Status != DataSubjectRequest.Open)
         {
-            return Results.Problem(title: "The request is already closed.", statusCode: StatusCodes.Status409Conflict);
+            return AlreadyClosed();
         }
 
         var response = PatientMapper.Clean(body.Response);
@@ -409,8 +437,18 @@ public static class PrivacyEndpoints
         request.ResolvedAt = clock.GetUtcNow();
         request.ResolvedBy = user.UserId;
         request.Response = response;
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return AlreadyClosed();
+        }
+
         await audit.RecordAsync(new PatientChangeEntry(request.TenantId, user.UserId, user.UnitId, request.PatientId, "privacy_request_rejected", [request.Type]), cancellationToken);
         return Results.Ok((await requests.ToResponsesAsync([request], cancellationToken))[0]);
     }
+
+    private static IResult AlreadyClosed() => Results.Problem(title: "The request is already closed.", statusCode: StatusCodes.Status409Conflict);
 }

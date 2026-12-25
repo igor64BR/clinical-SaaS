@@ -38,5 +38,6 @@ internal static class PatientMapper
             AddressOf(patient),
             patient.OriginUnitId,
             patient.UserId,
-            guardians);
+            guardians,
+            patient.NeedsGuardian);
 }

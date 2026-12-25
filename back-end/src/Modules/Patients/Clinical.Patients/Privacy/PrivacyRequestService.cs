@@ -14,7 +14,9 @@ internal sealed class PrivacyRequestService(
     ICurrentUser user,
     TimeProvider clock)
 {
+    public const string ExportLimitCode = "export_limit";
     private const int MaxDetailsLength = 2000;
+    private const int ExportWindowHours = 24;
     private static readonly string[] Types = [DataSubjectRequest.Export, DataSubjectRequest.Erasure, DataSubjectRequest.Correction];
 
     public async Task<(DataSubjectRequest? Request, IResult? Failure)> OpenAsync(Patient patient, string? type, string? details, CancellationToken cancellationToken)
@@ -47,6 +49,14 @@ internal sealed class PrivacyRequestService(
         }
 
         var now = clock.GetUtcNow();
+        if (type == DataSubjectRequest.Export && await ExportBlockedAsync(patient.Id, now, cancellationToken))
+        {
+            return (null, Results.Problem(
+                title: "An export is already open or was generated in the last 24 hours.",
+                statusCode: StatusCodes.Status409Conflict,
+                extensions: new Dictionary<string, object?> { ["code"] = ExportLimitCode }));
+        }
+
         var request = new DataSubjectRequest
         {
             Id = Guid.CreateVersion7(),
@@ -89,5 +99,13 @@ internal sealed class PrivacyRequestService(
                 files.TryGetValue(r.Id, out var file) ? file.Id : null,
                 files.TryGetValue(r.Id, out var expiring) ? expiring.ExpiresAt : null)),
         ];
+    }
+
+    /// <summary>One open export request and one generated file per 24 hours per subject: the file is costly and sensitive.</summary>
+    private async Task<bool> ExportBlockedAsync(Guid patientId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var since = now.AddHours(-ExportWindowHours);
+        return await db.DataSubjectRequests.AnyAsync(r => r.PatientId == patientId && r.Type == DataSubjectRequest.Export && r.Status == DataSubjectRequest.Open, cancellationToken)
+            || await db.DataExports.AnyAsync(e => e.PatientId == patientId && e.CreatedAt > since, cancellationToken);
     }
 }

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using Clinical.Identity.Endpoints;
 using Clinical.Identity.Contracts;
+using Clinical.Identity.Endpoints;
 using Clinical.IntegrationTests.Support;
 using Clinical.Patients.Privacy;
 using Clinical.Patients.Registry;

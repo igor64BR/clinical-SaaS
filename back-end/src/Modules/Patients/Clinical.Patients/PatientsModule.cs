@@ -1,7 +1,7 @@
 using Clinical.Identity.Contracts;
 using Clinical.Patients.Contracts;
-using Clinical.Patients.Privacy;
 using Clinical.Patients.Persistence;
+using Clinical.Patients.Privacy;
 using Clinical.Patients.Registry;
 using Clinical.Patients.Security;
 using Clinical.SharedKernel.Modules;

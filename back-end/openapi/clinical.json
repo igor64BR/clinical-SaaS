@@ -9133,7 +9133,8 @@
           "address",
           "originUnitId",
           "userId",
-          "guardians"
+          "guardians",
+          "needsGuardian"
         ],
         "type": "object",
         "properties": {
@@ -9195,6 +9196,9 @@
             "items": {
               "$ref": "#/components/schemas/GuardianshipResponse"
             }
+          },
+          "needsGuardian": {
+            "type": "boolean"
           }
         }
       },

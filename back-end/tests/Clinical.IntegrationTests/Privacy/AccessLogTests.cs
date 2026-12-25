@@ -50,7 +50,8 @@ public sealed class AccessLogTests(ApiFixture api) : PrivacyTestBase(api)
         var page = await LogAsync(subject);
 
         Assert.Contains(page.Items, i => i is { Kind: "registry", Action: "created" });
-        Assert.Contains(page.Items, i => i is { Kind: "registry", Action: "account_linked", Role: "secretary" });
+        Assert.Contains(page.Items, i => i is { Kind: "registry", Action: "account_link_requested", Role: "secretary" });
+        Assert.Contains(page.Items, i => i is { Kind: "registry", Action: "account_linked", Role: "patient" });
         Assert.DoesNotContain(page.Items, i => i.Action == "denied");
     }
 

@@ -281,9 +281,8 @@ test('titular abre o pedido de eliminação e a administração anonimiza digita
   // Counter request registered on the record by the secretary.
   const secretary = await staffPage(browser, 'secretaria@test.com', project);
   await secretary.goto(`/app/pacientes/${patientId}`);
-  await expect(secretary.getByRole('heading', { name: 'Conta do paciente' })).toBeVisible();
-  await secretary.getByRole('button', { name: 'Vincular conta' }).click();
-  await expect(secretary.getByText('Não existe conta com o e-mail deste paciente.')).toBeVisible();
+  await expect(secretary.getByRole('heading', { name: 'Acesso ao app' })).toBeVisible();
+  await expect(secretary.getByRole('button', { name: 'Convidar para o app' })).toBeVisible();
   await shoot(secretary, 'ficha-conta-do-paciente', project);
   await secretary.getByRole('button', { name: 'Eliminação dos dados' }).click();
   await secretary.getByTestId('privacy-modal-confirm').click();
@@ -335,15 +334,15 @@ test('fila no menu Mais e ficha com a conta vinculada', async ({ page, request }
   } else {
     await expect(page.getByRole('link', { name: 'Pedidos LGPD' })).toBeVisible();
   }
-  // The seeded holder is linked: the record shows the account e-mail and no link button.
+  // The seeded holder is linked: the record shows the active link and the unlink action.
   const holder = await apiToken(request, 'paciente@test.com');
   const status = await request.get('/api/me/privacy', { headers: auth(holder) });
   expect(status.ok()).toBe(true);
   const { patientId } = (await status.json()) as { patientId: string };
   await page.goto(`/app/pacientes/${patientId}`);
-  await expect(page.getByRole('heading', { name: 'Conta do paciente' })).toBeVisible();
-  await expect(page.getByText(/Conta vinculada: paciente@test.com/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Vincular conta' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Acesso ao app' })).toBeVisible();
+  await expect(page.getByText('Conta vinculada')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Desvincular conta' })).toBeVisible();
   await shoot(page, 'ficha-conta-vinculada', project);
 });
 

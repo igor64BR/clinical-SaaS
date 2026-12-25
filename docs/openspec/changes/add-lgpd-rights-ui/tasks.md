@@ -16,7 +16,7 @@
 - [x] 3.1 Fila `pedidos-lgpd` com filtro e prazo vencendo
 - [x] 3.2 Detalhe: concluir/recusar
 - [x] 3.3 Anonimizar (so admin) com confirmacao por nome
-- [x] 3.4 Ficha: bloco Conta do paciente (vincular) + registrar pedido no balcao
+- [x] 3.4 Ficha: acesso ao app (convite/desvinculo do PR #82) + registrar pedido no balcao
 
 ## 4. Evidencia
 
@@ -29,3 +29,4 @@
 
 - API fecha pedido `export` na hora (`response=export_ready`, arquivo 7 dias). Equipe nunca ve export aberto; titular baixa direto. UI traduz o codigo e mostra "Arquivo pronto".
 - Dev seed: pedido de correcao do `paciente@` nasce vencido; print da fila move prazos na resposta (API fixa 15 dias).
+- Merge de main (PR #82) trocou o vinculo direto por convite com confirmacao do titular. O bloco da ficha desta change ficou so com o pedido no balcao; vinculo/desvinculo usam a secao "Acesso ao app" do main.

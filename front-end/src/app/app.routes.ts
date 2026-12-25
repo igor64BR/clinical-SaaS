@@ -32,6 +32,15 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
   },
   {
+    // Path fixed by the back end's e-mail link ({AppBaseUrl}/confirm-account-link?token=).
+    path: 'confirm-account-link',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/account-link/confirm-account-link.page').then(
+        (m) => m.ConfirmAccountLinkPage,
+      ),
+  },
+  {
     path: 'organizacao',
     canActivate: [authGuard],
     loadComponent: () =>

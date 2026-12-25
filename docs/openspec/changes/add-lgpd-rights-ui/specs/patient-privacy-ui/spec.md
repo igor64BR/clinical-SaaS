@@ -52,9 +52,14 @@ So admin com `privacy.erase` SHALL anonimizar o titular, apos confirmar digitand
 
 ### Requirement: Vinculo da conta na ficha
 
-Secretario e admin SHALL vincular na ficha a conta de mesmo e-mail e registrar pedido no balcao.
+Secretario e admin SHALL ver na ficha o estado do acesso ao app (vinculada, aguardando confirmacao, sem conta), convidar, reenviar, cancelar ou desvincular com confirmacao (fluxo do PR #82), e registrar pedido LGPD no balcao.
 
-#### Scenario: Conta inexistente
+#### Scenario: Conta vinculada
 
-- **WHEN** nao ha conta com o e-mail do paciente
-- **THEN** a ficha mostra a mensagem do erro no bloco, sem quebrar a tela
+- **WHEN** a ficha tem conta ativa vinculada
+- **THEN** mostra "Conta vinculada" e o botao "Desvincular conta", que pede confirmacao antes de executar
+
+#### Scenario: Pedido no balcao
+
+- **WHEN** secretario registra um pedido de eliminacao no balcao
+- **THEN** o pedido entra na fila "Pedidos LGPD" e a ficha confirma o registro

@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { IonButton } from '@ionic/angular/ion-button';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { PatientResponse } from '../../api/generated/types.gen';
@@ -15,7 +7,7 @@ import { PrivacyActionModal } from './action-modal.component';
 import { PrivacyService } from './privacy.service';
 import { REQUEST_TYPES, type RequestType } from './privacy-rules';
 
-/** "Conta do paciente" on the record: link the account by e-mail and register a counter request (secretary/admin). */
+/** Counter (desk) LGPD request on the patient record (secretary/admin). */
 @Component({
   selector: 'app-patient-account-block',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,25 +43,11 @@ import { REQUEST_TYPES, type RequestType } from './privacy-rules';
   `,
   template: `
     <ng-container *transloco="let t">
-      <section [attr.aria-label]="t('privacy.account.title')" data-testid="account-block">
-        <h2>{{ t('privacy.account.title') }}</h2>
+      <section [attr.aria-label]="t('privacy.account.deskTitle')" data-testid="account-block">
+        <h2>{{ t('privacy.account.deskTitle') }}</h2>
         @if (message(); as m) {
           <app-alert-banner [tone]="m.tone" [title]="t(m.key)" />
         }
-        @if (patient().userId) {
-          <p>{{ t('privacy.account.linked', { email: patient().email }) }}</p>
-        } @else if (patient().email) {
-          <p>{{ t('privacy.account.notLinked', { email: patient().email }) }}</p>
-          <div class="actions">
-            <ion-button fill="outline" [disabled]="busy()" (click)="link()">
-              {{ t('privacy.account.link') }}
-            </ion-button>
-          </div>
-        } @else {
-          <p>{{ t('privacy.account.noEmail') }}</p>
-        }
-
-        <h2>{{ t('privacy.account.deskTitle') }}</h2>
         <p>{{ t('privacy.account.deskText') }}</p>
         <div class="actions">
           @for (type of types; track type) {
@@ -96,7 +74,6 @@ import { REQUEST_TYPES, type RequestType } from './privacy-rules';
 })
 export class PatientAccountBlock {
   readonly patient = input.required<PatientResponse>();
-  readonly changed = output<void>();
 
   private readonly privacy = inject(PrivacyService);
   private readonly transloco = inject(TranslocoService);
@@ -120,32 +97,12 @@ export class PatientAccountBlock {
       : '';
   });
 
-  /** 404 (no account with the e-mail) and 409 (already linked) show their own message in the block. */
-  protected async link(): Promise<void> {
-    const email = this.patient().email;
-    if (!email || this.busy()) return;
-    this.busy.set(true);
-    const result = await this.privacy.linkAccount(this.patient().id, email);
-    this.busy.set(false);
-    if (result.ok) {
-      this.message.set({ tone: 'success', key: 'privacy.account.linkedDone' });
-      this.changed.emit();
-      return;
-    }
-    const key =
-      result.status === 404
-        ? 'privacy.account.errors.notFound'
-        : result.status === 409
-          ? 'privacy.account.errors.conflict'
-          : 'privacy.account.errors.failed';
-    this.message.set({ tone: 'critical', key });
-  }
-
   protected async register(details: string): Promise<void> {
     const type = this.dialog();
     if (!type || this.busy()) return;
     this.busy.set(true);
     this.failureKey.set(null);
+    this.message.set(null);
     const result = await this.privacy.openForPatient(this.patient().id, type, details);
     this.busy.set(false);
     if (!result.ok) {

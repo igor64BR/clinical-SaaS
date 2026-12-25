@@ -81,14 +81,4 @@ describe('PrivacyService', () => {
     expect((await service().find('req-9'))?.status).toBe('rejected');
     expect(await service().find('nope')).toBeNull();
   });
-
-  it('returns the link error status for the account block', async () => {
-    server.use(
-      http.post(
-        `${API}/api/patients/p-1/account-link`,
-        () => new HttpResponse(null, { status: 404 }),
-      ),
-    );
-    expect(await service().linkAccount('p-1', 'a@b.com')).toMatchObject({ ok: false, status: 404 });
-  });
 });

@@ -133,6 +133,75 @@ public sealed class ExportTests(ApiFixture api) : PrivacyTestBase(api)
         Assert.Contains(Secret, await download.Content.ReadAsStringAsync(Ct));
     }
 
+    [Fact]
+    public async Task Subject_downloads_the_same_content_as_a_readable_pdf_and_the_download_is_audited()
+    {
+        var (subject, request) = await ExportedAsync(TenantA);
+
+        var response = await Client.SendAsync(HttpMethod.Get, $"/api/me/privacy/exports/{request.ExportId}?format=pdf", subject.Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/pdf", response.Content.Headers.ContentType?.MediaType);
+        Assert.EndsWith(".pdf", response.Content.Headers.ContentDisposition?.FileName?.Trim('"'));
+        var bytes = await response.Content.ReadAsByteArrayAsync(Ct);
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+        if (Environment.GetEnvironmentVariable("EXPORT_PDF_SAMPLE") is { Length: > 0 } sample)
+        {
+            await File.WriteAllBytesAsync(sample, bytes, Ct);
+        }
+
+        var text = PdfText(bytes);
+        Assert.Contains("Exportação de dados pessoais", text);
+        Assert.Contains("Titular Teste", text);
+        Assert.Contains("Prontuário", text);
+        Assert.Contains(Secret, text);
+        Assert.Contains("Consultas", text);
+        Assert.Contains("Pagamentos", text);
+        Assert.Contains("15000", text);
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.clinical_access_events WHERE patient_id = @id AND resource = 'data-export-download'", ("id", subject.PatientId)));
+    }
+
+    [Fact]
+    public async Task Unknown_format_is_rejected()
+    {
+        var (subject, request) = await ExportedAsync(TenantA);
+
+        var response = await Client.SendAsync(HttpMethod.Get, $"/api/me/privacy/exports/{request.ExportId}?format=docx", subject.Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM patients.data_exports WHERE id = @id AND downloaded_at IS NOT NULL", ("id", request.ExportId!.Value)));
+    }
+
+    [Fact]
+    public async Task Pdf_is_isolated_between_subjects_and_orgs_and_staff_cannot_get_it()
+    {
+        var (_, request) = await ExportedAsync(TenantA);
+        var neighbour = await NewLinkedSubjectAsync(TenantA);
+        var foreign = await NewLinkedSubjectAsync(TenantB);
+        var url = $"/api/me/privacy/exports/{request.ExportId}?format=pdf";
+
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.SendAsync(HttpMethod.Get, url, neighbour.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.SendAsync(HttpMethod.Get, url, foreign.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client.SendAsync(HttpMethod.Get, url, await TokenAsync(TeamRole.Secretary))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Expired_pdf_answers_410()
+    {
+        var (subject, request) = await ExportedAsync(TenantA);
+        await ExecAsync("UPDATE patients.data_exports SET expires_at = now() - interval '1 minute' WHERE id = @id", ("id", request.ExportId!.Value));
+
+        var response = await Client.SendAsync(HttpMethod.Get, $"/api/me/privacy/exports/{request.ExportId}?format=pdf", subject.Token);
+
+        Assert.Equal(HttpStatusCode.Gone, response.StatusCode);
+    }
+
+    private static string PdfText(byte[] bytes)
+    {
+        using var pdf = UglyToad.PdfPig.PdfDocument.Open(bytes);
+        return string.Join("\n", pdf.GetPages().Select(page => string.Join(" ", page.GetWords().Select(word => word.Text))));
+    }
+
     private async Task<object?> ScalarOrNullAsync(string sql, Guid id)
     {
         await using var connection = await TenantDatabaseFixture.OpenAsync(Database.SuperuserConnectionString);

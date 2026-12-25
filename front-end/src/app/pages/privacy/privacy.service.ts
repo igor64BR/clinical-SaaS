@@ -7,14 +7,12 @@ import {
   getApiPrivacyRequests,
   postApiMePrivacyConsents,
   postApiMePrivacyRequests,
-  postApiPatientsByIdAccountLink,
   postApiPatientsByIdPrivacyRequests,
   postApiPrivacyRequestsByIdReject,
   postApiPrivacyRequestsByIdResolve,
 } from '../../api/generated/sdk.gen';
 import type {
   AccessLogPage,
-  AccountLinkResponse,
   ConsentResponse,
   PrivacyRequestPage,
   PrivacyRequestResponse,
@@ -112,12 +110,6 @@ export class PrivacyService {
     );
     if (result.ok) this.seen.set(id, result.data);
     return result;
-  }
-
-  async linkAccount(patientId: string, email: string): Promise<Outcome<AccountLinkResponse>> {
-    return guarded(() =>
-      postApiPatientsByIdAccountLink({ path: { id: patientId }, body: { email } }),
-    );
   }
 
   async openForPatient(

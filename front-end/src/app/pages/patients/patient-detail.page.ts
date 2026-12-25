@@ -12,11 +12,13 @@ import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type {
+  AccountLinkResponse,
   GuardianshipResponse,
   PatientResponse,
   PatientSummary,
 } from '../../api/generated/types.gen';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
+import { SessionStore } from '../../core/session/session.store';
 import { AppContactMenu } from '../../ui/contact-menu/contact-menu.component';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { ConfirmDialogService } from '../../ui/confirm-dialog/confirm-dialog.service';
@@ -144,6 +146,12 @@ const PENDING = 'pending_document';
     .edit:focus-visible {
       outline: 2px solid var(--app-color-focus);
       outline-offset: 2px;
+    }
+    .account ion-button {
+      margin: 0 var(--app-space-2) var(--app-space-2) 0;
+    }
+    .account__state {
+      margin: 0 0 var(--app-space-2);
     }
     .hint {
       margin: 0 0 var(--app-space-2);
@@ -305,11 +313,50 @@ const PENDING = 'pending_document';
           </section>
         }
 
-        <app-patient-account-block
-          *hasPermission="'privacy-requests.manage'"
-          [patient]="p"
-          (changed)="load(p.id)"
-        />
+        @if (link(); as l) {
+          <section class="account" [attr.aria-label]="t('patients.account.title')">
+            <h2>{{ t('patients.account.title') }}</h2>
+            @switch (l.status) {
+              @case ('active') {
+                <p class="account__state">
+                  <app-status-badge tone="success" [label]="t('patients.account.active')" />
+                </p>
+                <p class="hint">{{ t('patients.account.activeHint') }}</p>
+                <ion-button fill="outline" color="danger" (click)="unlinkAccount(p)">
+                  {{ t('patients.account.unlink') }}
+                </ion-button>
+              }
+              @case ('pending') {
+                <p class="account__state">
+                  <app-status-badge tone="warning" [label]="t('patients.account.pending')" />
+                </p>
+                <p class="hint">
+                  {{ t('patients.account.pendingHint', { date: expires(l) }) }}
+                </p>
+                @if (p.email) {
+                  <ion-button fill="outline" (click)="inviteAccount(p)">
+                    {{ t('patients.account.resend') }}
+                  </ion-button>
+                }
+                <ion-button fill="outline" color="danger" (click)="unlinkAccount(p)">
+                  {{ t('patients.account.cancel') }}
+                </ion-button>
+              }
+              @default {
+                <p class="hint">
+                  {{ t(p.email ? 'patients.account.noneHint' : 'patients.account.noEmail') }}
+                </p>
+                @if (p.email) {
+                  <ion-button fill="outline" (click)="inviteAccount(p)">
+                    {{ t('patients.account.invite') }}
+                  </ion-button>
+                }
+              }
+            }
+          </section>
+        }
+
+        <app-patient-account-block *hasPermission="'privacy-requests.manage'" [patient]="p" />
 
         <app-correct-cpf-modal
           [open]="cpfOpen()"
@@ -327,6 +374,7 @@ export class PatientDetailPage {
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionStore);
 
   private readonly entries = new WeakMap<GuardianshipResponse, PatientListEntry>();
 
@@ -334,6 +382,8 @@ export class PatientDetailPage {
   readonly loadFailed = signal(false);
   readonly cpfOpen = signal(false);
   readonly adding = signal(false);
+  /** App-account link; null while loading or without `privacy-requests.manage`. */
+  readonly link = signal<AccountLinkResponse | null>(null);
   readonly message = signal<string | null>(null);
   readonly messageTone = signal<'critical' | 'success'>('critical');
   readonly title = computed(() => {
@@ -355,10 +405,51 @@ export class PatientDetailPage {
     if (result.ok) {
       this.patient.set(result.data);
       this.loadFailed.set(false);
+      void this.loadLink(id);
     } else {
       this.patient.set(null);
       this.loadFailed.set(true);
     }
+  }
+
+  private async loadLink(id: string): Promise<void> {
+    if (!this.session.permissions().has('privacy-requests.manage')) return;
+    const result = await this.patients.accountLink(id);
+    if (id !== this.id()) return;
+    this.link.set(result.ok ? result.data : null);
+  }
+
+  expires(l: AccountLinkResponse): string {
+    if (!l.expiresAt) return '';
+    return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(
+      new Date(l.expiresAt),
+    );
+  }
+
+  async inviteAccount(p: PatientResponse): Promise<void> {
+    if (!p.email) return;
+    const result = await this.patients.inviteAccount(p.id, p.email);
+    if (result.ok) this.link.set(result.data);
+    this.report(result.ok, 'patients.account.invited', this.inviteFailure(result));
+  }
+
+  private inviteFailure(result: { ok: boolean; status?: number }): string {
+    if (result.ok) return '';
+    if (result.status === 404) return 'patients.account.noAccount';
+    if (result.status === 409) return 'patients.account.conflict';
+    return 'patients.account.failed';
+  }
+
+  async unlinkAccount(p: PatientResponse): Promise<void> {
+    const confirmed = await this.confirm(
+      this.transloco.translate('patients.account.unlinkTitle', { name: displayName(p) }),
+      'patients.account.unlinkMessage',
+      'patients.account.unlinkConfirm',
+    );
+    if (!confirmed) return;
+    const result = await this.patients.unlinkAccount(p.id);
+    if (result.ok) this.link.set({ patientId: p.id, status: 'none', expiresAt: null });
+    this.report(result.ok, 'patients.account.unlinked', 'patients.account.failed');
   }
 
   tel(p: PatientResponse): string {

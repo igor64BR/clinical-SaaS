@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Npgsql;
 
 namespace Clinical.Patients.Privacy;
 
@@ -42,10 +41,6 @@ public static class PrivacyEndpoints
         me.MapGet("/access-log", AccessLogAsync).RequirePermission(Permissions.PrivacySelf)
             .Produces<AccessLogPage>().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
-        routes.MapPost("/api/patients/{id:guid}/account-link", LinkAccountAsync).WithTags("Privacy")
-            .RequirePermission(Permissions.PrivacyRequestsManage)
-            .Produces<AccountLinkResponse>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         routes.MapPost("/api/patients/{id:guid}/privacy-requests", OpenAtDeskAsync).WithTags("Privacy")
             .RequirePermission(Permissions.PrivacyRequestsManage)
             .Produces<PrivacyRequestResponse>(StatusCodes.Status201Created).ProducesValidationProblem().ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -60,6 +55,7 @@ public static class PrivacyEndpoints
         staff.MapPost("/{id:guid}/reject", RejectAsync).RequirePermission(Permissions.PrivacyRequestsManage)
             .Produces<PrivacyRequestResponse>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
+        routes.MapAccountLinkEndpoints();
         return routes;
     }
 
@@ -284,69 +280,6 @@ public static class PrivacyEndpoints
     }
 
     // ---- desk ---------------------------------------------------------------------------------------------------
-
-    private static async Task<IResult> LinkAccountAsync(
-        Guid id,
-        AccountLinkRequest request,
-        PatientsDbContext db,
-        IAccountDirectory accounts,
-        ICurrentUser user,
-        IPatientChangeRecorder audit,
-        TimeProvider clock,
-        CancellationToken cancellationToken)
-    {
-        var patient = await db.Patients.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
-        if (patient is null)
-        {
-            return Results.NotFound();
-        }
-
-        var email = PatientMapper.Clean(request.Email);
-        if (email is null)
-        {
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["email"] = ["E-mail is required."] });
-        }
-
-        if (patient.AnonymizedAt is not null)
-        {
-            return Results.Problem(title: "The patient was anonymized.", statusCode: StatusCodes.Status409Conflict);
-        }
-
-        if (patient.Email is null || !string.Equals(patient.Email, email, StringComparison.OrdinalIgnoreCase))
-        {
-            return Results.Problem(title: "The e-mail of the account must equal the e-mail of the patient record.", statusCode: StatusCodes.Status409Conflict);
-        }
-
-        if (await accounts.FindIdByVerifiedEmailAsync(email, cancellationToken) is not { } accountId)
-        {
-            return Results.Problem(title: "No account with this verified e-mail.", statusCode: StatusCodes.Status404NotFound);
-        }
-
-        if (patient.UserId == accountId)
-        {
-            return Results.Ok(new AccountLinkResponse(patient.Id, accountId));
-        }
-
-        if (patient.UserId is not null || await db.Patients.AnyAsync(p => p.UserId == accountId, cancellationToken))
-        {
-            return Results.Problem(title: "The patient or the account is already linked.", statusCode: StatusCodes.Status409Conflict);
-        }
-
-        patient.UserId = accountId;
-        patient.UpdatedAt = clock.GetUtcNow();
-        patient.UpdatedBy = user.UserId;
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            return Results.Problem(title: "The patient or the account is already linked.", statusCode: StatusCodes.Status409Conflict);
-        }
-
-        await audit.RecordAsync(new PatientChangeEntry(patient.TenantId, user.UserId, user.UnitId, patient.Id, "account_linked", ["user_id"]), cancellationToken);
-        return Results.Ok(new AccountLinkResponse(patient.Id, accountId));
-    }
 
     private static async Task<IResult> OpenAtDeskAsync(Guid id, OpenRequestRequest request, PatientsDbContext db, PrivacyRequestService requests, CancellationToken cancellationToken)
     {

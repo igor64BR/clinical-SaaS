@@ -4,6 +4,12 @@
 
 Secretario ou admin SHALL pedir o vinculo da ficha a conta cujo e-mail verificado e igual ao e-mail da ficha. E-mail diferente MUST dar 409. O pedido MUST criar vinculo pendente e enviar token de uso unico ao e-mail da conta. O vinculo SO SHALL ficar ativo quando a propria conta confirmar com o token. Antes disso a conta MUST NOT ter acesso de titular a ficha. Vinculo, confirmacao e desvinculo SHALL ser auditados. Ficha de outra org MUST dar 404.
 
+#### Scenario: Vinculo com e-mail igual
+
+- **GIVEN** ficha com e-mail X e conta com e-mail X
+- **WHEN** secretario vincula e a conta confirma com o token
+- **THEN** ficha guarda a conta e evento de alteracao e gravado
+
 #### Scenario: Pedido cria vinculo pendente
 
 - **GIVEN** ficha com e-mail X e conta com e-mail X

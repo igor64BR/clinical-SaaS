@@ -54,6 +54,7 @@ internal sealed class ErasureService(
         patient.UpdatedBy = user.UserId;
 
         db.Guardianships.RemoveRange(await db.Guardianships.Where(link => link.PatientId == patientId).ToListAsync(cancellationToken));
+        db.AccountLinks.RemoveRange(await db.AccountLinks.Where(link => link.PatientId == patientId).ToListAsync(cancellationToken));
         await DetachWardsAsync(patientId, now, cancellationToken);
 
         foreach (var export in await db.DataExports.Where(e => e.PatientId == patientId && e.Payload.Length > 0).ToListAsync(cancellationToken))

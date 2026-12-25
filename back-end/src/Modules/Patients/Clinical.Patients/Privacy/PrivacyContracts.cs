@@ -2,7 +2,13 @@ namespace Clinical.Patients.Privacy;
 
 public sealed record AccountLinkRequest(string? Email);
 
-public sealed record AccountLinkResponse(Guid PatientId, Guid UserId);
+/// <summary>State of the link of a patient record. <c>Status</c> is <c>none</c>, <c>pending</c> (waiting for the account) or <c>active</c>.</summary>
+public sealed record AccountLinkResponse(Guid PatientId, string Status, DateTimeOffset? ExpiresAt);
+
+public sealed record AccountLinkConfirmRequest(string? Token);
+
+/// <summary>Link confirmed by the account. The session must be refreshed to act in the organization (<c>privacy.self</c>).</summary>
+public sealed record AccountLinkConfirmResponse(Guid PatientId, Guid OrganizationId);
 
 public sealed record DependentResponse(Guid PatientId, string Name);
 

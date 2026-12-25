@@ -300,6 +300,7 @@
         "dependencies": {
           "Clinical.Audit.Contracts": "[1.0.0, )",
           "Clinical.Identity.Contracts": "[1.0.0, )",
+          "Clinical.Notifications.Contracts": "[1.0.0, )",
           "Clinical.Organizations.Contracts": "[1.0.0, )",
           "Clinical.Patients.Contracts": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )",

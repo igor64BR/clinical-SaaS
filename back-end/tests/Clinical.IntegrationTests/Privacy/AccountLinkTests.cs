@@ -21,19 +21,223 @@ public sealed class AccountLinkTests(ApiFixture api) : PrivacyTestBase(api)
         return (patient.Id, email, userId);
     }
 
+    private async Task<HttpResponseMessage> AskAsync(Guid patientId, string email, Guid? tenant = null) =>
+        await Client.SendAsync(HttpMethod.Post, $"/api/patients/{patientId}/account-link", await TokenAsync(TeamRole.Secretary, tenant ?? TenantA), new AccountLinkRequest(email));
+
+    private async Task<HttpResponseMessage> ConfirmAsync(string accountEmail, string token) =>
+        await Client.SendAsync(HttpMethod.Post, "/api/me/account-link/confirm", (await Client.LoginOkAsync(accountEmail)).AccessToken, new AccountLinkConfirmRequest(token));
+
+    private Task<long> LinkedCountAsync(Guid patientId) =>
+        ScalarAsync<long>("SELECT count(*) FROM patients.patients WHERE id = @id AND user_id IS NOT NULL", ("id", patientId));
+
     [Theory]
     [InlineData(TeamRole.Secretary)]
     [InlineData(TeamRole.Admin)]
-    public async Task Desk_links_the_account_with_the_same_verified_email_and_audits(TeamRole role)
+    public async Task Desk_request_creates_a_pending_link_and_mails_a_token_without_linking(TeamRole role)
     {
-        var (patientId, email, userId) = await ArrangeAsync(TenantA);
+        var (patientId, email, _) = await ArrangeAsync(TenantA);
         var token = await TokenAsync(role);
 
         var response = await Client.SendAsync(HttpMethod.Post, $"/api/patients/{patientId}/account-link", token, new AccountLinkRequest(email.ToUpperInvariant()));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<AccountLinkResponse>(Ct);
+        Assert.Equal("pending", body!.Status);
+        Assert.InRange((body.ExpiresAt!.Value - DateTimeOffset.UtcNow).TotalHours, 71.9, 72.1);
+        Assert.Equal(0L, await LinkedCountAsync(patientId));
+        var mailed = await LinkTokenAsync(email);
+        var stored = await ScalarAsync<string>("SELECT token_hash FROM patients.patient_account_links WHERE patient_id = @id AND status = 'pending'", ("id", patientId));
+        Assert.Equal(AccountLinkEndpoints.HashToken(mailed), stored);
+        Assert.DoesNotContain(mailed, stored, StringComparison.Ordinal);
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.patient_changed_events WHERE patient_id = @id AND action = 'account_link_requested'", ("id", patientId)));
+    }
+
+    [Fact]
+    public async Task Account_confirms_with_the_token_then_holds_privacy_self_and_the_token_is_spent()
+    {
+        var (patientId, email, userId) = await ArrangeAsync(TenantA);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, email)).StatusCode);
+        var token = await LinkTokenAsync(email);
+
+        var confirmed = await ConfirmAsync(email, token);
+
+        Assert.Equal(HttpStatusCode.OK, confirmed.StatusCode);
+        var body = await confirmed.Content.ReadFromJsonAsync<AccountLinkConfirmResponse>(Ct);
+        Assert.Equal(new AccountLinkConfirmResponse(patientId, TenantA), body);
         Assert.Equal(userId, await ScalarAsync<Guid>("SELECT user_id FROM patients.patients WHERE id = @id", ("id", patientId)));
-        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.patient_changed_events WHERE patient_id = @id AND action = 'account_linked'", ("id", patientId)));
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.patient_changed_events WHERE patient_id = @id AND action = 'account_linked' AND user_id = @u", ("id", patientId), ("u", userId)));
+        var session = await Client.LoginOkAsync(email);
+        Assert.Equal(HttpStatusCode.OK, (await Client.SendAsync(HttpMethod.Get, "/api/me/privacy", session.AccessToken)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await ConfirmAsync(email, token)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Another_account_cannot_confirm_the_token()
+    {
+        var (patientId, email, _) = await ArrangeAsync(TenantA);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, email)).StatusCode);
+        var intruder = await IdentityTestData.InsertUserAsync(Database, Guid.NewGuid());
+
+        var response = await ConfirmAsync(intruder, await LinkTokenAsync(email));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(0L, await LinkedCountAsync(patientId));
+    }
+
+    [Fact]
+    public async Task Expired_token_answers_404_and_links_nothing()
+    {
+        var (patientId, email, _) = await ArrangeAsync(TenantA);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, email)).StatusCode);
+        await ExecAsync("UPDATE patients.patient_account_links SET expires_at = now() - interval '1 minute' WHERE patient_id = @id", ("id", patientId));
+
+        var response = await ConfirmAsync(email, await LinkTokenAsync(email));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(0L, await LinkedCountAsync(patientId));
+    }
+
+    [Fact]
+    public async Task New_request_replaces_the_previous_token()
+    {
+        var (patientId, email, _) = await ArrangeAsync(TenantA);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, email)).StatusCode);
+        var first = await LinkTokenAsync(email);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, email)).StatusCode);
+        var second = await LinkTokenAsync(email);
+
+        Assert.NotEqual(first, second);
+        Assert.Equal(HttpStatusCode.NotFound, (await ConfirmAsync(email, first)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await ConfirmAsync(email, second)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Secretary_attack_changing_the_email_gets_no_export()
+    {
+        // The secretary points the record to an account she controls and asks the link: without the confirmation nothing opens.
+        var (patientId, _, _) = await ArrangeAsync(TenantA, "real.owner@example.test");
+        await InsertEvolutionAsync(TenantA, patientId, "Clinical secret");
+        var attacker = await IdentityTestData.InsertUserAsync(Database, Guid.NewGuid());
+        var secretary = await TokenAsync(TeamRole.Secretary);
+        var record = await Client.SendAsync(HttpMethod.Get, $"/api/patients/{patientId}", secretary);
+        var current = (await record.Content.ReadFromJsonAsync<PatientResponse>(Ct))!;
+        var edit = new PatientUpdateRequest(current.FullName, null, current.BirthDate, attacker, current.Mobile, null);
+        Assert.Equal(HttpStatusCode.OK, (await Client.SendAsync(HttpMethod.Put, $"/api/patients/{patientId}", secretary, edit)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, attacker)).StatusCode);
+
+        var session = await Client.LoginOkAsync(attacker);
+        var export = await Client.SendAsync(HttpMethod.Post, "/api/me/privacy/requests", session.AccessToken, new OpenRequestRequest("export", null));
+
+        Assert.True(export.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Forbidden, $"Unexpected {(int)export.StatusCode}");
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM patients.data_exports WHERE patient_id = @id", ("id", patientId)));
+        Assert.Equal(0L, await LinkedCountAsync(patientId));
+    }
+
+    [Fact]
+    public async Task Changing_the_email_of_a_pending_or_active_link_answers_409()
+    {
+        var (patientId, email, _) = await ArrangeAsync(TenantA);
+        var secretary = await TokenAsync(TeamRole.Secretary);
+        var current = (await (await Client.SendAsync(HttpMethod.Get, $"/api/patients/{patientId}", secretary)).Content.ReadFromJsonAsync<PatientResponse>(Ct))!;
+        var other = new PatientUpdateRequest(current.FullName, null, current.BirthDate, "changed@example.test", current.Mobile, null);
+        var sameEmailOtherName = new PatientUpdateRequest("Renamed Subject", null, current.BirthDate, email.ToUpperInvariant(), current.Mobile, null);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, email)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Conflict, (await Client.SendAsync(HttpMethod.Put, $"/api/patients/{patientId}", secretary, other)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Client.SendAsync(HttpMethod.Put, $"/api/patients/{patientId}", secretary, sameEmailOtherName)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.OK, (await ConfirmAsync(email, await LinkTokenAsync(email))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Client.SendAsync(HttpMethod.Put, $"/api/patients/{patientId}", secretary, other)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Desk_unlinks_and_the_account_loses_subject_access_and_the_unlink_is_audited()
+    {
+        var subject = await NewLinkedSubjectAsync(TenantA);
+        var secretary = await TokenAsync(TeamRole.Secretary);
+
+        var response = await Client.SendAsync(HttpMethod.Delete, $"/api/patients/{subject.PatientId}/account-link", secretary);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(0L, await LinkedCountAsync(subject.PatientId));
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM patients.patient_account_links WHERE patient_id = @id", ("id", subject.PatientId)));
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.patient_changed_events WHERE patient_id = @id AND action = 'account_unlinked'", ("id", subject.PatientId)));
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client.SendAsync(HttpMethod.Get, "/api/me/privacy", subject.Token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.SendAsync(HttpMethod.Delete, $"/api/patients/{subject.PatientId}/account-link", secretary)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Desk_unlink_of_a_pending_link_invalidates_the_token()
+    {
+        var (patientId, email, _) = await ArrangeAsync(TenantA);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(patientId, email)).StatusCode);
+        var token = await LinkTokenAsync(email);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Client.SendAsync(HttpMethod.Delete, $"/api/patients/{patientId}/account-link", await TokenAsync(TeamRole.Secretary))).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await ConfirmAsync(email, token)).StatusCode);
+        Assert.Equal(0L, await LinkedCountAsync(patientId));
+    }
+
+    [Fact]
+    public async Task Subject_unlinks_the_own_account()
+    {
+        var subject = await NewLinkedSubjectAsync(TenantA);
+
+        var response = await Client.SendAsync(HttpMethod.Delete, "/api/me/account-link", subject.Token);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(0L, await LinkedCountAsync(subject.PatientId));
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM audit.patient_changed_events WHERE patient_id = @id AND action = 'account_unlinked' AND user_id = @u", ("id", subject.PatientId), ("u", subject.UserId)));
+    }
+
+    [Fact]
+    public async Task Desk_reads_the_link_state()
+    {
+        var (patientId, email, _) = await ArrangeAsync(TenantA);
+        var secretary = await TokenAsync(TeamRole.Secretary);
+        async Task<string> StateAsync() => (await (await Client.SendAsync(HttpMethod.Get, $"/api/patients/{patientId}/account-link", secretary)).Content.ReadFromJsonAsync<AccountLinkResponse>(Ct))!.Status;
+
+        Assert.Equal("none", await StateAsync());
+        await AskAsync(patientId, email);
+        Assert.Equal("pending", await StateAsync());
+        await ConfirmAsync(email, await LinkTokenAsync(email));
+        Assert.Equal("active", await StateAsync());
+    }
+
+    [Fact]
+    public async Task Link_endpoints_of_another_org_answer_404()
+    {
+        var (foreign, email, _) = await ArrangeAsync(TenantB);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(foreign, email, TenantB)).StatusCode);
+        var secretaryOfA = await TokenAsync(TeamRole.Secretary, TenantA);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.SendAsync(HttpMethod.Get, $"/api/patients/{foreign}/account-link", secretaryOfA)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.SendAsync(HttpMethod.Delete, $"/api/patients/{foreign}/account-link", secretaryOfA)).StatusCode);
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM patients.patient_account_links WHERE patient_id = @id", ("id", foreign)));
+    }
+
+    [Fact]
+    public async Task Staff_of_org_A_cannot_confirm_a_token_of_org_B()
+    {
+        var (foreign, email, _) = await ArrangeAsync(TenantB);
+        Assert.Equal(HttpStatusCode.OK, (await AskAsync(foreign, email, TenantB)).StatusCode);
+
+        var response = await Client.SendAsync(HttpMethod.Post, "/api/me/account-link/confirm", await TokenAsync(TeamRole.Admin, TenantA), new AccountLinkConfirmRequest(await LinkTokenAsync(email)));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(0L, await LinkedCountAsync(foreign));
+    }
+
+    [Fact]
+    public async Task Subject_of_org_A_unlinks_nothing_in_org_B()
+    {
+        var subjectA = await NewLinkedSubjectAsync(TenantA);
+        var subjectB = await NewLinkedSubjectAsync(TenantB);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await Client.SendAsync(HttpMethod.Delete, "/api/me/account-link", subjectA.Token)).StatusCode);
+
+        Assert.Equal(1L, await LinkedCountAsync(subjectB.PatientId));
     }
 
     [Fact]
@@ -70,6 +274,7 @@ public sealed class AccountLinkTests(ApiFixture api) : PrivacyTestBase(api)
         var second = await CreateOkAsync(admin, new PatientRequest("Second Record", null, NewCpf(), new DateOnly(1991, 2, 2), email, NewMobile(), null, null));
         var token = await TokenAsync(TeamRole.Secretary);
         Assert.Equal(HttpStatusCode.OK, (await Client.SendAsync(HttpMethod.Post, $"/api/patients/{first}/account-link", token, new AccountLinkRequest(email))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await ConfirmAsync(email, await LinkTokenAsync(email))).StatusCode);
 
         var response = await Client.SendAsync(HttpMethod.Post, $"/api/patients/{second.Id}/account-link", token, new AccountLinkRequest(email));
 

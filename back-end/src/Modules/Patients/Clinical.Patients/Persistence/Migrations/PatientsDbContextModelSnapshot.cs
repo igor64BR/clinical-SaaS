@@ -438,6 +438,76 @@ namespace Clinical.Patients.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinical.Patients.Privacy.PatientAccountLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_patient_account_links");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_patient_account_links_patient_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_patient_account_links_token_hash")
+                        .HasFilter("token_hash IS NOT NULL");
+
+                    b.HasIndex("AccountId", "Status")
+                        .HasDatabaseName("ix_patient_account_links_account_id_status");
+
+                    b.HasIndex("TenantId", "PatientId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_patient_account_links_tenant_id_patient_id");
+
+                    b.ToTable("patient_account_links", "patients", t =>
+                        {
+                            t.HasCheckConstraint("ck_patient_account_links_status", "status IN ('pending', 'active')");
+                        });
+                });
+
             modelBuilder.Entity("Clinical.Patients.Guardianship", b =>
                 {
                     b.HasOne("Clinical.Patients.Patient", null)
@@ -490,6 +560,16 @@ namespace Clinical.Patients.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_data_subject_requests_patients_patient_id");
+                });
+
+            modelBuilder.Entity("Clinical.Patients.Privacy.PatientAccountLink", b =>
+                {
+                    b.HasOne("Clinical.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_patient_account_links_patients_patient_id");
                 });
 #pragma warning restore 612, 618
         }

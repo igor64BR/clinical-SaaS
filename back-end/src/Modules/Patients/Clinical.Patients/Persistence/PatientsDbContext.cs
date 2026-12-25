@@ -19,6 +19,8 @@ public sealed class PatientsDbContext(DbContextOptions<PatientsDbContext> option
 
     public DbSet<DataExport> DataExports => Set<DataExport>();
 
+    public DbSet<PatientAccountLink> AccountLinks => Set<PatientAccountLink>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -101,6 +103,20 @@ public sealed class PatientsDbContext(DbContextOptions<PatientsDbContext> option
             export.HasOne<DataSubjectRequest>().WithMany().HasForeignKey(entity => entity.RequestId).OnDelete(DeleteBehavior.Restrict);
             export.HasIndex(entity => new { entity.TenantId, entity.PatientId, entity.CreatedAt });
             export.HasIndex(entity => entity.RequestId);
+        });
+
+        modelBuilder.Entity<PatientAccountLink>(link =>
+        {
+            link.ToTable("patient_account_links");
+            link.HasKey(entity => entity.Id);
+            link.Property(entity => entity.TokenHash).HasMaxLength(64);
+            link.Property(entity => entity.Status).HasMaxLength(10).IsRequired();
+            link.HasOne<Patient>().WithMany().HasForeignKey(entity => entity.PatientId).OnDelete(DeleteBehavior.Restrict);
+            link.HasIndex(entity => new { entity.TenantId, entity.PatientId }).IsUnique();
+            link.HasIndex(entity => entity.PatientId);
+            link.HasIndex(entity => entity.TokenHash).IsUnique().HasFilter("token_hash IS NOT NULL");
+            link.HasIndex(entity => new { entity.AccountId, entity.Status });
+            link.ToTable(table => table.HasCheckConstraint("ck_patient_account_links_status", "status IN ('pending', 'active')"));
         });
     }
 }

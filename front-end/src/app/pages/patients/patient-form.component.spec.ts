@@ -106,6 +106,21 @@ describe('PatientFormComponent', () => {
     expect(form.failed()).toBe(false);
   });
 
+  it('explains a 409 on an e-mail change as a linked app account, not a duplicate CPF', async () => {
+    server.use(
+      http.put(`${API}/api/patients/p-1`, () =>
+        HttpResponse.json({ title: 'linked' }, { status: 409 }),
+      ),
+    );
+    const form = create(patient({ email: 'ana@exemplo.com' }));
+    form.form.patchValue({ email: 'outro@exemplo.com' });
+    await form.save();
+    expect(form.form.controls.email.errors?.['server']).toBe('patients.errors.emailLinked');
+    expect(form.errorKey('email')).toBe('patients.errors.emailLinked');
+    expect(form.form.controls.cpf.errors?.['server']).toBeUndefined();
+    expect(form.failed()).toBe(false);
+  });
+
   it('maps ProblemDetails keys, including address fields and guardian', () => {
     const form = create();
     const matched = form.applyServerErrors({

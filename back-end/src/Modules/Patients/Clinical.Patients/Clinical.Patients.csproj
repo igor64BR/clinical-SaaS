@@ -9,10 +9,17 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="PDFsharp-MigraDoc" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Privacy/Fonts/*.ttf" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../../Clinical.SharedKernel/Clinical.SharedKernel.csproj" />
     <ProjectReference Include="../Clinical.Patients.Contracts/Clinical.Patients.Contracts.csproj" />
     <ProjectReference Include="../../Identity/Clinical.Identity.Contracts/Clinical.Identity.Contracts.csproj" />
     <ProjectReference Include="../../Organizations/Clinical.Organizations.Contracts/Clinical.Organizations.Contracts.csproj" />
     <ProjectReference Include="../../Audit/Clinical.Audit.Contracts/Clinical.Audit.Contracts.csproj" />
+    <ProjectReference Include="../../Notifications/Clinical.Notifications.Contracts/Clinical.Notifications.Contracts.csproj" />
   </ItemGroup>
 </Project>

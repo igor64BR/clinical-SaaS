@@ -1,6 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 import {
+  deleteApiMeAccountLink,
+  deleteApiPatientsByIdAccountLink,
   deleteApiPatientsByIdGuardiansByGuardianId,
+  getApiPatientsByIdAccountLink,
+  postApiMeAccountLinkConfirm,
+  postApiPatientsByIdAccountLink,
   getApiPatients,
   getApiPatientsById,
   postApiPatients,
@@ -10,6 +15,8 @@ import {
   putApiPatientsByIdDocument,
 } from '../../api/generated/sdk.gen';
 import type {
+  AccountLinkConfirmResponse,
+  AccountLinkResponse,
   GuardianshipResponse,
   PatientPage,
   PatientRequest,
@@ -122,6 +129,30 @@ export class PatientsService {
     );
     if (result.ok) this.version.update((v) => v + 1);
     return result;
+  }
+
+  /** Link between the patient record and an app account: none, pending (awaiting the account) or active. */
+  accountLink(id: string): Promise<Outcome<AccountLinkResponse>> {
+    return guarded(() => getApiPatientsByIdAccountLink({ path: { id } }));
+  }
+
+  /** Sends (or resends, replacing the token) the confirmation to the account with this e-mail. */
+  inviteAccount(id: string, email: string): Promise<Outcome<AccountLinkResponse>> {
+    return guarded(() => postApiPatientsByIdAccountLink({ path: { id }, body: { email } }));
+  }
+
+  unlinkAccount(id: string): Promise<Outcome<void>> {
+    return guarded(() => deleteApiPatientsByIdAccountLink({ path: { id } }), undefined);
+  }
+
+  /** The signed-in account accepts the link sent by e-mail. */
+  confirmAccountLink(token: string): Promise<Outcome<AccountLinkConfirmResponse>> {
+    return guarded(() => postApiMeAccountLinkConfirm({ body: { token } }));
+  }
+
+  /** The account holder removes their own link. */
+  unlinkMyAccount(): Promise<Outcome<void>> {
+    return guarded(() => deleteApiMeAccountLink(), undefined);
   }
 
   async verifyGuardian(id: string, guardianId: string): Promise<Outcome<void>> {

@@ -24,13 +24,23 @@ export type AccessLogPage = {
 
 export type AccountKind = 'patient' | 'team' | 'platform';
 
+export type AccountLinkConfirmRequest = {
+    token: null | string;
+};
+
+export type AccountLinkConfirmResponse = {
+    patientId: string;
+    organizationId: string;
+};
+
 export type AccountLinkRequest = {
     email: null | string;
 };
 
 export type AccountLinkResponse = {
     patientId: string;
-    userId: string;
+    status: string;
+    expiresAt: null | string;
 };
 
 export type AddendumRequest = {
@@ -866,49 +876,6 @@ export type WorkingRange = {
     start: string;
     end: string;
 };
-
-export type PostApiPatientsByIdAccountLinkData = {
-    body: AccountLinkRequest;
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/api/patients/{id}/account-link';
-};
-
-export type PostApiPatientsByIdAccountLinkErrors = {
-    /**
-     * Bad Request
-     */
-    400: HttpValidationProblemDetails;
-    /**
-     * Unauthorized
-     */
-    401: ProblemDetails;
-    /**
-     * Forbidden
-     */
-    403: ProblemDetails;
-    /**
-     * Not Found
-     */
-    404: ProblemDetails;
-    /**
-     * Conflict
-     */
-    409: ProblemDetails;
-};
-
-export type PostApiPatientsByIdAccountLinkError = PostApiPatientsByIdAccountLinkErrors[keyof PostApiPatientsByIdAccountLinkErrors];
-
-export type PostApiPatientsByIdAccountLinkResponses = {
-    /**
-     * OK
-     */
-    200: AccountLinkResponse;
-};
-
-export type PostApiPatientsByIdAccountLinkResponse = PostApiPatientsByIdAccountLinkResponses[keyof PostApiPatientsByIdAccountLinkResponses];
 
 export type PostApiPatientsByIdPrivacyRequestsData = {
     body: OpenRequestRequest;
@@ -1888,11 +1855,16 @@ export type GetApiMePrivacyExportsByIdData = {
     };
     query?: {
         patientId?: string;
+        format?: string;
     };
     url: '/api/me/privacy/exports/{id}';
 };
 
 export type GetApiMePrivacyExportsByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
     /**
      * Unauthorized
      */
@@ -2079,6 +2051,185 @@ export type PostApiPrivacyRequestsByIdRejectResponses = {
 };
 
 export type PostApiPrivacyRequestsByIdRejectResponse = PostApiPrivacyRequestsByIdRejectResponses[keyof PostApiPrivacyRequestsByIdRejectResponses];
+
+export type DeleteApiPatientsByIdAccountLinkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/account-link';
+};
+
+export type DeleteApiPatientsByIdAccountLinkErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type DeleteApiPatientsByIdAccountLinkError = DeleteApiPatientsByIdAccountLinkErrors[keyof DeleteApiPatientsByIdAccountLinkErrors];
+
+export type DeleteApiPatientsByIdAccountLinkResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiPatientsByIdAccountLinkResponse = DeleteApiPatientsByIdAccountLinkResponses[keyof DeleteApiPatientsByIdAccountLinkResponses];
+
+export type GetApiPatientsByIdAccountLinkData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/account-link';
+};
+
+export type GetApiPatientsByIdAccountLinkErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPatientsByIdAccountLinkError = GetApiPatientsByIdAccountLinkErrors[keyof GetApiPatientsByIdAccountLinkErrors];
+
+export type GetApiPatientsByIdAccountLinkResponses = {
+    /**
+     * OK
+     */
+    200: AccountLinkResponse;
+};
+
+export type GetApiPatientsByIdAccountLinkResponse = GetApiPatientsByIdAccountLinkResponses[keyof GetApiPatientsByIdAccountLinkResponses];
+
+export type PostApiPatientsByIdAccountLinkData = {
+    body: AccountLinkRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/patients/{id}/account-link';
+};
+
+export type PostApiPatientsByIdAccountLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiPatientsByIdAccountLinkError = PostApiPatientsByIdAccountLinkErrors[keyof PostApiPatientsByIdAccountLinkErrors];
+
+export type PostApiPatientsByIdAccountLinkResponses = {
+    /**
+     * OK
+     */
+    200: AccountLinkResponse;
+};
+
+export type PostApiPatientsByIdAccountLinkResponse = PostApiPatientsByIdAccountLinkResponses[keyof PostApiPatientsByIdAccountLinkResponses];
+
+export type PostApiMeAccountLinkConfirmData = {
+    body: AccountLinkConfirmRequest;
+    path?: never;
+    query?: never;
+    url: '/api/me/account-link/confirm';
+};
+
+export type PostApiMeAccountLinkConfirmErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiMeAccountLinkConfirmError = PostApiMeAccountLinkConfirmErrors[keyof PostApiMeAccountLinkConfirmErrors];
+
+export type PostApiMeAccountLinkConfirmResponses = {
+    /**
+     * OK
+     */
+    200: AccountLinkConfirmResponse;
+};
+
+export type PostApiMeAccountLinkConfirmResponse = PostApiMeAccountLinkConfirmResponses[keyof PostApiMeAccountLinkConfirmResponses];
+
+export type DeleteApiMeAccountLinkData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/me/account-link';
+};
+
+export type DeleteApiMeAccountLinkErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type DeleteApiMeAccountLinkError = DeleteApiMeAccountLinkErrors[keyof DeleteApiMeAccountLinkErrors];
+
+export type DeleteApiMeAccountLinkResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteApiMeAccountLinkResponse = DeleteApiMeAccountLinkResponses[keyof DeleteApiMeAccountLinkResponses];
 
 export type GetApiCatalogServicesData = {
     body?: never;

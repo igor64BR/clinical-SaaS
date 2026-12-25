@@ -93,3 +93,35 @@ public sealed class DataExport : ITenantOwned
 
     public DateTimeOffset? DownloadedAt { get; set; }
 }
+
+/// <summary>
+/// Link of an account to a patient record (one per record). Starts <c>pending</c> with a single-use token sent to the e-mail
+/// of the account; only the account itself turns it <c>active</c>. Only the SHA-256 hash of the token is stored.
+/// </summary>
+public sealed class PatientAccountLink : ITenantOwned
+{
+    public const string Pending = "pending";
+    public const string Active = "active";
+    public const int ValidHours = 72;
+
+    public Guid Id { get; set; }
+
+    public Guid TenantId { get; set; }
+
+    public Guid PatientId { get; set; }
+
+    public Guid AccountId { get; set; }
+
+    /// <summary>Hex SHA-256 of the token. Null once the link is active (the token is spent).</summary>
+    public string? TokenHash { get; set; }
+
+    public string Status { get; set; } = Pending;
+
+    public DateTimeOffset ExpiresAt { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public Guid CreatedBy { get; set; }
+
+    public DateTimeOffset? ConfirmedAt { get; set; }
+}

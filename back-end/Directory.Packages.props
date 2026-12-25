@@ -26,6 +26,9 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+    <!-- Pinned: 6.2.4 is the last MIT release; 6.5+ is AGPL/commercial. Do not upgrade without a license decision. -->
+    <PackageVersion Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <PackageVersion Include="PdfPig" Version="0.1.16" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />

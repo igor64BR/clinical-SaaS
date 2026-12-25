@@ -93,7 +93,7 @@ public sealed class PrivacyRlsTests(TenantDatabaseFixture database) : IClassFixt
             """
             SELECT c.relname || ':' || c.relrowsecurity || ':' || c.relforcerowsecurity || ':' || (SELECT count(*) FROM pg_policies p WHERE p.schemaname = 'patients' AND p.tablename = c.relname AND p.policyname = 'tenant_isolation')
             FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname = 'patients' AND c.relname IN ('consents', 'data_subject_requests', 'data_exports') ORDER BY 1
+            WHERE n.nspname = 'patients' AND c.relname IN ('consents', 'data_subject_requests', 'data_exports', 'patient_account_links') ORDER BY 1
             """,
             connection);
         var rows = new List<string>();
@@ -103,7 +103,7 @@ public sealed class PrivacyRlsTests(TenantDatabaseFixture database) : IClassFixt
             rows.Add(reader.GetString(0));
         }
 
-        Assert.Equal(["consents:true:true:1", "data_exports:true:true:1", "data_subject_requests:true:true:1"], rows);
+        Assert.Equal(["consents:true:true:1", "data_exports:true:true:1", "data_subject_requests:true:true:1", "patient_account_links:true:true:1"], rows);
     }
 
     [Fact]

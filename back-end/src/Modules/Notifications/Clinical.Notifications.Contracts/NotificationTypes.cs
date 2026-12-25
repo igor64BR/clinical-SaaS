@@ -20,6 +20,9 @@ public static class NotificationTypes
     /// <summary>E-mail to the first admin of a new organization. Payload: <c>email</c>, <c>token</c>, <c>organizationName</c>.</summary>
     public const string OrganizationAdminInvite = "organization.admin-invite";
 
+    /// <summary>E-mail to the account asked to be linked to a patient record. Payload: <c>email</c>, <c>token</c>, <c>organizationName</c>.</summary>
+    public const string PatientAccountLink = "patient.account-link";
+
     /// <summary>Realtime only (staff of the unit). No e-mail, no history.</summary>
     public const string AgendaChanged = "agenda.changed";
 

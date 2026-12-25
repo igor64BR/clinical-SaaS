@@ -1,4 +1,6 @@
+using System.Data.Common;
 using Clinical.Scheduling.Persistence;
+using Clinical.SharedKernel.Persistence;
 using Clinical.SharedKernel.Privacy;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,8 +29,9 @@ internal sealed class AppointmentErasureStep(SchedulingDbContext db) : IPatientE
 
     private static readonly AppointmentStatus[] Live = [AppointmentStatus.AwaitingPayment, AppointmentStatus.AwaitingConfirmation, AppointmentStatus.Confirmed];
 
-    public async Task EraseAsync(Guid patientId, DateTimeOffset now, CancellationToken cancellationToken)
+    public async Task EraseAsync(Guid patientId, DateTimeOffset now, DbTransaction transaction, CancellationToken cancellationToken)
     {
+        await db.Database.JoinAsync(transaction, cancellationToken);
         var future = await db.Appointments
             .Where(a => a.PatientId == patientId && a.StartsAt > now && Live.Contains(a.Status))
             .ToListAsync(cancellationToken);
@@ -40,5 +43,6 @@ internal sealed class AppointmentErasureStep(SchedulingDbContext db) : IPatientE
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await db.Database.LeaveAsync(cancellationToken);
     }
 }

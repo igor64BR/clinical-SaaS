@@ -50,7 +50,11 @@ public abstract partial class ModuleDbContext(DbContextOptions options, ITenantC
 
         foreach (var property in entityType.GetProperties())
         {
-            property.SetColumnName(ToSnakeCase(property.Name));
+            // An explicit name (for example the xmin system column) is kept as configured.
+            if (property.GetColumnName() == property.Name)
+            {
+                property.SetColumnName(ToSnakeCase(property.Name));
+            }
         }
 
         foreach (var key in entityType.GetKeys())

@@ -44,6 +44,29 @@ public sealed class ErasureTests(ApiFixture api) : PrivacyTestBase(api)
     }
 
     [Fact]
+    public async Task Cancelled_future_appointments_drop_reminders_skip_the_patient_and_warn_the_staff_of_the_refund()
+    {
+        var (subject, request, future, _) = await ArrangeAsync(TenantA);
+        await InsertChargeAsync(TenantA, subject.PatientId, future, 9000);
+        await ExecAsync(
+            "INSERT INTO payments.payments (id, tenant_id, charge_id, method, amount_cents, recorded_at, recorded_by) SELECT gen_random_uuid(), tenant_id, id, 'pix_offline', 4000, now(), gen_random_uuid() FROM payments.charges WHERE appointment_id = @a",
+            ("a", future));
+        await ExecAsync(
+            "INSERT INTO notifications.outbox_messages (id, tenant_id, patient_id, unit_id, type, payload, dedup_key, deliver_after, next_attempt_at, status, attempts, created_at) VALUES (gen_random_uuid(), @t, @p, @u, 'appointment.reminder_24h', '{}', @k, now() + interval '4 days', now() + interval '4 days', 'pending', 0, now())",
+            ("t", TenantA), ("p", subject.PatientId), ("u", UnitOf(TenantA)), ("k", AppointmentNotificationsKey(future)));
+
+        await ResolveAsync(await TokenAsync(TeamRole.Admin), request.Id, true);
+
+        Assert.Equal(1L, await ScalarAsync<long>("SELECT count(*) FROM notifications.outbox_messages WHERE dedup_key = @k AND status = 'discarded'", ("k", AppointmentNotificationsKey(future))));
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM notifications.outbox_messages WHERE patient_id = @p AND type = 'appointment.cancelled'", ("p", subject.PatientId)));
+        Assert.True(await ScalarAsync<long>("SELECT count(*) FROM notifications.outbox_messages WHERE type = 'agenda.changed' AND unit_id = @u AND payload->>'date' = to_char((SELECT starts_at FROM scheduling.appointments WHERE id = @a) AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD')", ("u", UnitOf(TenantA)), ("a", future)) >= 1);
+        Assert.Equal("4000", await ScalarAsync<string>("SELECT payload->>'amountCents' FROM notifications.outbox_messages WHERE type = 'payment.refund_due' AND patient_id IS NULL AND payload->>'appointmentId' = @a", ("a", future.ToString())));
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM payments.refunds r JOIN payments.payments p ON p.id = r.payment_id JOIN payments.charges c ON c.id = p.charge_id WHERE c.appointment_id = @a", ("a", future)));
+    }
+
+    private static string AppointmentNotificationsKey(Guid appointment) => Clinical.Scheduling.Appointments.AppointmentNotifications.ReminderKey(appointment, "24h");
+
+    [Fact]
     public async Task Anonymized_patient_still_reads_and_the_account_loses_the_self_endpoints()
     {
         var (subject, request, _, _) = await ArrangeAsync(TenantA);

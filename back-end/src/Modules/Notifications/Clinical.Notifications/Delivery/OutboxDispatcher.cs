@@ -161,6 +161,18 @@ public sealed partial class OutboxDispatcher(
             return;
         }
 
+        if (row.Type == NotificationTypes.RefundDue)
+        {
+            if (row.UnitId is { } refundUnit
+                && Guid.TryParse(payload.GetValueOrDefault(NotificationPayload.AppointmentId), out var refundAppointment)
+                && long.TryParse(payload.GetValueOrDefault(NotificationPayload.AmountCents), System.Globalization.CultureInfo.InvariantCulture, out var refundCents))
+            {
+                pushes.Add((publisher, token) => publisher.RefundDueAsync(tenantId, refundUnit, refundAppointment, refundCents, token));
+            }
+
+            return;
+        }
+
         if (row.Type == NotificationTypes.OrganizationAdminInvite)
         {
             await SendAdminInviteAsync(services, payload, cancellationToken);

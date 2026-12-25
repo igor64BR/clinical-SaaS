@@ -1,6 +1,8 @@
 using Clinical.Scheduling.Persistence;
 using Clinical.SharedKernel.Privacy;
+using Clinical.Organizations.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Clinical.Scheduling.Appointments;
 
@@ -19,11 +21,14 @@ internal sealed class AppointmentDataSource(SchedulingDbContext db) : IPatientDa
 
 /// <summary>
 /// Erasure of a patient: appointments still ahead are cancelled by the clinic. Past appointments stay (they back the medical
-/// record and the payments). No notification goes to the erased contact.
+/// record and the payments). Reminders are dropped and the agenda is told, in the same transaction; the erased contact gets no
+/// message. Money already paid becomes a pending refund for the staff (RN-12), never an automatic refund.
 /// </summary>
-internal sealed class AppointmentErasureStep(SchedulingDbContext db) : IPatientErasureStep
+internal sealed class AppointmentErasureStep(SchedulingDbContext db, AppointmentNotifications notifications, IUnitDirectory units) : IPatientErasureStep
 {
     public const string Reason = "patient_data_erased";
+
+    private const string DefaultZone = "America/Sao_Paulo";
 
     private static readonly AppointmentStatus[] Live = [AppointmentStatus.AwaitingPayment, AppointmentStatus.AwaitingConfirmation, AppointmentStatus.Confirmed];
 
@@ -32,6 +37,11 @@ internal sealed class AppointmentErasureStep(SchedulingDbContext db) : IPatientE
         var future = await db.Appointments
             .Where(a => a.PatientId == patientId && a.StartsAt > now && Live.Contains(a.Status))
             .ToListAsync(cancellationToken);
+        if (future.Count == 0)
+        {
+            return;
+        }
+
         foreach (var appointment in future)
         {
             appointment.Status = AppointmentStatus.CancelledByClinic;
@@ -39,6 +49,28 @@ internal sealed class AppointmentErasureStep(SchedulingDbContext db) : IPatientE
             appointment.UpdatedAt = now;
         }
 
+        var zones = (await units.FindUnitsAsync(future[0].TenantId, [.. future.Select(a => a.UnitId).Distinct()], cancellationToken))
+            .ToDictionary(unit => unit.Id, unit => ZoneOf(unit.TimeZone));
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+        foreach (var appointment in future)
+        {
+            var zone = zones.GetValueOrDefault(appointment.UnitId) ?? ZoneOf(DefaultZone);
+            await notifications.OnCancelledAsync(transaction.GetDbTransaction(), appointment, zone, cancellationToken, notifyPatient: false);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    private static TimeZoneInfo ZoneOf(string id)
+    {
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(id);
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(DefaultZone);
+        }
     }
 }

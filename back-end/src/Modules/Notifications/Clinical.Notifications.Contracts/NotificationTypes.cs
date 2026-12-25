@@ -22,6 +22,12 @@ public static class NotificationTypes
 
     /// <summary>Realtime only (staff of the unit). No e-mail, no history.</summary>
     public const string AgendaChanged = "agenda.changed";
+
+    /// <summary>
+    /// Realtime only (staff of the unit): the clinic cancelled an appointment that still holds money (RN-12). The refund is a
+    /// manual task; the list of pending refunds is the record. Payload: <c>appointmentId</c>, <c>amountCents</c>. No patient.
+    /// </summary>
+    public const string RefundDue = "payment.refund_due";
 }
 
 /// <summary>Payload keys shared by producers and the dispatcher.</summary>

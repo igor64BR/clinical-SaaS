@@ -31,4 +31,7 @@ public interface IAppointmentDirectory
 
     /// <summary>Appointment of one tenant by id. Unknown ids and ids of other tenants come back as null.</summary>
     Task<AppointmentSummary?> FindAsync(Guid tenantId, Guid appointmentId, CancellationToken cancellationToken);
+
+    /// <summary>The subset of the ids that the clinic cancelled (RN-12), inside the tenant. Ids of other tenants are dropped.</summary>
+    Task<IReadOnlySet<Guid>> FilterCancelledByClinicAsync(Guid tenantId, IReadOnlyCollection<Guid> appointmentIds, CancellationToken cancellationToken);
 }

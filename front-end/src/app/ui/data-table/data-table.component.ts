@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -38,7 +39,7 @@ const MD_QUERY = '(min-width: 768px)';
 @Component({
   selector: 'app-data-table',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppSkeletonList, AppEmptyState, AppErrorState, AppStatusBadge],
+  imports: [NgTemplateOutlet, AppSkeletonList, AppEmptyState, AppErrorState, AppStatusBadge],
   styleUrl: './data-table.component.scss',
   template: `
     @switch (state()) {
@@ -81,7 +82,8 @@ const MD_QUERY = '(min-width: 768px)';
                 <tr
                   class="row"
                   [class.row--selected]="isSelected(row)"
-                  (click)="rowActivate.emit(row)"
+                  [class.row--static]="!interactive()"
+                  (click)="interactive() && rowActivate.emit(row)"
                 >
                   @if (selectable()) {
                     <td class="cell--check" (click)="$event.stopPropagation()">
@@ -95,8 +97,10 @@ const MD_QUERY = '(min-width: 768px)';
                   }
                   @for (col of columns(); track col.key) {
                     <td [class]="cellClass(col)">
-                      @if (col.primary) {
+                      @if (col.primary && interactive()) {
                         <button type="button" class="row-target">{{ text(row, col) }}</button>
+                      } @else if (col.primary) {
+                        <span class="row-text">{{ text(row, col) }}</span>
                       } @else if (col.badge; as badge) {
                         <app-status-badge [tone]="badge(row).tone" [label]="badge(row).label" />
                       } @else {
@@ -112,26 +116,32 @@ const MD_QUERY = '(min-width: 768px)';
           <ul class="stack">
             @for (row of rows(); track rowKey()(row)) {
               <li>
-                <button type="button" class="stack__item" (click)="rowActivate.emit(row)">
-                  <span class="stack__text">
-                    <span class="stack__main">{{ primaryText(row) }}</span>
-                    @if (metaText(row); as meta) {
-                      <span class="stack__meta">{{ meta }}</span>
-                    }
-                  </span>
-                  @if (statusColumn(); as col) {
-                    <app-status-badge
-                      [tone]="col.badge!(row).tone"
-                      [label]="col.badge!(row).label"
-                    />
-                  }
-                </button>
+                @if (interactive()) {
+                  <button type="button" class="stack__item" (click)="rowActivate.emit(row)">
+                    <ng-container *ngTemplateOutlet="stackBody; context: { $implicit: row }" />
+                  </button>
+                } @else {
+                  <div class="stack__item stack__item--static">
+                    <ng-container *ngTemplateOutlet="stackBody; context: { $implicit: row }" />
+                  </div>
+                }
               </li>
             }
           </ul>
         }
       }
     }
+    <ng-template #stackBody let-row>
+      <span class="stack__text">
+        <span class="stack__main">{{ primaryText(row) }}</span>
+        @if (metaText(row); as meta) {
+          <span class="stack__meta">{{ meta }}</span>
+        }
+      </span>
+      @if (statusColumn(); as col) {
+        <app-status-badge [tone]="col.badge!(row).tone" [label]="col.badge!(row).label" />
+      }
+    </ng-template>
   `,
 })
 export class AppDataTable<T> {
@@ -139,6 +149,8 @@ export class AppDataTable<T> {
   readonly rows = input.required<T[]>();
   readonly rowKey = input.required<(row: T) => RowKey>();
   readonly state = input<DataTableState>('ready');
+  /** False for read-only rows (no row target, no hover, no click). */
+  readonly interactive = input(true);
   readonly selectable = input(false);
   readonly selected = model<RowKey[]>([]);
   /** Accessible table name (visually hidden). */

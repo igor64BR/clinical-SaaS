@@ -14,6 +14,10 @@ Pode rodar varias vezes. Ids e dados nao mudam.
 
 2 organizacoes, 2 unidades cada (`OrganizationsSeeder`, ordem 100).
 
+## Organizacoes da plataforma
+
+`PlatformSeeder` (ordem 250): 6 clinicas com nomes realistas (Sorriso Vivo, Odonto Vida, Instituto Dental Moreira, Bem Dentes - suspensa, Dra. Helena Prado, OdontoCare Campinas), 1 a 3 unidades e equipe pequena cada. Servem a lista, ao detalhe e ao suporte do super admin e aos prints. Usuarios `@<clinica>.test` com a senha unica de dev. Ids deterministicos.
+
 ## Usuarios
 
 Senha unica de dev para todos: `Password@123`. So existe aqui e na constante `IdentitySeeder.DefaultPassword`. Nunca vai para log.

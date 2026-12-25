@@ -34,7 +34,7 @@ public sealed class OrganizationsSeeder : IDevSeeder
         var plan = Enumerable.Range(1, TenantCount)
             .Select(tenantIndex => (
                 Id: TenantId(tenantIndex),
-                Name: faker.Company.CompanyName(),
+                Name: faker.Company.CompanyName().Replace(" and ", " e "),
                 Cnpj: SeedCnpjs[tenantIndex - 1],
                 Slug: $"clinica-{tenantIndex}",
                 Units: Enumerable.Range(1, UnitsPerTenant)

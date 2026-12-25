@@ -8,6 +8,8 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    private static readonly Guid[] CoreTenants = [OrganizationsSeeder.TenantId(1), OrganizationsSeeder.TenantId(2)];
+
     [Fact]
     public async Task Seed_is_idempotent_and_keeps_the_same_ids()
     {
@@ -17,8 +19,10 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
         Assert.Equal(0, await database.RunSeedAsync("Development"));
         var second = await database.SnapshotAsync();
 
-        Assert.Equal(2, first.Tenants.Count);
-        Assert.Equal(4, first.Units.Count);
+        // 2 core organizations (2 units each) plus the 6 realistic ones of the platform seed.
+        Assert.Equal(8, first.Tenants.Count);
+        Assert.Equal(4, first.Units.Count(unit => CoreTenants.Contains(unit.TenantId)));
+        Assert.Equal(14, first.Units.Count);
         Assert.Equal(first.Tenants, second.Tenants);
         Assert.Equal(first.Units, second.Units);
     }
@@ -29,7 +33,7 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
         Assert.Equal(0, await database.RunSeedAsync("Development"));
         var snapshot = await database.SnapshotAsync();
 
-        Assert.All(snapshot.Tenants, tenantId => Assert.Equal(2, snapshot.Units.Count(unit => unit.TenantId == tenantId)));
+        Assert.All(CoreTenants, tenantId => Assert.Equal(2, snapshot.Units.Count(unit => unit.TenantId == tenantId)));
     }
 
     [Fact]

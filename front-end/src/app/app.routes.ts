@@ -3,6 +3,7 @@ import { NAV_DESTINATIONS } from './core/navigation/nav-destinations';
 import { designRoutes } from './design/design.routes';
 import { dentistryRoutes } from './pages/dentistry/dentistry.routes';
 import { medicalRecordsRoutes } from './pages/medical-records/medical-records.routes';
+import { platformRoutes } from './pages/platform/platform.routes';
 import {
   authGuard,
   guestGuard,
@@ -77,6 +78,7 @@ export const routes: Routes = [
         ],
       },
       ...dentistryRoutes,
+      ...platformRoutes,
       {
         path: 'pacientes',
         canActivate: [permissionGuard],

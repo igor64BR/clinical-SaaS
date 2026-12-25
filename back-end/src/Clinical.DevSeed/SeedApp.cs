@@ -72,6 +72,7 @@ public static class SeedApp
         builder.Services.AddIdentityAccounts();
         builder.Services.AddSingleton<IDevSeeder, OrganizationsSeeder>();
         builder.Services.AddSingleton<IDevSeeder, IdentitySeeder>();
+        builder.Services.AddSingleton<IDevSeeder, PlatformSeeder>();
 
         using var host = builder.Build();
         foreach (var seeder in host.Services.GetServices<IDevSeeder>().OrderBy(s => s.Order))

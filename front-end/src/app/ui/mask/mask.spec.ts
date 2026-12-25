@@ -58,3 +58,12 @@ describe('applyMask date', () => {
     expect(applyMask('date', '05/10/20109')).toBe('05/10/2010');
   });
 });
+
+describe('applyMask cnpj', () => {
+  it('formats 00.000.000/0000-00 progressively and caps at 14 digits', () => {
+    expect(applyMask('cnpj', '11')).toBe('11');
+    expect(applyMask('cnpj', '112223')).toBe('11.222.3');
+    expect(applyMask('cnpj', '11222333000181')).toBe('11.222.333/0001-81');
+    expect(applyMask('cnpj', '112223330001819')).toBe('11.222.333/0001-81');
+  });
+});

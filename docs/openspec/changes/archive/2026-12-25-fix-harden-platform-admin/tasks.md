@@ -19,4 +19,4 @@
 
 ## 4. Entrega
 
-- [ ] 4.1 CI verde
+- [x] 4.1 CI verde

@@ -72,9 +72,10 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
   d('pagina-publica', 'qr-code', ['admin']),
   d('auditoria', 'shield-check', ['admin']),
   d('conciliacao', 'git-compare', ['admin']),
-  d('organizacoes', 'building-2', ['platform']),
-  d('plataforma', 'gauge', ['platform']),
-  d('auditoria-plataforma', 'shield-check', ['platform']),
+  // /me/context does not list platform permissions (only the account kind), so the profile decides.
+  d('organizacoes', 'building-2', ['platform'], { built: true }),
+  d('plataforma', 'gauge', ['platform'], { built: true }),
+  d('auditoria-plataforma', 'shield-check', ['platform'], { built: true }),
 ];
 
 /** Mobile tab order per profile. Anything visible and not listed goes to "Mais". */
@@ -105,6 +106,8 @@ export function profilesOf(context: MeContextResponse | null): NavProfile[] {
 export function isVisible(destination: NavDestination, context: MeContextResponse | null): boolean {
   if (!context) return false;
   const profiles = profilesOf(context);
+  // A platform account sees platform destinations only, whatever permissions it carries.
+  if (profiles.includes('platform') && !destination.profiles.includes('platform')) return false;
   if (destination.permission) {
     const allowed = context.permissions.includes(destination.permission);
     return (
@@ -160,8 +163,9 @@ export function findDestination(id: string): NavDestination | undefined {
 /** Neutral landing screen: no permission needed, used when no built destination is allowed. */
 export const HOME_PATH = 'inicio';
 
-/** Role landing page (Gate 2): clinician > admin > secretary. Null for patient and platform. */
+/** Role landing page (Gate 2): clinician > admin > secretary. Platform admin lands on the Painel. Null for patient. */
 const ROLE_HOMES: readonly (readonly [NavProfile, string])[] = [
+  ['platform', 'plataforma'],
   ['clinician', 'agenda'],
   ['admin', 'painel'],
   ['secretary', 'pacientes'],

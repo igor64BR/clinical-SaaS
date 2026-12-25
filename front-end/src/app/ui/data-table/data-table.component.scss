@@ -36,6 +36,14 @@ td {
     background: var(--app-color-surface);
   }
 
+  &--static {
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+
   &--selected {
     background: var(--app-color-primary-subtle);
   }
@@ -48,6 +56,7 @@ td {
 
 .cell--tabular {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cell--check {
@@ -118,4 +127,8 @@ td {
 .stack__meta {
   color: var(--app-color-text-muted);
   font-size: var(--app-font-caption, 0.875rem);
+}
+
+.stack__item--static {
+  cursor: default;
 }

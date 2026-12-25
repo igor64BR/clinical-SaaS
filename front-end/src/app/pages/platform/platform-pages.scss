@@ -1,0 +1,10 @@
+/* Shared by the platform screens (W-SUP-*, W-AUD-03). Tokens only. */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--app-space-3);
+  margin-top: var(--app-space-4);
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-label);
+}

@@ -1,4 +1,6 @@
+using Clinical.Identity.Contracts;
 using Clinical.Patients.Contracts;
+using Clinical.Patients.Privacy;
 using Clinical.Patients.Persistence;
 using Clinical.Patients.Registry;
 using Clinical.Patients.Security;
@@ -21,6 +23,12 @@ public static class PatientsModule
         services.AddSingleton<IFieldProtector, FieldProtector>();
         services.AddScoped<ClinicCalendar>();
         services.AddScoped<IPatientDirectory, PatientDirectory>();
+        services.AddOptions<PrivacyOptions>().BindConfiguration(PrivacyOptions.Section);
+        services.AddScoped<IPatientAccountLinks, PatientAccountLinks>();
+        services.AddScoped<SubjectResolver>();
+        services.AddScoped<ExportService>();
+        services.AddScoped<ErasureService>();
+        services.AddScoped<PrivacyRequestService>();
         return services;
     }
 }

@@ -1,3 +1,4 @@
+using Clinical.Identity.Contracts;
 using Clinical.Identity.Persistence;
 using Clinical.Organizations.Contracts;
 using Clinical.SharedKernel.Persistence;
@@ -29,6 +30,7 @@ internal sealed class SessionService(
     TenantContext tenantContext,
     IUnitDirectory units,
     IOrganizationStatus organizationStatus,
+    IPatientAccountLinks patientLinks,
     AccessTokenIssuer accessTokens,
     RefreshTokenStore refreshTokens,
     TimeProvider clock)
@@ -36,6 +38,9 @@ internal sealed class SessionService(
     private static readonly TimeSpan FailureWindow = TimeSpan.FromMinutes(15);
     private static readonly AppUser DummyUser = new();
     private static readonly string DummyHash = new PasswordHasher<AppUser>().HashPassword(DummyUser, "dummy-password-for-timing");
+
+    /// <summary>Unit of a patient link: an account linked to a patient has an organization but no unit.</summary>
+    private static readonly Guid NoUnit = Guid.Empty;
 
     private sealed record Membership(Guid TenantId, Guid UnitId);
 
@@ -193,6 +198,12 @@ internal sealed class SessionService(
             .Where(m => m.UserId == user.Id)
             .Select(m => new Membership(m.TenantId, m.UnitId))
             .ToListAsync(cancellationToken);
+        if (all.Count == 0 && !user.IsPlatformAdmin)
+        {
+            // No team role: the organizations come from patient records linked to the account (privacy.self).
+            all = [.. (await patientLinks.FindTenantIdsAsync(user.Id, cancellationToken)).Select(tenantId => new Membership(tenantId, NoUnit))];
+        }
+
         if (all.Count == 0 || user.IsPlatformAdmin)
         {
             return (all, false);
@@ -225,6 +236,11 @@ internal sealed class SessionService(
         }
 
         var unitIds = memberships.Where(m => m.TenantId == tenantId).Select(m => m.UnitId).Distinct().ToList();
+        if (unitIds is [var only] && only == NoUnit)
+        {
+            return (tenantId, null);
+        }
+
         var active = (await units.FindUnitsAsync(tenantId.Value, unitIds, cancellationToken))
             .Where(unit => unit.IsActive)
             .OrderBy(unit => unit.Name, StringComparer.Ordinal)

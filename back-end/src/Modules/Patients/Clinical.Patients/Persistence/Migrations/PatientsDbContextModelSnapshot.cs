@@ -89,6 +89,10 @@ namespace Clinical.Patients.Persistence.Migrations
                         .HasColumnName("activity_at")
                         .HasComputedColumnSql("coalesce(updated_at, created_at)", true);
 
+                    b.Property<DateTimeOffset?>("AnonymizedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("anonymized_at");
+
                     b.Property<DateOnly>("BirthDate")
                         .HasColumnType("date")
                         .HasColumnName("birth_date");
@@ -214,11 +218,214 @@ namespace Clinical.Patients.Persistence.Migrations
                     b.HasIndex("TenantId", "MobileIndex")
                         .HasDatabaseName("ix_patients_tenant_id_mobile_index");
 
+                    b.HasIndex("TenantId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_patients_tenant_id_user_id")
+                        .HasFilter("user_id IS NOT NULL");
+
                     b.HasIndex("TenantId", "ActivityAt", "Id")
                         .IsDescending(false, true, true)
                         .HasDatabaseName("ix_patients_tenant_id_activity_at_id");
 
                     b.ToTable("patients", "patients");
+                });
+
+            modelBuilder.Entity("Clinical.Patients.Privacy.Consent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("channel");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("document");
+
+                    b.Property<string>("LegalBasis")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("legal_basis");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("purpose");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_consents");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_consents_patient_id");
+
+                    b.HasIndex("TenantId", "PatientId", "Document", "AcceptedAt")
+                        .HasDatabaseName("ix_consents_tenant_id_patient_id_document_accepted_at");
+
+                    b.ToTable("consents", "patients");
+                });
+
+            modelBuilder.Entity("Clinical.Patients.Privacy.DataExport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DownloadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("downloaded_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<byte[]>("Payload")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("payload");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_data_exports");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_data_exports_patient_id");
+
+                    b.HasIndex("RequestId")
+                        .HasDatabaseName("ix_data_exports_request_id");
+
+                    b.HasIndex("TenantId", "PatientId", "CreatedAt")
+                        .HasDatabaseName("ix_data_exports_tenant_id_patient_id_created_at");
+
+                    b.ToTable("data_exports", "patients");
+                });
+
+            modelBuilder.Entity("Clinical.Patients.Privacy.DataSubjectRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("details");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<string>("LegalBasis")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("legal_basis");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<Guid>("OpenedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("opened_by");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<Guid?>("ResolvedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resolved_by");
+
+                    b.Property<string>("Response")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("response");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_data_subject_requests");
+
+                    b.HasIndex("PatientId")
+                        .HasDatabaseName("ix_data_subject_requests_patient_id");
+
+                    b.HasIndex("TenantId", "PatientId", "OpenedAt")
+                        .HasDatabaseName("ix_data_subject_requests_tenant_id_patient_id_opened_at");
+
+                    b.HasIndex("TenantId", "Status", "OpenedAt", "Id")
+                        .HasDatabaseName("ix_data_subject_requests_tenant_id_status_opened_at_id");
+
+                    b.ToTable("data_subject_requests", "patients", t =>
+                        {
+                            t.HasCheckConstraint("ck_data_subject_requests_status", "status IN ('open', 'done', 'rejected')");
+
+                            t.HasCheckConstraint("ck_data_subject_requests_type", "type IN ('export', 'erasure', 'correction')");
+                        });
                 });
 
             modelBuilder.Entity("Clinical.Patients.Guardianship", b =>
@@ -236,6 +443,43 @@ namespace Clinical.Patients.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_guardianships_patients_patient_id");
+                });
+
+            modelBuilder.Entity("Clinical.Patients.Privacy.Consent", b =>
+                {
+                    b.HasOne("Clinical.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_consents_patients_patient_id");
+                });
+
+            modelBuilder.Entity("Clinical.Patients.Privacy.DataExport", b =>
+                {
+                    b.HasOne("Clinical.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_data_exports_patients_patient_id");
+
+                    b.HasOne("Clinical.Patients.Privacy.DataSubjectRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_data_exports_data_subject_requests_request_id");
+                });
+
+            modelBuilder.Entity("Clinical.Patients.Privacy.DataSubjectRequest", b =>
+                {
+                    b.HasOne("Clinical.Patients.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_data_subject_requests_patients_patient_id");
                 });
 #pragma warning restore 612, 618
         }

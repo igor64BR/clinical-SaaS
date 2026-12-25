@@ -32,6 +32,23 @@ internal sealed class MembershipDirectory(IServiceScopeFactory scopes) : IMember
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<UnitRole>> FindRolesAsync(Guid tenantId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
+    {
+        if (userIds.Count == 0)
+        {
+            return [];
+        }
+
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().TenantId = tenantId;
+        var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+        var rows = await db.UnitMemberships.AsNoTracking()
+            .Where(m => m.TenantId == tenantId && userIds.Contains(m.UserId))
+            .Select(m => new UnitRole(m.UserId, m.UnitId, m.Role))
+            .ToListAsync(cancellationToken);
+        return rows;
+    }
+
     public async Task<IReadOnlyDictionary<Guid, string>> FindNamesAsync(Guid tenantId, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
     {
         if (userIds.Count == 0)

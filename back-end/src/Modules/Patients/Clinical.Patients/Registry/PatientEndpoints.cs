@@ -286,6 +286,11 @@ public static class PatientEndpoints
             return Results.NotFound();
         }
 
+        if (patient.AnonymizedAt is not null)
+        {
+            return Results.Problem(title: "The patient was anonymized.", statusCode: StatusCodes.Status409Conflict);
+        }
+
         var today = await calendar.TodayAsync(cancellationToken);
         var errors = PatientRequestValidator.Validate(request, today);
         if (errors.Count == 0
@@ -349,6 +354,11 @@ public static class PatientEndpoints
         if (patient is null)
         {
             return Results.NotFound();
+        }
+
+        if (patient.AnonymizedAt is not null)
+        {
+            return Results.Problem(title: "The patient was anonymized.", statusCode: StatusCodes.Status409Conflict);
         }
 
         if (PatientRequestValidator.ValidateDocument(request) is { Count: > 0 } errors)

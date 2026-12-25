@@ -67,6 +67,7 @@ public static class SeedApp
         builder.Services.AddSingleton<IDevSeeder, NotificationsSeeder>();
         builder.Services.AddModuleDbContext<DentistryDbContext>(DentistryDbContext.SchemaName, "Migrator");
         builder.Services.AddSingleton<IDevSeeder, DentistrySeeder>();
+        builder.Services.AddSingleton<IDevSeeder, PrivacySeeder>();
         builder.Services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName, "Migrator");
         builder.Services.AddModuleDbContext<IdentityDbContext>(IdentityDbContext.SchemaName, "Migrator");
         builder.Services.AddIdentityAccounts();

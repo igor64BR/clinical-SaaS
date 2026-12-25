@@ -6,6 +6,7 @@ using Clinical.Dentistry.Treatment;
 using Clinical.MedicalRecords.Contracts;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
+using Clinical.SharedKernel.Privacy;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -20,6 +21,7 @@ public static class DentistryModule
         services.AddSingleton(new ModuleDescriptor("ODO", IsSpecialty: true));
         services.AddSingleton<IAnamnesisTemplate, DentistryAnamnesisTemplate>();
         services.AddModuleDbContext<DentistryDbContext>(DentistryDbContext.SchemaName);
+        services.AddScoped<IPatientDataSource, DentistryDataSource>();
         services.TryAddSingleton(TimeProvider.System);
         return services;
     }

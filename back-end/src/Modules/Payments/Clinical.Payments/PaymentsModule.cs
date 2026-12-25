@@ -1,6 +1,7 @@
 using Clinical.Payments.Persistence;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
+using Clinical.SharedKernel.Privacy;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -15,6 +16,7 @@ public static class PaymentsModule
         services.AddModuleDbContext<PaymentsDbContext>(PaymentsDbContext.SchemaName);
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ChargeService>();
+        services.AddScoped<IPatientDataSource, PaymentDataSource>();
         return services;
     }
 }

@@ -60,6 +60,15 @@ public static class Permissions
     /// <summary>Registers counter payments and manual refunds in the active unit. Secretary and admin.</summary>
     public const string PaymentsWrite = "payments.write";
 
+    /// <summary>Lists, opens and resolves data subject requests (LGPD) and links accounts to patient records. Secretary and admin; never reads clinical data.</summary>
+    public const string PrivacyRequestsManage = "privacy-requests.manage";
+
+    /// <summary>Executes the anonymization of a patient (erasure request). Unit admin only.</summary>
+    public const string PrivacyErase = "privacy.erase";
+
+    /// <summary>Acts on the own data (consent, requests, export download, access log). Held by an account linked to a patient of the active organization, never by a role.</summary>
+    public const string PrivacySelf = "privacy.self";
+
     /// <summary>Reads the own notification history (never someone else's). Every team role holds it.</summary>
     public const string NotificationsRead = "notifications.read";
 
@@ -93,5 +102,6 @@ public static class Permissions
         DentistryRead, DentistryWrite, DentistryCatalogManage,
         PaymentsRead, PaymentsWrite,
         NotificationsRead,
+        PrivacyRequestsManage, PrivacyErase,
     ];
 }

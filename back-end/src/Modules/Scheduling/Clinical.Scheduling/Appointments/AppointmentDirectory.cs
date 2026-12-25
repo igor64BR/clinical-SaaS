@@ -63,6 +63,23 @@ internal sealed class AppointmentDirectory(IServiceScopeFactory scopes) : IAppoi
                 found.StartsAt);
     }
 
+    public async Task<IReadOnlySet<Guid>> FilterCancelledByClinicAsync(Guid tenantId, IReadOnlyCollection<Guid> appointmentIds, CancellationToken cancellationToken)
+    {
+        if (appointmentIds.Count == 0)
+        {
+            return new HashSet<Guid>();
+        }
+
+        await using var scope = Bind(tenantId);
+        var db = scope.ServiceProvider.GetRequiredService<SchedulingDbContext>();
+        var ids = appointmentIds.ToList();
+        var found = await db.Appointments.AsNoTracking()
+            .Where(a => a.TenantId == tenantId && ids.Contains(a.Id) && a.Status == AppointmentStatus.CancelledByClinic)
+            .Select(a => a.Id)
+            .ToListAsync(cancellationToken);
+        return found.ToHashSet();
+    }
+
     private AsyncServiceScope Bind(Guid tenantId)
     {
         var scope = scopes.CreateAsyncScope();

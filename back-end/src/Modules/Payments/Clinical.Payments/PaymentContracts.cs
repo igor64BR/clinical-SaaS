@@ -56,3 +56,20 @@ public sealed record LedgerResponse(
     int TotalItems,
     IReadOnlyList<LedgerItemResponse> Items,
     IReadOnlyList<MethodTotalResponse> TotalsByMethod);
+
+/// <summary>What is still to hand back on one payment, in its original method (RN-13).</summary>
+public sealed record PendingRefundPaymentResponse(Guid PaymentId, string Method, long RefundableCents);
+
+/// <summary>One appointment cancelled by the clinic that still holds money (RN-12). Financial facts only, no appointment time.</summary>
+public sealed record PendingRefundResponse(
+    Guid ChargeId,
+    Guid AppointmentId,
+    Guid PatientId,
+    string PatientName,
+    string ServiceName,
+    long DueCents,
+    IReadOnlyList<PendingRefundPaymentResponse> Payments);
+
+public sealed record PendingRefundsResponse(int Count, long TotalDueCents, IReadOnlyList<PendingRefundResponse> Items);
+
+public sealed record PendingRefundCountResponse(int Count);

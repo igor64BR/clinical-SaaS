@@ -227,6 +227,9 @@
       "clinical.patients.contracts": {
         "type": "Project"
       },
+      "clinical.payments.contracts": {
+        "type": "Project"
+      },
       "clinical.scheduling.contracts": {
         "type": "Project"
       },

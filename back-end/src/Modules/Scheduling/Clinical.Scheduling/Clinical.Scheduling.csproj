@@ -19,5 +19,6 @@
     <ProjectReference Include="../../Identity/Clinical.Identity.Contracts/Clinical.Identity.Contracts.csproj" />
     <ProjectReference Include="../../Organizations/Clinical.Organizations.Contracts/Clinical.Organizations.Contracts.csproj" />
     <ProjectReference Include="../../Patients/Clinical.Patients.Contracts/Clinical.Patients.Contracts.csproj" />
+    <ProjectReference Include="../../Payments/Clinical.Payments.Contracts/Clinical.Payments.Contracts.csproj" />
   </ItemGroup>
 </Project>

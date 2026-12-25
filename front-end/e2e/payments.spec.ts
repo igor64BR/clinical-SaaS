@@ -135,6 +135,13 @@ async function setUp(request: APIRequestContext): Promise<Fixture> {
       data: { name, durationMinutes: 30, price: 150 },
     });
   }
+  // Long-lived local databases can exhaust the list; fall back to a numbered name.
+  for (let n = 2; service.status() === 409 && n < 50; n++) {
+    service = await request.post('/api/catalog/services', {
+      headers: auth(admin),
+      data: { name: `${SERVICES[0]} ${n}`, durationMinutes: 30, price: 150 },
+    });
+  }
   expect(service.status(), await service.text()).toBe(201);
   const { id: serviceId } = (await service.json()) as { id: string };
   await request.put(`/api/catalog/services/${serviceId}/clinicians`, {
@@ -289,5 +296,56 @@ test.describe('Pagamentos ponta a ponta', () => {
     await expect(page.getByRole('button', { name: 'Registrar pagamento' })).toHaveCount(0);
     await page.waitForTimeout(1500);
     expect(paymentCalls, info.project.name).toEqual([]);
+  });
+});
+
+test.describe('Estornos pendentes no Financeiro', () => {
+  let f: Fixture;
+
+  test.beforeAll(async ({ request }) => {
+    f = await setUp(request);
+    const secretary = await apiToken(request, 'secretaria@test.com');
+    const paid = await request.post(`/api/payments/appointments/${f.appointmentId}/payments`, {
+      headers: auth(secretary),
+      data: { method: 'pix_offline', amountCents: 15000, note: null, receiptReference: null },
+    });
+    expect(paid.ok(), await paid.text()).toBe(true);
+    const cancelled = await request.post(`/api/scheduling/appointments/${f.appointmentId}/cancel`, {
+      headers: auth(secretary),
+      data: { cancelledBy: 'clinic', reason: 'Dentista indisponível' },
+    });
+    expect(cancelled.ok(), await cancelled.text()).toBe(true);
+  });
+
+  test('secretaria vê o contador, abre a lista e estorna pré-preenchido', async ({
+    page,
+  }, info) => {
+    test.setTimeout(180_000);
+    const project = info.project.name;
+    await signIn(page, 'secretaria@test.com');
+    await page.goto('/app/financeiro');
+    const main = page.getByRole('main');
+    const region = main.getByRole('region', { name: 'Estornos pendentes' });
+    await expect(region.getByText(/estornos? pendentes?/).first()).toBeVisible();
+    await audit(page, 'estornos-pendentes', project);
+
+    await region.getByRole('button', { name: 'Ver pendentes' }).click();
+    const cards = region.getByRole('listitem');
+    await expect(cards.first()).toBeVisible();
+    const before = await cards.count();
+    const card = region.getByRole('listitem').filter({ hasText: f.patientName }).first();
+    await expect(card).toContainText('A devolver: R$ 150,00');
+    await audit(page, 'estornos-pendentes-lista', project);
+
+    await card.getByRole('button', { name: 'Estornar' }).click();
+    await expect(card.getByLabel('Valor a estornar (R$)')).toHaveValue('150,00');
+    await expect(card.getByLabel('Motivo', { exact: false })).toHaveValue(
+      'Consulta cancelada pela clínica',
+    );
+    await audit(page, 'estornos-pendentes-estornar', project);
+    await card.getByRole('button', { name: 'Estornar', exact: true }).click();
+    await card.getByRole('button', { name: 'Confirmar estorno' }).click();
+    await expect(page.getByText('Estorno registrado.')).toBeVisible();
+    if (before > 1) await expect(cards).toHaveCount(before - 1);
   });
 });

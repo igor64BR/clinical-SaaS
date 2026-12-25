@@ -1114,6 +1114,16 @@
       "prev": "Anterior",
       "next": "Próxima",
       "page": "Página {{page}} de {{pages}}"
+    },
+    "pending": {
+      "title": "Estornos pendentes",
+      "hint": "Consultas canceladas pela clínica com valor recebido. Estorne no meio original.",
+      "show": "Ver pendentes",
+      "hide": "Ocultar",
+      "due": "A devolver: {{amount}}",
+      "reason": "Consulta cancelada pela clínica",
+      "countOne": "1 estorno pendente",
+      "countMany": "{{count}} estornos pendentes"
     }
   },
   "notifications": {

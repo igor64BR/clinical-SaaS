@@ -495,6 +495,32 @@ export type PaymentResponse = {
     refunds: Array<RefundResponse>;
 };
 
+export type PendingRefundCountResponse = {
+    count: number | string;
+};
+
+export type PendingRefundPaymentResponse = {
+    paymentId: string;
+    method: string;
+    refundableCents: number | string;
+};
+
+export type PendingRefundResponse = {
+    chargeId: string;
+    appointmentId: string;
+    patientId: string;
+    patientName: string;
+    serviceName: string;
+    dueCents: number | string;
+    payments: Array<PendingRefundPaymentResponse>;
+};
+
+export type PendingRefundsResponse = {
+    count: number | string;
+    totalDueCents: number | string;
+    items: Array<PendingRefundResponse>;
+};
+
 export type PlanItemRequest = {
     procedureId: null | string;
     tooth: null | number | string;
@@ -3220,6 +3246,76 @@ export type GetApiPaymentsLedgerResponses = {
 };
 
 export type GetApiPaymentsLedgerResponse = GetApiPaymentsLedgerResponses[keyof GetApiPaymentsLedgerResponses];
+
+export type GetApiPaymentsRefundsPendingData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+    };
+    url: '/api/payments/refunds/pending';
+};
+
+export type GetApiPaymentsRefundsPendingErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPaymentsRefundsPendingError = GetApiPaymentsRefundsPendingErrors[keyof GetApiPaymentsRefundsPendingErrors];
+
+export type GetApiPaymentsRefundsPendingResponses = {
+    /**
+     * OK
+     */
+    200: PendingRefundsResponse;
+};
+
+export type GetApiPaymentsRefundsPendingResponse = GetApiPaymentsRefundsPendingResponses[keyof GetApiPaymentsRefundsPendingResponses];
+
+export type GetApiPaymentsRefundsPendingCountData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+    };
+    url: '/api/payments/refunds/pending/count';
+};
+
+export type GetApiPaymentsRefundsPendingCountErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPaymentsRefundsPendingCountError = GetApiPaymentsRefundsPendingCountErrors[keyof GetApiPaymentsRefundsPendingCountErrors];
+
+export type GetApiPaymentsRefundsPendingCountResponses = {
+    /**
+     * OK
+     */
+    200: PendingRefundCountResponse;
+};
+
+export type GetApiPaymentsRefundsPendingCountResponse = GetApiPaymentsRefundsPendingCountResponses[keyof GetApiPaymentsRefundsPendingCountResponses];
 
 export type GetApiNotificationsData = {
     body?: never;

@@ -15,7 +15,7 @@ D-96 change 4 de 4. `add-lgpd-rights-api` (#78) entregou vinculo conta-paciente,
 - Estados em toda tela: skeleton, vazio, erro com tentar de novo; 403 -> "sem permissao". Texto so em `pt-BR.json`.
 - Testes: Vitest (guard de aceite, botoes desabilitados com pedido aberto, prazo vencendo, confirmacao por nome, permissoes secretario x admin, download blob) e E2E Playwright: `paciente@` aceita termos, pede exportacao, secretario conclui, paciente baixa; paciente pede eliminacao, admin anonimiza; secretario nao ve botao de anonimizar; clinico recebe "sem permissao" em `/app/pedidos-lgpd`. Prints 360/1280 claro/escuro.
 
-## Decisoes para o Gate 1 (recomendadas)
+## Decisoes do Gate 1 (aprovadas)
 
 1. Construir so a secao Privacidade dentro de `perfil`; agendar/minhas consultas do paciente ficam para change propria.
 2. Aceite como rota fora do shell + guard (bloqueio real, nao modal fechavel).
@@ -37,3 +37,7 @@ PDF da exportacao, convite/QR, agendamento pelo paciente, textos juridicos finai
 ## Impact
 
 RF-PAC-11, RF-PAC-12, RN-20, RN-37, RNF-LGPD-02, UC-11. D-29, D-44, D-96. So front-end. Depende de #78 (em main).
+
+## Evidencia do Gate 1
+
+- 2026-12-25: Gate 1 aprovado pelo supervisor por delegacao do Igor. Decisoes acima aceitas sem ajustes (aceite como rota fora do shell, protegida por guard de consentRequired).

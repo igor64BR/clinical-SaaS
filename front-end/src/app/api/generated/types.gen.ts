@@ -1862,11 +1862,16 @@ export type GetApiMePrivacyExportsByIdData = {
     };
     query?: {
         patientId?: string;
+        format?: string;
     };
     url: '/api/me/privacy/exports/{id}';
 };
 
 export type GetApiMePrivacyExportsByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
     /**
      * Unauthorized
      */

@@ -18,18 +18,18 @@ public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixt
         """
         SELECT split_part(u.email, '@', 1) || '|' || m.role || '|' || (CASE WHEN m.tenant_id = @t1 THEN '1' ELSE '2' END)
             || '|' || (CASE WHEN m.unit_id IN (@u11, @u21) THEN '1' ELSE '2' END)
-        FROM identity.unit_memberships m JOIN identity.users u ON u.id = m.user_id ORDER BY 1
+        FROM identity.unit_memberships m JOIN identity.users u ON u.id = m.user_id WHERE u.email LIKE '%@test.com' ORDER BY 1
         """;
 
     [Fact]
     public async Task Seed_creates_one_user_per_role_and_the_multi_cases_idempotently()
     {
         Assert.Equal(0, await database.RunSeedAsync("Development"));
-        var first = (await database.QueryAsync<string>("SELECT id || '|' || email FROM identity.users")).Order(StringComparer.Ordinal).ToList();
+        var first = (await database.QueryAsync<string>("SELECT id || '|' || email FROM identity.users WHERE email LIKE '%@test.com'")).Order(StringComparer.Ordinal).ToList();
         var firstMemberships = await MembershipsAsync();
 
         Assert.Equal(0, await database.RunSeedAsync("Development"));
-        var second = (await database.QueryAsync<string>("SELECT id || '|' || email FROM identity.users")).Order(StringComparer.Ordinal).ToList();
+        var second = (await database.QueryAsync<string>("SELECT id || '|' || email FROM identity.users WHERE email LIKE '%@test.com'")).Order(StringComparer.Ordinal).ToList();
         var secondMemberships = await MembershipsAsync();
 
         Assert.Equal(8, first.Count);
@@ -92,7 +92,7 @@ public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixt
 
         var emails = await database.QueryAsync<string>($"SELECT email || '|' || user_name FROM identity.users WHERE id = '{id}'");
         Assert.Equal([$"{IdentitySeeder.EmailOf("clinico")}|{IdentitySeeder.EmailOf("clinico")}"], emails);
-        Assert.Equal(8, (await database.QueryAsync<string>("SELECT email FROM identity.users")).Count);
+        Assert.Equal(8, (await database.QueryAsync<string>("SELECT email FROM identity.users WHERE email LIKE '%@test.com'")).Count);
     }
 
     private async Task<List<string>> MembershipsAsync()

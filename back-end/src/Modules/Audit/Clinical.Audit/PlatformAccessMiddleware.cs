@@ -42,7 +42,11 @@ internal sealed partial class PlatformAccessMiddleware(RequestDelegate next, ILo
             if (!await TryRecordAsync(context, recorder, context.Response.StatusCode))
             {
                 context.Features.Set(original);
-                context.Response.Headers.Clear();
+                // Drop only endpoint payload headers; keep pipeline headers (CORS, security).
+                context.Response.Headers.ContentLength = null;
+                context.Response.Headers.ContentType = default;
+                context.Response.Headers.Location = default;
+                context.Response.Headers.ETag = default;
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
                 await context.Response.WriteAsJsonAsync(
                     new ProblemDetails { Status = StatusCodes.Status500InternalServerError, Title = "Request could not be audited" },

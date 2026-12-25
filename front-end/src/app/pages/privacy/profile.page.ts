@@ -17,7 +17,8 @@ import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppIcon } from '../../ui/icon/icon.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { PrivacyActionModal } from './action-modal.component';
-import { PrivacyService, saveBlob } from './privacy.service';
+import { PrivacyService } from './privacy.service';
+import { saveFile } from './save-file';
 import {
   type RequestType,
   exportFileName,
@@ -280,7 +281,12 @@ export class ProfilePage implements OnInit {
     if (!request.exportId) return;
     const result = await this.privacy.downloadExport(request.exportId);
     if (result.ok) {
-      saveBlob(result.data, exportFileName(new Date()));
+      try {
+        await saveFile(result.data, exportFileName(new Date()));
+      } catch {
+        this.message.set({ tone: 'critical', key: 'privacy.export.failed' });
+        return;
+      }
       this.message.set({ tone: 'success', key: 'privacy.export.downloaded' });
       return;
     }

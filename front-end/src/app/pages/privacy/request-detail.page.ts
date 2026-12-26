@@ -5,7 +5,9 @@ import { IonContent } from '@ionic/angular/ion-content';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { PrivacyRequestResponse } from '../../api/generated/types.gen';
 import { HasPermissionDirective } from '../../core/session/has-permission.directive';
+import { AppActionBar } from '../../ui/action-bar/action-bar.component';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
+import { AppIcon } from '../../ui/icon/icon.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { PrivacyActionModal } from './action-modal.component';
@@ -28,7 +30,9 @@ type Dialog = 'resolve' | 'reject' | 'erase' | null;
     IonContent,
     IonButton,
     HasPermissionDirective,
+    AppActionBar,
     AppAlertBanner,
+    AppIcon,
     AppInnerHeader,
     AppSkeletonList,
     PrivacyActionModal,
@@ -41,13 +45,18 @@ type Dialog = 'resolve' | 'reject' | 'erase' | null;
       gap: var(--app-space-4);
       max-width: 720px;
     }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--app-space-2);
+    .record-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--app-space-1);
+      min-height: 44px;
+      color: var(--app-color-accent);
+      font-weight: 600;
+      text-decoration: none;
     }
-    ion-button {
-      margin: 0;
+    .record-link:focus-visible {
+      outline: var(--app-focus-ring);
+      outline-offset: 2px;
     }
     .note {
       margin: 0;
@@ -73,35 +82,14 @@ type Dialog = 'resolve' | 'reject' | 'erase' | null;
             @if (message(); as m) {
               <app-alert-banner [tone]="m.tone" [title]="t(m.key)" />
             }
-            <app-privacy-request-card [request]="r" [staff]="true" />
-            <div class="actions">
-              <ion-button fill="outline" [routerLink]="['/app/pacientes', r.patientId]">
+            <app-privacy-request-card [request]="r" [staff]="true">
+              <a class="record-link" [routerLink]="['/app/pacientes', r.patientId]">
                 {{ t('privacy.detail.openRecord') }}
-              </ion-button>
-            </div>
+                <app-icon name="chevron-right" [size]="20" aria-hidden="true" />
+              </a>
+            </app-privacy-request-card>
             @if (r.type === 'export') {
               <p class="note">{{ t('privacy.detail.exportNote') }}</p>
-            }
-            @if (open(r)) {
-              <div class="actions">
-                @if (r.type === 'erasure') {
-                  <ion-button
-                    *hasPermission="'privacy.erase'"
-                    class="btn-danger"
-                    data-testid="erase-button"
-                    (click)="dialog.set('erase')"
-                  >
-                    {{ t('privacy.detail.erase') }}
-                  </ion-button>
-                } @else {
-                  <ion-button (click)="dialog.set('resolve')">
-                    {{ t('privacy.detail.resolve') }}
-                  </ion-button>
-                }
-                <ion-button fill="outline" (click)="dialog.set('reject')">
-                  {{ t('privacy.detail.reject') }}
-                </ion-button>
-              </div>
             }
 
             <app-privacy-action-modal
@@ -148,6 +136,29 @@ type Dialog = 'resolve' | 'reject' | 'erase' | null;
           }
         </main>
       </ion-content>
+      @if (request(); as r) {
+        @if (open(r)) {
+          <app-action-bar [ariaLabel]="t('privacy.detail.actions')" contentWidth="720px">
+            <ion-button fill="outline" (click)="dialog.set('reject')">
+              {{ t('privacy.detail.reject') }}
+            </ion-button>
+            @if (r.type === 'erasure') {
+              <ion-button
+                *hasPermission="'privacy.erase'"
+                class="btn-danger"
+                data-testid="erase-button"
+                (click)="dialog.set('erase')"
+              >
+                {{ t('privacy.detail.erase') }}
+              </ion-button>
+            } @else {
+              <ion-button (click)="dialog.set('resolve')">
+                {{ t('privacy.detail.resolve') }}
+              </ion-button>
+            }
+          </app-action-bar>
+        }
+      }
     </ng-container>
   `,
 })

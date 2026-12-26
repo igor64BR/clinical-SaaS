@@ -45,6 +45,16 @@ describe('PrivacyRequestDetailPage', () => {
     expect(closed.textContent).not.toContain('Concluir pedido');
   });
 
+  it('puts Recusar before Concluir in the action bar and Abrir ficha as a card link', async () => {
+    const el = await mount(privacyRequest(), ['privacy-requests.manage']);
+    const buttons = [...el.querySelectorAll('app-action-bar ion-button')].map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(buttons).toEqual(['Recusar pedido', 'Concluir pedido']);
+    const link = el.querySelector('app-privacy-request-card a.record-link');
+    expect(link?.textContent).toContain('Abrir ficha do paciente');
+  });
+
   it('tells the staff the export content is not shown', async () => {
     const el = await mount(privacyRequest({ type: 'export' }), ['privacy-requests.manage']);
     expect(el.textContent).toContain('só o status');

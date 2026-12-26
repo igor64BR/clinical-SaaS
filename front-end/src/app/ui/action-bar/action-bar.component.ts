@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { IonFooter } from '@ionic/angular/ion-footer';
 
-/** Primary actions pinned to the bottom of a page, above the tab bar. Safe-area aware, buttons >= 44 px. */
+/**
+ * Final actions of a page. Below lg: pinned to the bottom, full width, equal buttons (>= 44 px).
+ * From lg: right-aligned, buttons sized to their text; primary goes last.
+ */
 @Component({
   selector: 'app-action-bar',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,13 +30,34 @@ import { IonFooter } from '@ionic/angular/ion-footer';
       min-height: 44px;
       margin: 0;
     }
+    @media (min-width: 992px) {
+      .bar {
+        justify-content: flex-end;
+        max-width: var(--action-bar-content-width, none);
+        padding-inline: var(--app-space-5);
+      }
+      .bar ::ng-deep ion-button {
+        flex: 0 0 auto;
+        min-width: 160px;
+        min-height: 40px;
+      }
+    }
   `,
   template: `
     <ion-footer class="ion-no-border">
-      <div class="bar" role="group" [attr.aria-label]="ariaLabel() || null"><ng-content /></div>
+      <div
+        class="bar"
+        role="group"
+        [style.--action-bar-content-width]="contentWidth() || null"
+        [attr.aria-label]="ariaLabel() || null"
+      >
+        <ng-content />
+      </div>
     </ion-footer>
   `,
 })
 export class AppActionBar {
   readonly ariaLabel = input('');
+  /** From lg up, buttons line up with the right edge of a page this wide (default: viewport). */
+  readonly contentWidth = input('');
 }

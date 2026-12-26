@@ -1472,6 +1472,7 @@
     "detail": {
       "title": "Pedido LGPD",
       "notFound": "Pedido não encontrado.",
+      "actions": "Ações do pedido",
       "openRecord": "Abrir ficha do paciente",
       "exportNote": "A equipe vê só o status. O conteúdo da exportação vai direto para o titular.",
       "resolve": "Concluir pedido",

@@ -278,4 +278,21 @@ public sealed class SelfSchedulingTests(ApiFixture api) : PaymentsTestBase(api)
             TenantB,
             [theirs.Id]);
     }
+
+    [Fact]
+    public async Task Self_options_list_bookable_units_services_and_clinicians_of_the_own_org_only()
+    {
+        var scene = await NewPolicySceneAsync(TenantA);
+        var foreign = await NewPolicySceneAsync(TenantB);
+        var patient = await NewLinkedPatientAsync(TenantA);
+
+        var options = await ReadAsync<List<SelfUnitOption>>(await Client.SendAsync(HttpMethod.Get, "/api/scheduling/me/options", patient.Token));
+        var staff = await Client.SendAsync(HttpMethod.Get, "/api/scheduling/me/options", scene.Secretary.Token);
+
+        var unit = Assert.Single(options, o => o.Id == scene.Unit);
+        var service = Assert.Single(unit.Services, s => s.Id == scene.ServiceId);
+        Assert.Contains(service.Clinicians, c => c.Id == scene.Clinician.UserId);
+        Assert.DoesNotContain(options, o => o.Id == foreign.Unit);
+        Assert.Equal(HttpStatusCode.Forbidden, staff.StatusCode);
+    }
 }

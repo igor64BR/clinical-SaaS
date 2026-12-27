@@ -31,6 +31,18 @@ internal sealed class UnitDirectory(IServiceScopeFactory scopes, OrganizationsDb
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<UnitSummary>> ListActiveUnitsAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().TenantId = tenantId;
+        var context = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
+        return await context.Units.AsNoTracking()
+            .Where(unit => unit.IsActive)
+            .OrderBy(unit => unit.Name)
+            .Select(unit => new UnitSummary(unit.Id, unit.TenantId, unit.Name, unit.IsActive, unit.TimeZone))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<OrganizationSummary>> FindOrganizationsAsync(
         IReadOnlyCollection<Guid> tenantIds,
         CancellationToken cancellationToken) =>

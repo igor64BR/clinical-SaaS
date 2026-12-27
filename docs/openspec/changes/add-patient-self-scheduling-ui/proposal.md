@@ -18,4 +18,5 @@ Estorno automatico (gateway). Bloquear remarcar para horario ja dentro da antece
 ## Riscos
 
 - Paciente sem cadastro ligado: 403 -> estado "Seu cadastro ainda nao foi vinculado; fale com a clinica".
-- Cliente TS ja gerado na PR #92; sem mudanca de contrato.
+- Cliente TS da PR #92 nao basta: papel paciente nao le catalogo, unidades nem clinicos. Esta change soma `GET /api/scheduling/me/options` (so leitura, id e nome) e `clinicianName` na lista `/me/appointments`. Contrato OpenAPI e cliente regenerados.
+- Contato da unidade: unidade nao guarda telefone ainda; aviso fora do prazo cita o nome da unidade e manda falar com a clinica.

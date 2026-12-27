@@ -45,6 +45,25 @@ internal sealed class CatalogDirectory(IServiceScopeFactory scopes) : ICatalogDi
         return await EnabledQuery(db, serviceId, unitId).AnyAsync(link => link.ClinicianUserId == clinicianUserId, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<BookableService>> ListBookableAsync(Guid tenantId, Guid unitId, CancellationToken cancellationToken)
+    {
+        await using var scope = OpenScope(tenantId, out var db);
+        var links = await db.ServiceClinicians.AsNoTracking()
+            .Where(link => link.UnitId == unitId)
+            .Select(link => new { link.ServiceId, link.ClinicianUserId })
+            .ToListAsync(cancellationToken);
+        var serviceIds = links.Select(link => link.ServiceId).Distinct().ToList();
+        var services = await db.Services.AsNoTracking()
+            .Where(service => service.IsActive && serviceIds.Contains(service.Id))
+            .OrderBy(service => service.Name)
+            .ToListAsync(cancellationToken);
+        return services
+            .Select(service => new BookableService(
+                new ServiceSummary(service.Id, service.Name, service.DurationMinutes, service.Price),
+                links.Where(link => link.ServiceId == service.Id).Select(link => link.ClinicianUserId).Order().ToList()))
+            .ToList();
+    }
+
     private static IQueryable<ServiceClinician> EnabledQuery(CatalogDbContext db, Guid serviceId, Guid unitId) =>
         db.ServiceClinicians.AsNoTracking()
             .Where(link => link.ServiceId == serviceId && link.UnitId == unitId)

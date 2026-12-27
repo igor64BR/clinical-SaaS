@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-public-business-page-ui. Update Purpose after archive.
+Telas do front para a página pública do negócio: a vitrine que o visitante acessa sem login (dados da organização e unidades, com retorno ao fluxo após entrar) e a tela administrativa que gera e compartilha o link público e o QR code.
 
 ## Requirements
 

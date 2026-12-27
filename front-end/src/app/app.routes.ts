@@ -307,6 +307,14 @@ export const routes: Routes = [
       ...destinationRoutes,
     ],
   },
+  {
+    // Public page of the organization (RF-BUS-01): anonymous, outside the shell and its guards.
+    path: 'c/:slug',
+    loadComponent: () =>
+      import('./pages/public-organization/public-organization.page').then(
+        (m) => m.PublicOrganizationPage,
+      ),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'app' },
   { path: '**', redirectTo: 'app' },
 ];

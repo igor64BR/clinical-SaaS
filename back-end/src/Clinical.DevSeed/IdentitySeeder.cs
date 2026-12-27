@@ -26,8 +26,19 @@ public sealed class IdentitySeeder : IDevSeeder
         new("admin2", "Admin Org 2 Dev", false, [(2, 1, TeamRole.Admin)]),
         new("superadmin", "Super Admin Dev", true, []),
         new("multipapel", "Multi Papel Dev", false, [(1, 1, TeamRole.Clinician), (1, 2, TeamRole.Admin)]),
+        new("clinico.pendente", "Dr. Rafael Lima", false, [(1, 1, TeamRole.Clinician)]),
+        new("clinico.inativo", "Dra. Helena Souza", false, [(1, 1, TeamRole.Clinician)]),
         new("multiorg", "Multi Org Dev", false, [(1, 1, TeamRole.Secretary), (2, 1, TeamRole.Secretary)]),
     ];
+
+    /// <summary>RF-IAM-14 demo: realistic CRO and the state of each seed clinician. Others keep no registry.</summary>
+    private static readonly Dictionary<string, (string Number, string Uf, string Status)> Registries = new()
+    {
+        ["clinico"] = ("12345", "ES", RegistryStatus.Active),
+        ["multipapel"] = ("23456", "ES", RegistryStatus.Active),
+        ["clinico.pendente"] = ("34567", "ES", RegistryStatus.Pending),
+        ["clinico.inativo"] = ("45678", "SP", RegistryStatus.Inactive),
+    };
 
     public string Name => "identity";
 
@@ -80,7 +91,41 @@ public sealed class IdentitySeeder : IDevSeeder
             }
 
             await context.SaveChangesAsync(cancellationToken);
+            await EnsureRegistriesAsync(context, tenantId, tenantIndex, cancellationToken);
         }
+    }
+
+    private static async Task EnsureRegistriesAsync(IdentityDbContext context, Guid tenantId, int tenantIndex, CancellationToken cancellationToken)
+    {
+        var admin = UserId("admin");
+        var moment = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        foreach (var (key, (number, uf, status)) in Registries)
+        {
+            var seed = Users.Single(u => u.Key == key);
+            var userId = UserId(key);
+            if (!seed.Memberships.Any(m => m.Tenant == tenantIndex) || await context.ProfessionalRegistries.AnyAsync(r => r.TenantId == tenantId && r.UserId == userId, cancellationToken))
+            {
+                continue;
+            }
+
+            context.ProfessionalRegistries.Add(new ProfessionalRegistry
+            {
+                Id = DeterministicGuid.Create($"identity:registry:{key}:{tenantIndex}"),
+                TenantId = tenantId,
+                UserId = userId,
+                Number = number,
+                Uf = uf,
+                Status = status,
+                ValidatedBy = status == RegistryStatus.Pending ? null : admin,
+                ValidatedAt = status == RegistryStatus.Pending ? null : moment,
+                InactivatedBy = status == RegistryStatus.Inactive ? admin : null,
+                InactivatedAt = status == RegistryStatus.Inactive ? moment.AddDays(30) : null,
+                CreatedAt = moment,
+                UpdatedAt = moment,
+            });
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task EnsureUserAsync(UserManager<AppUser> manager, SeedUser seed)

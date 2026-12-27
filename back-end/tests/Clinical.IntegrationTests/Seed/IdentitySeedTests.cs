@@ -10,6 +10,7 @@ public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixt
     private static readonly string[] ExpectedMemberships =
     [
         "admin|admin|1|1", "admin|admin|1|2", "admin2|admin|2|1", "clinico|clinician|1|1",
+        "clinico.inativo|clinician|1|1", "clinico.pendente|clinician|1|1",
         "multiorg|secretary|1|1", "multiorg|secretary|2|1", "multipapel|admin|1|2", "multipapel|clinician|1|1",
         "secretaria|secretary|1|1",
     ];
@@ -32,10 +33,29 @@ public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixt
         var second = (await database.QueryAsync<string>("SELECT id || '|' || email FROM identity.users WHERE email LIKE '%@test.com'")).Order(StringComparer.Ordinal).ToList();
         var secondMemberships = await MembershipsAsync();
 
-        Assert.Equal(8, first.Count);
+        Assert.Equal(10, first.Count);
         Assert.Equal(first, second);
         Assert.Equal(ExpectedMemberships.Order(StringComparer.Ordinal), firstMemberships);
         Assert.Equal(firstMemberships, secondMemberships);
+    }
+
+    [Fact]
+    public async Task Seed_gives_clinicians_a_registry_in_each_state_idempotently()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var rows = await database.QueryAsync<string>(
+            "SELECT split_part(u.email, '@', 1) || '|' || r.council || '-' || r.uf || ' ' || r.number || '|' || r.status FROM identity.professional_registries r JOIN identity.users u ON u.id = r.user_id ORDER BY 1");
+
+        Assert.Equal(
+            [
+                "clinico.inativo|CRO-SP 45678|inactive",
+                "clinico.pendente|CRO-ES 34567|pending",
+                "clinico|CRO-ES 12345|active",
+                "multipapel|CRO-ES 23456|active",
+            ],
+            rows.Order(StringComparer.Ordinal).ToList());
     }
 
     [Fact]
@@ -109,7 +129,7 @@ public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixt
 
         var emails = await database.QueryAsync<string>($"SELECT email || '|' || user_name FROM identity.users WHERE id = '{id}'");
         Assert.Equal([$"{IdentitySeeder.EmailOf("clinico")}|{IdentitySeeder.EmailOf("clinico")}"], emails);
-        Assert.Equal(8, (await database.QueryAsync<string>("SELECT email FROM identity.users WHERE email LIKE '%@test.com'")).Count);
+        Assert.Equal(10, (await database.QueryAsync<string>("SELECT email FROM identity.users WHERE email LIKE '%@test.com'")).Count);
     }
 
     private async Task<List<string>> MembershipsAsync()

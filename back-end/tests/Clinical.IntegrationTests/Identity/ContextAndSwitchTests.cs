@@ -167,7 +167,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         var context = await ContextAsync(session.AccessToken);
 
         Assert.Equal(["admin", "clinician"], context.Roles.Order());
-        string[] expected = [Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.DentistryCatalogManage, Permissions.DentistryRead, Permissions.DentistryWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.NotificationsRead, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PaymentsRead, Permissions.PaymentsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead, Permissions.PrivacyRequestsManage, Permissions.PrivacyErase, Permissions.InvitationsManage];
+        string[] expected = [Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.DentistryCatalogManage, Permissions.DentistryRead, Permissions.DentistryWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.NotificationsRead, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PaymentsRead, Permissions.PaymentsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead, Permissions.PrivacyRequestsManage, Permissions.PrivacyErase, Permissions.InvitationsManage, Permissions.ProfessionalRegistriesManage];
         Assert.Equal(expected.Order(), context.Permissions.Order());
     }
 

@@ -726,6 +726,19 @@ export type ProcedureUpdateRequest = {
     active: null | boolean;
 };
 
+export type ProfessionalRegistryMemberResponse = {
+    userId: string;
+    fullName: string;
+    role: string;
+    council: string;
+    number: null | string;
+    uf: null | string;
+    status: string;
+    validatedAt: null | string;
+    inactivatedAt: null | string;
+    updatedAt: null | string;
+};
+
 export type ReadAllResponse = {
     updated: number | string;
 };
@@ -772,6 +785,11 @@ export type ResetPasswordRequest = {
 export type ResolveRequestRequest = {
     response: null | string;
     confirm: null | boolean;
+};
+
+export type SaveProfessionalRegistryRequest = {
+    number: string;
+    uf: string;
 };
 
 export type SelectOrganizationRequest = {
@@ -1464,6 +1482,187 @@ export type PostApiInvitationsAcceptResponses = {
 };
 
 export type PostApiInvitationsAcceptResponse = PostApiInvitationsAcceptResponses[keyof PostApiInvitationsAcceptResponses];
+
+export type GetApiProfessionalRegistriesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/professional-registries';
+};
+
+export type GetApiProfessionalRegistriesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiProfessionalRegistriesError = GetApiProfessionalRegistriesErrors[keyof GetApiProfessionalRegistriesErrors];
+
+export type GetApiProfessionalRegistriesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ProfessionalRegistryMemberResponse>;
+};
+
+export type GetApiProfessionalRegistriesResponse = GetApiProfessionalRegistriesResponses[keyof GetApiProfessionalRegistriesResponses];
+
+export type GetApiProfessionalRegistriesByUserIdData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/professional-registries/{userId}';
+};
+
+export type GetApiProfessionalRegistriesByUserIdErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiProfessionalRegistriesByUserIdError = GetApiProfessionalRegistriesByUserIdErrors[keyof GetApiProfessionalRegistriesByUserIdErrors];
+
+export type GetApiProfessionalRegistriesByUserIdResponses = {
+    /**
+     * OK
+     */
+    200: ProfessionalRegistryMemberResponse;
+};
+
+export type GetApiProfessionalRegistriesByUserIdResponse = GetApiProfessionalRegistriesByUserIdResponses[keyof GetApiProfessionalRegistriesByUserIdResponses];
+
+export type PutApiProfessionalRegistriesByUserIdData = {
+    body: SaveProfessionalRegistryRequest;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/professional-registries/{userId}';
+};
+
+export type PutApiProfessionalRegistriesByUserIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PutApiProfessionalRegistriesByUserIdError = PutApiProfessionalRegistriesByUserIdErrors[keyof PutApiProfessionalRegistriesByUserIdErrors];
+
+export type PutApiProfessionalRegistriesByUserIdResponses = {
+    /**
+     * OK
+     */
+    200: ProfessionalRegistryMemberResponse;
+};
+
+export type PutApiProfessionalRegistriesByUserIdResponse = PutApiProfessionalRegistriesByUserIdResponses[keyof PutApiProfessionalRegistriesByUserIdResponses];
+
+export type PostApiProfessionalRegistriesByUserIdValidateData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/professional-registries/{userId}/validate';
+};
+
+export type PostApiProfessionalRegistriesByUserIdValidateErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiProfessionalRegistriesByUserIdValidateError = PostApiProfessionalRegistriesByUserIdValidateErrors[keyof PostApiProfessionalRegistriesByUserIdValidateErrors];
+
+export type PostApiProfessionalRegistriesByUserIdValidateResponses = {
+    /**
+     * OK
+     */
+    200: ProfessionalRegistryMemberResponse;
+};
+
+export type PostApiProfessionalRegistriesByUserIdValidateResponse = PostApiProfessionalRegistriesByUserIdValidateResponses[keyof PostApiProfessionalRegistriesByUserIdValidateResponses];
+
+export type PostApiProfessionalRegistriesByUserIdInactivateData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/professional-registries/{userId}/inactivate';
+};
+
+export type PostApiProfessionalRegistriesByUserIdInactivateErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiProfessionalRegistriesByUserIdInactivateError = PostApiProfessionalRegistriesByUserIdInactivateErrors[keyof PostApiProfessionalRegistriesByUserIdInactivateErrors];
+
+export type PostApiProfessionalRegistriesByUserIdInactivateResponses = {
+    /**
+     * OK
+     */
+    200: ProfessionalRegistryMemberResponse;
+};
+
+export type PostApiProfessionalRegistriesByUserIdInactivateResponse = PostApiProfessionalRegistriesByUserIdInactivateResponses[keyof PostApiProfessionalRegistriesByUserIdInactivateResponses];
 
 export type GetApiMeOrganizationsData = {
     body?: never;

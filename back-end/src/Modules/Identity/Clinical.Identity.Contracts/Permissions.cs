@@ -78,6 +78,9 @@ public static class Permissions
     /// <summary>Invites, lists, resends and revokes team invitations of the organization. Admin only.</summary>
     public const string InvitationsManage = "invitations.manage";
 
+    /// <summary>Registers, validates and inactivates the professional registry (CRO/UF) of clinicians (RF-IAM-14). Unit admin only; never reads clinical data.</summary>
+    public const string ProfessionalRegistriesManage = "professional-registries.manage";
+
     /// <summary>Lists and reads organizations across tenants through the platform views. Super admin only (global flag).</summary>
     public const string PlatformOrganizationsRead = "platform.organizations.read";
 
@@ -109,6 +112,6 @@ public static class Permissions
         PaymentsRead, PaymentsWrite,
         NotificationsRead,
         PrivacyRequestsManage, PrivacyErase,
-        InvitationsManage,
+        InvitationsManage, ProfessionalRegistriesManage,
     ];
 }

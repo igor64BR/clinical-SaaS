@@ -39,6 +39,7 @@ public static class IdentityModule
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IMembershipDirectory, MembershipDirectory>();
         services.AddScoped<IAccountDirectory, AccountDirectory>();
+        services.AddScoped<IProfessionalRegistryGate, ProfessionalRegistryGate>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

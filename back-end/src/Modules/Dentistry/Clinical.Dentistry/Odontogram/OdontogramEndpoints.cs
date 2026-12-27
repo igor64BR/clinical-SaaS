@@ -45,6 +45,7 @@ public static class OdontogramEndpoints
 
         group.MapPost("/entries", CreateEntriesAsync)
             .RequirePermission(Permissions.DentistryWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<IReadOnlyList<EntryResponse>>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -53,6 +54,7 @@ public static class OdontogramEndpoints
 
         group.MapPost("/entries/{entryId:guid}/void", VoidAsync)
             .RequirePermission(Permissions.DentistryWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<EntryResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)

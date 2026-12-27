@@ -48,6 +48,7 @@ public static class MedicalRecordEndpoints
 
         group.MapPost("/{patientId:guid}/anamnesis", CreateAnamnesisAsync)
             .RequirePermission(Permissions.MedicalRecordsWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<AnamnesisVersionResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -71,6 +72,7 @@ public static class MedicalRecordEndpoints
 
         group.MapPost("/{patientId:guid}/evolutions", CreateEvolutionAsync)
             .RequirePermission(Permissions.MedicalRecordsWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<EvolutionResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -79,6 +81,7 @@ public static class MedicalRecordEndpoints
 
         group.MapPost("/{patientId:guid}/evolutions/{evolutionId:guid}/addenda", CreateAddendumAsync)
             .RequirePermission(Permissions.MedicalRecordsWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<AddendumResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)

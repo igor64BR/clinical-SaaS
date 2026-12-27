@@ -5,8 +5,8 @@ using Clinical.Identity.Contracts;
 using Clinical.Indicators;
 using Clinical.IntegrationTests.Payments;
 using Clinical.IntegrationTests.Scheduling;
-using Clinical.Scheduling;
 using Clinical.IntegrationTests.Support;
+using Clinical.Scheduling;
 using Clinical.Scheduling.Appointments;
 
 namespace Clinical.IntegrationTests.Indicators;

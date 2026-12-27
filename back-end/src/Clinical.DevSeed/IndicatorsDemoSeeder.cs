@@ -54,109 +54,109 @@ public sealed class IndicatorsDemoSeeder : IDevSeeder
         var existingHours = (await scheduling.WorkingHours.Select(h => h.Id).ToListAsync(cancellationToken)).ToHashSet();
         for (var unitIndex = 1; unitIndex <= 2; unitIndex++)
         {
-        var unitId = OrganizationsSeeder.UnitId(1, unitIndex);
-        // A clinician cannot overlap in time across units, so unit 2 uses another seeded clinician.
-        var clinician = IdentitySeeder.UserId(unitIndex == 1 ? "clinico" : "multipapel");
-        if (unitIndex == 2)
-        {
-            AddWorkingHours(scheduling, tenantId, unitId, clinician, existingHours);
-        }
-
-        for (var back = 1; back <= DaysBack; back++)
-        {
-            var date = today.AddDays(-back);
-            if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            var unitId = OrganizationsSeeder.UnitId(1, unitIndex);
+            // A clinician cannot overlap in time across units, so unit 2 uses another seeded clinician.
+            var clinician = IdentitySeeder.UserId(unitIndex == 1 ? "clinico" : "multipapel");
+            if (unitIndex == 2)
             {
-                continue;
+                AddWorkingHours(scheduling, tenantId, unitId, clinician, existingHours);
             }
 
-            for (var slotIndex = 0; slotIndex < Slots.Length; slotIndex++)
+            for (var back = 1; back <= DaysBack; back++)
             {
-                if ((unitIndex == 2 && slotIndex == 2) || (slotIndex == 1 && back % 2 != 0) || (slotIndex == 2 && back % 3 != 0))
+                var date = today.AddDays(-back);
+                if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
                 {
                     continue;
                 }
 
-                var (slot, hour, minute) = Slots[slotIndex];
-                var service = Services[(back + slotIndex) % Services.Length];
-                var local = date.ToDateTime(new TimeOnly(hour, minute), DateTimeKind.Unspecified);
-                var startsAt = new DateTimeOffset(local, zone.GetUtcOffset(local)).ToUniversalTime();
-                var status = ((back + slotIndex) % 10) switch
+                for (var slotIndex = 0; slotIndex < Slots.Length; slotIndex++)
                 {
-                    3 => AppointmentStatus.CancelledByPatient,
-                    7 => AppointmentStatus.CancelledByClinic,
-                    9 => AppointmentStatus.NoShow,
-                    _ => AppointmentStatus.Completed,
-                };
-                var patient = PatientsSeeder.PatientId(1, PatientKeys[(back + slotIndex + unitIndex) % PatientKeys.Length]);
-                var appointmentId = Id(unitIndex, "appointment", back, slot);
-                if (existing.Contains(appointmentId))
-                {
-                    continue;
-                }
-
-                scheduling.Appointments.Add(new Appointment
-                {
-                    Id = appointmentId,
-                    TenantId = tenantId,
-                    UnitId = unitId,
-                    ClinicianUserId = clinician,
-                    PatientId = patient,
-                    ServiceId = CatalogSeeder.ServiceId(1, service.Key),
-                    ServiceName = service.Name,
-                    StartsAt = startsAt,
-                    EndsAt = startsAt.AddMinutes(service.Minutes),
-                    Status = status,
-                    CreatedAt = startsAt.AddDays(-5),
-                    CreatedBy = secretary,
-                });
-
-                if (status != AppointmentStatus.Completed)
-                {
-                    continue;
-                }
-
-                var chargeId = Id(unitIndex, "charge", back, slot);
-                var paidCents = back % 5 == 0 ? service.PriceCents / 2 : service.PriceCents;
-                payments.Charges.Add(new Charge
-                {
-                    Id = chargeId,
-                    TenantId = tenantId,
-                    UnitId = unitId,
-                    AppointmentId = appointmentId,
-                    PatientId = patient,
-                    ServiceId = CatalogSeeder.ServiceId(1, service.Key),
-                    ServiceName = service.Name,
-                    AmountCents = service.PriceCents,
-                    CreatedAt = startsAt,
-                    CreatedBy = secretary,
-                });
-                var paymentId = Id(unitIndex, "payment", back, slot);
-                payments.Payments.Add(new Payment
-                {
-                    Id = paymentId,
-                    TenantId = tenantId,
-                    ChargeId = chargeId,
-                    Method = back % 2 == 0 ? PaymentMethod.PixOffline : PaymentMethod.CardMachineCredit,
-                    AmountCents = paidCents,
-                    RecordedAt = startsAt.AddMinutes(service.Minutes),
-                    RecordedBy = secretary,
-                });
-                if (back % 11 == 0)
-                {
-                    payments.Refunds.Add(new Refund
+                    if ((unitIndex == 2 && slotIndex == 2) || (slotIndex == 1 && back % 2 != 0) || (slotIndex == 2 && back % 3 != 0))
                     {
-                        Id = Id(unitIndex, "refund", back, slot),
+                        continue;
+                    }
+
+                    var (slot, hour, minute) = Slots[slotIndex];
+                    var service = Services[(back + slotIndex) % Services.Length];
+                    var local = date.ToDateTime(new TimeOnly(hour, minute), DateTimeKind.Unspecified);
+                    var startsAt = new DateTimeOffset(local, zone.GetUtcOffset(local)).ToUniversalTime();
+                    var status = ((back + slotIndex) % 10) switch
+                    {
+                        3 => AppointmentStatus.CancelledByPatient,
+                        7 => AppointmentStatus.CancelledByClinic,
+                        9 => AppointmentStatus.NoShow,
+                        _ => AppointmentStatus.Completed,
+                    };
+                    var patient = PatientsSeeder.PatientId(1, PatientKeys[(back + slotIndex + unitIndex) % PatientKeys.Length]);
+                    var appointmentId = Id(unitIndex, "appointment", back, slot);
+                    if (existing.Contains(appointmentId))
+                    {
+                        continue;
+                    }
+
+                    scheduling.Appointments.Add(new Appointment
+                    {
+                        Id = appointmentId,
                         TenantId = tenantId,
-                        PaymentId = paymentId,
-                        AmountCents = paidCents / 10,
-                        Reason = "Desconto concedido depois do atendimento",
-                        RefundedAt = startsAt.AddMinutes(service.Minutes + 10),
-                        RefundedBy = secretary,
+                        UnitId = unitId,
+                        ClinicianUserId = clinician,
+                        PatientId = patient,
+                        ServiceId = CatalogSeeder.ServiceId(1, service.Key),
+                        ServiceName = service.Name,
+                        StartsAt = startsAt,
+                        EndsAt = startsAt.AddMinutes(service.Minutes),
+                        Status = status,
+                        CreatedAt = startsAt.AddDays(-5),
+                        CreatedBy = secretary,
                     });
+
+                    if (status != AppointmentStatus.Completed)
+                    {
+                        continue;
+                    }
+
+                    var chargeId = Id(unitIndex, "charge", back, slot);
+                    var paidCents = back % 5 == 0 ? service.PriceCents / 2 : service.PriceCents;
+                    payments.Charges.Add(new Charge
+                    {
+                        Id = chargeId,
+                        TenantId = tenantId,
+                        UnitId = unitId,
+                        AppointmentId = appointmentId,
+                        PatientId = patient,
+                        ServiceId = CatalogSeeder.ServiceId(1, service.Key),
+                        ServiceName = service.Name,
+                        AmountCents = service.PriceCents,
+                        CreatedAt = startsAt,
+                        CreatedBy = secretary,
+                    });
+                    var paymentId = Id(unitIndex, "payment", back, slot);
+                    payments.Payments.Add(new Payment
+                    {
+                        Id = paymentId,
+                        TenantId = tenantId,
+                        ChargeId = chargeId,
+                        Method = back % 2 == 0 ? PaymentMethod.PixOffline : PaymentMethod.CardMachineCredit,
+                        AmountCents = paidCents,
+                        RecordedAt = startsAt.AddMinutes(service.Minutes),
+                        RecordedBy = secretary,
+                    });
+                    if (back % 11 == 0)
+                    {
+                        payments.Refunds.Add(new Refund
+                        {
+                            Id = Id(unitIndex, "refund", back, slot),
+                            TenantId = tenantId,
+                            PaymentId = paymentId,
+                            AmountCents = paidCents / 10,
+                            Reason = "Desconto concedido depois do atendimento",
+                            RefundedAt = startsAt.AddMinutes(service.Minutes + 10),
+                            RefundedBy = secretary,
+                        });
+                    }
                 }
             }
-        }
         }
 
         await scheduling.SaveChangesAsync(cancellationToken);

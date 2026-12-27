@@ -94,6 +94,7 @@ export function periodQuery(f: IndicatorFilters): IndicatorQuery {
 
 /** Metrics the API sent for this response (revenue and ticket are null for the secretary). */
 export function visibleMetrics(data: IndicatorsResponse): MetricDef[] {
+  // API only suppresses for the admin role (k<5), who may see every metric.
   if (data.current.suppressed) return [...METRICS];
   return METRICS.filter((m) => data.current[m.key] !== null);
 }

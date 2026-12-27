@@ -627,9 +627,13 @@ export class IndicatorsPage implements OnInit {
     if (services.ok) this.services.set(services.data.map(({ id, name }) => ({ id, name })));
   }
 
+  private fetchSeq = 0;
+
   private async fetch(): Promise<void> {
+    const seq = ++this.fetchSeq;
     this.status.set('loading');
     const result = await this.service.indicators(periodQuery(this.applied()));
+    if (seq !== this.fetchSeq) return;
     if (result.ok) {
       this.data.set(result.data);
       this.status.set('ready');

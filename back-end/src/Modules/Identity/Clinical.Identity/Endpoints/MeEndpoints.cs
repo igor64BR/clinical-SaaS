@@ -46,7 +46,7 @@ internal static class MeEndpoints
             .Distinct()
             .ToListAsync(cancellationToken);
         var organizations = await units.FindOrganizationsAsync(tenantIds, cancellationToken);
-        return Results.Ok(organizations.Select(o => new OrganizationDto(o.Id, o.Name)).OrderBy(o => o.Name).ToList());
+        return Results.Ok(organizations.Select(o => new OrganizationDto(o.Id, o.Name, o.Slug)).OrderBy(o => o.Name).ToList());
     }
 
     private static async Task<IResult> ContextAsync(
@@ -84,7 +84,7 @@ internal static class MeEndpoints
 
         return Results.Ok(new MeContextResponse(
             userDto,
-            organization is null ? null : new OrganizationDto(organization.Id, organization.Name),
+            organization is null ? null : new OrganizationDto(organization.Id, organization.Name, organization.Slug),
             active is null || roles.Count == 0 ? null : new ContextUnitDto(active.Id, active.Name, active.IsActive),
             [.. unitSummaries.OrderBy(unit => unit.Name, StringComparer.Ordinal).Select(unit => new ContextUnitDto(unit.Id, unit.Name, unit.IsActive))],
             [.. roles.Select(role => role.ToString().ToLowerInvariant())],

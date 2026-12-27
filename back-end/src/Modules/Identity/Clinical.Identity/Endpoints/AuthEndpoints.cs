@@ -229,7 +229,7 @@ internal static class AuthEndpoints
             native ? session.RefreshToken : null,
             session.TenantId,
             session.UnitId,
-            [.. session.Organizations.Select(o => new OrganizationDto(o.Id, o.Name))]));
+            [.. session.Organizations.Select(o => new OrganizationDto(o.Id, o.Name, o.Slug))]));
     }
 
     private static void ClearCookie(HttpContext http) =>

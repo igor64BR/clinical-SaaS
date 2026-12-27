@@ -157,7 +157,8 @@ interface MetricRow {
       margin: 0;
     }
     .value {
-      font-size: 1.5rem;
+      font-size: clamp(1.125rem, 5.5vw, 1.5rem);
+      white-space: nowrap;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }

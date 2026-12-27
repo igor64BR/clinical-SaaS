@@ -49,8 +49,8 @@ describe('SessionStore', () => {
             organizationId: null,
             unitId: null,
             organizations: [
-              { id: 'org-1', name: 'Um' },
-              { id: 'org-2', name: 'Dois' },
+              { id: 'org-1', name: 'Um', slug: 'um' },
+              { id: 'org-2', name: 'Dois', slug: 'dois' },
             ],
           }),
         ),
@@ -149,8 +149,8 @@ describe('guards', () => {
           session({
             organizationId: null,
             organizations: [
-              { id: 'a', name: 'A' },
-              { id: 'b', name: 'B' },
+              { id: 'a', name: 'A', slug: 'a' },
+              { id: 'b', name: 'B', slug: 'b' },
             ],
           }),
         ),

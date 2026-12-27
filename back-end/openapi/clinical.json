@@ -11354,7 +11354,8 @@
       "OrganizationDto": {
         "required": [
           "id",
-          "name"
+          "name",
+          "slug"
         ],
         "type": "object",
         "properties": {
@@ -11363,6 +11364,9 @@
             "format": "uuid"
           },
           "name": {
+            "type": "string"
+          },
+          "slug": {
             "type": "string"
           }
         }

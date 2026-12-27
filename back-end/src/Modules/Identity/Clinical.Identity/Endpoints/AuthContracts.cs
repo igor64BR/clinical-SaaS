@@ -11,7 +11,7 @@ public sealed record SelectOrganizationRequest(Guid OrganizationId);
 
 public sealed record SwitchUnitRequest(Guid UnitId);
 
-public sealed record OrganizationDto(Guid Id, string Name);
+public sealed record OrganizationDto(Guid Id, string Name, string Slug);
 
 /// <summary>Session answer. <c>refreshToken</c> is present only for native clients; web gets it in the cookie.</summary>
 public sealed record SessionResponse(

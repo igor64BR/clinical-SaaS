@@ -207,7 +207,7 @@ test.describe('patient self scheduling', () => {
       expect(tooSoon.status()).toBe(422);
       const tooSoonBody = (await tooSoon.json()) as { code?: string; unitPhone?: string | null };
       expect(tooSoonBody.code).toBe('self-service-notice');
-      expect('unitPhone' in tooSoonBody).toBe(true);
+      expect(tooSoonBody.unitPhone ?? null).not.toBe(undefined);
 
       await signIn(page, 'paciente@test.com');
       await page.goto('/app/minhas-consultas');

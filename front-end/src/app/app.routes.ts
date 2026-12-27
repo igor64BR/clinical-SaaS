@@ -127,6 +127,22 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'equipe',
+        canActivate: [permissionGuard],
+        data: { destination: 'equipe' },
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/team/team-list.page').then((m) => m.TeamListPage),
+          },
+          {
+            path: ':userId',
+            loadComponent: () =>
+              import('./pages/team/team-member.page').then((m) => m.TeamMemberPage),
+          },
+        ],
+      },
       ...dentistryRoutes,
       ...platformRoutes,
       {

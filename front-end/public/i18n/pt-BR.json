@@ -80,7 +80,7 @@
     "calendario-externo": "Calendário externo",
     "procedimentos": "Procedimentos",
     "unidades": "Unidades",
-    "equipe": "Equipe e convites",
+    "equipe": "Equipe",
     "recebimento": "Conta de recebimento",
     "pagina-publica": "Página pública e marca",
     "auditoria": "Auditoria",
@@ -1514,5 +1514,63 @@
     "notNow": "Agora não",
     "invalid": "Esse link não vale mais. Ele pode ter expirado, já ter sido usado ou ser de outra conta. Peça um novo convite à clínica.",
     "failed": "Não foi possível confirmar agora. Tente de novo."
+  },
+  "team": {
+    "required": "obrigatório",
+    "actions": "Ações do registro",
+    "role": {
+      "clinician": "Clínico",
+      "secretary": "Secretaria",
+      "admin": "Administrador"
+    },
+    "status": {
+      "pending": "Pendente",
+      "active": "Ativo",
+      "inactive": "Inativo"
+    },
+    "card": {
+      "noNumber": "Registro não informado"
+    },
+    "list": {
+      "lead": "Clínicos desta unidade. Só quem tem registro profissional ativo escreve no prontuário.",
+      "emptyTitle": "Nenhum clínico nesta unidade",
+      "emptyText": "Convide um clínico para ver o registro profissional aqui."
+    },
+    "member": {
+      "title": "Membro da equipe",
+      "notFound": "Não encontramos este membro na unidade."
+    },
+    "registry": {
+      "title": "Registro profissional",
+      "number": "Número do CRO",
+      "uf": "UF",
+      "numberInvalid": "Use só números, até 10 dígitos.",
+      "council": "Conselho: CRO (Conselho Regional de Odontologia).",
+      "save": "Salvar registro",
+      "validate": "Validar",
+      "inactivate": "Inativar",
+      "note": {
+        "pending": "Aguardando validação. Enquanto isso, o clínico lê o prontuário, mas não escreve.",
+        "active": "Registro validado. O clínico pode escrever no prontuário.",
+        "inactive": "Registro inativo. O clínico segue lendo o próprio histórico, mas não escreve."
+      }
+    },
+    "confirm": {
+      "title": "Inativar o registro de {{name}}?",
+      "text": "O clínico perde a escrita no prontuário e no odontograma. Continua lendo o histórico. Você pode validar de novo depois.",
+      "cancel": "Voltar"
+    },
+    "message": {
+      "saved": "Registro salvo. Falta validar.",
+      "validated": "Registro validado.",
+      "inactivated": "Registro inativado.",
+      "forbidden": "Você não tem permissão para isso.",
+      "failed": "Não deu certo. Tente de novo."
+    }
+  },
+  "registryBlocked": {
+    "title": "Seu registro profissional não está ativo",
+    "body": "Só quem tem registro ativo escreve no prontuário. Peça ao administrador da unidade para validar o seu CRO. Você continua lendo o seu histórico.",
+    "dismiss": "Dispensar aviso"
   }
 }

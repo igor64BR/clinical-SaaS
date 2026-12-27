@@ -34,7 +34,9 @@ import { filter, map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { layoutFor, type NavDestination } from '../core/navigation/nav-destinations';
 import { Viewport } from '../core/navigation/viewport';
+import { RegistryBlockService } from '../core/session/registry-block.service';
 import { SessionStore } from '../core/session/session.store';
+import { AppAlertBanner } from '../ui/alert-banner/alert-banner.component';
 import { ConfirmDialogService } from '../ui/confirm-dialog/confirm-dialog.service';
 import { AppIcon } from '../ui/icon/icon.component';
 import { NotificationBell } from '../core/notifications/notification-bell.component';
@@ -52,6 +54,7 @@ import { RealtimeService } from '../core/realtime/realtime.service';
     RouterLink,
     RouterLinkActive,
     TranslocoDirective,
+    AppAlertBanner,
     IonSplitPane,
     IonMenu,
     IonHeader,
@@ -77,6 +80,10 @@ import { RealtimeService } from '../core/realtime/realtime.service';
     #main {
       display: flex;
       flex-direction: column;
+    }
+    .registry-block {
+      display: block;
+      margin: var(--app-space-2) var(--app-space-4) 0;
     }
     .outlet {
       position: relative;
@@ -255,6 +262,18 @@ import { RealtimeService } from '../core/realtime/realtime.service';
             </div>
           }
 
+          @if (registryBlock.blocked()) {
+            <app-alert-banner
+              class="registry-block"
+              tone="warning"
+              [title]="t('registryBlocked.title')"
+              [body]="t('registryBlocked.body')"
+              [dismissible]="true"
+              [dismissLabel]="t('registryBlocked.dismiss')"
+              (dismissed)="registryBlock.dismiss()"
+            />
+          }
+
           <ion-router-outlet class="outlet" />
 
           @if (!viewport.desktop() && layout().all.length > 0) {
@@ -374,6 +393,7 @@ import { RealtimeService } from '../core/realtime/realtime.service';
 })
 export class ShellComponent {
   readonly session = inject(SessionStore);
+  protected readonly registryBlock = inject(RegistryBlockService);
   readonly viewport = inject(Viewport);
   private readonly router = inject(Router);
   private readonly nav = inject(NavController);

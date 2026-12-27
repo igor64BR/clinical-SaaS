@@ -5,6 +5,7 @@ import {
   makeEnvironmentProviders,
 } from '@angular/core';
 import { client } from '../../api/generated/client.gen';
+import { isRegistryBlock, RegistryBlockService } from './registry-block.service';
 import { SessionStore } from './session.store';
 
 const NO_RETRY_PATHS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout'];
@@ -12,8 +13,13 @@ const NO_RETRY_PATHS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logou
 /**
  * Wraps fetch for the generated client: adds the bearer token and `X-Client: native`, and on 401
  * renews once (shared with concurrent callers) and repeats the request with the new token.
+ * A 403 `professional_registry_inactive` is reported to the registry block banner (RN-22).
  */
-export function createSessionFetch(session: SessionStore, baseFetch: typeof fetch): typeof fetch {
+export function createSessionFetch(
+  session: SessionStore,
+  baseFetch: typeof fetch,
+  registryBlock?: RegistryBlockService,
+): typeof fetch {
   const send = (request: Request): Promise<Response> => {
     const token = session.accessToken();
     if (token) request.headers.set('Authorization', `Bearer ${token}`);
@@ -27,6 +33,7 @@ export function createSessionFetch(session: SessionStore, baseFetch: typeof fetc
     const response = await send(request);
     const path = new URL(request.url, 'http://localhost').pathname;
     if (response.status !== 401 || NO_RETRY_PATHS.includes(path)) {
+      if (registryBlock && (await isRegistryBlock(response))) registryBlock.report();
       return response;
     }
 
@@ -45,7 +52,7 @@ export function provideApiClient(
       client.setConfig({
         baseUrl,
         credentials: 'same-origin',
-        fetch: createSessionFetch(session, baseFetch),
+        fetch: createSessionFetch(session, baseFetch, inject(RegistryBlockService)),
       });
     }),
   ]);

@@ -79,6 +79,11 @@ public sealed class IndicatorsMetricsTests(ApiFixture api) : IndicatorsTestBase(
         var day = FarTuesday();
         await SeedAsync(scene, day, 9, 0, AppointmentStatus.Completed, paidCents: 10_000);
         await SeedAsync(scene, day, 9, 0, AppointmentStatus.Completed, paidCents: 7_000, clinician: other.UserId);
+        for (var i = 0; i < 3; i++)
+        {
+            await SeedAsync(scene, day, 9 + ((i + 1) / 2), ((i + 1) % 2) * 30, AppointmentStatus.Confirmed);
+        }
+
         var url = Custom(day, day, $"&serviceId={scene.ServiceId}");
 
         var own = await IndicatorsOkAsync(scene.Clinician.Token, url);
@@ -148,19 +153,51 @@ public sealed class IndicatorsMetricsTests(ApiFixture api) : IndicatorsTestBase(
     }
 
     [Fact]
-    public async Task Admin_view_without_filter_and_clinician_or_secretary_views_are_never_suppressed()
+    public async Task Clinician_and_secretary_views_are_never_suppressed()
     {
         var scene = await NewSceneAsync();
         var day = FarTuesday();
         await SeedAsync(scene, day, 9, 0, AppointmentStatus.Confirmed);
 
-        var admin = await IndicatorsOkAsync(scene.Admin.Token, Custom(day, day));
         var clinician = await IndicatorsOkAsync(scene.Clinician.Token, Custom(day, day, $"&serviceId={scene.ServiceId}"));
         var secretary = await IndicatorsOkAsync(scene.Secretary.Token, Custom(day, day, $"&serviceId={scene.ServiceId}"));
 
-        Assert.All(new[] { admin, clinician, secretary }, r => Assert.False(r.Current.Suppressed));
+        Assert.All(new[] { clinician, secretary }, r => Assert.False(r.Current.Suppressed));
         Assert.Equal(1, clinician.Current.Scheduled);
         Assert.Equal(1, secretary.Current.Scheduled);
+    }
+
+    [Fact]
+    public async Task Admin_view_without_filter_is_also_hidden_below_five_patients()
+    {
+        var scene = await NewSceneAsync();
+        var day = FarTuesday();
+        await SeedAsync(scene, day, 9, 0, AppointmentStatus.Completed, paidCents: 1_000);
+
+        var admin = await IndicatorsOkAsync(scene.Admin.Token, Custom(day, day));
+
+        Assert.True(admin.Current.Suppressed);
+        Assert.Null(admin.Current.RevenueCents);
+    }
+
+    [Fact]
+    public async Task Admin_filtered_view_is_hidden_when_the_rest_of_the_unit_has_fewer_than_five_patients()
+    {
+        var scene = await NewSceneAsync();
+        var second = await SecondClinicianAsync(scene, scene.Tenant);
+        var day = FarTuesday();
+        for (var i = 0; i < 5; i++)
+        {
+            await SeedAsync(scene, day, 9 + (i / 2), (i % 2) * 30, AppointmentStatus.Completed);
+        }
+
+        await SeedAsync(scene, day, 9, 0, AppointmentStatus.Completed, clinician: second.UserId);
+
+        var first = await IndicatorsOkAsync(scene.Admin.Token, Custom(day, day, $"&clinicianUserId={scene.Clinician.UserId}"));
+        var combined = await IndicatorsOkAsync(scene.Admin.Token, Custom(day, day, $"&clinicianUserId={second.UserId}&serviceId={scene.ServiceId}"));
+
+        Assert.True(first.Current.Suppressed);
+        Assert.True(combined.Current.Suppressed);
     }
 
     [Fact]

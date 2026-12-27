@@ -18,7 +18,7 @@ public sealed class IndicatorsService(
     IndicatorsDbContext db,
     TimeProvider clock)
 {
-    /// <summary>Patients below which an admin view filtered by clinician or service is hidden (RN-30, RN-36).</summary>
+    /// <summary>Distinct patients (any appointment in the period) below which an admin view is hidden (RN-30, RN-36).</summary>
     public const int MinPatientsForFilteredView = 5;
 
     public const string Admin = "admin";
@@ -74,8 +74,7 @@ public sealed class IndicatorsService(
             new AppointmentStatisticsQuery(scope.TenantId, scope.UnitId, range.From, range.To, clinicianUserId, serviceId, role == Clinician ? scope.UserId : null),
             cancellationToken);
 
-        var filtered = clinicianUserId is not null || serviceId is not null;
-        if (role == Admin && filtered && stats.DistinctPatients < MinPatientsForFilteredView)
+        if (role == Admin && await IsBelowAnonymityAsync(scope, range, stats, clinicianUserId, serviceId, cancellationToken))
         {
             return new PeriodIndicators(range.From, range.To, true, null, null, null, null, null, null, null, null, null);
         }
@@ -102,6 +101,36 @@ public sealed class IndicatorsService(
             revenueCents,
             ticket,
             stats.NewPatients);
+    }
+
+    /// <summary>
+    /// The admin view hides a period when the shown group has fewer than k patients, and, when filtered,
+    /// also when the rest of the unit has fewer than k patients, so the hidden group cannot be rebuilt by
+    /// subtracting the filtered view from the unfiltered one (RN-30).
+    /// </summary>
+    private async Task<bool> IsBelowAnonymityAsync(
+        IndicatorsScope scope,
+        DateRange range,
+        AppointmentStatistics stats,
+        Guid? clinicianUserId,
+        Guid? serviceId,
+        CancellationToken cancellationToken)
+    {
+        if (stats.DistinctPatients < MinPatientsForFilteredView)
+        {
+            return true;
+        }
+
+        if (clinicianUserId is null && serviceId is null)
+        {
+            return false;
+        }
+
+        var unit = await statistics.GetAsync(
+            new AppointmentStatisticsQuery(scope.TenantId, scope.UnitId, range.From, range.To, null, null, null),
+            cancellationToken);
+        var rest = unit.DistinctPatients - stats.DistinctPatients;
+        return rest is > 0 and < MinPatientsForFilteredView;
     }
 
     public async Task<IndicatorPreferencesResponse> GetPreferencesAsync(IndicatorsScope scope, CancellationToken cancellationToken)

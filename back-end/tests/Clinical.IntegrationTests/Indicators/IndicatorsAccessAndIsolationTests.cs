@@ -53,8 +53,8 @@ public sealed class IndicatorsAccessAndIsolationTests(ApiFixture api) : Indicato
         var secretary = await IndicatorsOkAsync(attacker.Secretary.Token, Custom(day, day, $"&serviceId={victim.ServiceId}"));
 
         Assert.Equal(1, owner.Current.Scheduled);
-        Assert.Equal((0, 0, 0), (plain.Current.Scheduled, plain.Current.Completed, plain.Current.NewPatients));
-        Assert.Equal(0L, plain.Current.RevenueCents);
+        Assert.True(plain.Current.Suppressed);
+        Assert.Null(plain.Current.RevenueCents);
         Assert.True(withForeignFilters.Current.Suppressed);
         Assert.Equal(0, secretary.Current.Scheduled);
     }

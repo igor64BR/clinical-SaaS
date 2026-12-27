@@ -106,6 +106,12 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
           },
           {
+            path: 'pagina-publica',
+            canActivate: [permissionsGuard('units.manage')],
+            loadComponent: () =>
+              import('./pages/public-link/public-link.page').then((m) => m.PublicLinkPage),
+          },
+          {
             path: ':id/politica',
             loadComponent: () =>
               import('./pages/units/unit-policy.page').then((m) => m.UnitPolicyPage),

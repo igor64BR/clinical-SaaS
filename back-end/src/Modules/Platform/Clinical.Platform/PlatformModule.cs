@@ -15,6 +15,7 @@ public static class PlatformModule
     {
         services.AddSingleton(new ModuleDescriptor("PLT", IsSpecialty: false));
         services.AddModuleDbContext<PlatformDbContext>(PlatformDbContext.SchemaName, ConnectionName);
+        services.AddScoped<PlatformIndicatorsService>();
         return services;
     }
 }

@@ -1,0 +1,95 @@
+/* Shared by the signed-out pages. The backdrop wash and card shadow are artwork kept from the original login. */
+/* stylelint-disable color-no-hex, function-disallowed-list */
+ion-content {
+  --background: url('/login-bg.svg') center / cover no-repeat, var(--login-wash);
+  --login-wash: linear-gradient(160deg, #eaf4ee 0%, #cfe5d8 100%);
+}
+
+.stage {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: var(--app-space-4);
+}
+
+.page {
+  width: 100%;
+  margin: 0;
+  padding: var(--app-space-5) var(--app-space-4);
+  background: var(--app-color-surface-raised);
+  border: 1px solid var(--app-color-border, transparent);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgb(14 45 31 / 18%);
+}
+
+@media (width >= 576px) {
+  .page {
+    padding: var(--app-space-6) var(--app-space-5);
+  }
+}
+
+:host-context(.ion-palette-dark) ion-content {
+  --login-wash: linear-gradient(160deg, #0e1a14 0%, #14271d 100%);
+}
+
+:host-context(.ion-palette-dark) .page {
+  box-shadow: 0 12px 40px rgb(0 0 0 / 50%);
+}
+
+form {
+  display: grid;
+  gap: var(--app-space-4);
+}
+
+.error:focus {
+  outline: var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+.note {
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-caption);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--app-space-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--app-color-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+.summary {
+  display: grid;
+  gap: var(--app-space-1);
+  margin: 0;
+  padding: var(--app-space-3) var(--app-space-4);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-color-surface);
+}
+
+.summary dt {
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-caption);
+}
+
+.summary dd {
+  margin: 0 0 var(--app-space-2);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

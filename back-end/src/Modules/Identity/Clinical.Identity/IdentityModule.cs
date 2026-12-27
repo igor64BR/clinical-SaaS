@@ -2,6 +2,7 @@ using Clinical.Identity.Authentication;
 using Clinical.Identity.Authorization;
 using Clinical.Identity.Contracts;
 using Clinical.Identity.Persistence;
+using Clinical.Identity.Recovery;
 using Clinical.SharedKernel.Modules;
 using Clinical.SharedKernel.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -30,6 +31,10 @@ public static class IdentityModule
         services.AddScoped<AccessTokenIssuer>();
         services.AddScoped<RefreshTokenStore>();
         services.AddScoped<SessionService>();
+        services.AddScoped<PasswordResetService>();
+        services.AddSingleton<PasswordResetQueue>();
+        services.AddSingleton<PasswordResetThrottle>();
+        services.AddHostedService<PasswordResetWorker>();
         services.AddScoped<IUserAccess, UserAccess>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<IMembershipDirectory, MembershipDirectory>();

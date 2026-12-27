@@ -73,6 +73,34 @@ public static class NotificationTemplates
         return new RenderedNotification("Confirme a ligação da sua conta", html, text, "Ligação de conta", sentence);
     }
 
+    /// <summary>Password reset link, single use, valid for 30 minutes.</summary>
+    public static RenderedNotification RenderPasswordReset(string link)
+    {
+        var sentence = "Recebemos um pedido para redefinir a senha da sua conta. O link vale por 30 minutos e só pode ser usado uma vez.";
+        const string ignore = "Se você não fez o pedido, ignore este e-mail. Sua senha continua a mesma.";
+        var text = $"Olá.\n\n{sentence}\n\nRedefinir a senha: {link}\n\n{ignore}\n";
+        var html = $"<p>Olá.</p><p>{WebUtility.HtmlEncode(sentence)}</p><p><a href=\"{WebUtility.HtmlEncode(link)}\">Redefinir a senha</a></p><p>{WebUtility.HtmlEncode(ignore)}</p>";
+        return new RenderedNotification("Redefina sua senha", html, text, "Redefinição de senha", sentence);
+    }
+
+    /// <summary>Invite to join the team of a unit. Single-use link, valid for 7 days.</summary>
+    public static RenderedNotification RenderTeamInvitation(string organizationName, string unitName, string roleLabel, string link)
+    {
+        var sentence = $"Você foi convidado para a equipe da {organizationName}, unidade {unitName}, como {roleLabel}. O convite vale por 7 dias e só pode ser usado uma vez.";
+        const string ignore = "Se você não esperava este convite, ignore este e-mail.";
+        var text = $"Olá.\n\n{sentence}\n\nAceitar o convite: {link}\n\n{ignore}\n";
+        var html = $"<p>Olá.</p><p>{WebUtility.HtmlEncode(sentence)}</p><p><a href=\"{WebUtility.HtmlEncode(link)}\">Aceitar o convite</a></p><p>{WebUtility.HtmlEncode(ignore)}</p>";
+        return new RenderedNotification("Convite para a equipe", html, text, "Convite", sentence);
+    }
+
+    public static string RoleLabel(string? role) => role switch
+    {
+        "admin" => "administrador",
+        "clinician" => "clínico",
+        "secretary" => "secretaria",
+        _ => "membro da equipe",
+    };
+
     private static string Money(long cents) =>
         $"R$ {(cents / 100).ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.')},{cents % 100:00}";
 

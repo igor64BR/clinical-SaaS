@@ -16,6 +16,10 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+
+    public DbSet<Invitation> Invitations => Set<Invitation>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -57,6 +61,31 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             token.HasIndex(entity => entity.TokenHash).IsUnique();
             token.HasIndex(entity => entity.FamilyId);
             token.HasIndex(entity => entity.UserId);
+        });
+
+        modelBuilder.Entity<PasswordResetToken>(token =>
+        {
+            token.ToTable("password_reset_tokens");
+            token.HasKey(entity => entity.Id);
+            token.Property(entity => entity.TokenHash).HasMaxLength(64).IsRequired();
+            token.HasOne<AppUser>().WithMany().HasForeignKey(entity => entity.UserId).OnDelete(DeleteBehavior.Cascade);
+            token.HasIndex(entity => entity.TokenHash).IsUnique();
+            token.HasIndex(entity => entity.UserId);
+        });
+
+        modelBuilder.Entity<Invitation>(invitation =>
+        {
+            invitation.ToTable("invitations");
+            invitation.HasKey(entity => entity.Id);
+            invitation.Property(entity => entity.Email).HasMaxLength(320).IsRequired();
+            invitation.Property(entity => entity.Role).HasConversion(roleConverter).HasMaxLength(20).IsRequired();
+            invitation.Property(entity => entity.TokenHash).HasMaxLength(64).IsRequired();
+            invitation.Property(entity => entity.Status).HasMaxLength(20).IsRequired();
+            invitation.HasIndex(entity => entity.TokenHash).IsUnique();
+            invitation.HasIndex(entity => new { entity.TenantId, entity.CreatedAt });
+            invitation.HasIndex(entity => new { entity.UnitId, entity.Email, entity.Role })
+                .IsUnique()
+                .HasFilter("status = 'pending'");
         });
     }
 }

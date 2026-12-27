@@ -39,6 +39,23 @@ public sealed class IdentitySeedTests(SeedDatabaseFixture database) : IClassFixt
     }
 
     [Fact]
+    public async Task Seed_creates_two_pending_invitations_for_organization_1_idempotently_with_usable_tokens()
+    {
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+        Assert.Equal(0, await database.RunSeedAsync("Development"));
+
+        var rows = await database.QueryAsync<string>(
+            "SELECT email || '|' || role || '|' || status || '|' || token_hash FROM identity.invitations WHERE email LIKE '%@example.com' ORDER BY email");
+
+        Assert.Equal(
+            [
+                $"joana.martins@example.com|secretary|pending|{Clinical.Identity.Invitations.InvitationTokens.Hash(InvitationsSeeder.TokenOf("joana"))}",
+                $"ricardo.almeida@example.com|clinician|pending|{Clinical.Identity.Invitations.InvitationTokens.Hash(InvitationsSeeder.TokenOf("ricardo"))}",
+            ],
+            rows);
+    }
+
+    [Fact]
     public async Task Seed_marks_only_the_super_admin_and_leaves_patient_without_membership()
     {
         Assert.Equal(0, await database.RunSeedAsync("Development"));

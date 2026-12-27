@@ -48,3 +48,7 @@ Expediente do clinico da org 1 na unidade 1: segunda a sexta, 08:00-12:00 e 14:0
 `PrivacySeeder` (ordem 800): vincula `paciente@test.com` ao paciente `adult1` da org 1 (mesmo e-mail), com termos e politica v1 aceitos e um pedido de correcao aberto (prazo de 15 dias).
 
 `DentistrySeeder` (ordem 700): catalogo padrao de procedimentos em cada uma das 4 unidades (`DefaultProcedureCatalog`) e odontograma do paciente `adult1` da org 1 (carie no 36-O, ausente no 18), ligado as evolucoes semeadas do prontuario. Mais o plano v1 ativo do mesmo paciente: restauracao 36-O (etapa 1) e profilaxia (etapa 2).
+
+## Convites
+
+`InvitationsSeeder` (ordem 250): dois convites pendentes da org 1, enviados por `admin@test.com`: `joana.martins@example.com` (secretaria, unidade 1) e `ricardo.almeida@example.com` (clinico, unidade 2). Os tokens sao fixos, so para dev. Para tentar o aceite: `InvitationsSeeder.TokenOf("joana")` ou `TokenOf("ricardo")` em `GET /api/invitations/accept/{token}`. Cada convite vale 7 dias a partir do seed.

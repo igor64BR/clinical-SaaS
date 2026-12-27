@@ -29,6 +29,7 @@ public static class NotificationsModule
         services.AddOptions<DispatcherOptions>().Bind(configuration.GetSection(DispatcherOptions.Section));
         services.TryAddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<INotificationOutbox, SqlNotificationOutbox>();
+        services.AddSingleton<IAccountMailer, AccountMailer>();
         services.AddSingleton<OutboxDispatcher>();
         services.AddHostedService<OutboxDispatcherService>();
         services.AddSingleton<IRealtimePublisher, SignalRRealtimePublisher>();

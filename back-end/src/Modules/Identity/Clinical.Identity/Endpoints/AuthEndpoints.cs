@@ -15,6 +15,9 @@ public static class AuthEndpointNames
 {
     public const string LoginLimit = "login";
     public const string RefreshLimit = "refresh";
+    public const string ForgotLimit = "password-forgot";
+    public const string ResetLimit = "password-reset";
+    public const string InvitationAcceptLimit = "invitation-accept";
 }
 
 internal static class AuthEndpoints

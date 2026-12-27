@@ -39,7 +39,7 @@ Secretario SHALL ver contagens e ocupacao, sem receita e ticket. Clinico SHALL v
 
 ### Requirement: Supressao k<5
 
-Na visao admin, periodo com menos de 5 pacientes distintos SHALL voltar metricas `null` e `suppressed = true`, com ou sem filtro. Com filtro de clinico ou servico (ou os dois), o periodo SHALL ser suprimido tambem quando o resto da unidade tiver de 1 a 4 pacientes, para impedir reconstruir o grupo por diferenca (RN-30). Conta paciente com qualquer consulta no periodo.
+Na visao admin, periodo com menos de 5 pacientes distintos SHALL voltar metricas `null` e `suppressed = true`, com ou sem filtro. Com filtro de clinico ou servico (ou os dois), o periodo SHALL ser suprimido tambem quando o resto da unidade tiver de 1 a 4 pacientes, para impedir reconstruir o grupo por diferenca (RN-30). Com os dois filtros, o mesmo vale contra cada filtro isolado. Conta paciente com qualquer consulta no periodo.
 
 #### Scenario: Diferenca
 

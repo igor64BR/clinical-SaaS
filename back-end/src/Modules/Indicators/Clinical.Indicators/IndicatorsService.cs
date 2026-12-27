@@ -126,11 +126,27 @@ public sealed class IndicatorsService(
             return false;
         }
 
-        var unit = await statistics.GetAsync(
-            new AppointmentStatisticsQuery(scope.TenantId, scope.UnitId, range.From, range.To, null, null, null),
-            cancellationToken);
-        var rest = unit.DistinctPatients - stats.DistinctPatients;
-        return rest is > 0 and < MinPatientsForFilteredView;
+        // Every broader view the admin can also open is a parent: unit, and with both filters, each single filter.
+        var parents = new List<(Guid? Clinician, Guid? Service)> { (null, null) };
+        if (clinicianUserId is not null && serviceId is not null)
+        {
+            parents.Add((clinicianUserId, null));
+            parents.Add((null, serviceId));
+        }
+
+        foreach (var (parentClinician, parentService) in parents)
+        {
+            var parent = await statistics.GetAsync(
+                new AppointmentStatisticsQuery(scope.TenantId, scope.UnitId, range.From, range.To, parentClinician, parentService, null),
+                cancellationToken);
+            var rest = parent.DistinctPatients - stats.DistinctPatients;
+            if (rest is > 0 and < MinPatientsForFilteredView)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public async Task<IndicatorPreferencesResponse> GetPreferencesAsync(IndicatorsScope scope, CancellationToken cancellationToken)

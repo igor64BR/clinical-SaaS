@@ -201,6 +201,41 @@ public sealed class IndicatorsMetricsTests(ApiFixture api) : IndicatorsTestBase(
     }
 
     [Fact]
+    public async Task Admin_combined_filter_is_hidden_when_it_differs_from_a_single_filter_by_fewer_than_five_patients()
+    {
+        var scene = await NewSceneAsync();
+        var second = await SecondClinicianAsync(scene, scene.Tenant);
+        var day = FarTuesday();
+        var otherService = Guid.NewGuid();
+        for (var i = 0; i < 8; i++)
+        {
+            var id = await SeedAsync(scene, day, 8 + (i / 2) + (i >= 6 ? 3 : 0), (i % 2) * 30, AppointmentStatus.Completed);
+            if (i < 3)
+            {
+                await MoveToServiceAsync(id, otherService);
+            }
+        }
+
+        for (var i = 0; i < 5; i++)
+        {
+            var id = await SeedAsync(scene, day, 14 + (i / 2), (i % 2) * 30, AppointmentStatus.Completed, clinician: second.UserId);
+            await MoveToServiceAsync(id, otherService);
+        }
+
+        var single = await IndicatorsOkAsync(scene.Admin.Token, Custom(day, day, $"&serviceId={scene.ServiceId}"));
+        var combined = await IndicatorsOkAsync(scene.Admin.Token, Custom(day, day, $"&clinicianUserId={scene.Clinician.UserId}&serviceId={scene.ServiceId}"));
+
+        Assert.False(single.Current.Suppressed);
+        Assert.True(combined.Current.Suppressed);
+    }
+
+    private async Task MoveToServiceAsync(Guid appointment, Guid service) =>
+        Assert.Equal(1L, await ScalarAsync<long>(
+            "WITH changed AS (UPDATE scheduling.appointments SET service_id = @s WHERE id = @i RETURNING 1) SELECT count(*) FROM changed",
+            ("s", service),
+            ("i", appointment)));
+
+    [Fact]
     public async Task Unknown_clinician_or_service_ids_give_empty_numbers_without_an_error()
     {
         var scene = await NewSceneAsync();

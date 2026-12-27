@@ -14,6 +14,8 @@ public sealed class SchedulingDbContext(DbContextOptions<SchedulingDbContext> op
 
     public DbSet<Appointment> Appointments => Set<Appointment>();
 
+    public DbSet<UnitPolicy> UnitPolicies => Set<UnitPolicy>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -34,6 +36,16 @@ public sealed class SchedulingDbContext(DbContextOptions<SchedulingDbContext> op
             exception.Property(entity => entity.Reason).HasMaxLength(120);
             exception.HasIndex(entity => new { entity.TenantId, entity.UnitId, entity.Date });
             exception.ToTable(table => table.HasCheckConstraint("ck_schedule_blocks_times", "(start_time IS NULL AND end_time IS NULL) OR (start_time IS NOT NULL AND end_time IS NOT NULL AND end_time > start_time)"));
+        });
+
+        modelBuilder.Entity<UnitPolicy>(policy =>
+        {
+            policy.ToTable("unit_policies");
+            policy.HasKey(entity => entity.UnitId);
+            policy.Property(entity => entity.SelfBookingMode).HasMaxLength(30).HasDefaultValue(UnitPolicyDefaults.SelfBookingMode).IsRequired();
+            policy.Property(entity => entity.MinNoticeHours).HasDefaultValue(UnitPolicyDefaults.MinNoticeHours).HasSentinel(-1);
+            policy.ToTable(table => table.HasCheckConstraint("ck_unit_policies_min_notice", "min_notice_hours BETWEEN 0 AND 168"));
+            policy.ToTable(table => table.HasCheckConstraint("ck_unit_policies_mode", "self_booking_mode IN ('Confirmed', 'AwaitingConfirmation')"));
         });
 
         modelBuilder.Entity<Appointment>(appointment =>

@@ -33,6 +33,24 @@ internal sealed class PatientDirectory(IServiceScopeFactory scopes) : IPatientDi
         return rows.Select(row => new PatientContact(row.Id, row.FullName, row.SocialName, Mobile(protector, tenantId, row.MobileCipher), row.Email, row.UserId)).ToList();
     }
 
+    public async Task<PatientContact?> FindByUserAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().TenantId = tenantId;
+        var db = scope.ServiceProvider.GetRequiredService<PatientsDbContext>();
+        var id = await db.Patients.AsNoTracking()
+            .Where(patient => patient.TenantId == tenantId && patient.UserId == userId && patient.AnonymizedAt == null)
+            .Select(patient => (Guid?)patient.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (id is not { } found)
+        {
+            return null;
+        }
+
+        var contacts = await FindAsync(tenantId, [found], cancellationToken);
+        return contacts.Count > 0 ? contacts[0] : null;
+    }
+
     private static string? Mobile(IFieldProtector protector, Guid tenantId, byte[] cipher)
     {
         if (cipher.Length == 0)

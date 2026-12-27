@@ -168,6 +168,50 @@ namespace Clinical.Scheduling.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Clinical.Scheduling.UnitPolicy", b =>
+                {
+                    b.Property<Guid>("UnitId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<int>("MinNoticeHours")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(24)
+                        .HasColumnName("min_notice_hours");
+
+                    b.Property<string>("SelfBookingMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("AwaitingConfirmation")
+                        .HasColumnName("self_booking_mode");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("UnitId")
+                        .HasName("pk_unit_policies");
+
+                    b.ToTable("unit_policies", "scheduling", t =>
+                        {
+                            t.HasCheckConstraint("ck_unit_policies_min_notice", "min_notice_hours BETWEEN 0 AND 168");
+
+                            t.HasCheckConstraint("ck_unit_policies_mode", "self_booking_mode IN ('Confirmed', 'AwaitingConfirmation')");
+                        });
+                });
+
             modelBuilder.Entity("Clinical.Scheduling.WorkingHour", b =>
                 {
                     b.Property<Guid>("Id")

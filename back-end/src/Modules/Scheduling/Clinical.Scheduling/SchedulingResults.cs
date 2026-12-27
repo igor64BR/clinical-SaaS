@@ -8,6 +8,10 @@ internal static class SchedulingResults
     public static IResult Conflict(string code, string detail) =>
         Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Conflict", detail: detail, extensions: new Dictionary<string, object?> { ["code"] = code });
 
+    /// <summary>The caller is well formed and allowed, but a business window rule blocks the change.</summary>
+    public static IResult Unprocessable(string code, string detail) =>
+        Results.Problem(statusCode: StatusCodes.Status422UnprocessableEntity, title: "Unprocessable", detail: detail, extensions: new Dictionary<string, object?> { ["code"] = code });
+
     public static IResult Forbidden() =>
         Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Forbidden");
 

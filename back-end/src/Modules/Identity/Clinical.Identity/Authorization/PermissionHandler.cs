@@ -33,8 +33,8 @@ internal sealed class PermissionHandler(IUserAccess access, IPatientAccountLinks
             return;
         }
 
-        // privacy.self is never part of a role: it comes from an account linked to a patient of the active organization.
-        if (wanted.Contains(Permissions.PrivacySelf)
+        // privacy.self and scheduling.self are never part of a role: they come from an account linked to a patient of the active organization.
+        if ((wanted.Contains(Permissions.PrivacySelf) || wanted.Contains(Permissions.SchedulingSelf))
             && tenantId is { } tenant
             && context.User.UserId() is { } userId
             && await links.IsLinkedAsync(tenant, userId, cancellationToken))

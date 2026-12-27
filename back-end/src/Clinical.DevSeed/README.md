@@ -22,16 +22,20 @@ Pode rodar varias vezes. Ids e dados nao mudam.
 
 Senha unica de dev para todos: `Password@123`. So existe aqui e na constante `IdentitySeeder.DefaultPassword`. Nunca vai para log.
 
-| E-mail                | Papel                                               |
-| --------------------- | --------------------------------------------------- |
-| `paciente@test.com`   | paciente (sem vinculo de equipe)                    |
-| `secretaria@test.com` | secretario na unidade 1 da org 1                    |
-| `clinico@test.com`    | clinico na unidade 1 da org 1                       |
-| `admin@test.com`      | admin nas unidades 1 e 2 da org 1                   |
-| `admin2@test.com`     | admin na unidade 1 da org 2                         |
-| `superadmin@test.com` | super admin (flag global, sem vinculo)              |
-| `multipapel@test.com` | clinico na unidade 1 e admin na unidade 2 (org 1)   |
-| `multiorg@test.com`   | secretario na org 1 (unidade 1) e na org 2 (unid 1) |
+| E-mail                      | Papel                                                         |
+| --------------------------- | ------------------------------------------------------------- |
+| `paciente@test.com`         | paciente (sem vinculo de equipe)                              |
+| `secretaria@test.com`       | secretario na unidade 1 da org 1                              |
+| `clinico@test.com`          | clinico na unidade 1 da org 1                                 |
+| `clinico.pendente@test.com` | clinico na unidade 1 da org 1, registro CRO-ES 34567 pendente |
+| `clinico.inativo@test.com`  | clinico na unidade 1 da org 1, registro CRO-SP 45678 inativo  |
+| `admin@test.com`            | admin nas unidades 1 e 2 da org 1                             |
+| `admin2@test.com`           | admin na unidade 1 da org 2                                   |
+| `superadmin@test.com`       | super admin (flag global, sem vinculo)                        |
+| `multipapel@test.com`       | clinico na unidade 1 e admin na unidade 2 (org 1)             |
+| `multiorg@test.com`         | secretario na org 1 (unidade 1) e na org 2 (unid 1)           |
+
+Registro profissional (RF-IAM-14): `clinico` (CRO-ES 12345) e `multipapel` (CRO-ES 23456) ativos; `clinico.pendente` e `clinico.inativo` demonstram os outros estados na tela de equipe.
 
 Login: `POST /api/auth/login` com `{ "email", "password" }`.
 

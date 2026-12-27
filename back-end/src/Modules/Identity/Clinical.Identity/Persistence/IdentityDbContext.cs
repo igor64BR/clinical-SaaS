@@ -20,6 +20,8 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
 
     public DbSet<Invitation> Invitations => Set<Invitation>();
 
+    public DbSet<ProfessionalRegistry> ProfessionalRegistries => Set<ProfessionalRegistry>();
+
     protected override string Schema => SchemaName;
 
     protected override void ConfigureModule(ModelBuilder modelBuilder)
@@ -86,6 +88,18 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             invitation.HasIndex(entity => new { entity.UnitId, entity.Email, entity.Role })
                 .IsUnique()
                 .HasFilter("status = 'pending'");
+        });
+
+        modelBuilder.Entity<ProfessionalRegistry>(registry =>
+        {
+            registry.ToTable("professional_registries");
+            registry.HasKey(entity => entity.Id);
+            registry.Property(entity => entity.Council).HasMaxLength(10).IsRequired();
+            registry.Property(entity => entity.Number).HasMaxLength(20).IsRequired();
+            registry.Property(entity => entity.Uf).HasMaxLength(2).IsFixedLength().IsRequired();
+            registry.Property(entity => entity.Status).HasMaxLength(20).IsRequired();
+            registry.HasOne<AppUser>().WithMany().HasForeignKey(entity => entity.UserId).OnDelete(DeleteBehavior.Restrict);
+            registry.HasIndex(entity => new { entity.TenantId, entity.UserId }).IsUnique();
         });
     }
 }

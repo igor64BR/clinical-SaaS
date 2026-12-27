@@ -40,6 +40,7 @@ public static class TreatmentPlanEndpoints
 
         group.MapPost("/", CreateAsync)
             .RequirePermission(Permissions.DentistryWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<PlanResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -48,6 +49,7 @@ public static class TreatmentPlanEndpoints
 
         group.MapPut("/{planId:guid}/items", ReplaceItemsAsync)
             .RequirePermission(Permissions.DentistryWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<PlanResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -58,6 +60,7 @@ public static class TreatmentPlanEndpoints
 
         group.MapPost("/{planId:guid}/activate", ActivateAsync)
             .RequirePermission(Permissions.DentistryWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<PlanResponse>()
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status401Unauthorized)

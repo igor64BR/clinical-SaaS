@@ -16,6 +16,7 @@ import { AppEmptyState } from '../../ui/empty-state/empty-state.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppTimeField } from '../../ui/time-field/time-field.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
+import { PatientSchedulingService } from '../patient-scheduling/patient-scheduling.service';
 import { SchedulingService } from './scheduling.service';
 import { timeInZone } from './scheduling-rules';
 
@@ -93,6 +94,7 @@ import { timeInZone } from './scheduling-rules';
 })
 export class SlotPicker {
   private readonly scheduling = inject(SchedulingService);
+  private readonly selfScheduling = inject(PatientSchedulingService);
 
   readonly unitId = input.required<string>();
   readonly clinicianId = input.required<string>();
@@ -104,6 +106,10 @@ export class SlotPicker {
   readonly wheel = input(false, { transform: booleanAttribute });
   /** Bump to force a reload (after a 409). */
   readonly reloadKey = input(0);
+  /** Patient mode: reads /me/availability (a patient cannot read the unit or the staff agenda). */
+  readonly self = input(false, { transform: booleanAttribute });
+  /** Unit time zone when the caller already knows it (skips the unit lookup). */
+  readonly zoneId = input<string | null>(null);
   readonly picked = output<string>();
   /** Emits the available slots after each load so the parent can drop a stale choice. */
   readonly loaded = output<string[]>();
@@ -143,23 +149,38 @@ export class SlotPicker {
   async load(): Promise<void> {
     this.loading.set(true);
     this.failed.set(false);
-    const zone = await this.scheduling.timeZoneOf(this.unitId());
-    this.zone.set(zone);
     const day = this.date();
-    const result = await this.scheduling.availability(
-      this.unitId(),
-      this.clinicianId(),
-      this.serviceId(),
-      // Availability takes local dates (inclusive), not instants.
-      day,
-      day,
-    );
+    let zone = this.zoneId();
+    let result: { ok: boolean; slots: SlotResponse[]; zone?: string };
+    if (this.self()) {
+      const outcome = await this.selfScheduling.availability(
+        this.unitId(),
+        this.clinicianId(),
+        this.serviceId(),
+        day,
+      );
+      result = outcome.ok
+        ? { ok: true, slots: outcome.data.slots, zone: outcome.data.timeZone }
+        : { ok: false, slots: [] };
+    } else {
+      zone ??= await this.scheduling.timeZoneOf(this.unitId());
+      const outcome = await this.scheduling.availability(
+        this.unitId(),
+        this.clinicianId(),
+        this.serviceId(),
+        // Availability takes local dates (inclusive), not instants.
+        day,
+        day,
+      );
+      result = outcome.ok ? { ok: true, slots: outcome.data.slots } : { ok: false, slots: [] };
+    }
+    this.zone.set(zone ?? result.zone ?? this.zone());
     if (result.ok) {
-      this.slots.set(result.data.slots);
-      this.loaded.emit(result.data.slots.map((s) => s.startsAt));
+      this.slots.set(result.slots);
+      this.loaded.emit(result.slots.map((s) => s.startsAt));
       // A roller always shows a value: start on the first free time so the screen never reads blank.
-      const first = result.data.slots[0];
-      if (this.wheel() && first && !result.data.slots.some((s) => s.startsAt === this.selected()))
+      const first = result.slots[0];
+      if (this.wheel() && first && !result.slots.some((s) => s.startsAt === this.selected()))
         this.picked.emit(first.startsAt);
     } else {
       this.failed.set(true);

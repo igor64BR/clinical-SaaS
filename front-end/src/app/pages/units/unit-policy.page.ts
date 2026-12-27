@@ -1,0 +1,197 @@
+import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
+import { AppErrorState } from '../../ui/error-state/error-state.component';
+import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
+import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
+import { AppTextField } from '../../ui/text-field/text-field.component';
+import {
+  MAX_NOTICE_HOURS,
+  MIN_NOTICE_HOURS,
+  SELF_BOOKING_MODES,
+  type SelfBookingMode,
+  UnitPolicyService,
+} from './unit-policy.service';
+
+type Status = 'loading' | 'ready' | 'error';
+
+/** Politica de agenda: how patient bookings start and how late a patient may still change them. Admin only (units.manage). */
+@Component({
+  selector: 'app-unit-policy',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    IonContent,
+    IonButton,
+    AppAlertBanner,
+    AppErrorState,
+    AppInnerHeader,
+    AppSkeletonList,
+    AppTextField,
+  ],
+  styles: `
+    .page {
+      max-width: 720px;
+    }
+    form {
+      display: grid;
+      gap: var(--app-space-4);
+    }
+    fieldset {
+      display: grid;
+      gap: var(--app-space-2);
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    legend {
+      padding: 0;
+      font-weight: 600;
+    }
+    .mode {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--app-space-3);
+      min-height: 44px;
+      padding: var(--app-space-3);
+      border: 1px solid var(--app-color-border);
+      border-radius: var(--app-radius-md);
+      cursor: pointer;
+    }
+    .mode input {
+      margin-top: 4px;
+      accent-color: var(--app-color-accent);
+    }
+    .mode span {
+      display: grid;
+    }
+    .mode small {
+      color: var(--app-color-text-muted);
+    }
+    .actions ion-button {
+      margin: 0;
+    }
+    @media (width < 576px) {
+      .actions ion-button {
+        width: 100%;
+      }
+    }
+  `,
+  template: `
+    <ng-container *transloco="let t">
+      <ion-content>
+        <main class="app-page page">
+          <app-inner-header [title]="t('unitPolicy.title')" [backLink]="'/app/unidades/' + id()" />
+          @switch (status()) {
+            @case ('loading') {
+              <app-skeleton-list [rows]="3" />
+            }
+            @case ('error') {
+              <app-error-state (retry)="load()" />
+            }
+            @default {
+              @if (saved()) {
+                <app-alert-banner tone="success" [title]="t('unitPolicy.saved')" />
+              }
+              @if (failed()) {
+                <app-alert-banner tone="critical" [title]="t('unitPolicy.failed')" />
+              }
+              <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+                <fieldset>
+                  <legend>{{ t('unitPolicy.mode.label') }}</legend>
+                  @for (mode of modes; track mode) {
+                    <label class="mode">
+                      <input type="radio" formControlName="mode" [value]="mode" />
+                      <span>
+                        <strong>{{ t('unitPolicy.mode.' + mode) }}</strong>
+                        <small>{{ t('unitPolicy.mode.' + mode + 'Hint') }}</small>
+                      </span>
+                    </label>
+                  }
+                </fieldset>
+                <app-text-field
+                  [label]="t('unitPolicy.notice.label')"
+                  [hint]="t('unitPolicy.notice.hint')"
+                  [error]="noticeInvalid() ? t('unitPolicy.notice.error') : ''"
+                >
+                  <input formControlName="hours" type="number" inputmode="numeric" step="1" />
+                </app-text-field>
+                <div class="actions">
+                  <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
+                </div>
+              </form>
+            }
+          }
+        </main>
+      </ion-content>
+    </ng-container>
+  `,
+})
+export class UnitPolicyPage implements OnInit {
+  /** Route param: the unit. */
+  readonly id = input.required<string>();
+
+  private readonly policy = inject(UnitPolicyService);
+
+  protected readonly modes = SELF_BOOKING_MODES;
+  protected readonly status = signal<Status>('loading');
+  protected readonly busy = signal(false);
+  protected readonly saved = signal(false);
+  protected readonly failed = signal(false);
+
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    mode: ['AwaitingConfirmation' as SelfBookingMode, Validators.required],
+    hours: [
+      24 as number | null,
+      [
+        Validators.required,
+        Validators.min(MIN_NOTICE_HOURS),
+        Validators.max(MAX_NOTICE_HOURS),
+        // Whole hours only: the back end stores an integer.
+        (control) => (Number.isInteger(control.value) ? null : { integer: true }),
+      ],
+    ],
+  });
+
+  ngOnInit(): Promise<void> {
+    return this.load();
+  }
+
+  protected noticeInvalid(): boolean {
+    const control = this.form.controls.hours;
+    return control.invalid && (control.touched || control.dirty);
+  }
+
+  async load(): Promise<void> {
+    this.status.set('loading');
+    const result = await this.policy.get(this.id());
+    if (!result.ok) {
+      this.status.set('error');
+      return;
+    }
+    this.form.setValue({
+      mode: result.data.selfBookingMode as SelfBookingMode,
+      hours: Number(result.data.minNoticeHours),
+    });
+    this.status.set('ready');
+  }
+
+  protected async save(): Promise<void> {
+    this.saved.set(false);
+    this.failed.set(false);
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const { mode, hours } = this.form.getRawValue();
+    this.busy.set(true);
+    const result = await this.policy.save(this.id(), mode, hours as number);
+    this.busy.set(false);
+    if (result.ok) this.saved.set(true);
+    else this.failed.set(true);
+  }
+}

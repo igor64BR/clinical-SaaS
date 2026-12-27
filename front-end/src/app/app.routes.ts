@@ -106,8 +106,43 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
           },
           {
+            path: ':id/politica',
+            loadComponent: () =>
+              import('./pages/units/unit-policy.page').then((m) => m.UnitPolicyPage),
+          },
+          {
             path: ':id',
             loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
+        ],
+      },
+      {
+        path: 'agendar',
+        canActivate: [permissionGuard],
+        data: { destination: 'agendar' },
+        loadComponent: () =>
+          import('./pages/patient-scheduling/book-appointment.page').then(
+            (m) => m.BookAppointmentPage,
+          ),
+      },
+      {
+        path: 'minhas-consultas',
+        canActivate: [permissionGuard],
+        data: { destination: 'minhas-consultas' },
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/patient-scheduling/my-appointments.page').then(
+                (m) => m.MyAppointmentsPage,
+              ),
+          },
+          {
+            path: ':id/remarcar',
+            loadComponent: () =>
+              import('./pages/patient-scheduling/reschedule-appointment.page').then(
+                (m) => m.RescheduleAppointmentPage,
+              ),
           },
         ],
       },

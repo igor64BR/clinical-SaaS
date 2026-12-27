@@ -228,7 +228,9 @@ test('titular aceita os termos, baixa a exportação e pede correção que a equ
   await page.locator('#terms').check();
   await page.locator('#policy').check();
   await page.getByRole('button', { name: 'Aceitar e continuar' }).click();
-  await expect(page).toHaveURL(/\/app\/perfil/);
+  // The patient home is Agendar now: open Perfil from there.
+  await expect(page).toHaveURL(/\/app\/agendar/);
+  await page.goto('/app/perfil');
   await expect(page.getByRole('heading', { name: 'Privacidade e dados' })).toBeVisible();
 
   await closeOpenOfPatient(request, patientName);

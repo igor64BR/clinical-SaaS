@@ -1,5 +1,6 @@
 using Clinical.Catalog.Contracts;
 using Clinical.Identity.Contracts;
+using Clinical.Organizations.Contracts;
 using Clinical.Scheduling.Appointments;
 using Clinical.Scheduling.Availability;
 using Clinical.Scheduling.Calendar;
@@ -18,6 +19,15 @@ public sealed record SelfRescheduleRequest(DateTimeOffset? StartsAt);
 
 public sealed record SelfCancelRequest(string? Reason);
 
+/// <summary>Clinician a patient may pick (id and name only).</summary>
+public sealed record SelfClinicianOption(Guid Id, string Name);
+
+/// <summary>Service a patient may book in a unit, with its clinicians.</summary>
+public sealed record SelfServiceOption(Guid Id, string Name, int DurationMinutes, IReadOnlyList<SelfClinicianOption> Clinicians);
+
+/// <summary>Active unit of the tenant with what can be booked there.</summary>
+public sealed record SelfUnitOption(Guid Id, string Name, string TimeZone, IReadOnlyList<SelfServiceOption> Services);
+
 /// <summary>What the patient sees of an own appointment. No other patient, no clinical data.</summary>
 /// <param name="ChangeableUntil">Last moment the patient may cancel or reschedule (start minus the notice of the unit).</param>
 public sealed record SelfAppointmentResponse(
@@ -29,7 +39,8 @@ public sealed record SelfAppointmentResponse(
     DateTimeOffset StartsAt,
     DateTimeOffset EndsAt,
     string Status,
-    DateTimeOffset ChangeableUntil);
+    DateTimeOffset ChangeableUntil,
+    string? ClinicianName = null);
 
 /// <summary>Patient self scheduling (RF-AGE-08/09/13). The patient is the record linked to the account in the token tenant.</summary>
 public static class SelfSchedulingEndpoints
@@ -41,6 +52,13 @@ public static class SelfSchedulingEndpoints
     public static IEndpointRouteBuilder MapSchedulingSelfEndpoints(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/api/scheduling/me").WithTags("Scheduling");
+
+        group.MapGet("/options", OptionsAsync)
+            .RequirePermission(Permissions.SchedulingSelf)
+            .Produces<IReadOnlyList<SelfUnitOption>>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapGet("/availability", AvailabilityAsync)
             .RequirePermission(Permissions.SchedulingSelf)
@@ -114,7 +132,43 @@ public static class SelfSchedulingEndpoints
         return await AvailabilityEndpoints.ComputeAsync(unit, clinicianId, serviceId, from, to, db, catalog, clock, cancellationToken);
     }
 
-    private static async Task<IResult> ListAsync(SchedulingAccess access, SchedulingDbContext db, CancellationToken cancellationToken)
+    /// <summary>Units, services and clinicians the patient can book. A patient role holds no catalog or unit permission, so this route is the only way to discover them.</summary>
+    private static async Task<IResult> OptionsAsync(
+        SchedulingAccess access,
+        ICurrentUser currentUser,
+        IUnitDirectory units,
+        ICatalogDirectory catalog,
+        IMembershipDirectory memberships,
+        CancellationToken cancellationToken)
+    {
+        if (await access.ResolveOwnPatientAsync(cancellationToken) is null || currentUser.TenantId is not { } tenantId)
+        {
+            return Results.NotFound();
+        }
+
+        var result = new List<SelfUnitOption>();
+        foreach (var unit in await units.ListActiveUnitsAsync(tenantId, cancellationToken))
+        {
+            var bookable = await catalog.ListBookableAsync(tenantId, unit.Id, cancellationToken);
+            var names = await memberships.FindNamesAsync(tenantId, bookable.SelectMany(b => b.ClinicianIds).Distinct().ToList(), cancellationToken);
+            var services = bookable
+                .Select(b => new SelfServiceOption(
+                    b.Service.Id,
+                    b.Service.Name,
+                    b.Service.DurationMinutes,
+                    b.ClinicianIds.Where(names.ContainsKey).Select(id => new SelfClinicianOption(id, names[id])).OrderBy(c => c.Name).ToList()))
+                .Where(service => service.Clinicians.Count > 0)
+                .ToList();
+            if (services.Count > 0)
+            {
+                result.Add(new SelfUnitOption(unit.Id, unit.Name, unit.TimeZone, services));
+            }
+        }
+
+        return Results.Ok(result);
+    }
+
+    private static async Task<IResult> ListAsync(SchedulingAccess access, SchedulingDbContext db, IMembershipDirectory memberships, ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         if (await access.ResolveOwnPatientAsync(cancellationToken) is not { } patientId)
         {
@@ -129,8 +183,14 @@ public static class SelfSchedulingEndpoints
         var unitIds = rows.Select(a => a.UnitId).Distinct().ToList();
         var policies = (await db.UnitPolicies.AsNoTracking().Where(p => unitIds.Contains(p.UnitId)).ToListAsync(cancellationToken))
             .ToDictionary(p => p.UnitId);
+        var names = currentUser.TenantId is { } tenantId
+            ? await memberships.FindNamesAsync(tenantId, rows.Select(a => a.ClinicianUserId).Distinct().ToList(), cancellationToken)
+            : new Dictionary<Guid, string>();
         return Results.Ok(rows
-            .Select(a => ToResponse(a, policies.TryGetValue(a.UnitId, out var policy) ? policy.MinNoticeHours : UnitPolicyDefaults.MinNoticeHours))
+            .Select(a => ToResponse(a, policies.TryGetValue(a.UnitId, out var policy) ? policy.MinNoticeHours : UnitPolicyDefaults.MinNoticeHours) with
+            {
+                ClinicianName = names.GetValueOrDefault(a.ClinicianUserId),
+            })
             .ToList());
     }
 

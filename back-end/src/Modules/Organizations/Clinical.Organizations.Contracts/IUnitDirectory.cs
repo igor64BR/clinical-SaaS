@@ -13,6 +13,9 @@ public interface IUnitDirectory
         IReadOnlyCollection<Guid> unitIds,
         CancellationToken cancellationToken);
 
+    /// <summary>Active units of one tenant, ordered by name.</summary>
+    Task<IReadOnlyList<UnitSummary>> ListActiveUnitsAsync(Guid tenantId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<OrganizationSummary>> FindOrganizationsAsync(
         IReadOnlyCollection<Guid> tenantIds,
         CancellationToken cancellationToken);

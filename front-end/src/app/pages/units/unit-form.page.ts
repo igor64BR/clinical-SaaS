@@ -15,7 +15,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { ToastController } from '@ionic/angular/toast-controller';
@@ -39,6 +39,7 @@ import { AppTextField } from '../../ui/text-field/text-field.component';
 import { AppMask } from '../../ui/mask/mask.directive';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { SessionStore } from '../../core/session/session.store';
+import { HasPermissionDirective } from '../../core/session/has-permission.directive';
 
 /** Same UF list as the back end (UnitRequestValidator). */
 export const STATES = [
@@ -146,6 +147,8 @@ type Field =
     AppTextField,
     AppMask,
     AppInnerHeader,
+    RouterLink,
+    HasPermissionDirective,
   ],
   styles: `
     .app-page--form {
@@ -313,6 +316,16 @@ type Field =
             </app-tabs>
             <div class="actions">
               <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
+              @if (id() && unit()?.isActive) {
+                <ion-button
+                  *hasPermission="'units.manage'"
+                  type="button"
+                  fill="outline"
+                  [routerLink]="['/app/unidades', id(), 'politica']"
+                >
+                  {{ t('unitPolicy.link') }}
+                </ion-button>
+              }
               @if (unit()?.isActive) {
                 <ion-button
                   type="button"

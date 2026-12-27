@@ -28,9 +28,9 @@ describe('layoutFor', () => {
     }
   });
 
-  it('patient sees only Perfil until the other screens exist', () => {
+  it('patient sees Agendar, Consultas and Perfil', () => {
     const layout = layoutFor(context({ accountKind: 'patient', roles: [], permissions: [] }));
-    expect(ids(layout.all)).toEqual(['perfil']);
+    expect(ids(layout.all)).toEqual(['agendar', 'minhas-consultas', 'perfil']);
   });
 
   it('puts Pedidos LGPD under "Mais", never in the tab bar, for secretary and admin only', () => {
@@ -81,9 +81,9 @@ describe('homePathFor', () => {
     expect(homePathFor(context({ roles: ['secretary'], permissions: [] }))).toBe('inicio');
   });
 
-  it('opens Perfil for the patient account', () => {
+  it('opens Agendar for the patient account', () => {
     expect(homePathFor(context({ accountKind: 'patient', roles: [], permissions: [] }))).toBe(
-      'perfil',
+      'agendar',
     );
   });
 

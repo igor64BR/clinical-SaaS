@@ -5205,6 +5205,61 @@
         ]
       }
     },
+    "/api/scheduling/me/options": {
+      "get": {
+        "tags": [
+          "Scheduling"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SelfUnitOption"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          { }
+        ]
+      }
+    },
     "/api/scheduling/me/availability": {
       "get": {
         "tags": [
@@ -12650,6 +12705,12 @@
           "changeableUntil": {
             "type": "string",
             "format": "date-time"
+          },
+          "clinicianName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -12706,6 +12767,22 @@
           }
         }
       },
+      "SelfClinicianOption": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "SelfRescheduleRequest": {
         "required": [
           "startsAt"
@@ -12718,6 +12795,65 @@
               "string"
             ],
             "format": "date-time"
+          }
+        }
+      },
+      "SelfServiceOption": {
+        "required": [
+          "id",
+          "name",
+          "durationMinutes",
+          "clinicians"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "clinicians": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SelfClinicianOption"
+            }
+          }
+        }
+      },
+      "SelfUnitOption": {
+        "required": [
+          "id",
+          "name",
+          "timeZone",
+          "services"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SelfServiceOption"
+            }
           }
         }
       },

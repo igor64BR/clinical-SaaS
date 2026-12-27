@@ -806,6 +806,7 @@ export type SelfAppointmentResponse = {
     endsAt: string;
     status: string;
     changeableUntil: string;
+    clinicianName?: null | string;
 };
 
 export type SelfBookRequest = {
@@ -819,8 +820,27 @@ export type SelfCancelRequest = {
     reason: null | string;
 };
 
+export type SelfClinicianOption = {
+    id: string;
+    name: string;
+};
+
 export type SelfRescheduleRequest = {
     startsAt: null | string;
+};
+
+export type SelfServiceOption = {
+    id: string;
+    name: string;
+    durationMinutes: number | string;
+    clinicians: Array<SelfClinicianOption>;
+};
+
+export type SelfUnitOption = {
+    id: string;
+    name: string;
+    timeZone: string;
+    services: Array<SelfServiceOption>;
 };
 
 export type ServiceRequest = {
@@ -3709,6 +3729,39 @@ export type PutApiSchedulingUnitsByUnitIdPolicyResponses = {
 };
 
 export type PutApiSchedulingUnitsByUnitIdPolicyResponse = PutApiSchedulingUnitsByUnitIdPolicyResponses[keyof PutApiSchedulingUnitsByUnitIdPolicyResponses];
+
+export type GetApiSchedulingMeOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/scheduling/me/options';
+};
+
+export type GetApiSchedulingMeOptionsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingMeOptionsError = GetApiSchedulingMeOptionsErrors[keyof GetApiSchedulingMeOptionsErrors];
+
+export type GetApiSchedulingMeOptionsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SelfUnitOption>;
+};
+
+export type GetApiSchedulingMeOptionsResponse = GetApiSchedulingMeOptionsResponses[keyof GetApiSchedulingMeOptionsResponses];
 
 export type GetApiSchedulingMeAvailabilityData = {
     body?: never;

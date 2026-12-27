@@ -73,6 +73,13 @@ describe('InvitationDetailPage', () => {
     return page;
   }
 
+  it('opens a found invitation without the created flag', async () => {
+    const page = await open({});
+    expect(page.failed()).toBe(false);
+    expect(page.invitation()?.id).toBe('i1');
+    expect(page.message()).toBeNull();
+  });
+
   it('resends and shows the new expiry', async () => {
     const renewed = invitation({ expiresAt: '2027-01-10T00:00:00Z' });
     const page = await open({ resend: vi.fn(async () => ({ ok: true as const, data: renewed })) });

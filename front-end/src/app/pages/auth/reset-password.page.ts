@@ -15,7 +15,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { AuthFlowsService } from './auth.service';
-import { MIN_PASSWORD_LENGTH, matchingPasswords } from './password-rules';
+import { MIN_PASSWORD_LENGTH, matchingPasswords, takeToken } from './password-rules';
 
 type State = 'form' | 'done' | 'invalid';
 
@@ -109,7 +109,7 @@ type State = 'form' | 'done' | 'invalid';
 export class ResetPasswordPage {
   private readonly auth = inject(AuthFlowsService);
   private readonly feedbackRef = viewChild<ElementRef<HTMLElement>>('feedback');
-  private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token') ?? '';
+  private readonly token = takeToken(inject(ActivatedRoute));
 
   readonly min = MIN_PASSWORD_LENGTH;
   readonly busy = signal(false);
@@ -146,8 +146,8 @@ export class ResetPasswordPage {
     this.errorKey.set(null);
     const result = await this.auth.reset(this.token, this.form.getRawValue().password);
     this.busy.set(false);
-    this.form.reset();
     if (result.ok) {
+      this.form.reset();
       this.state.set('done');
     } else if (result.status === 400 && result.errors['newPassword']) {
       this.serverWeak.set(true);

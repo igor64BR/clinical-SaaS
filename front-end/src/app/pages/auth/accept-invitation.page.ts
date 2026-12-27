@@ -18,7 +18,7 @@ import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { AuthFlowsService } from './auth.service';
-import { MIN_PASSWORD_LENGTH, matchingPasswords } from './password-rules';
+import { MIN_PASSWORD_LENGTH, matchingPasswords, takeToken } from './password-rules';
 
 type State = 'loading' | 'ready' | 'invalid' | 'patient' | 'error' | 'done';
 
@@ -165,7 +165,7 @@ type State = 'loading' | 'ready' | 'invalid' | 'patient' | 'error' | 'done';
 export class AcceptInvitationPage implements OnInit {
   private readonly auth = inject(AuthFlowsService);
   private readonly feedbackRef = viewChild<ElementRef<HTMLElement>>('feedback');
-  private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token') ?? '';
+  private readonly token = takeToken(inject(ActivatedRoute));
 
   readonly min = MIN_PASSWORD_LENGTH;
   readonly state = signal<State>('loading');
@@ -232,12 +232,11 @@ export class AcceptInvitationPage implements OnInit {
       ? await this.auth.accept(this.token, null, null)
       : await this.auth.accept(this.token, name.trim(), password);
     this.busy.set(false);
-    this.form.controls.password.reset();
-    this.form.controls.confirm.reset();
     if (result.ok) {
+      this.form.reset();
       this.created.set(result.data.accountCreated);
       this.state.set('done');
-    } else if (result.status === 404) {
+    } else if (result.status === 404 || (result.status === 400 && result.errors['token'])) {
       this.state.set('invalid');
     } else if (result.patientAccount) {
       this.state.set('patient');

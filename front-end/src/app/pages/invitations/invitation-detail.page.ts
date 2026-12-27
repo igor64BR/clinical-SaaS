@@ -94,10 +94,13 @@ export class InvitationDetailPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     const found = await this.invitations.find(this.id());
-    if (found) this.invitation.set(found);
-    if (found && history.state?.created)
+    if (!found) {
+      this.failed.set(true);
+      return;
+    }
+    this.invitation.set(found);
+    if (history.state?.created)
       this.message.set({ tone: 'success', key: 'invitations.detail.sent' });
-    else this.failed.set(true);
   }
 
   async resend(): Promise<void> {

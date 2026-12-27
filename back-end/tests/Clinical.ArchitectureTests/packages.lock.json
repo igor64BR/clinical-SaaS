@@ -564,7 +564,11 @@
       "clinical.indicators": {
         "type": "Project",
         "dependencies": {
+          "Clinical.Identity.Contracts": "[1.0.0, )",
           "Clinical.Indicators.Contracts": "[1.0.0, )",
+          "Clinical.Organizations.Contracts": "[1.0.0, )",
+          "Clinical.Payments.Contracts": "[1.0.0, )",
+          "Clinical.Scheduling.Contracts": "[1.0.0, )",
           "Clinical.SharedKernel": "[1.0.0, )"
         }
       },

@@ -93,6 +93,12 @@ services:
       --startup-project src/Modules/Payments/Clinical.Payments
       --output .container/bundles/payments &&
       .container/bundles/payments --connection "$$MIGRATOR_CONNECTION" &&
+      dotnet restore src/Modules/Indicators/Clinical.Indicators --locked-mode &&
+      dotnet ef migrations bundle --force
+      --project src/Modules/Indicators/Clinical.Indicators
+      --startup-project src/Modules/Indicators/Clinical.Indicators
+      --output .container/bundles/indicators &&
+      .container/bundles/indicators --connection "$$MIGRATOR_CONNECTION" &&
       dotnet restore src/Modules/Notifications/Clinical.Notifications --locked-mode &&
       dotnet ef migrations bundle --force
       --project src/Modules/Notifications/Clinical.Notifications

@@ -14,6 +14,7 @@ import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
 import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { safeReturnUrl } from '../../core/session/return-url';
 import { type LoginOutcome, SessionStore } from '../../core/session/session.store';
 
 const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
@@ -116,13 +117,16 @@ export class LoginPage {
     // Ionic keeps this page cached in the outlet stack; never leave the password in it.
     this.form.controls.password.reset();
 
+    const raw = this.route.snapshot.queryParamMap.get('returnUrl');
+    const returnUrl = safeReturnUrl(raw);
     if (outcome === 'signed-in') {
-      await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/app');
+      await this.router.navigateByUrl(returnUrl);
       return;
     }
 
     if (outcome === 'choose-organization') {
-      await this.router.navigate(['/organizacao']);
+      const queryParams = raw && returnUrl === raw ? { returnUrl } : {};
+      await this.router.navigate(['/organizacao'], { queryParams });
       return;
     }
 

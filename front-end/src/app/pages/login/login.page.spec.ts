@@ -48,6 +48,27 @@ describe('LoginPage', () => {
     expect(router.url).toBe('/app/unidades');
   });
 
+  it('lands on the new appointment after login from the public page', async () => {
+    const router = setup({ login: login('signed-in') }, '/app/agendar');
+    await page().submit();
+    expect(router.url).toBe('/app/agendar');
+  });
+
+  it.each(['https://evil.com/x', '//evil.com', 'javascript:alert(1)'])(
+    'ignores an external returnUrl (%s)',
+    async (returnUrl) => {
+      const router = setup({ login: login('signed-in') }, returnUrl);
+      await page().submit();
+      expect(router.url).toBe('/app');
+    },
+  );
+
+  it('keeps the returnUrl through the organization picker', async () => {
+    const router = setup({ login: login('choose-organization') }, '/app/agendar');
+    await page().submit();
+    expect(router.url).toBe('/organizacao?returnUrl=%2Fapp%2Fagendar');
+  });
+
   it('sends multi-org users to the organization picker', async () => {
     const router = setup({ login: login('choose-organization') });
     await page().submit();
@@ -85,6 +106,20 @@ describe('LoginPage', () => {
 describe('OrganizationPickerPage', () => {
   it('enters the app after choosing an organization', async () => {
     const router = setup({ selectOrganization: vi.fn(async () => true) });
+    const p = TestBed.runInInjectionContext(() => new OrganizationPickerPage());
+    await p.choose('org-2');
+    expect(router.url).toBe('/app');
+  });
+
+  it('honours an internal returnUrl after choosing an organization', async () => {
+    const router = setup({ selectOrganization: vi.fn(async () => true) }, '/app/agendar');
+    const p = TestBed.runInInjectionContext(() => new OrganizationPickerPage());
+    await p.choose('org-2');
+    expect(router.url).toBe('/app/agendar');
+  });
+
+  it('ignores an external returnUrl after choosing an organization', async () => {
+    const router = setup({ selectOrganization: vi.fn(async () => true) }, '//evil.com');
     const p = TestBed.runInInjectionContext(() => new OrganizationPickerPage());
     await p.choose('org-2');
     expect(router.url).toBe('/app');

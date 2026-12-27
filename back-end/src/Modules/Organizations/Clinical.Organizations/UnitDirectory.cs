@@ -51,6 +51,6 @@ internal sealed class UnitDirectory(IServiceScopeFactory scopes, OrganizationsDb
             : await db.Tenants.AsNoTracking()
                 .Where(tenant => tenantIds.Contains(tenant.Id))
                 .OrderBy(tenant => tenant.Name)
-                .Select(tenant => new OrganizationSummary(tenant.Id, tenant.Name))
+                .Select(tenant => new OrganizationSummary(tenant.Id, tenant.Name, tenant.Slug))
                 .ToListAsync(cancellationToken);
 }

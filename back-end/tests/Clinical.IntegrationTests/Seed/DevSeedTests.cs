@@ -87,7 +87,7 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
         var records = await database.QueryAsync<long>("SELECT count(*) FROM medical_records.medical_records");
         var anamnesis = await database.QueryAsync<long>("SELECT count(*) FROM medical_records.anamnesis_versions");
         var evolutions = await database.QueryAsync<long>("SELECT count(*) FROM medical_records.evolutions");
-        var scope = await database.QueryAsync<long>("SELECT count(*) FROM scheduling.appointments WHERE status = 'Completed'");
+        var scope = await database.QueryAsync<long>($"SELECT count(*) FROM scheduling.appointments WHERE id = '{SchedulingSeeder.AppointmentId}' AND status = 'Completed'");
 
         Assert.Equal((1L, 1L, 2L, 1L), (records.Single(), anamnesis.Single(), evolutions.Single(), scope.Single()));
     }

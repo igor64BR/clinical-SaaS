@@ -1770,5 +1770,45 @@
       "hint": "Até esse prazo antes da consulta o paciente cancela ou remarca sozinho.",
       "error": "Use de 0 a 168 horas"
     }
+  },
+  "publicLink": {
+    "entry": "Página pública",
+    "title": "Página pública",
+    "lead": "Compartilhe este link ou imprima o QR code. Quem abrir vê as unidades e os serviços ativos e pode agendar.",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar. Toque no link para selecionar e copie manualmente.",
+    "open": "Abrir página",
+    "qrAlt": "QR code da página pública",
+    "downloadPng": "Baixar PNG",
+    "downloadSvg": "Baixar SVG",
+    "cacheHint": "Mudanças em unidades e serviços podem levar até 1 minuto para aparecer na página.",
+    "unavailable": "Não deu para montar o link. Saia e entre de novo na sua conta."
+  },
+  "publicPage": {
+    "cep": "CEP {{ cep }}",
+    "duration": {
+      "minutes": "{{ m }} min",
+      "hours": "{{ h }} h",
+      "hoursMinutes": "{{ h }} h {{ m }} min"
+    },
+    "loading": "Carregando a página da clínica",
+    "lead": "Conheça as unidades e os serviços e agende sua consulta.",
+    "units": "Unidades",
+    "services": "Serviços",
+    "call": "Ligar",
+    "whatsApp": "WhatsApp",
+    "noUnits": "Nenhuma unidade disponível no momento.",
+    "noServices": "Nenhum serviço disponível no momento.",
+    "book": "Agendar consulta",
+    "notFound": {
+      "title": "Página não encontrada",
+      "description": "O endereço pode estar errado ou a clínica não está mais disponível. Confira o link com a clínica.",
+      "action": "Ir para o início"
+    },
+    "rateLimited": {
+      "title": "Muitos acessos agora",
+      "description": "A página recebeu muitas visitas em pouco tempo. Espere um minuto e tente de novo."
+    }
   }
 }

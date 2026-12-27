@@ -349,6 +349,29 @@ export type HttpValidationProblemDetails = {
     };
 };
 
+export type IndicatorPreferencesRequest = {
+    period: null | string;
+    clinicianUserId: null | string;
+    serviceId: null | string;
+    from: null | string;
+    to: null | string;
+};
+
+export type IndicatorPreferencesResponse = {
+    period: string;
+    clinicianUserId: null | string;
+    serviceId: null | string;
+    from: null | string;
+    to: null | string;
+};
+
+export type IndicatorsResponse = {
+    period: string;
+    role: string;
+    current: PeriodIndicators;
+    previous: PeriodIndicators;
+};
+
 export type InvitationPreviewResponse = {
     organizationName: string;
     unitName: string;
@@ -463,6 +486,7 @@ export type OpenRequestRequest = {
 export type OrganizationDto = {
     id: string;
     name: string;
+    slug: string;
 };
 
 export type PatientBrief = {
@@ -558,6 +582,21 @@ export type PendingRefundsResponse = {
     count: number | string;
     totalDueCents: number | string;
     items: Array<PendingRefundResponse>;
+};
+
+export type PeriodIndicators = {
+    from: string;
+    to: string;
+    suppressed: boolean;
+    scheduled: null | number | string;
+    completed: null | number | string;
+    cancelledByPatient: null | number | string;
+    cancelledByClinic: null | number | string;
+    noShows: null | number | string;
+    occupancyPercent: null | number | string;
+    revenueCents: null | number | string;
+    averageTicketCents: null | number | string;
+    newPatients: null | number | string;
 };
 
 export type PlanItemRequest = {
@@ -4267,6 +4306,112 @@ export type GetApiPaymentsRefundsPendingCountResponses = {
 };
 
 export type GetApiPaymentsRefundsPendingCountResponse = GetApiPaymentsRefundsPendingCountResponses[keyof GetApiPaymentsRefundsPendingCountResponses];
+
+export type GetApiIndicatorsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        period?: string;
+        from?: string;
+        to?: string;
+        reference?: string;
+        clinicianUserId?: string;
+        serviceId?: string;
+    };
+    url: '/api/indicators';
+};
+
+export type GetApiIndicatorsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiIndicatorsError = GetApiIndicatorsErrors[keyof GetApiIndicatorsErrors];
+
+export type GetApiIndicatorsResponses = {
+    /**
+     * OK
+     */
+    200: IndicatorsResponse;
+};
+
+export type GetApiIndicatorsResponse = GetApiIndicatorsResponses[keyof GetApiIndicatorsResponses];
+
+export type GetApiIndicatorsPreferencesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/indicators/preferences';
+};
+
+export type GetApiIndicatorsPreferencesErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiIndicatorsPreferencesError = GetApiIndicatorsPreferencesErrors[keyof GetApiIndicatorsPreferencesErrors];
+
+export type GetApiIndicatorsPreferencesResponses = {
+    /**
+     * OK
+     */
+    200: IndicatorPreferencesResponse;
+};
+
+export type GetApiIndicatorsPreferencesResponse = GetApiIndicatorsPreferencesResponses[keyof GetApiIndicatorsPreferencesResponses];
+
+export type PutApiIndicatorsPreferencesData = {
+    body: IndicatorPreferencesRequest;
+    path?: never;
+    query?: never;
+    url: '/api/indicators/preferences';
+};
+
+export type PutApiIndicatorsPreferencesErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type PutApiIndicatorsPreferencesError = PutApiIndicatorsPreferencesErrors[keyof PutApiIndicatorsPreferencesErrors];
+
+export type PutApiIndicatorsPreferencesResponses = {
+    /**
+     * OK
+     */
+    200: IndicatorPreferencesResponse;
+};
+
+export type PutApiIndicatorsPreferencesResponse = PutApiIndicatorsPreferencesResponses[keyof PutApiIndicatorsPreferencesResponses];
 
 export type GetApiNotificationsData = {
     body?: never;

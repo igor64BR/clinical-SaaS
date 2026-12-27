@@ -20,6 +20,7 @@ public static class SchedulingModule
         services.AddScoped<SchedulingAccess>();
         services.AddScoped<AppointmentNotifications>();
         services.AddScoped<IAppointmentDirectory, AppointmentDirectory>();
+        services.AddScoped<IAppointmentStatistics, AppointmentStatisticsService>();
         services.AddScoped<IPatientDataSource, AppointmentDataSource>();
         services.AddScoped<IPatientErasureStep, AppointmentErasureStep>();
         return services;

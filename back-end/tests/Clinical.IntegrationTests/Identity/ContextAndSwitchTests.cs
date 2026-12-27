@@ -11,7 +11,7 @@ namespace Clinical.IntegrationTests.Identity;
 public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
 {
     private static readonly string[] SecretaryPermissions =
-        [Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.PaymentsRead, Permissions.PaymentsWrite, Permissions.NotificationsRead, Permissions.PrivacyRequestsManage];
+        [Permissions.UnitsRead, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PatientsChangeDocument, Permissions.CatalogRead, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.PaymentsRead, Permissions.PaymentsWrite, Permissions.NotificationsRead, Permissions.IndicatorsRead, Permissions.PrivacyRequestsManage];
 
     private async Task<MeContextResponse> ContextAsync(string accessToken)
     {
@@ -109,6 +109,28 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
     }
 
     [Fact]
+    public async Task Organization_dto_carries_slug_on_login_select_organization_and_context()
+    {
+        var slugA = await ScalarAsync<string>("SELECT slug FROM organizations.tenants WHERE id = @t", ("t", TenantA));
+        var slugB = await ScalarAsync<string>("SELECT slug FROM organizations.tenants WHERE id = @t", ("t", TenantB));
+        var (_, email) = await NewUserAsync(false, (TenantA, Database.UnitsOfA[0], TeamRole.Secretary), (TenantB, Database.UnitsOfB[0], TeamRole.Secretary));
+
+        var session = await Client.LoginOkAsync(email);
+        Assert.Equal(slugA, session.Organizations.Single(o => o.Id == TenantA).Slug);
+        Assert.Equal(slugB, session.Organizations.Single(o => o.Id == TenantB).Slug);
+
+        var response = await Client.SendAsync(HttpMethod.Post, "/api/auth/select-organization", session.AccessToken, new { organizationId = TenantB });
+        var selected = await response.Content.ReadFromJsonAsync<SessionResponse>(Ct);
+        Assert.Equal(slugB, selected!.Organizations.Single(o => o.Id == TenantB).Slug);
+
+        var context = await ContextAsync(selected.AccessToken);
+        Assert.Equal(slugB, context.Organization!.Slug);
+
+        var listed = await (await Client.SendAsync(HttpMethod.Get, "/api/me/organizations", session.AccessToken)).Content.ReadFromJsonAsync<List<OrganizationDto>>(Ct);
+        Assert.Equal(slugA, listed!.Single(o => o.Id == TenantA).Slug);
+    }
+
+    [Fact]
     public async Task Organizations_endpoint_lists_only_orgs_with_membership()
     {
         var (_, email) = await NewUserAsync(false, (TenantA, Database.UnitsOfA[0], TeamRole.Secretary));
@@ -167,7 +189,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         var context = await ContextAsync(session.AccessToken);
 
         Assert.Equal(["admin", "clinician"], context.Roles.Order());
-        string[] expected = [Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.DentistryCatalogManage, Permissions.DentistryRead, Permissions.DentistryWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.NotificationsRead, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PaymentsRead, Permissions.PaymentsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead, Permissions.PrivacyRequestsManage, Permissions.PrivacyErase, Permissions.InvitationsManage, Permissions.ProfessionalRegistriesManage];
+        string[] expected = [Permissions.CatalogManage, Permissions.CatalogRead, Permissions.ClinicalRecordsRead, Permissions.DentistryCatalogManage, Permissions.DentistryRead, Permissions.DentistryWrite, Permissions.MedicalRecordsRead, Permissions.MedicalRecordsWrite, Permissions.NotificationsRead, Permissions.PatientsChangeDocument, Permissions.PatientsRead, Permissions.PatientsWrite, Permissions.PaymentsRead, Permissions.PaymentsWrite, Permissions.SchedulingManageHours, Permissions.SchedulingRead, Permissions.SchedulingWrite, Permissions.SchedulingWriteUnit, Permissions.UnitsManage, Permissions.UnitsRead, Permissions.PrivacyRequestsManage, Permissions.PrivacyErase, Permissions.InvitationsManage, Permissions.ProfessionalRegistriesManage, Permissions.IndicatorsRead];
         Assert.Equal(expected.Order(), context.Permissions.Order());
     }
 

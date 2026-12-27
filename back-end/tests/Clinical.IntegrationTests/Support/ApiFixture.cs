@@ -73,6 +73,10 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:SigningKey", SigningKey);
         builder.UseSetting("RateLimiting:LoginPerMinute", "100000");
         builder.UseSetting("RateLimiting:RefreshPerMinute", "100000");
+        builder.UseSetting("RateLimiting:ForgotPerWindow", "100000");
+        builder.UseSetting("RateLimiting:ForgotPerEmailWindow", "100000");
+        builder.UseSetting("RateLimiting:ResetPerWindow", "100000");
+        builder.UseSetting("RateLimiting:InvitationAcceptPerWindow", "100000");
         builder.UseSetting("ForwardedHeaders:KnownProxies:0", TrustedProxy);
         // Tests drive the dispatcher by hand so timing is deterministic.
         builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
@@ -123,5 +127,28 @@ public sealed class LimitedApiFactory(ApiFixture inner) : WebApplicationFactory<
         builder.UseSetting("RateLimiting:LoginPerMinute", "2");
         builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
         builder.UseSetting("Privacy:ExportPurge:Enabled", "false");
+    }
+}
+
+/// <summary>Same API with tight recovery and invitation limits (2 per window) and the recording e-mail port.</summary>
+public sealed class TightLimitsApiFactory(ApiFixture inner) : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+        builder.UseSetting("ConnectionStrings:Postgres", inner.Database.ApiConnectionString);
+        builder.UseSetting("Jwt:SigningKey", ApiFixture.SigningKey);
+        builder.UseSetting("RateLimiting:ForgotPerWindow", "2");
+        builder.UseSetting("RateLimiting:ForgotPerEmailWindow", "2");
+        builder.UseSetting("RateLimiting:ResetPerWindow", "2");
+        builder.UseSetting("RateLimiting:InvitationAcceptPerWindow", "2");
+        builder.UseSetting("Notifications:Dispatcher:Enabled", "false");
+        builder.UseSetting("Privacy:ExportPurge:Enabled", "false");
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(inner.Emails);
+            services.AddSingleton<IStartupFilter, RemoteIpStartupFilter>();
+        });
     }
 }

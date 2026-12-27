@@ -1,3 +1,5 @@
+using Clinical.Identity.Invitations;
+using Clinical.Identity.Recovery;
 using Microsoft.AspNetCore.Routing;
 
 namespace Clinical.Identity.Endpoints;
@@ -5,5 +7,5 @@ namespace Clinical.Identity.Endpoints;
 public static class IdentityEndpoints
 {
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder routes) =>
-        routes.MapAuthEndpoints().MapMeEndpoints();
+        routes.MapAuthEndpoints().MapPasswordRecoveryEndpoints().MapInvitationEndpoints().MapMeEndpoints();
 }

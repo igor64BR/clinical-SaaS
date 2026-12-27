@@ -4,6 +4,16 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AcceptInvitationRequest = {
+    token: string;
+    name: null | string;
+    password: null | string;
+};
+
+export type AcceptInvitationResponse = {
+    accountCreated: boolean;
+};
+
 export type AccessLogItem = {
     occurredAt: string;
     unitId: null | string;
@@ -199,6 +209,12 @@ export type CreatedOrganizationResponse = {
     inviteExpiresAt: string;
 };
 
+export type CreateInvitationRequest = {
+    email: string;
+    role: string;
+    unitId: string;
+};
+
 export type CreateOrganizationRequest = {
     legalName: null | string;
     name: null | string;
@@ -307,6 +323,10 @@ export type ExceptionResponse = {
     reason: null | string;
 };
 
+export type ForgotPasswordRequest = {
+    email: string;
+};
+
 export type GuardianRequest = {
     guardianPatientId: null | string;
 };
@@ -327,6 +347,25 @@ export type HttpValidationProblemDetails = {
     errors?: {
         [key: string]: Array<string>;
     };
+};
+
+export type InvitationPreviewResponse = {
+    organizationName: string;
+    unitName: string;
+    role: string;
+    maskedEmail: string;
+    accountExists: boolean;
+};
+
+export type InvitationResponse = {
+    id: string;
+    email: string;
+    role: string;
+    unitId: string;
+    unitName: string;
+    status: string;
+    expiresAt: string;
+    createdAt: string;
 };
 
 export type JsonElement = unknown;
@@ -725,6 +764,11 @@ export type RescheduleRequest = {
     clinicianId: null | string;
 };
 
+export type ResetPasswordRequest = {
+    token: string;
+    newPassword: string;
+};
+
 export type ResolveRequestRequest = {
     response: null | string;
     confirm: null | boolean;
@@ -1114,6 +1158,274 @@ export type PostApiAuthSwitchUnitResponses = {
 };
 
 export type PostApiAuthSwitchUnitResponse = PostApiAuthSwitchUnitResponses[keyof PostApiAuthSwitchUnitResponses];
+
+export type PostApiAuthPasswordForgotData = {
+    body: ForgotPasswordRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/password/forgot';
+};
+
+export type PostApiAuthPasswordForgotErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Too Many Requests
+     */
+    429: ProblemDetails;
+};
+
+export type PostApiAuthPasswordForgotError = PostApiAuthPasswordForgotErrors[keyof PostApiAuthPasswordForgotErrors];
+
+export type PostApiAuthPasswordForgotResponses = {
+    /**
+     * Accepted
+     */
+    202: unknown;
+};
+
+export type PostApiAuthPasswordResetData = {
+    body: ResetPasswordRequest;
+    path?: never;
+    query?: never;
+    url: '/api/auth/password/reset';
+};
+
+export type PostApiAuthPasswordResetErrors = {
+    /**
+     * Bad Request
+     */
+    400: ProblemDetails;
+    /**
+     * Too Many Requests
+     */
+    429: ProblemDetails;
+};
+
+export type PostApiAuthPasswordResetError = PostApiAuthPasswordResetErrors[keyof PostApiAuthPasswordResetErrors];
+
+export type PostApiAuthPasswordResetResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiAuthPasswordResetResponse = PostApiAuthPasswordResetResponses[keyof PostApiAuthPasswordResetResponses];
+
+export type GetApiInvitationsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/invitations';
+};
+
+export type GetApiInvitationsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+};
+
+export type GetApiInvitationsError = GetApiInvitationsErrors[keyof GetApiInvitationsErrors];
+
+export type GetApiInvitationsResponses = {
+    /**
+     * OK
+     */
+    200: Array<InvitationResponse>;
+};
+
+export type GetApiInvitationsResponse = GetApiInvitationsResponses[keyof GetApiInvitationsResponses];
+
+export type PostApiInvitationsData = {
+    body: CreateInvitationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/invitations';
+};
+
+export type PostApiInvitationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiInvitationsError = PostApiInvitationsErrors[keyof PostApiInvitationsErrors];
+
+export type PostApiInvitationsResponses = {
+    /**
+     * Created
+     */
+    201: InvitationResponse;
+};
+
+export type PostApiInvitationsResponse = PostApiInvitationsResponses[keyof PostApiInvitationsResponses];
+
+export type PostApiInvitationsByIdResendData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invitations/{id}/resend';
+};
+
+export type PostApiInvitationsByIdResendErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiInvitationsByIdResendError = PostApiInvitationsByIdResendErrors[keyof PostApiInvitationsByIdResendErrors];
+
+export type PostApiInvitationsByIdResendResponses = {
+    /**
+     * OK
+     */
+    200: InvitationResponse;
+};
+
+export type PostApiInvitationsByIdResendResponse = PostApiInvitationsByIdResendResponses[keyof PostApiInvitationsByIdResendResponses];
+
+export type PostApiInvitationsByIdRevokeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/invitations/{id}/revoke';
+};
+
+export type PostApiInvitationsByIdRevokeErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiInvitationsByIdRevokeError = PostApiInvitationsByIdRevokeErrors[keyof PostApiInvitationsByIdRevokeErrors];
+
+export type PostApiInvitationsByIdRevokeResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type PostApiInvitationsByIdRevokeResponse = PostApiInvitationsByIdRevokeResponses[keyof PostApiInvitationsByIdRevokeResponses];
+
+export type GetApiInvitationsAcceptByTokenData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/api/invitations/accept/{token}';
+};
+
+export type GetApiInvitationsAcceptByTokenErrors = {
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Too Many Requests
+     */
+    429: ProblemDetails;
+};
+
+export type GetApiInvitationsAcceptByTokenError = GetApiInvitationsAcceptByTokenErrors[keyof GetApiInvitationsAcceptByTokenErrors];
+
+export type GetApiInvitationsAcceptByTokenResponses = {
+    /**
+     * OK
+     */
+    200: InvitationPreviewResponse;
+};
+
+export type GetApiInvitationsAcceptByTokenResponse = GetApiInvitationsAcceptByTokenResponses[keyof GetApiInvitationsAcceptByTokenResponses];
+
+export type PostApiInvitationsAcceptData = {
+    body: AcceptInvitationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/invitations/accept';
+};
+
+export type PostApiInvitationsAcceptErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Too Many Requests
+     */
+    429: ProblemDetails;
+};
+
+export type PostApiInvitationsAcceptError = PostApiInvitationsAcceptErrors[keyof PostApiInvitationsAcceptErrors];
+
+export type PostApiInvitationsAcceptResponses = {
+    /**
+     * OK
+     */
+    200: AcceptInvitationResponse;
+};
+
+export type PostApiInvitationsAcceptResponse = PostApiInvitationsAcceptResponses[keyof PostApiInvitationsAcceptResponses];
 
 export type GetApiMeOrganizationsData = {
     body?: never;

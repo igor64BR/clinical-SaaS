@@ -72,6 +72,9 @@ public static class Permissions
     /// <summary>Reads the own notification history (never someone else's). Every team role holds it.</summary>
     public const string NotificationsRead = "notifications.read";
 
+    /// <summary>Invites, lists, resends and revokes team invitations of the organization. Admin only.</summary>
+    public const string InvitationsManage = "invitations.manage";
+
     /// <summary>Lists and reads organizations across tenants through the platform views. Super admin only (global flag).</summary>
     public const string PlatformOrganizationsRead = "platform.organizations.read";
 
@@ -103,5 +106,6 @@ public static class Permissions
         PaymentsRead, PaymentsWrite,
         NotificationsRead,
         PrivacyRequestsManage, PrivacyErase,
+        InvitationsManage,
     ];
 }

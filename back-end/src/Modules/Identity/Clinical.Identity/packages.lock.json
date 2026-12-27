@@ -292,6 +292,9 @@
       "clinical.identity.contracts": {
         "type": "Project"
       },
+      "clinical.notifications.contracts": {
+        "type": "Project"
+      },
       "clinical.organizations.contracts": {
         "type": "Project"
       },

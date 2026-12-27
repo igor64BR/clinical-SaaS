@@ -57,6 +57,10 @@ builder.Services.AddRateLimiter(options =>
     };
     options.AddPolicy(AuthEndpointNames.LoginLimit, http => PerIp(http, builder.Configuration, "RateLimiting:LoginPerMinute", 10));
     options.AddPolicy(AuthEndpointNames.RefreshLimit, http => PerIp(http, builder.Configuration, "RateLimiting:RefreshPerMinute", 30));
+    // Recovery and invitation links: per IP, 15 minute window. Forgot also has a per-address limit inside the endpoint.
+    options.AddPolicy(AuthEndpointNames.ForgotLimit, http => PerIp(http, builder.Configuration, "RateLimiting:ForgotPerWindow", 5, TimeSpan.FromMinutes(15)));
+    options.AddPolicy(AuthEndpointNames.ResetLimit, http => PerIp(http, builder.Configuration, "RateLimiting:ResetPerWindow", 10, TimeSpan.FromMinutes(15)));
+    options.AddPolicy(AuthEndpointNames.InvitationAcceptLimit, http => PerIp(http, builder.Configuration, "RateLimiting:InvitationAcceptPerWindow", 20, TimeSpan.FromMinutes(15)));
 });
 builder.Services
     .AddHealthChecks()
@@ -101,13 +105,13 @@ app.MapPlatformOrganizationWriteEndpoints();
 
 await app.RunAsync();
 
-static RateLimitPartition<string> PerIp(HttpContext http, IConfiguration configuration, string key, int fallback) =>
+static RateLimitPartition<string> PerIp(HttpContext http, IConfiguration configuration, string key, int fallback, TimeSpan? window = null) =>
     RateLimitPartition.GetFixedWindowLimiter(
         $"{key}:{http.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
         _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = configuration.GetValue(key, fallback),
-            Window = TimeSpan.FromMinutes(1),
+            Window = window ?? TimeSpan.FromMinutes(1),
             QueueLimit = 0,
         });
 

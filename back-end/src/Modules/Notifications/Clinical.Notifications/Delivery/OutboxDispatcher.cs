@@ -179,6 +179,12 @@ public sealed partial class OutboxDispatcher(
             return;
         }
 
+        if (row.Type == NotificationTypes.TeamInvitation)
+        {
+            await SendTeamInvitationAsync(services, payload, cancellationToken);
+            return;
+        }
+
         if (row.Type == NotificationTypes.PatientAccountLink)
         {
             await SendAccountLinkAsync(services, payload, cancellationToken);
@@ -235,6 +241,24 @@ public sealed partial class OutboxDispatcher(
 
         var link = $"{options.Value.AppBaseUrl.TrimEnd('/')}/accept-invite?token={Uri.EscapeDataString(token)}";
         var rendered = NotificationTemplates.RenderAdminInvite(payload.GetValueOrDefault(NotificationPayload.OrganizationName) ?? string.Empty, link);
+        await services.GetRequiredService<IEmailSender>().SendAsync(new EmailMessage(email, rendered.Subject, rendered.Html, rendered.Text), cancellationToken);
+    }
+
+    private async Task SendTeamInvitationAsync(IServiceProvider services, Dictionary<string, string> payload, CancellationToken cancellationToken)
+    {
+        if (!payload.TryGetValue(NotificationPayload.Email, out var email)
+            || !payload.TryGetValue(NotificationPayload.Token, out var token)
+            || string.IsNullOrWhiteSpace(email))
+        {
+            throw new InvalidOperationException("Invitation payload is incomplete.");
+        }
+
+        var link = $"{options.Value.AppBaseUrl.TrimEnd('/')}/aceitar-convite?token={Uri.EscapeDataString(token)}";
+        var rendered = NotificationTemplates.RenderTeamInvitation(
+            payload.GetValueOrDefault(NotificationPayload.OrganizationName) ?? string.Empty,
+            payload.GetValueOrDefault(NotificationPayload.UnitName) ?? string.Empty,
+            NotificationTemplates.RoleLabel(payload.GetValueOrDefault(NotificationPayload.Role)),
+            link);
         await services.GetRequiredService<IEmailSender>().SendAsync(new EmailMessage(email, rendered.Subject, rendered.Html, rendered.Text), cancellationToken);
     }
 

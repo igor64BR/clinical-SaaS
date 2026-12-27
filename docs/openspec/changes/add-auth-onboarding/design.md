@@ -16,6 +16,7 @@
 - Admin (`invitations.manage`): cria (valida unidade ativa do tenant, papel, e-mail, duplicidade com convite pendente ou vínculo existente: 409), lista, reenvia (token novo, +7 dias, token velho morre), revoga. Aceito não reenvia nem revoga (409). Outro tenant: 404.
 - E-mail pela outbox (`team.invitation`), link `{AppBaseUrl}/aceitar-convite?token=...`. Reenvio troca o `dedup_key`.
 - Aceite anônimo: liga `TenantContext.TenantId` ao prefixo, busca por hash sob RLS. Inválido, expirado, revogado ou aceito: 404 genérico. Conta nova exige `name` e `password` (regras do Identity). Conta existente só ganha o vínculo; senha e nome não mudam. Cria `UnitMembership`, marca `accepted`. Transação única; vínculo repetido vira sucesso idempotente só se o convite ainda estava pendente.
+- Conta de super admin nunca entra em equipe (criar dá 409, aceite dá 404). Conta ligada a ficha de paciente não aceita papel de equipe (409, regra do spec: paciente sem vínculo de equipe).
 - Rate limit por IP nos dois endpoints de aceite (20 / 15 min) e no `reset` (10 / 15 min).
 - Todo 403 já cai em `audit.access_denied_events`.
 

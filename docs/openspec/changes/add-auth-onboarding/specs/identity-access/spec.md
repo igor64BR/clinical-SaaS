@@ -74,6 +74,11 @@ Aceite SHALL ser anonimo, com rate limit por IP. `GET /api/invitations/accept/{t
 - **WHEN** aceite sem senha
 - **THEN** vinculo criado e a senha segue a mesma
 
+#### Scenario: Super admin e paciente
+
+- **WHEN** o e-mail convidado e de super admin, ou de conta ligada a ficha de paciente
+- **THEN** criar convite para super admin da 409, aceite de super admin da 404 e aceite de conta de paciente da 409, sem criar vinculo
+
 #### Scenario: Token invalido
 
 - **WHEN** token e invalido, revogado ou ja aceito

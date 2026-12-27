@@ -73,6 +73,7 @@ public static class SeedApp
         builder.Services.AddIdentityAccounts();
         builder.Services.AddSingleton<IDevSeeder, OrganizationsSeeder>();
         builder.Services.AddSingleton<IDevSeeder, IdentitySeeder>();
+        builder.Services.AddSingleton<IDevSeeder, InvitationsSeeder>();
         builder.Services.AddSingleton<IDevSeeder, PlatformSeeder>();
 
         using var host = builder.Build();

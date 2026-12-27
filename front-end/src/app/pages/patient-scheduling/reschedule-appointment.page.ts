@@ -27,7 +27,7 @@ import {
   ymdInZone,
 } from '../agenda/scheduling-rules';
 import { SlotPicker } from '../agenda/slot-picker.component';
-import { isChangeable } from './patient-scheduling-rules';
+import { formatPhone, isChangeable, telHref } from './patient-scheduling-rules';
 import {
   PatientSchedulingService,
   isNotice,
@@ -93,6 +93,12 @@ type Status = 'loading' | 'ready' | 'error' | 'unlinked' | 'missing';
                   [title]="t('patientScheduling.notice.title')"
                   [body]="t('patientScheduling.notice.body')"
                 />
+                @if (contactPhone(); as phone) {
+                  <p class="contact">
+                    {{ t('patientScheduling.notice.call') }}
+                    <a [href]="telHref(phone)">{{ formatPhone(phone) }}</a>
+                  </p>
+                }
                 <ion-button routerLink="/app/minhas-consultas">
                   {{ t('patientScheduling.book.seeMine') }}
                 </ion-button>
@@ -190,6 +196,9 @@ export class RescheduleAppointmentPage implements OnInit {
   protected readonly failed = signal(false);
   protected readonly busy = signal(false);
   protected readonly locked = signal(false);
+  protected readonly contactPhone = signal<string | null>(null);
+  protected readonly telHref = telHref;
+  protected readonly formatPhone = formatPhone;
 
   protected readonly zone = computed(() => this.unit()?.timeZone ?? FALLBACK_TIME_ZONE);
   protected readonly today = computed(() => todayInZone(this.zone()));
@@ -217,6 +226,7 @@ export class RescheduleAppointmentPage implements OnInit {
     this.appointment.set(found);
     this.unit.set(options.ok ? (options.data.find((u) => u.id === found.unitId) ?? null) : null);
     this.locked.set(!isChangeable(found));
+    this.contactPhone.set(found.unitPhone ?? null);
     // Start on the day of the appointment: most changes move it by a few hours or days.
     this.date.set(ymdInZone(found.startsAt, this.zone()));
     this.status.set('ready');
@@ -248,6 +258,7 @@ export class RescheduleAppointmentPage implements OnInit {
     if (result.ok) {
       await this.router.navigateByUrl('/app/minhas-consultas', { state: { flash: 'rescheduled' } });
     } else if (isNotice(result)) {
+      this.contactPhone.set(result.unitPhone ?? this.appointment()?.unitPhone ?? null);
       this.locked.set(true);
     } else if (isTaken(result)) {
       this.conflict.set(true);

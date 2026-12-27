@@ -67,3 +67,20 @@ export function bookedKey(status: string): string {
 /** Valid range of the minimum notice (hours), same as the back end. */
 export const MIN_NOTICE = 0;
 export const MAX_NOTICE = 168;
+
+/** "tel:" link target for a stored E.164 number; digits and a leading plus only. */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
+
+/** "(27) 3333-4444" for a Brazilian number (E.164 or plain digits); anything else is shown as stored. */
+export function formatPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (phone.trim().startsWith('+') && !digits.startsWith('55')) return phone;
+  const national = digits.length > 11 && digits.startsWith('55') ? digits.slice(2) : digits;
+  if (national.length === 10)
+    return `(${national.slice(0, 2)}) ${national.slice(2, 6)}-${national.slice(6)}`;
+  if (national.length === 11)
+    return `(${national.slice(0, 2)}) ${national.slice(2, 7)}-${national.slice(7)}`;
+  return phone;
+}

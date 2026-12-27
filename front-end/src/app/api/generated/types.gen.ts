@@ -873,6 +873,8 @@ export type SelfAppointmentResponse = {
     status: string;
     changeableUntil: string;
     clinicianName?: null | string;
+    unitName?: null | string;
+    unitPhone?: null | string;
 };
 
 export type SelfBookRequest = {

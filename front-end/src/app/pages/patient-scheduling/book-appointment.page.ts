@@ -29,11 +29,18 @@ import {
 import { SlotPicker } from '../agenda/slot-picker.component';
 import {
   bookedKey,
+  formatPhone,
   cliniciansFor,
   serviceChoices,
+  telHref,
   unitsOffering,
 } from './patient-scheduling-rules';
-import { PatientSchedulingService, isTaken, isUnlinked } from './patient-scheduling.service';
+import {
+  PatientSchedulingService,
+  isNotice,
+  isTaken,
+  isUnlinked,
+} from './patient-scheduling.service';
 import { choiceStyles } from './choice.styles';
 
 type Step = 'service' | 'unit' | 'clinician' | 'when' | 'review' | 'done';
@@ -100,6 +107,19 @@ type Status = 'loading' | 'ready' | 'error' | 'unlinked';
                     [title]="t('patientScheduling.book.takenTitle')"
                     [body]="t('patientScheduling.book.takenBody')"
                   />
+                }
+                @if (tooSoon()) {
+                  <app-alert-banner
+                    tone="warning"
+                    [title]="t('patientScheduling.book.tooSoonTitle')"
+                    [body]="t('patientScheduling.book.tooSoonBody')"
+                  />
+                  @if (contactPhone(); as phone) {
+                    <p class="contact">
+                      {{ t('patientScheduling.notice.call') }}
+                      <a [href]="telHref(phone)">{{ formatPhone(phone) }}</a>
+                    </p>
+                  }
                 }
                 @if (failed()) {
                   <app-alert-banner tone="critical" [title]="t('patientScheduling.book.failed')" />
@@ -268,6 +288,10 @@ export class BookAppointmentPage implements OnInit {
   protected readonly reloadKey = signal(0);
   protected readonly conflict = signal(false);
   protected readonly failed = signal(false);
+  protected readonly tooSoon = signal(false);
+  protected readonly contactPhone = signal<string | null>(null);
+  protected readonly telHref = telHref;
+  protected readonly formatPhone = formatPhone;
   protected readonly busy = signal(false);
   protected readonly booked = signal<SelfAppointmentResponse | null>(null);
 
@@ -391,6 +415,7 @@ export class BookAppointmentPage implements OnInit {
     if (!unitId || !clinicianId || !serviceId || !startsAt) return;
     this.busy.set(true);
     this.failed.set(false);
+    this.tooSoon.set(false);
     const result = await this.service.book({ unitId, clinicianId, serviceId, startsAt });
     this.busy.set(false);
     if (result.ok) {
@@ -400,6 +425,13 @@ export class BookAppointmentPage implements OnInit {
     } else if (isTaken(result)) {
       // Somebody took the time: warn, drop the choice and reload the day.
       this.conflict.set(true);
+      this.startsAt.set(null);
+      this.reloadKey.update((n) => n + 1);
+      this.step.set('when');
+    } else if (isNotice(result)) {
+      // Inside the minimum notice of the unit: show how to reach the clinic and let the patient pick another time.
+      this.tooSoon.set(true);
+      this.contactPhone.set(result.unitPhone ?? null);
       this.startsAt.set(null);
       this.reloadKey.update((n) => n + 1);
       this.step.set('when');

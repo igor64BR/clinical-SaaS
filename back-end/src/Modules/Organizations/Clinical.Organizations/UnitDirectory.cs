@@ -27,7 +27,7 @@ internal sealed class UnitDirectory(IServiceScopeFactory scopes, OrganizationsDb
         var context = scope.ServiceProvider.GetRequiredService<OrganizationsDbContext>();
         return await context.Units.AsNoTracking()
             .Where(unit => unitIds.Contains(unit.Id))
-            .Select(unit => new UnitSummary(unit.Id, unit.TenantId, unit.Name, unit.IsActive, unit.TimeZone))
+            .Select(unit => new UnitSummary(unit.Id, unit.TenantId, unit.Name, unit.IsActive, unit.TimeZone, unit.Phone ?? unit.WhatsApp))
             .ToListAsync(cancellationToken);
     }
 
@@ -39,7 +39,7 @@ internal sealed class UnitDirectory(IServiceScopeFactory scopes, OrganizationsDb
         return await context.Units.AsNoTracking()
             .Where(unit => unit.IsActive)
             .OrderBy(unit => unit.Name)
-            .Select(unit => new UnitSummary(unit.Id, unit.TenantId, unit.Name, unit.IsActive, unit.TimeZone))
+            .Select(unit => new UnitSummary(unit.Id, unit.TenantId, unit.Name, unit.IsActive, unit.TimeZone, unit.Phone ?? unit.WhatsApp))
             .ToListAsync(cancellationToken);
     }
 

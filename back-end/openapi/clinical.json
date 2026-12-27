@@ -13315,6 +13315,18 @@
               "null",
               "string"
             ]
+          },
+          "unitName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitPhone": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

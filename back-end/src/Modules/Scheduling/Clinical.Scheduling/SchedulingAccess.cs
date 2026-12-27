@@ -11,7 +11,7 @@ internal sealed record ActiveUnit(Guid TenantId, Guid UnitId, Guid UserId, TimeZ
 /// Who may touch which agenda. Every route works on the active unit of the token only: permissions were
 /// granted for that unit, so another unit (even of the same org) answers as not found.
 /// </summary>
-internal sealed class SchedulingAccess(ICurrentUser currentUser, IUserAccess userAccess, IUnitDirectory units, IPatientDirectory patients)
+internal sealed class SchedulingAccess(ICurrentUser currentUser, IUserAccess userAccess, IUnitDirectory units, IPatientDirectory patients, IMembershipDirectory memberships)
 {
     private const string DefaultZone = "America/Sao_Paulo";
 
@@ -29,6 +29,27 @@ internal sealed class SchedulingAccess(ICurrentUser currentUser, IUserAccess use
         }
 
         return new ActiveUnit(tenantId, unitId, userId, ZoneOf(found[0].TimeZone));
+    }
+
+    /// <summary>
+    /// Unit policy routes: the active unit, or any other active unit of the tenant where the caller is admin
+    /// (the route itself already demands the units permission in the active unit).
+    /// </summary>
+    public async Task<ActiveUnit?> ResolveAdministeredUnitAsync(Guid unitId, CancellationToken cancellationToken)
+    {
+        if (currentUser is not { UserId: { } userId, TenantId: { } tenantId })
+        {
+            return null;
+        }
+
+        if (currentUser.UnitId != unitId
+            && !(await memberships.HasRoleAsync(tenantId, unitId, userId, TeamRole.Admin, cancellationToken)))
+        {
+            return null;
+        }
+
+        var found = await units.FindUnitsAsync(tenantId, [unitId], cancellationToken);
+        return found.Count == 0 || !found[0].IsActive ? null : new ActiveUnit(tenantId, unitId, userId, ZoneOf(found[0].TimeZone));
     }
 
     /// <summary>

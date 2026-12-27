@@ -165,7 +165,8 @@ test.describe('patient self scheduling', () => {
   }, info) => {
     test.setTimeout(240_000);
     const unit = fixture.unitId;
-    await setPolicy(request, unit, 'Confirmed', 168);
+    // Booking inside the notice is refused too: book with no notice, then raise it.
+    await setPolicy(request, unit, 'Confirmed', 0);
     try {
       const patient = await apiToken(request, 'paciente@test.com');
       // Two days ahead is inside a 168 h notice.
@@ -190,6 +191,23 @@ test.describe('patient self scheduling', () => {
       expect(booked.status(), await booked.text()).toBe(201);
       const { id, status } = (await booked.json()) as { id: string; status: string };
       expect(status).toBe('Confirmed');
+      await setPolicy(request, unit, 'Confirmed', 168);
+
+      // A new booking two days ahead is now inside the notice: refused with the clinic phone.
+      const second = free.slots[1] ?? free.slots[0];
+      const tooSoon = await request.post('/api/scheduling/me/appointments', {
+        headers: auth(patient),
+        data: {
+          unitId: unit,
+          clinicianId: fixture.clinicianId,
+          serviceId: fixture.serviceId,
+          startsAt: second.startsAt,
+        },
+      });
+      expect(tooSoon.status()).toBe(422);
+      const tooSoonBody = (await tooSoon.json()) as { code?: string; unitPhone?: string | null };
+      expect(tooSoonBody.code).toBe('self-service-notice');
+      expect(tooSoonBody.unitPhone ?? null).not.toBe(undefined);
 
       await signIn(page, 'paciente@test.com');
       await page.goto('/app/minhas-consultas');
@@ -198,6 +216,9 @@ test.describe('patient self scheduling', () => {
       await expect(
         card.getByText('Fora do prazo para mudar pelo app. Fale com a clínica.'),
       ).toBeVisible();
+      if (tooSoonBody.unitPhone) {
+        await expect(card.locator('a[href^="tel:"]')).toBeVisible();
+      }
       await expect(card.getByRole('link', { name: 'Remarcar' })).toHaveCount(0);
       await expect(card.getByRole('button', { name: 'Cancelar consulta' })).toHaveCount(0);
       await shoot(page, 'patient-out-of-notice', info);
@@ -230,6 +251,11 @@ test.describe('unit policy', () => {
     await expect(page).toHaveURL(new RegExp(`/app/unidades/${unit}/politica$`));
     await expect(page.getByRole('heading', { name: 'Política de agenda' })).toBeVisible();
     await shoot(page, 'admin-policy', info);
+    // With more than one administered unit the admin picks which unit the policy is for.
+    const unitSelect = page.getByLabel('Unidade', { exact: true });
+    if ((await unitSelect.count()) > 0) {
+      await expect(unitSelect).toHaveValue(unit);
+    }
 
     const hours = page.getByLabel('Antecedência mínima (horas)');
     await hours.fill('200');

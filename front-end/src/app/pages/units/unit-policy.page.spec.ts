@@ -9,12 +9,16 @@ const policy = { unitId: 'u-1', selfBookingMode: 'AwaitingConfirmation', minNoti
 async function mount(service: Partial<UnitPolicyService>) {
   TestBed.configureTestingModule({
     imports: [UnitPolicyPage, translocoTesting()],
-    providers: [provideRouter([]), { provide: UnitPolicyService, useValue: service }],
+    providers: [
+      provideRouter([]),
+      { provide: UnitPolicyService, useValue: { units: async () => [], ...service } },
+    ],
   });
   const fixture = TestBed.createComponent(UnitPolicyPage);
   fixture.componentRef.setInput('id', 'u-1');
   fixture.detectChanges();
   await fixture.whenStable();
+  await new Promise((resolve) => setTimeout(resolve));
   fixture.detectChanges();
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
@@ -66,5 +70,42 @@ describe('UnitPolicyPage', () => {
   it('shows the error state when the policy cannot be read', async () => {
     const { el } = await mount({ get: async () => ({ ok: false, status: 500, errors: {} }) });
     expect(el.querySelector('app-error-state')).not.toBeNull();
+  });
+
+  it('lists the units of the admin and loads and saves the one picked', async () => {
+    const other = { unitId: 'u-2', selfBookingMode: 'Confirmed', minNoticeHours: 6 };
+    const get = vi.fn(async (id: string) => ({
+      ok: true as const,
+      data: id === 'u-2' ? other : policy,
+    }));
+    const save = vi.fn(async () => ({ ok: true as const, data: other }));
+    const { fixture, el } = await mount({
+      units: async () => [
+        { id: 'u-1', name: 'Centro' },
+        { id: 'u-2', name: 'Praia' },
+      ],
+      get,
+      save,
+    });
+    const select = el.querySelector<HTMLSelectElement>('select')!;
+    expect([...select.options].map((o) => o.textContent?.trim())).toEqual(['Centro', 'Praia']);
+
+    select.value = 'u-2';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(get).toHaveBeenLastCalledWith('u-2');
+    expect(el.querySelector<HTMLInputElement>('input[type="number"]')!.value).toBe('6');
+    await type(fixture, el, '12');
+    expect(save).toHaveBeenCalledWith('u-2', 'Confirmed', 12);
+  });
+
+  it('hides the selector when the admin has a single unit', async () => {
+    const { el } = await mount({
+      units: async () => [{ id: 'u-1', name: 'Centro' }],
+      get: async () => ({ ok: true, data: policy }),
+    });
+    expect(el.querySelector('select')).toBeNull();
   });
 });

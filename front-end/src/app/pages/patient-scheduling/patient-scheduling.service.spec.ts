@@ -78,6 +78,20 @@ describe('PatientSchedulingService', () => {
     expect(isNotice(await service().reschedule('a-1', '2026-12-31T12:00:00Z'))).toBe(false);
   });
 
+  it('keeps the unit phone of the 422 notice', async () => {
+    server.use(
+      http.post(`${API}/api/scheduling/me/appointments/a-1/cancel`, () =>
+        HttpResponse.json(
+          { code: 'self-service-notice', unitPhone: '+552733334444' },
+          { status: 422 },
+        ),
+      ),
+    );
+    const result = await service().cancel('a-1');
+    expect(isNotice(result)).toBe(true);
+    expect(!result.ok && result.unitPhone).toBe('+552733334444');
+  });
+
   it('reads 403 as an account without a linked patient', async () => {
     server.use(
       http.get(

@@ -1693,7 +1693,8 @@
     "notice": {
       "title": "Fora do prazo para mudar pelo app",
       "body": "Fale com a clínica para cancelar ou remarcar essa consulta.",
-      "inline": "Fora do prazo para mudar pelo app. Fale com a clínica."
+      "inline": "Fora do prazo para mudar pelo app. Fale com a clínica.",
+      "call": "Fale com a clínica:"
     },
     "list": {
       "title": "Minhas consultas",
@@ -1733,6 +1734,8 @@
       "noneText": "Fale com a clínica para marcar a sua consulta.",
       "takenTitle": "Esse horário acabou de ser ocupado",
       "takenBody": "Escolha outro horário da lista atualizada.",
+      "tooSoonTitle": "Esse horário é muito próximo para marcar pelo app",
+      "tooSoonBody": "Escolha um horário mais adiante ou fale com a clínica.",
       "failed": "Não foi possível marcar. Tente de novo.",
       "doneTitle": "Pedido de consulta enviado",
       "doneConfirmed": "Sua consulta está confirmada.",
@@ -1754,6 +1757,7 @@
     "link": "Política de agenda",
     "saved": "Política salva.",
     "failed": "Não foi possível salvar. Tente de novo.",
+    "unit": "Unidade",
     "mode": {
       "label": "Consulta marcada pelo paciente",
       "AwaitingConfirmation": "Aguarda confirmação da clínica",

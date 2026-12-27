@@ -15,3 +15,9 @@ Escolha de duracao SHALL usar `app-duration-field`: roleta de numero + unidade (
 - **GIVEN** viewport 1280 px, unidade horas
 - **WHEN** usuario digita 200
 - **THEN** campo fica em 168
+
+#### Scenario: Troca de unidade preserva tempo
+
+- **GIVEN** valor 24 horas
+- **WHEN** usuario troca unidade para dias
+- **THEN** campo mostra 1 dia; 36 horas arredondam para 2 dias

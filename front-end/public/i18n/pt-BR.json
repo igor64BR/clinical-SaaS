@@ -1768,7 +1768,6 @@
     "notice": {
       "label": "Antecedência mínima",
       "hint": "Até esse prazo antes da consulta o paciente cancela ou remarca sozinho. Máximo de 7 dias.",
-      "error": "Use de 0 a 168 horas",
       "amount": "Quantidade",
       "unit": "Unidade de tempo",
       "hours": "horas",

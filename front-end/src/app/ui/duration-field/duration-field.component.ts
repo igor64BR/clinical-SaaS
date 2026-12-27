@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   afterRenderEffect,
+  DestroyRef,
   computed,
   forwardRef,
   inject,
@@ -49,6 +50,10 @@ let nextId = 0;
       color: var(--app-color-text-muted);
       font-size: var(--app-font-caption);
     }
+    .wheel--disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
     .duration__row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -74,10 +79,15 @@ let nextId = 0;
               [value]="split().amount"
               [disabled]="disabled()"
               (change)="type($any($event.target))"
+              (blur)="touch()"
             />
           </app-text-field>
           <app-text-field [label]="unitLabel()">
-            <select [disabled]="disabled()" (change)="setUnit($any($event.target).value)">
+            <select
+              [disabled]="disabled()"
+              (change)="setUnit($any($event.target).value)"
+              (blur)="touch()"
+            >
               @for (u of units; track u) {
                 <option [value]="u" [selected]="u === split().unit">{{ unitNames()[u] }}</option>
               }
@@ -85,13 +95,14 @@ let nextId = 0;
           </app-text-field>
         </div>
       } @else {
-        <div class="wheel" role="group" [attr.aria-label]="label()">
+        <div class="wheel" [class.wheel--disabled]="disabled()" (focusout)="touch()">
           <div class="wheel__band" aria-hidden="true"></div>
           @for (col of columns(); track col.kind) {
             <div
               class="wheel__col"
               role="listbox"
-              tabindex="0"
+              [attr.tabindex]="disabled() ? -1 : 0"
+              [attr.aria-disabled]="disabled()"
               [attr.data-col]="col.kind"
               [attr.aria-label]="col.label"
               [attr.aria-activedescendant]="col.prefix + col.selected"
@@ -165,6 +176,7 @@ export class AppDurationField implements ControlValueAccessor {
   ]);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.timers.forEach((t) => clearTimeout(t)));
     afterRenderEffect(() => {
       if (this.desktop()) return;
       for (const col of this.columns())
@@ -194,26 +206,31 @@ export class AppDurationField implements ControlValueAccessor {
     this.disabled.set(disabled);
   }
 
+  protected touch(): void {
+    this.onTouched();
+  }
+
+  /** Converts, keeping the time: 24 hours become 1 day; 36 hours round to the nearest day. */
   protected setUnit(unit: DurationUnit): void {
-    if (unit === this.unit()) return;
-    // Keep the amount, change its meaning: 2 hours becomes 2 days (clamped to the range).
-    const amount = this.split().amount;
+    if (unit === this.unit() || this.disabled()) return;
+    const amount = unit === 'days' ? Math.round(this.hours() / 24) : this.hours();
     this.unit.set(unit);
     this.emit(clampHours(amount, unit, this.min(), this.max()));
   }
 
   protected setAmount(amount: number): void {
+    if (this.disabled()) return;
     this.emit(clampHours(amount, this.unit(), this.min(), this.max()));
   }
 
   protected type(el: HTMLInputElement): void {
-    this.setAmount(el.valueAsNumber);
+    // An emptied field keeps the last value instead of silently becoming 0.
+    if (!Number.isNaN(el.valueAsNumber)) this.setAmount(el.valueAsNumber);
     // The clamped value may differ from what was typed (200 -> 168): show it.
     el.value = String(this.split().amount);
   }
 
   private emit(hours: number): void {
-    this.onTouched();
     if (hours === this.hours()) return;
     this.hours.set(hours);
     this.onChange(hours);

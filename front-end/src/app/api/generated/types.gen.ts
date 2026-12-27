@@ -739,6 +739,33 @@ export type ProfessionalRegistryMemberResponse = {
     updatedAt: null | string;
 };
 
+export type PublicOrganizationPageResponse = {
+    name: string;
+    slug: string;
+    units: Array<PublicUnitResponse>;
+    services: Array<PublicServiceResponse>;
+};
+
+export type PublicServiceResponse = {
+    id: string;
+    name: string;
+    durationMinutes: number | string;
+};
+
+export type PublicUnitResponse = {
+    id: string;
+    name: string;
+    street: string;
+    number: string;
+    complement: null | string;
+    district: string;
+    city: string;
+    state: string;
+    cep: string;
+    phone: null | string;
+    whatsApp: null | string;
+};
+
 export type ReadAllResponse = {
     updated: number | string;
 };
@@ -1069,6 +1096,37 @@ export type GetApiDentistryLegendResponses = {
 };
 
 export type GetApiDentistryLegendResponse = GetApiDentistryLegendResponses[keyof GetApiDentistryLegendResponses];
+
+export type GetApiPublicOrganizationsBySlugData = {
+    body?: never;
+    path: {
+        slug: string;
+    };
+    query?: never;
+    url: '/api/public/organizations/{slug}';
+};
+
+export type GetApiPublicOrganizationsBySlugErrors = {
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Too Many Requests
+     */
+    429: ProblemDetails;
+};
+
+export type GetApiPublicOrganizationsBySlugError = GetApiPublicOrganizationsBySlugErrors[keyof GetApiPublicOrganizationsBySlugErrors];
+
+export type GetApiPublicOrganizationsBySlugResponses = {
+    /**
+     * OK
+     */
+    200: PublicOrganizationPageResponse;
+};
+
+export type GetApiPublicOrganizationsBySlugResponse = GetApiPublicOrganizationsBySlugResponses[keyof GetApiPublicOrganizationsBySlugResponses];
 
 export type PostApiAuthLoginData = {
     body: LoginRequest;

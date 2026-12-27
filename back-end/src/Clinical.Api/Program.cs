@@ -1,3 +1,4 @@
+using Clinical.PublicSearch.Pages;
 using System.Net;
 using System.Threading.RateLimiting;
 using Clinical.Api;
@@ -60,8 +61,12 @@ builder.Services.AddRateLimiter(options =>
     // Recovery and invitation links: per IP, 15 minute window. Forgot also has a per-address limit inside the endpoint.
     options.AddPolicy(AuthEndpointNames.ForgotLimit, http => PerIp(http, builder.Configuration, "RateLimiting:ForgotPerWindow", 5, TimeSpan.FromMinutes(15)));
     options.AddPolicy(AuthEndpointNames.ResetLimit, http => PerIp(http, builder.Configuration, "RateLimiting:ResetPerWindow", 10, TimeSpan.FromMinutes(15)));
+    options.AddPolicy(PublicPageEndpoints.RateLimitPolicy, http => PerIp(http, builder.Configuration, "RateLimiting:PublicPagePerMinute", 60));
     options.AddPolicy(AuthEndpointNames.InvitationAcceptLimit, http => PerIp(http, builder.Configuration, "RateLimiting:InvitationAcceptPerWindow", 20, TimeSpan.FromMinutes(15)));
 });
+builder.Services.AddOutputCache(options =>
+    options.AddPolicy(PublicPageEndpoints.CachePolicy, policy =>
+        policy.Expire(TimeSpan.FromSeconds(PublicPageEndpoints.CacheSeconds)).SetVaryByRouteValue("slug")));
 builder.Services
     .AddHealthChecks()
     .AddNpgSql(
@@ -80,6 +85,7 @@ app.UseTenantContext();
 app.UsePlatformAccessAudit();
 app.UseSuspendedOrganizationGuard();
 app.UseAuthorization();
+app.UseOutputCache();
 
 if (app.Environment.IsDevelopment())
 {
@@ -102,6 +108,7 @@ app.MapMedicalRecordEndpoints();
 app.MapDentistryEndpoints();
 app.MapPlatformEndpoints();
 app.MapPlatformOrganizationWriteEndpoints();
+app.MapPublicPageEndpoints();
 
 await app.RunAsync();
 

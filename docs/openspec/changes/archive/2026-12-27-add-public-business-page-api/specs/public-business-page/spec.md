@@ -36,6 +36,13 @@ Leitura publica SHALL respeitar RLS: unidades e servicos lidos em escopo preso a
 
 Endpoint publico SHALL limitar requisicoes por IP (padrao 60/min, 429) e SHALL responder com cache publico de 60 s.
 
+Gaps aceitos: por causa do cache, uma alteracao (unidade, servico, dados da organizacao) pode levar ate 1 min para aparecer na pagina publica; a chave do cache e sensivel a caixa do slug (`Clinica` e `clinica` geram entradas distintas, mesma resposta).
+
+#### Scenario: Alteracao aparece em ate 60 s
+
+- **WHEN** admin altera um servico ativo da organizacao
+- **THEN** a pagina publica reflete a alteracao em no maximo 60 s
+
 #### Scenario: Excesso de requisicoes
 
 - **WHEN** mesmo IP passa do limite no minuto

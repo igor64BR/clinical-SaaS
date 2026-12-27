@@ -81,6 +81,9 @@ public static class Permissions
     /// <summary>Registers, validates and inactivates the professional registry (CRO/UF) of clinicians (RF-IAM-14). Unit admin only; never reads clinical data.</summary>
     public const string ProfessionalRegistriesManage = "professional-registries.manage";
 
+    /// <summary>Reads the indicators of the active unit. Secretary, clinician and admin; revenue is scoped by role inside the endpoint.</summary>
+    public const string IndicatorsRead = "indicators.read";
+
     /// <summary>Lists and reads organizations across tenants through the platform views. Super admin only (global flag).</summary>
     public const string PlatformOrganizationsRead = "platform.organizations.read";
 
@@ -110,7 +113,7 @@ public static class Permissions
         MedicalRecordsRead, MedicalRecordsWrite,
         DentistryRead, DentistryWrite, DentistryCatalogManage,
         PaymentsRead, PaymentsWrite,
-        NotificationsRead,
+        NotificationsRead, IndicatorsRead,
         PrivacyRequestsManage, PrivacyErase,
         InvitationsManage, ProfessionalRegistriesManage,
     ];

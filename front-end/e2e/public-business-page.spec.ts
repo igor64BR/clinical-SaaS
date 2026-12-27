@@ -32,8 +32,8 @@ function unitBody(name: string, n: number) {
     state: 'ES',
     latitude: null,
     longitude: null,
-    phone: '2733334444',
-    whatsApp: '27999998888',
+    phone: '+552733334444',
+    whatsApp: '+5527999998888',
     timeZone: 'America/Sao_Paulo',
     specialty: 'dentistry',
   };

@@ -31,6 +31,9 @@ public static class AvailabilityEndpoints
         return routes;
     }
 
+    internal static bool IsValidWindow(DateOnly from, DateOnly to) =>
+        to >= from && to.DayNumber - from.DayNumber < MaxWindowDays && SchedulingResults.IsSaneYear(from.Year) && SchedulingResults.IsSaneYear(to.Year);
+
     /// <summary>Free start times of one clinician for one service between two local dates of the unit (inclusive).</summary>
     private static async Task<IResult> GetAsync(
         Guid unitId,
@@ -44,7 +47,7 @@ public static class AvailabilityEndpoints
         TimeProvider clock,
         CancellationToken cancellationToken)
     {
-        if (to < from || to.DayNumber - from.DayNumber >= MaxWindowDays || !SchedulingResults.IsSaneYear(from.Year) || !SchedulingResults.IsSaneYear(to.Year))
+        if (!IsValidWindow(from, to))
         {
             return SchedulingResults.Invalid("to", $"Window must be ordered and span at most {MaxWindowDays} days.");
         }
@@ -54,6 +57,22 @@ public static class AvailabilityEndpoints
             return Results.NotFound();
         }
 
+        return await ComputeAsync(unit, clinicianId, serviceId, from, to, db, catalog, clock, cancellationToken);
+    }
+
+    /// <summary>Shared by the staff route and the patient route; the caller has already resolved and authorized the unit.</summary>
+    internal static async Task<IResult> ComputeAsync(
+        ActiveUnit unit,
+        Guid clinicianId,
+        Guid serviceId,
+        DateOnly from,
+        DateOnly to,
+        SchedulingDbContext db,
+        ICatalogDirectory catalog,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        var unitId = unit.UnitId;
         var service = await catalog.FindActiveServiceAsync(unit.TenantId, serviceId, cancellationToken);
         if (service is null)
         {

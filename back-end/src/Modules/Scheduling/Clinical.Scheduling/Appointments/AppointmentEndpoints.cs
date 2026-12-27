@@ -329,7 +329,7 @@ public static class AppointmentEndpoints
     }
 
     /// <summary>Clinician enabled for the service, clinician role in the unit, and the whole interval inside working time.</summary>
-    private static async Task<IResult?> CheckBookableAsync(
+    internal static async Task<IResult?> CheckBookableAsync(
         ActiveUnit unit,
         Guid clinicianId,
         Guid serviceId,
@@ -355,10 +355,10 @@ public static class AppointmentEndpoints
             : SchedulingResults.Conflict("outside_working_time", "The time is outside the working hours or on a day off.");
     }
 
-    private static void Touch(Appointment appointment, ActiveUnit unit, DateTimeOffset now) =>
+    internal static void Touch(Appointment appointment, ActiveUnit unit, DateTimeOffset now) =>
         (appointment.UpdatedAt, appointment.UpdatedBy) = (now, unit.UserId);
 
-    private static IResult InvalidTransition(AppointmentStatus current) =>
+    internal static IResult InvalidTransition(AppointmentStatus current) =>
         SchedulingResults.Conflict("invalid_transition", $"The action is not allowed while the appointment is {current}.");
 
     /// <summary>The exclusion constraint is the only real overlap guard: it holds under concurrency, so its violation is a 409.</summary>
@@ -366,7 +366,7 @@ public static class AppointmentEndpoints
     /// Concurrent inserts checked by the GiST exclusion constraint can deadlock (40P01); the victim is rolled back,
     /// so the save is retried and then ends either committed or as an exclusion violation (409), never a 500.
     /// </remarks>
-    private static async Task<IResult?> TrySaveAsync(SchedulingDbContext db, Func<DbTransaction, CancellationToken, Task>? inTransaction, CancellationToken cancellationToken)
+    internal static async Task<IResult?> TrySaveAsync(SchedulingDbContext db, Func<DbTransaction, CancellationToken, Task>? inTransaction, CancellationToken cancellationToken)
     {
         const int maxAttempts = 5;
         for (var attempt = 1; ; attempt++)

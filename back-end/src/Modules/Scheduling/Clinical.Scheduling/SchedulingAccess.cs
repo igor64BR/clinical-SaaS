@@ -1,5 +1,6 @@
 using Clinical.Identity.Contracts;
 using Clinical.Organizations.Contracts;
+using Clinical.Patients.Contracts;
 
 namespace Clinical.Scheduling;
 
@@ -10,7 +11,7 @@ internal sealed record ActiveUnit(Guid TenantId, Guid UnitId, Guid UserId, TimeZ
 /// Who may touch which agenda. Every route works on the active unit of the token only: permissions were
 /// granted for that unit, so another unit (even of the same org) answers as not found.
 /// </summary>
-internal sealed class SchedulingAccess(ICurrentUser currentUser, IUserAccess userAccess, IUnitDirectory units)
+internal sealed class SchedulingAccess(ICurrentUser currentUser, IUserAccess userAccess, IUnitDirectory units, IPatientDirectory patients)
 {
     private const string DefaultZone = "America/Sao_Paulo";
 
@@ -28,6 +29,32 @@ internal sealed class SchedulingAccess(ICurrentUser currentUser, IUserAccess use
         }
 
         return new ActiveUnit(tenantId, unitId, userId, ZoneOf(found[0].TimeZone));
+    }
+
+    /// <summary>
+    /// Patient routes: the tenant comes from the token, the unit from the request (a patient token has no active unit).
+    /// Null when the unit is not an active unit of the tenant.
+    /// </summary>
+    public async Task<ActiveUnit?> ResolveUnitOfTenantAsync(Guid unitId, CancellationToken cancellationToken)
+    {
+        if (currentUser is not { UserId: { } userId, TenantId: { } tenantId })
+        {
+            return null;
+        }
+
+        var found = await units.FindUnitsAsync(tenantId, [unitId], cancellationToken);
+        return found.Count == 0 || !found[0].IsActive ? null : new ActiveUnit(tenantId, unitId, userId, ZoneOf(found[0].TimeZone));
+    }
+
+    /// <summary>Patient record linked to the caller in the token tenant, or null.</summary>
+    public async Task<Guid?> ResolveOwnPatientAsync(CancellationToken cancellationToken)
+    {
+        if (currentUser is not { UserId: { } userId, TenantId: { } tenantId })
+        {
+            return null;
+        }
+
+        return (await patients.FindByUserAsync(tenantId, userId, cancellationToken))?.Id;
     }
 
     /// <summary>Appointments: the own agenda needs write; any other clinician needs write-unit.</summary>

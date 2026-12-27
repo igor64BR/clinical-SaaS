@@ -69,6 +69,9 @@ public static class Permissions
     /// <summary>Acts on the own data (consent, requests, export download, access log). Held by an account linked to a patient of the active organization, never by a role.</summary>
     public const string PrivacySelf = "privacy.self";
 
+    /// <summary>Self service scheduling (availability, own appointments, book, cancel, reschedule). Held by an account linked to a patient of the active organization, never by a role.</summary>
+    public const string SchedulingSelf = "scheduling.self";
+
     /// <summary>Reads the own notification history (never someone else's). Every team role holds it.</summary>
     public const string NotificationsRead = "notifications.read";
 

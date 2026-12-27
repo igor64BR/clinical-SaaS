@@ -796,6 +796,33 @@ export type SelectOrganizationRequest = {
     organizationId: string;
 };
 
+export type SelfAppointmentResponse = {
+    id: string;
+    unitId: string;
+    clinicianId: string;
+    serviceId: string;
+    serviceName: string;
+    startsAt: string;
+    endsAt: string;
+    status: string;
+    changeableUntil: string;
+};
+
+export type SelfBookRequest = {
+    unitId: null | string;
+    clinicianId: null | string;
+    serviceId: null | string;
+    startsAt: null | string;
+};
+
+export type SelfCancelRequest = {
+    reason: null | string;
+};
+
+export type SelfRescheduleRequest = {
+    startsAt: null | string;
+};
+
 export type ServiceRequest = {
     name: null | string;
     durationMinutes: null | number | string;
@@ -870,6 +897,17 @@ export type ToothResponse = {
 export type UnitClinicians = {
     unitId: string;
     clinicianIds: Array<string>;
+};
+
+export type UnitPolicyRequest = {
+    selfBookingMode: null | string;
+    minNoticeHours: null | number | string;
+};
+
+export type UnitPolicyResponse = {
+    unitId: string;
+    selfBookingMode: string;
+    minNoticeHours: number | string;
 };
 
 export type UnitRequest = {
@@ -3597,6 +3635,295 @@ export type GetApiSchedulingCliniciansResponses = {
 };
 
 export type GetApiSchedulingCliniciansResponse = GetApiSchedulingCliniciansResponses[keyof GetApiSchedulingCliniciansResponses];
+
+export type GetApiSchedulingUnitsByUnitIdPolicyData = {
+    body?: never;
+    path: {
+        unitId: string;
+    };
+    query?: never;
+    url: '/api/scheduling/units/{unitId}/policy';
+};
+
+export type GetApiSchedulingUnitsByUnitIdPolicyErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingUnitsByUnitIdPolicyError = GetApiSchedulingUnitsByUnitIdPolicyErrors[keyof GetApiSchedulingUnitsByUnitIdPolicyErrors];
+
+export type GetApiSchedulingUnitsByUnitIdPolicyResponses = {
+    /**
+     * OK
+     */
+    200: UnitPolicyResponse;
+};
+
+export type GetApiSchedulingUnitsByUnitIdPolicyResponse = GetApiSchedulingUnitsByUnitIdPolicyResponses[keyof GetApiSchedulingUnitsByUnitIdPolicyResponses];
+
+export type PutApiSchedulingUnitsByUnitIdPolicyData = {
+    body: UnitPolicyRequest;
+    path: {
+        unitId: string;
+    };
+    query?: never;
+    url: '/api/scheduling/units/{unitId}/policy';
+};
+
+export type PutApiSchedulingUnitsByUnitIdPolicyErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type PutApiSchedulingUnitsByUnitIdPolicyError = PutApiSchedulingUnitsByUnitIdPolicyErrors[keyof PutApiSchedulingUnitsByUnitIdPolicyErrors];
+
+export type PutApiSchedulingUnitsByUnitIdPolicyResponses = {
+    /**
+     * OK
+     */
+    200: UnitPolicyResponse;
+};
+
+export type PutApiSchedulingUnitsByUnitIdPolicyResponse = PutApiSchedulingUnitsByUnitIdPolicyResponses[keyof PutApiSchedulingUnitsByUnitIdPolicyResponses];
+
+export type GetApiSchedulingMeAvailabilityData = {
+    body?: never;
+    path?: never;
+    query: {
+        unitId: string;
+        clinicianId: string;
+        serviceId: string;
+        from: string;
+        to: string;
+    };
+    url: '/api/scheduling/me/availability';
+};
+
+export type GetApiSchedulingMeAvailabilityErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type GetApiSchedulingMeAvailabilityError = GetApiSchedulingMeAvailabilityErrors[keyof GetApiSchedulingMeAvailabilityErrors];
+
+export type GetApiSchedulingMeAvailabilityResponses = {
+    /**
+     * OK
+     */
+    200: AvailabilityResponse;
+};
+
+export type GetApiSchedulingMeAvailabilityResponse = GetApiSchedulingMeAvailabilityResponses[keyof GetApiSchedulingMeAvailabilityResponses];
+
+export type GetApiSchedulingMeAppointmentsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/scheduling/me/appointments';
+};
+
+export type GetApiSchedulingMeAppointmentsErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiSchedulingMeAppointmentsError = GetApiSchedulingMeAppointmentsErrors[keyof GetApiSchedulingMeAppointmentsErrors];
+
+export type GetApiSchedulingMeAppointmentsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SelfAppointmentResponse>;
+};
+
+export type GetApiSchedulingMeAppointmentsResponse = GetApiSchedulingMeAppointmentsResponses[keyof GetApiSchedulingMeAppointmentsResponses];
+
+export type PostApiSchedulingMeAppointmentsData = {
+    body: SelfBookRequest;
+    path?: never;
+    query?: never;
+    url: '/api/scheduling/me/appointments';
+};
+
+export type PostApiSchedulingMeAppointmentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+};
+
+export type PostApiSchedulingMeAppointmentsError = PostApiSchedulingMeAppointmentsErrors[keyof PostApiSchedulingMeAppointmentsErrors];
+
+export type PostApiSchedulingMeAppointmentsResponses = {
+    /**
+     * Created
+     */
+    201: SelfAppointmentResponse;
+};
+
+export type PostApiSchedulingMeAppointmentsResponse = PostApiSchedulingMeAppointmentsResponses[keyof PostApiSchedulingMeAppointmentsResponses];
+
+export type PostApiSchedulingMeAppointmentsByIdCancelData = {
+    body?: null | SelfCancelRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/me/appointments/{id}/cancel';
+};
+
+export type PostApiSchedulingMeAppointmentsByIdCancelErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Unprocessable Entity
+     */
+    422: ProblemDetails;
+};
+
+export type PostApiSchedulingMeAppointmentsByIdCancelError = PostApiSchedulingMeAppointmentsByIdCancelErrors[keyof PostApiSchedulingMeAppointmentsByIdCancelErrors];
+
+export type PostApiSchedulingMeAppointmentsByIdCancelResponses = {
+    /**
+     * OK
+     */
+    200: SelfAppointmentResponse;
+};
+
+export type PostApiSchedulingMeAppointmentsByIdCancelResponse = PostApiSchedulingMeAppointmentsByIdCancelResponses[keyof PostApiSchedulingMeAppointmentsByIdCancelResponses];
+
+export type PostApiSchedulingMeAppointmentsByIdRescheduleData = {
+    body: SelfRescheduleRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/scheduling/me/appointments/{id}/reschedule';
+};
+
+export type PostApiSchedulingMeAppointmentsByIdRescheduleErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+    /**
+     * Conflict
+     */
+    409: ProblemDetails;
+    /**
+     * Unprocessable Entity
+     */
+    422: ProblemDetails;
+};
+
+export type PostApiSchedulingMeAppointmentsByIdRescheduleError = PostApiSchedulingMeAppointmentsByIdRescheduleErrors[keyof PostApiSchedulingMeAppointmentsByIdRescheduleErrors];
+
+export type PostApiSchedulingMeAppointmentsByIdRescheduleResponses = {
+    /**
+     * OK
+     */
+    200: SelfAppointmentResponse;
+};
+
+export type PostApiSchedulingMeAppointmentsByIdRescheduleResponse = PostApiSchedulingMeAppointmentsByIdRescheduleResponses[keyof PostApiSchedulingMeAppointmentsByIdRescheduleResponses];
 
 export type GetApiPaymentsAppointmentsByAppointmentIdData = {
     body?: never;

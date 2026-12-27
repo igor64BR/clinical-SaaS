@@ -17,6 +17,7 @@ public static class PaymentsModule
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ChargeService>();
         services.AddScoped<Contracts.IRefundDirectory, RefundDirectory>();
+        services.AddScoped<Contracts.IRevenueDirectory, RevenueDirectory>();
         services.AddScoped<PendingRefundService>();
         services.AddScoped<IPatientDataSource, PaymentDataSource>();
         return services;

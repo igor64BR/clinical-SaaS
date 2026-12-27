@@ -66,7 +66,7 @@ Clinico SHALL registrar evolucao com texto obrigatorio e consulta opcional. Vind
 
 ### Requirement: Correcao por adendo
 
-Evolucao MUST NOT ter acao de editar ou apagar. So autor SHALL ver Adicionar adendo, com motivo e texto obrigatorios.
+Evolucao (RF-PRO-05) MUST NOT ter acao de editar ou apagar. So autor SHALL ver Adicionar adendo, com motivo e texto obrigatorios.
 
 #### Scenario: Outro clinico
 
@@ -82,7 +82,7 @@ Evolucao MUST NOT ter acao de editar ou apagar. So autor SHALL ver Adicionar ade
 
 ### Requirement: Anamnese por template
 
-Formulario SHALL ser gerado do template da especialidade. Salvar MUST criar nova versao; historico SHALL listar versoes anteriores. Template provisorio MUST mostrar selo.
+Formulario SHALL ser gerado do template da especialidade. Salvar (RF-PRO-02) MUST criar nova versao; historico SHALL listar versoes anteriores. Template provisorio MUST mostrar selo.
 
 #### Scenario: Template provisorio
 

@@ -179,3 +179,12 @@ Consulta aberta pela Minha agenda SHALL manter a tab Minha agenda ativa e voltar
 - **GIVEN** clinico na Minha agenda
 - **WHEN** toca numa consulta
 - **THEN** URL fica em /app/minha-agenda/:id, tab Minha agenda ativa e voltar leva a Minha agenda
+
+### Requirement: Nome da organizacao truncado no header
+
+Header SHALL mostrar nome da organizacao em uma linha, com reticencias quando nao cabe, sem empurrar seletor de unidade.
+
+#### Scenario: Nome longo em 360 px
+
+- **WHEN** organizacao tem nome maior que o espaco do header em 360 px
+- **THEN** nome aparece em uma linha com reticencias e nome completo fica no rotulo acessivel

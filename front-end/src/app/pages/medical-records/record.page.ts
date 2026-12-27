@@ -79,8 +79,9 @@ import { UnitClock } from './unit-clock';
                 <ul class="alerts">
                   @for (alert of r.alerts; track $index) {
                     <li>
-                      <strong>{{ alertLabel(alert) }}</strong
-                      >{{ alert.value ? ': ' + alert.value : '' }}
+                      <strong>{{ alertLabel(alert) }}</strong>{{
+                        alert.value ? ': ' + alert.value : ''
+                      }}
                     </li>
                   }
                 </ul>

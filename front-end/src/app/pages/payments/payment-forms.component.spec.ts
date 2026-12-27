@@ -20,8 +20,7 @@ function setup<T>(type: new () => T, inputs: Record<string, unknown>) {
 
 const button = (el: HTMLElement, text: string) =>
   [...el.querySelectorAll<HTMLElement>('ion-button')].find((b) => b.textContent?.includes(text)) as
-    | (HTMLElement & { disabled?: boolean })
-    | undefined;
+    (HTMLElement & { disabled?: boolean }) | undefined;
 
 describe('RegisterPaymentForm', () => {
   it('defaults the amount to the balance, masks typing and sends cents', () => {

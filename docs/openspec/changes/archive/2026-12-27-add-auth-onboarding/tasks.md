@@ -14,4 +14,4 @@
 
 ## Front-end (PR seguinte)
 
-- [ ] Telas Esqueci minha senha, Redefinir senha, Convites, Aceitar convite
+- [x] Telas Esqueci minha senha, Redefinir senha, Convites, Aceitar convite

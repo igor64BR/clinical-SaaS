@@ -1,4 +1,3 @@
-using Clinical.PublicSearch.Pages;
 using System.Net;
 using System.Threading.RateLimiting;
 using Clinical.Api;
@@ -15,6 +14,7 @@ using Clinical.Organizations.Units;
 using Clinical.Patients.Privacy;
 using Clinical.Patients.Registry;
 using Clinical.Payments;
+using Clinical.PublicSearch.Pages;
 using Clinical.Platform;
 using Clinical.Scheduling;
 using Clinical.SharedKernel.Observability;

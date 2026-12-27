@@ -74,7 +74,7 @@ Toda leitura e escrita clinica odontologica SHALL gravar evento em `audit.clinic
 
 ### Requirement: Odontograma FDI
 
-Odontograma SHALL aceitar denticao permanente (11-48) e decidua (51-85). Marcacao SHALL ser por dente inteiro ou faces M, D, O, V, L (O/I e L/P so rotulo). Tipo SHALL ser condicao da legenda fixa ou procedimento do catalogo da unidade. Dente ou face invalida MUST responder 400.
+Odontograma SHALL (RF-ODO-02) aceitar denticao permanente (11-48) e decidua (51-85). Marcacao SHALL ser por dente inteiro ou faces M, D, O, V, L (O/I e L/P so rotulo). Tipo SHALL ser condicao da legenda fixa ou procedimento do catalogo da unidade. Dente ou face invalida MUST responder 400.
 
 #### Scenario: Carie em face oclusal
 

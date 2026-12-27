@@ -119,7 +119,9 @@ export const BOOKING_PATH = '/app/agendar';
                           <li class="services__item">
                             <span class="services__name">{{ service.name }}</span>
                             <span class="services__duration">
-                              <app-icon name="clock" [size]="20" />{{ t(service.duration.key, service.duration.params) }}
+                              <app-icon name="clock" [size]="20" />{{
+                                t(service.duration.key, service.duration.params)
+                              }}
                             </span>
                           </li>
                         }

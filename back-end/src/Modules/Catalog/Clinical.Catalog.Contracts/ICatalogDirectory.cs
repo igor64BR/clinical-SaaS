@@ -27,6 +27,9 @@ public interface ICatalogDirectory
         Guid clinicianUserId,
         CancellationToken cancellationToken);
 
+    /// <summary>Active services of one tenant, ordered by name.</summary>
+    Task<IReadOnlyList<ServiceSummary>> ListActiveServicesAsync(Guid tenantId, CancellationToken cancellationToken);
+
     /// <summary>Active services that have at least one clinician enabled in the unit, with those clinicians, ordered by service name.</summary>
     Task<IReadOnlyList<BookableService>> ListBookableAsync(Guid tenantId, Guid unitId, CancellationToken cancellationToken);
 }

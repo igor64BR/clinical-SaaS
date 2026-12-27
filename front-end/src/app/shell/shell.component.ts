@@ -152,9 +152,11 @@ import { RealtimeService } from '../core/realtime/realtime.service';
       gap: var(--app-space-2);
       padding: var(--app-space-1) var(--app-space-2) 0 var(--app-space-4);
     }
+    /* The unit button shrinks with an ellipsis instead of pushing the org name down to a few letters. */
     .unit-button {
+      flex: 0 1 auto;
+      min-width: 0;
       text-transform: none;
-      max-width: 55vw;
     }
     .unit-button span {
       overflow: hidden;
@@ -163,8 +165,8 @@ import { RealtimeService } from '../core/realtime/realtime.service';
     }
     /* One line; a long name ends in an ellipsis and the full name stays in title/aria. */
     .org {
-      flex: 1 1 auto;
-      min-width: 0;
+      flex: 1 1 0;
+      min-width: min(6rem, 30%);
       overflow: hidden;
       color: var(--app-color-text-muted);
       font-size: var(--app-font-label);
@@ -178,8 +180,13 @@ import { RealtimeService } from '../core/realtime/realtime.service';
     }
     .context-actions {
       display: flex;
-      flex-shrink: 0;
+      flex: 0 1 auto;
+      min-width: 0;
       align-items: center;
+    }
+    .context-actions app-notification-bell,
+    .context-actions .account-button {
+      flex-shrink: 0;
     }
     ion-footer {
       border-top: 1px solid var(--app-color-border);
@@ -209,8 +216,10 @@ import { RealtimeService } from '../core/realtime/realtime.service';
       font-weight: 500;
       gap: 2px;
     }
+    /* Ionic sets 14 px on the label itself; caption size keeps "Financeiro" whole at 360 px. */
     ion-tab-button ion-label {
       max-width: 100%;
+      font-size: var(--app-font-caption);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -249,9 +258,12 @@ import { RealtimeService } from '../core/realtime/realtime.service';
             <ion-header class="topbar ion-no-border" [class.scrolled]="scrolled()">
               <ion-toolbar>
                 <ion-title>
-                  <span class="org" [attr.title]="organizationName()">{{
-                    organizationName() ?? t('app.name')
-                  }}</span>
+                  <span
+                    class="org"
+                    [attr.title]="organizationName()"
+                    [attr.aria-label]="organizationName()"
+                    >{{ organizationName() ?? t('app.name') }}</span
+                  >
                 </ion-title>
                 <ion-buttons slot="end">
                   <ng-container *ngTemplateOutlet="contextActions" />
@@ -260,9 +272,12 @@ import { RealtimeService } from '../core/realtime/realtime.service';
             </ion-header>
           } @else {
             <div class="context-row">
-              <span class="org" [attr.title]="organizationName()">{{
-                organizationName() ?? t('app.name')
-              }}</span>
+              <span
+                class="org"
+                [attr.title]="organizationName()"
+                [attr.aria-label]="organizationName()"
+                >{{ organizationName() ?? t('app.name') }}</span
+              >
               <div class="context-actions">
                 <ng-container *ngTemplateOutlet="contextActions" />
               </div>
@@ -321,6 +336,7 @@ import { RealtimeService } from '../core/realtime/realtime.service';
         }
         <app-notification-bell />
         <ion-button
+          class="account-button"
           fill="clear"
           [attr.aria-label]="t('shell.account')"
           (click)="openAccount($event)"

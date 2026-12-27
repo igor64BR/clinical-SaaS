@@ -116,3 +116,30 @@ test('secretary lands on Pacientes', async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/pacientes/);
   await expect(page.getByRole('heading', { name: 'Pacientes', level: 1 })).toBeVisible();
 });
+
+test('360 px: org name, tab labels and invitation filters stay readable', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile-360', 'mobile layout only');
+  await signIn(page, 'admin@test.com');
+  await expect(page).toHaveURL(/\/app\//);
+
+  const org = page.locator('.context-row .org');
+  await expect(org).toBeVisible();
+  const orgBox = await org.boundingBox();
+  expect(orgBox!.width).toBeGreaterThanOrEqual(90);
+  expect(orgBox!.height).toBeLessThan(24);
+
+  const labels = page.locator('ion-tab-button ion-label');
+  for (const overflow of await labels.evaluateAll((els) =>
+    els.map((el) => el.scrollWidth - el.clientWidth),
+  )) {
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+
+  await page.goto('/app/convites');
+  const revoked = page.getByRole('radio', { name: 'Revogados' });
+  await revoked.scrollIntoViewIfNeeded();
+  await expect(revoked).toBeInViewport();
+  expect(await revoked.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});

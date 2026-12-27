@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-public-business-page-api. Update Purpose after archive.
+Pagina publica anonima da organizacao por slug: dados publicos, unidades e servicos ativos, com isolamento por tenant, rate limit por IP e cache de 60 s.
 
 ## Requirements
 

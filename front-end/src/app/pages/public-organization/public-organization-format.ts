@@ -8,24 +8,29 @@ type Address = Pick<
   'street' | 'number' | 'complement' | 'district' | 'city' | 'state' | 'cep'
 >;
 
-const formatCep = (cep: string): string => {
+export const formatCep = (cep: string): string => {
   const digits = cep.replace(/\D/g, '');
   return digits.length === 8 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : cep;
 };
 
-/** "Rua, número[, complemento] - bairro, cidade/UF, CEP 00000-000". */
+/** "Rua, número[, complemento] - bairro, cidade/UF" (the CEP label comes from i18n). */
 export function formatAddress(a: Address): string {
   const line = [a.street, a.number, a.complement?.trim()].filter(Boolean).join(', ');
-  return `${line} - ${a.district}, ${a.city}/${a.state}, CEP ${formatCep(a.cep)}`;
+  return `${line} - ${a.district}, ${a.city}/${a.state}`;
 }
 
-/** 30 -> "30 min", 60 -> "1 h", 90 -> "1 h 30 min". */
-export function formatDuration(minutes: number | string): string {
+/** i18n key (under publicPage) plus params for a duration: 30 -> minutes, 60 -> hours, 90 -> both. */
+export interface DurationLabel {
+  key: 'duration.minutes' | 'duration.hours' | 'duration.hoursMinutes';
+  params: { h: number; m: number };
+}
+
+export function formatDuration(minutes: number | string): DurationLabel {
   const total = Math.max(0, Math.round(Number(minutes) || 0));
-  const hours = Math.floor(total / 60);
-  const rest = total % 60;
-  if (hours === 0) return `${rest} min`;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  const key = h === 0 ? 'duration.minutes' : m === 0 ? 'duration.hours' : 'duration.hoursMinutes';
+  return { key, params: { h, m } };
 }
 
 /** Brazilian number as E.164 digits (55 + DDD + number), or null when it does not look valid. */

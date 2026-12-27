@@ -19,6 +19,7 @@ import { AppIcon } from '../../ui/icon/icon.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import {
   formatAddress,
+  formatCep,
   formatDuration,
   normalizeSlug,
   telLink,
@@ -84,7 +85,7 @@ export const BOOKING_PATH = '/app/agendar';
                         <h3 class="card__title">{{ unit.name }}</h3>
                         <p class="card__line">
                           <app-icon name="building-2" [size]="20" />
-                          <span>{{ unit.address }}</span>
+                          <span>{{ unit.address }}, {{ t('cep', { cep: unit.cep }) }}</span>
                         </p>
                         @if (unit.tel || unit.whatsApp) {
                           <div class="card__actions">
@@ -118,7 +119,7 @@ export const BOOKING_PATH = '/app/agendar';
                           <li class="services__item">
                             <span class="services__name">{{ service.name }}</span>
                             <span class="services__duration">
-                              <app-icon name="clock" [size]="20" />{{ service.duration }}
+                              <app-icon name="clock" [size]="20" />{{ t(service.duration.key, service.duration.params) }}
                             </span>
                           </li>
                         }
@@ -160,6 +161,7 @@ export class PublicOrganizationPage implements OnInit {
       id: u.id,
       name: u.name,
       address: formatAddress(u),
+      cep: formatCep(u.cep),
       tel: telLink(u.phone),
       whatsApp: whatsAppLink(u.whatsApp),
     })),

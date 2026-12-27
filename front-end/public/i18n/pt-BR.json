@@ -1782,6 +1782,12 @@
     "unavailable": "Não deu para montar o link. Saia e entre de novo na sua conta."
   },
   "publicPage": {
+    "cep": "CEP {{ cep }}",
+    "duration": {
+      "minutes": "{{ m }} min",
+      "hours": "{{ h }} h",
+      "hoursMinutes": "{{ h }} h {{ m }} min"
+    },
     "loading": "Carregando a página da clínica",
     "lead": "Conheça as unidades e os serviços e agende sua consulta.",
     "units": "Unidades",

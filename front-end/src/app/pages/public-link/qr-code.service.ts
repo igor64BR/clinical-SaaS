@@ -28,6 +28,7 @@ export function matrixToSvg(matrix: QrMatrix): string {
       cells.map((dark, col) => (dark ? `M${col + QUIET_ZONE} ${row + QUIET_ZONE}h1v1h-1z` : '')),
     )
     .join('');
+  // Pure black on white on purpose, outside the theme tokens: scanners need maximum contrast.
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">` +
     `<rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`

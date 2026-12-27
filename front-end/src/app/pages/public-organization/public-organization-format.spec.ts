@@ -1,5 +1,6 @@
 import {
   formatAddress,
+  formatCep,
   formatDuration,
   normalizeSlug,
   telLink,
@@ -21,20 +22,21 @@ describe('public organization format', () => {
       state: 'ES',
       cep: '29000000',
     };
-    expect(formatAddress(base)).toBe('Rua das Flores, 10 - Centro, Vitória/ES, CEP 29000-000');
+    expect(formatAddress(base)).toBe('Rua das Flores, 10 - Centro, Vitória/ES');
+    expect(formatCep('29000000')).toBe('29000-000');
     expect(formatAddress({ ...base, complement: 'Sala 2' })).toBe(
-      'Rua das Flores, 10, Sala 2 - Centro, Vitória/ES, CEP 29000-000',
+      'Rua das Flores, 10, Sala 2 - Centro, Vitória/ES',
     );
   });
 
   it.each([
-    [30, '30 min'],
-    ['45', '45 min'],
-    [60, '1 h'],
-    [90, '1 h 30 min'],
-    [125, '2 h 5 min'],
-  ])('formats %s minutes as %s', (minutes, label) => {
-    expect(formatDuration(minutes)).toBe(label);
+    [30, 'duration.minutes', 0, 30],
+    ['45', 'duration.minutes', 0, 45],
+    [60, 'duration.hours', 1, 0],
+    [90, 'duration.hoursMinutes', 1, 30],
+    [125, 'duration.hoursMinutes', 2, 5],
+  ])('maps %s minutes to %s', (minutes, key, h, m) => {
+    expect(formatDuration(minutes)).toEqual({ key, params: { h, m } });
   });
 
   it('builds tel: and wa.me links from digits only', () => {

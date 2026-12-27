@@ -28,15 +28,15 @@ const COPIED_MS = 2500;
       display: block;
       width: 100%;
       box-sizing: border-box;
-      word-break: break-all;
-      padding: var(--app-space-3);
+      height: var(--app-control-height);
+      padding: 0 var(--app-space-3);
+      text-overflow: ellipsis;
       border: 1px solid var(--app-color-border);
       border-radius: var(--app-radius-md);
       background: var(--app-color-surface);
       color: var(--app-color-text);
       font: inherit;
       margin: var(--app-space-2) 0 var(--app-space-3);
-      resize: none;
     }
     .qr {
       width: min(100%, 240px);
@@ -65,15 +65,15 @@ const COPIED_MS = 2500;
         <main class="app-page app-page--narrow">
           @if (url(); as link) {
             <p class="hint">{{ t('publicLink.lead') }}</p>
-            <textarea
+            <input
               class="link"
+              type="text"
               data-testid="public-link"
               readonly
-              rows="2"
+              [value]="link"
               [attr.aria-label]="t('publicLink.title')"
               (focus)="select($event)"
-              >{{ link }}</textarea
-            >
+            />
             <div class="actions">
               <ion-button fill="outline" data-testid="copy-link" (click)="copy(link)">
                 <app-icon slot="start" [name]="copied() ? 'check' : 'copy'" />
@@ -142,7 +142,7 @@ export class PublicLinkPage {
   }
 
   select(event: Event): void {
-    (event.target as HTMLTextAreaElement).select();
+    (event.target as HTMLInputElement).select();
   }
 
   async copy(link: string): Promise<void> {

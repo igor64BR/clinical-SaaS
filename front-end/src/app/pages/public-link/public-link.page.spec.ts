@@ -59,7 +59,7 @@ describe('PublicLinkPage', () => {
 
   it('shows the full public link built from origin and slug', async () => {
     const { el } = await mount('Sorriso');
-    expect(el.querySelector<HTMLTextAreaElement>('[data-testid="public-link"]')?.value).toBe(
+    expect(el.querySelector<HTMLInputElement>('[data-testid="public-link"]')?.value).toBe(
       `${location.origin}/c/sorriso`,
     );
   });

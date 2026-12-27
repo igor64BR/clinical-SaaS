@@ -110,6 +110,8 @@ describe('formatDayShort', () => {
   it('adds the year only when it is not the current one', () => {
     const now = new Date('2026-12-27T12:00:00Z');
     expect(formatDayShort('2027-01-05', now)).toBe('Ter, 5 jan 2027');
+    expect(formatDayShort('2025-03-10', now)).toBe('Seg, 10 mar 2025');
+    expect(formatDayShort('2026-01-05', now)).toBe('Seg, 5 jan');
     expect(formatDayLong('2027-01-05', now)).toContain('2027');
     expect(formatDayLong('2026-12-23', now)).not.toContain('2026');
   });

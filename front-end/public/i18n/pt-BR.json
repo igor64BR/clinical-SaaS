@@ -1779,7 +1779,7 @@
     "downloadPng": "Baixar PNG",
     "downloadSvg": "Baixar SVG",
     "cacheHint": "Mudanças em unidades e serviços podem levar até 1 minuto para aparecer na página.",
-    "unavailable": "Link indisponível. Entre de novo e tente outra vez."
+    "unavailable": "Não deu para montar o link. Saia e entre de novo na sua conta."
   },
   "publicPage": {
     "loading": "Carregando a página da clínica",
@@ -1797,8 +1797,8 @@
       "action": "Ir para o início"
     },
     "rateLimited": {
-      "title": "Muitas visitas agora",
-      "description": "Recebemos muitos acessos em pouco tempo. Espere um minuto e tente de novo."
+      "title": "Muitos acessos agora",
+      "description": "A página recebeu muitas visitas em pouco tempo. Espere um minuto e tente de novo."
     }
   }
 }

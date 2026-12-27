@@ -463,6 +463,7 @@ export type OpenRequestRequest = {
 export type OrganizationDto = {
     id: string;
     name: string;
+    slug: string;
 };
 
 export type PatientBrief = {

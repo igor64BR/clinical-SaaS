@@ -120,10 +120,8 @@ export class PublicLinkPage {
   readonly copyFailed = signal(false);
   private readonly svg = signal<string | null>(null);
 
-  /** `slug` arrives in OrganizationDto with this change (task 1); read defensively. */
   readonly slug = computed(() => {
-    const org = this.session.context()?.organization as { slug?: string | null } | null | undefined;
-    const slug = org?.slug?.trim().toLowerCase();
+    const slug = this.session.context()?.organization?.slug?.trim().toLowerCase();
     return slug ? slug : null;
   });
   readonly url = computed(() => {

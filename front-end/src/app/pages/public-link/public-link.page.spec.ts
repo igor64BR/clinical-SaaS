@@ -112,7 +112,7 @@ describe('PublicLinkPage', () => {
 
   it('shows unavailable without slug', async () => {
     const { el } = await mount(null);
-    expect(el.textContent).toContain('Link indisponível');
+    expect(el.textContent).toContain('Não deu para montar o link');
     expect(el.querySelector('[data-testid="qr"]')).toBeNull();
   });
 });

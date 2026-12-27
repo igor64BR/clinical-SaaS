@@ -92,7 +92,7 @@ describe('PublicOrganizationPage', () => {
 
   it('shows the rate limit message on 429', async () => {
     const { el } = await mount({ kind: 'rate-limited' });
-    expect(el.textContent).toContain('Muitas visitas');
+    expect(el.textContent).toContain('Muitos acessos');
   });
 
   it('shows the error state with retry and reloads', async () => {

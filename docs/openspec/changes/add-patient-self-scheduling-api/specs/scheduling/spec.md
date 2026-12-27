@@ -42,7 +42,7 @@ Paciente com cadastro ligado a conta SHALL marcar consulta escolhendo servico, u
 
 - **GIVEN** conta sem cadastro de paciente no tenant
 - **WHEN** tenta marcar
-- **THEN** resposta 404
+- **THEN** resposta 403 auditada
 
 #### Scenario: Paciente ve so as proprias consultas
 

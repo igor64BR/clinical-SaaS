@@ -90,19 +90,31 @@ Usuario SHALL sair do aparelho ou de todos (RF-IAM-05). Sair MUST limpar sessao 
 
 ### Requirement: Entrada sem 403
 
-Entrada no shell SHALL abrir primeiro destino construido permitido. Sem nenhum, SHALL abrir tela Inicio neutra (org, unidade ativa, frase curta). Entrada MUST NOT cair em 403.
+Entrada no shell SHALL abrir destino inicial do papel: secretario -> Pacientes; clinico -> Agenda; admin -> Painel. Varios papeis: precedencia clinico > admin > secretario. Destino inicial ainda nao construido ou sem permissao SHALL cair na tela Inicio neutra (org, unidade ativa, frase curta). Paciente e plataforma SHALL abrir primeiro destino construido permitido, senao Inicio. Entrada MUST NOT cair em 403.
+
+#### Scenario: Secretario entra em Pacientes
+
+- **GIVEN** `secretaria@` com `patients.read`
+- **WHEN** entra
+- **THEN** abre Pacientes
+
+#### Scenario: Destino do papel ainda nao construido
+
+- **GIVEN** `clinico@` (Agenda nao construida)
+- **WHEN** entra
+- **THEN** abre Inicio; sem 403
 
 #### Scenario: Perfil sem destino construido
 
-- **GIVEN** `paciente@`, `secretaria@`, `clinico@` ou `superadmin@`
+- **GIVEN** `paciente@` ou `superadmin@`
 - **WHEN** entra
 - **THEN** abre Inicio; sem 403
 
 #### Scenario: Admin com Unidades
 
-- **GIVEN** `admin@`
+- **GIVEN** `admin@` (Painel nao construido; Unidades construida)
 - **WHEN** entra
-- **THEN** abre Unidades
+- **THEN** abre Inicio, nao Unidades; Unidades segue no menu
 
 ### Requirement: Login centralizado com fundo
 
@@ -138,3 +150,32 @@ Shell SHALL expor prontuario so como acao dentro de paciente e consulta, nunca c
 - **GIVEN** clinico no detalhe da consulta
 - **WHEN** tela carrega
 - **THEN** acao Abrir prontuario leva ao prontuario do paciente com a consulta pre-selecionada para nova evolucao
+
+### Requirement: Destino Pacientes
+
+Shell SHALL mostrar destino Pacientes para quem tem `patients.read` e MUST esconder para os demais.
+
+#### Scenario: Secretario ve Pacientes
+
+- **GIVEN** secretario logado
+- **THEN** menu mostra Pacientes
+
+### Requirement: Barra inferior para todos os papeis
+
+Shell abaixo de lg SHALL mostrar barra inferior de abas para todo papel com destino, conforme design system "Barra inferior".
+
+#### Scenario: Secretaria no 360
+
+- **GIVEN** secretaria em 360 px
+- **WHEN** shell renderiza
+- **THEN** barra inferior visivel com abas de largura igual
+
+### Requirement: Tab ativa segue a origem da consulta
+
+Consulta aberta pela Minha agenda SHALL manter a tab Minha agenda ativa e voltar para ela.
+
+#### Scenario: Clinico abre consulta pela Minha agenda
+
+- **GIVEN** clinico na Minha agenda
+- **WHEN** toca numa consulta
+- **THEN** URL fica em /app/minha-agenda/:id, tab Minha agenda ativa e voltar leva a Minha agenda

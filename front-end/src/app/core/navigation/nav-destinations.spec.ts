@@ -67,6 +67,27 @@ describe('layoutFor', () => {
   });
 });
 
+describe('Indicadores destination', () => {
+  const withRead = (roles: string[]) => context({ roles, permissions: ['indicators.read'] });
+
+  it('shows one Indicadores item to secretary, clinician and admin with indicators.read', () => {
+    for (const roles of [['secretary'], ['clinician'], ['admin'], ['clinician', 'admin']]) {
+      const all = ids(layoutFor(withRead(roles)).all);
+      expect(all.filter((id) => id === 'indicadores')).toHaveLength(1);
+    }
+    expect(ids(layoutFor(context({ roles: ['admin'], permissions: [] })).all)).not.toContain(
+      'indicadores',
+    );
+  });
+
+  it('is the admin tab and the admin home; old destinations are gone', () => {
+    expect(ids(layoutFor(withRead(['admin'])).tabs)).toContain('indicadores');
+    expect(homePathFor(withRead(['admin']))).toBe('indicadores');
+    const old = ['painel', 'indicadores-operacionais', 'meus-indicadores'];
+    expect(NAV_DESTINATIONS.filter((d) => old.includes(d.id))).toEqual([]);
+  });
+});
+
 describe('Pacientes destination', () => {
   it('shows only with patients.read', () => {
     const withRead = context({ roles: ['secretary'], permissions: ['patients.read'] });
@@ -106,7 +127,7 @@ describe('homePathFor', () => {
     expect(homeDestinationFor(context({ roles: ['secretary', 'clinician', 'admin'] }))).toBe(
       'agenda',
     );
-    expect(homeDestinationFor(context({ roles: ['secretary', 'admin'] }))).toBe('painel');
+    expect(homeDestinationFor(context({ roles: ['secretary', 'admin'] }))).toBe('indicadores');
     expect(homeDestinationFor(context({ roles: ['secretary'] }))).toBe('pacientes');
     expect(homeDestinationFor(context({ accountKind: 'patient', roles: [] }))).toBeNull();
   });

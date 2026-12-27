@@ -72,6 +72,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:PostgresPlatform", Database.PlatformConnectionString);
         builder.UseSetting("Jwt:SigningKey", SigningKey);
         builder.UseSetting("RateLimiting:LoginPerMinute", "100000");
+        builder.UseSetting("RateLimiting:PublicPagePerMinute", "100000");
         builder.UseSetting("RateLimiting:RefreshPerMinute", "100000");
         builder.UseSetting("RateLimiting:ForgotPerWindow", "100000");
         builder.UseSetting("RateLimiting:ForgotPerEmailWindow", "100000");

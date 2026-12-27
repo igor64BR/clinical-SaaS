@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Clinical.Api/Clinical.Api.csproj" />
+    <ProjectReference Include="../../src/Modules/PublicSearch/Clinical.PublicSearch/Clinical.PublicSearch.csproj" />
     <ProjectReference Include="../../src/Modules/Identity/Clinical.Identity/Clinical.Identity.csproj" />
     <ProjectReference Include="../../src/Modules/Notifications/Clinical.Notifications/Clinical.Notifications.csproj" />
     <ProjectReference Include="../../src/Modules/Audit/Clinical.Audit/Clinical.Audit.csproj" />

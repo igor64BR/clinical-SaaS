@@ -18,6 +18,7 @@ public sealed class PolicyCoverageTests(ApiFixture api)
         "/api/auth/password/reset",
         "/api/invitations/accept",
         "/api/invitations/accept/{token}",
+        "/api/public/organizations/{slug}",
         "/health/live",
         "/health/ready",
         "/openapi/{documentName}.json",

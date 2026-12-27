@@ -21,6 +21,17 @@ internal sealed class CatalogDirectory(IServiceScopeFactory scopes) : ICatalogDi
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<ServiceSummary>> ListActiveServicesAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        await using var scope = OpenScope(tenantId, out var db);
+        return await db.Services.AsNoTracking()
+            .Where(service => service.IsActive)
+            .OrderBy(service => service.Name)
+            .ThenBy(service => service.Id)
+            .Select(service => new ServiceSummary(service.Id, service.Name, service.DurationMinutes, service.Price))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Guid>> GetEnabledClinicianIdsAsync(
         Guid tenantId,
         Guid serviceId,

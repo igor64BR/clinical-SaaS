@@ -119,7 +119,8 @@ async function mount(
   const text = () => el.textContent ?? '';
   const button = (label: string) =>
     [...el.querySelectorAll('ion-button')].find((b) => b.textContent?.includes(label)) as
-      HTMLElement | undefined;
+      | HTMLElement
+      | undefined;
   return { fixture, el, text, calls, button };
 }
 

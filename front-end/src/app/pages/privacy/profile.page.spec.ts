@@ -26,7 +26,8 @@ async function mount(requests: PrivacyRequestResponse[], extra: Partial<PrivacyS
 
 const button = (el: HTMLElement, label: string) =>
   [...el.querySelectorAll('ion-button')].find((b) => b.textContent?.includes(label)) as
-    (HTMLElement & { disabled: boolean }) | undefined;
+    | (HTMLElement & { disabled: boolean })
+    | undefined;
 
 describe('ProfilePage privacy section', () => {
   it('shows requests as cards with type, status and deadline', async () => {

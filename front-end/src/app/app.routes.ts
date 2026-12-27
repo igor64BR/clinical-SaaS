@@ -41,6 +41,23 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'esqueci-senha',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./pages/auth/forgot-password.page').then((m) => m.ForgotPasswordPage),
+  },
+  {
+    // Paths fixed by the back end's e-mail links (AccountMailer, OutboxDispatcher).
+    path: 'redefinir-senha',
+    loadComponent: () =>
+      import('./pages/auth/reset-password.page').then((m) => m.ResetPasswordPage),
+  },
+  {
+    path: 'aceitar-convite',
+    loadComponent: () =>
+      import('./pages/auth/accept-invitation.page').then((m) => m.AcceptInvitationPage),
+  },
+  {
     path: 'organizacao',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -140,6 +157,30 @@ export const routes: Routes = [
             path: ':userId',
             loadComponent: () =>
               import('./pages/team/team-member.page').then((m) => m.TeamMemberPage),
+          },
+        ],
+      },
+      {
+        path: 'convites',
+        canActivate: [permissionGuard],
+        data: { destination: 'convites' },
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/invitations/invitations.page').then((m) => m.InvitationsPage),
+          },
+          {
+            path: 'novo',
+            loadComponent: () =>
+              import('./pages/invitations/invitation-form.page').then((m) => m.InvitationFormPage),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./pages/invitations/invitation-detail.page').then(
+                (m) => m.InvitationDetailPage,
+              ),
           },
         ],
       },

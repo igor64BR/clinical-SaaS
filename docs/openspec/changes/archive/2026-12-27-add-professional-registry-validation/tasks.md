@@ -15,4 +15,4 @@
 
 ## 3. Entrega
 
-- [ ] 3.1 format, build, testes, spec validate, prints, PR
+- [x] 3.1 format, build, testes, spec validate, prints, PR

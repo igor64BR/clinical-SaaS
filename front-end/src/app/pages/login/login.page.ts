@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
@@ -27,6 +27,7 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     TranslocoDirective,
     IonContent,
     IonButton,
@@ -34,52 +35,7 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
     AppTextField,
     IonSpinner,
   ],
-  styles: `
-    ion-content {
-      --background: url('/login-bg.svg') center / cover no-repeat, var(--login-wash);
-      --login-wash: linear-gradient(160deg, #eaf4ee 0%, #cfe5d8 100%);
-    }
-    .stage {
-      box-sizing: border-box;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100%;
-      padding: var(--app-space-4);
-    }
-    .page {
-      width: 100%;
-      margin: 0;
-      padding: var(--app-space-5) var(--app-space-4);
-      background: var(--app-color-surface-raised);
-      border: 1px solid var(--app-color-border, transparent);
-      border-radius: 16px;
-      box-shadow: 0 12px 40px rgb(14 45 31 / 18%);
-    }
-    @media (width >= 576px) {
-      .page {
-        padding: var(--app-space-6) var(--app-space-5);
-      }
-    }
-    :host-context(.ion-palette-dark) ion-content {
-      --login-wash: linear-gradient(160deg, #0e1a14 0%, #14271d 100%);
-    }
-    :host-context(.ion-palette-dark) .page {
-      box-shadow: 0 12px 40px rgb(0 0 0 / 50%);
-    }
-    form {
-      display: grid;
-      gap: var(--app-space-4);
-    }
-    .error:focus {
-      outline: var(--app-focus-ring);
-      outline-offset: 2px;
-    }
-    .note {
-      color: var(--app-color-text-muted);
-      font-size: var(--app-font-caption);
-    }
-  `,
+  styleUrl: './auth-page.scss',
   template: `
     <ng-container *transloco="let t">
       <ion-content>
@@ -120,7 +76,7 @@ const ERROR_KEYS: Partial<Record<LoginOutcome, string>> = {
                   {{ t('login.submit') }}
                 }
               </ion-button>
-              <p class="note">{{ t('login.forgotSoon') }}</p>
+              <a class="link" routerLink="/esqueci-senha">{{ t('login.forgot') }}</a>
             </form>
           </main>
         </div>

@@ -29,12 +29,12 @@
     "showPassword": "Mostrar senha",
     "hidePassword": "Esconder senha",
     "submit": "Entrar",
-    "forgotSoon": "Esqueceu a senha? Fale com a administração da clínica.",
     "errors": {
       "invalid": "E-mail ou senha incorretos. Depois de várias tentativas erradas, o acesso fica bloqueado por alguns minutos.",
       "tooMany": "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
       "failed": "Não foi possível entrar agora. Tente de novo em instantes."
-    }
+    },
+    "forgot": "Esqueci minha senha"
   },
   "organization": {
     "title": "Escolha a organização",
@@ -88,7 +88,8 @@
     "organizacoes": "Organizações",
     "plataforma": "Painel",
     "auditoria-plataforma": "Auditoria",
-    "pedidos-lgpd": "Pedidos LGPD"
+    "pedidos-lgpd": "Pedidos LGPD",
+    "convites": "Convites"
   },
   "home": {
     "title": "Início",
@@ -1572,5 +1573,112 @@
     "title": "Seu registro profissional não está ativo",
     "body": "Só quem tem registro ativo escreve no prontuário. Peça ao administrador da unidade para validar o seu CRO. Você continua lendo o seu histórico.",
     "dismiss": "Dispensar aviso"
+  },
+  "auth": {
+    "backToLogin": "Voltar para o login",
+    "newPassword": "Nova senha",
+    "confirmPassword": "Repita a nova senha",
+    "passwordHint": "Use pelo menos {{ min }} caracteres. Uma frase curta funciona bem.",
+    "forgot": {
+      "title": "Esqueci minha senha",
+      "lead": "Informe o e-mail da sua conta. Se ele estiver cadastrado, você recebe um link para criar uma senha nova.",
+      "submit": "Enviar link",
+      "sentTitle": "Confira seu e-mail",
+      "sentText": "Se houver uma conta com esse e-mail, o link chega em alguns minutos. Ele vale por 30 minutos e só pode ser usado uma vez. Veja também a caixa de spam."
+    },
+    "reset": {
+      "title": "Criar nova senha",
+      "lead": "Escolha uma senha nova com pelo menos {{ min }} caracteres. Depois disso, você sai de todos os aparelhos.",
+      "submit": "Salvar nova senha",
+      "doneTitle": "Senha alterada",
+      "doneText": "Entre com a senha nova. Por segurança, encerramos as sessões abertas em outros aparelhos.",
+      "invalidTitle": "Esse link não vale mais",
+      "invalidText": "Ele pode ter expirado (dura 30 minutos) ou já ter sido usado. Peça um link novo.",
+      "askAgain": "Pedir novo link"
+    },
+    "invite": {
+      "title": "Convite para a equipe",
+      "lead": "Você foi convidado para trabalhar nesta clínica.",
+      "organization": "Clínica",
+      "unit": "Unidade",
+      "role": "Papel",
+      "name": "Seu nome completo",
+      "existingNote": "Esse e-mail já tem conta. Confirme o convite e entre com a senha que você já usa.",
+      "accept": "Aceitar convite",
+      "create": "Criar conta e aceitar",
+      "doneTitle": "Convite aceito",
+      "doneCreated": "Sua conta foi criada. Entre com seu e-mail e a senha que você escolheu.",
+      "doneExisting": "O novo acesso já está na sua conta. Entre como de costume.",
+      "invalidTitle": "Esse convite não vale mais",
+      "invalidText": "Ele pode ter expirado, sido cancelado ou já ter sido aceito. Peça um novo convite à clínica.",
+      "patientTitle": "Não foi possível aceitar",
+      "patientText": "Esse e-mail está ligado a uma conta de paciente e não pode entrar na equipe. Peça à clínica um convite para outro e-mail."
+    },
+    "errors": {
+      "tooMany": "Muitos pedidos seguidos. Espere alguns minutos e tente de novo.",
+      "failed": "Não foi possível concluir agora. Tente de novo em instantes.",
+      "passwordShort": "A senha precisa de pelo menos {{ min }} caracteres.",
+      "weak": "Essa senha não foi aceita. Escolha outra, menos comum, com pelo menos {{ min }} caracteres.",
+      "mismatch": "As senhas não são iguais.",
+      "nameRequired": "Informe seu nome."
+    }
+  },
+  "invitations": {
+    "new": "Convidar",
+    "filter": "Filtrar convites por situação",
+    "filters": {
+      "pending": "Pendentes",
+      "accepted": "Aceitos",
+      "expired": "Expirados",
+      "revoked": "Revogados"
+    },
+    "status": {
+      "pending": "Pendente",
+      "accepted": "Aceito",
+      "expired": "Expirado",
+      "revoked": "Revogado"
+    },
+    "role": {
+      "secretary": "Secretaria",
+      "clinician": "Clínico",
+      "admin": "Administração"
+    },
+    "emptyTitle": {
+      "pending": "Nenhum convite pendente",
+      "accepted": "Nenhum convite aceito",
+      "expired": "Nenhum convite expirado",
+      "revoked": "Nenhum convite revogado"
+    },
+    "emptyText": "Para trazer alguém para a equipe, toque em Convidar.",
+    "card": {
+      "expiresAt": "Vale até {{ date }}",
+      "sentAt": "Enviado em {{ date }}"
+    },
+    "detail": {
+      "title": "Convite",
+      "notFound": "Convite não encontrado.",
+      "actions": "Ações do convite",
+      "pendingNote": "A pessoa recebe o link por e-mail. Reenviar gera um link novo, válido por mais 7 dias, e o anterior para de funcionar.",
+      "resend": "Reenviar",
+      "revoke": "Revogar",
+      "revokeTitle": "Revogar o convite de {{ email }}?",
+      "revokeText": "O link do e-mail para de funcionar. Para dar acesso depois, envie um convite novo.",
+      "sent": "Convite enviado por e-mail.",
+      "resent": "Convite reenviado com um link novo.",
+      "revoked": "Convite revogado.",
+      "conflict": "Esse convite mudou de situação. Volte à lista para ver como está.",
+      "failed": "Não foi possível concluir agora. Tente de novo."
+    },
+    "form": {
+      "title": "Novo convite",
+      "lead": "A pessoa recebe um link por e-mail, válido por 7 dias. Se ainda não tiver conta, cria uma ao aceitar.",
+      "role": "Papel",
+      "unit": "Unidade",
+      "roleRequired": "Escolha o papel.",
+      "unitRequired": "Escolha a unidade.",
+      "submit": "Enviar convite",
+      "duplicate": "Essa pessoa já tem esse papel nessa unidade ou um convite pendente.",
+      "failed": "Não foi possível enviar o convite. Tente de novo."
+    }
   }
 }

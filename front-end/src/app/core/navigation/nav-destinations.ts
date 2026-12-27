@@ -74,6 +74,11 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
     built: true,
     moreOnly: true,
   }),
+  d('convites', 'mail', ['admin'], {
+    permission: 'invitations.manage',
+    built: true,
+    moreOnly: true,
+  }),
   d('recebimento', 'credit-card', ['admin']),
   d('pagina-publica', 'qr-code', ['admin']),
   d('pedidos-lgpd', 'shield-check', ['secretary', 'admin'], {

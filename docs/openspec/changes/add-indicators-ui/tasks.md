@@ -16,5 +16,5 @@
 
 ## 3. Evidencia
 
-- [ ] 3.1 Prints 360/1280 claro/escuro com seed
+- [x] 3.1 Prints 360/1280 claro/escuro com seed
 - [x] 3.2 Lint, testes, build, `openspec validate --all --strict`

@@ -117,6 +117,13 @@ interface MetricRow {
       gap: var(--app-space-4);
       padding: var(--app-space-4);
     }
+    .sheet .filters {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .sheet app-field {
+      display: block;
+    }
     .sheet h2 {
       margin: 0;
     }
@@ -592,12 +599,15 @@ export class IndicatorsPage implements OnInit {
       {
         key: 'current',
         header: t('indicators.table.current'),
+        meta: true,
+        metaLabeled: true,
         render: (r) => r.current ?? '',
       },
       {
         key: 'previous',
         header: t('indicators.table.previous'),
         meta: true,
+        metaLabeled: true,
         render: (r) => r.previous ?? '',
       },
       {

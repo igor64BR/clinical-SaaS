@@ -29,6 +29,8 @@ export interface DataTableColumn<T> {
   render?: (row: T) => string;
   /** In the stacked list, shown as a muted line under the primary text (joined with \" · \"). */
   meta?: boolean;
+  /** In the stacked list, prefixes the meta value with the column header ("Atual: 29"). */
+  metaLabeled?: boolean;
   /** Renders the cell as a status badge. */
   badge?: (row: T) => { tone: StatusTone; label: string };
 }
@@ -191,8 +193,9 @@ export class AppDataTable<T> {
   protected metaText(row: T): string {
     return this.columns()
       .filter((c) => c.meta)
-      .map((c) => this.text(row, c))
-      .filter(Boolean)
+      .map((c) => ({ c, value: this.text(row, c) }))
+      .filter(({ value }) => Boolean(value))
+      .map(({ c, value }) => (c.metaLabeled ? `${c.header}: ${value}` : value))
       .join(' · ');
   }
 

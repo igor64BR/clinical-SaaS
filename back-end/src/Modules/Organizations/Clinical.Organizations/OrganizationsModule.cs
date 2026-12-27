@@ -16,6 +16,7 @@ public static class OrganizationsModule
         services.AddSingleton(new ModuleDescriptor("ORG", IsSpecialty: false));
         services.AddModuleDbContext<OrganizationsDbContext>(OrganizationsDbContext.SchemaName);
         services.AddScoped<IUnitDirectory, UnitDirectory>();
+        services.AddScoped<IPublicOrganizationDirectory, PublicOrganizationDirectory>();
         services.AddScoped<IOrganizationStatus, OrganizationStatus>();
         services.TryAddSingleton(TimeProvider.System);
         return services;

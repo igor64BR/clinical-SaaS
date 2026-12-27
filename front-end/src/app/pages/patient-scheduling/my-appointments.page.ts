@@ -99,6 +99,8 @@ type Banner = 'cancelled' | 'rescheduled' | 'notice' | 'failed' | null;
       font-weight: 600;
     }
     .contact a {
+      color: var(--app-color-text);
+      text-decoration: underline;
       display: inline-block;
       min-height: 44px;
       line-height: 44px;

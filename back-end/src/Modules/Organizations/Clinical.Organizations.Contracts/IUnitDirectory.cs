@@ -1,6 +1,6 @@
 namespace Clinical.Organizations.Contracts;
 
-public sealed record UnitSummary(Guid Id, Guid TenantId, string Name, bool IsActive, string TimeZone = "America/Sao_Paulo");
+public sealed record UnitSummary(Guid Id, Guid TenantId, string Name, bool IsActive, string TimeZone = "America/Sao_Paulo", string? Phone = null);
 
 public sealed record OrganizationSummary(Guid Id, string Name, string Slug);
 

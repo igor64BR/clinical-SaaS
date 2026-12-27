@@ -7,7 +7,7 @@ import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
-import { AppTextField } from '../../ui/text-field/text-field.component';
+import { AppDurationField } from '../../ui/duration-field/duration-field.component';
 import {
   MAX_NOTICE_HOURS,
   MIN_NOTICE_HOURS,
@@ -31,7 +31,7 @@ type Status = 'loading' | 'ready' | 'error';
     AppErrorState,
     AppInnerHeader,
     AppSkeletonList,
-    AppTextField,
+    AppDurationField,
   ],
   styles: `
     .page {
@@ -51,6 +51,22 @@ type Status = 'loading' | 'ready' | 'error';
     legend {
       padding: 0;
       font-weight: 600;
+    }
+    .unit-select {
+      display: grid;
+      gap: var(--app-space-1);
+      margin-block-end: var(--app-space-4);
+      font-weight: 600;
+    }
+    .unit-select select {
+      min-height: 44px;
+      padding: 0 var(--app-space-3);
+      font: inherit;
+      font-weight: 400;
+      border: 1px solid var(--app-color-border);
+      border-radius: var(--app-radius-md);
+      background: var(--app-color-surface);
+      color: inherit;
     }
     .mode {
       display: flex;
@@ -100,6 +116,16 @@ type Status = 'loading' | 'ready' | 'error';
               @if (failed()) {
                 <app-alert-banner tone="critical" [title]="t('unitPolicy.failed')" />
               }
+              @if (unitOptions().length > 1) {
+                <label class="unit-select">
+                  <span>{{ t('unitPolicy.unit') }}</span>
+                  <select [value]="selected()" (change)="selectUnit($any($event.target).value)">
+                    @for (u of unitOptions(); track u.id) {
+                      <option [value]="u.id" [selected]="u.id === selected()">{{ u.name }}</option>
+                    }
+                  </select>
+                </label>
+              }
               <form [formGroup]="form" (ngSubmit)="save()" novalidate>
                 <fieldset>
                   <legend>{{ t('unitPolicy.mode.label') }}</legend>
@@ -113,13 +139,19 @@ type Status = 'loading' | 'ready' | 'error';
                     </label>
                   }
                 </fieldset>
-                <app-text-field
+                <app-duration-field
+                  formControlName="hours"
                   [label]="t('unitPolicy.notice.label')"
                   [hint]="t('unitPolicy.notice.hint')"
-                  [error]="noticeInvalid() ? t('unitPolicy.notice.error') : ''"
-                >
-                  <input formControlName="hours" type="number" inputmode="numeric" step="1" />
-                </app-text-field>
+                  [amountLabel]="t('unitPolicy.notice.amount')"
+                  [unitLabel]="t('unitPolicy.notice.unit')"
+                  [unitNames]="{
+                    hours: t('unitPolicy.notice.hours'),
+                    days: t('unitPolicy.notice.days'),
+                  }"
+                  [min]="minNotice"
+                  [max]="maxNotice"
+                />
                 <div class="actions">
                   <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
                 </div>
@@ -138,6 +170,11 @@ export class UnitPolicyPage implements OnInit {
   private readonly policy = inject(UnitPolicyService);
 
   protected readonly modes = SELF_BOOKING_MODES;
+  protected readonly minNotice = MIN_NOTICE_HOURS;
+  protected readonly maxNotice = MAX_NOTICE_HOURS;
+  protected readonly unitOptions = signal<{ id: string; name: string }[]>([]);
+  /** Unit being edited: starts at the route unit and follows the selector. */
+  protected readonly selected = signal('');
   protected readonly status = signal<Status>('loading');
   protected readonly busy = signal(false);
   protected readonly saved = signal(false);
@@ -157,18 +194,23 @@ export class UnitPolicyPage implements OnInit {
     ],
   });
 
-  ngOnInit(): Promise<void> {
-    return this.load();
+  async ngOnInit(): Promise<void> {
+    this.selected.set(this.id());
+    const [units] = await Promise.all([this.policy.units(), this.load()]);
+    this.unitOptions.set(units);
   }
 
-  protected noticeInvalid(): boolean {
-    const control = this.form.controls.hours;
-    return control.invalid && (control.touched || control.dirty);
+  protected async selectUnit(unitId: string): Promise<void> {
+    if (!unitId || unitId === this.selected()) return;
+    this.selected.set(unitId);
+    this.saved.set(false);
+    this.failed.set(false);
+    await this.load();
   }
 
   async load(): Promise<void> {
     this.status.set('loading');
-    const result = await this.policy.get(this.id());
+    const result = await this.policy.get(this.selected() || this.id());
     if (!result.ok) {
       this.status.set('error');
       return;
@@ -189,7 +231,7 @@ export class UnitPolicyPage implements OnInit {
     }
     const { mode, hours } = this.form.getRawValue();
     this.busy.set(true);
-    const result = await this.policy.save(this.id(), mode, hours as number);
+    const result = await this.policy.save(this.selected() || this.id(), mode, hours as number);
     this.busy.set(false);
     if (result.ok) this.saved.set(true);
     else this.failed.set(true);

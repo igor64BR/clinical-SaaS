@@ -667,6 +667,14 @@ export type PlatformAuditItem = {
     traceId: null | string;
 };
 
+export type PlatformIndicatorsResponse = {
+    organizationId: null | string;
+    activeOrganizations: null | number | string;
+    activeUsers: number | string;
+    current: PlatformPeriodIndicators;
+    previous: PlatformPeriodIndicators;
+};
+
 export type PlatformOrganizationItem = {
     id: string;
     name: string;
@@ -700,6 +708,20 @@ export type PlatformPageOfPlatformOrganizationItem = {
     page: number | string;
     pageSize: number | string;
     total: number | string;
+};
+
+export type PlatformPeriodIndicators = {
+    from: string;
+    to: string;
+    suppressed: boolean;
+    scheduled: null | number | string;
+    completed: null | number | string;
+    cancelledByPatient: null | number | string;
+    cancelledByClinic: null | number | string;
+    noShows: null | number | string;
+    netRevenueCents: null | number | string;
+    payments: number | string;
+    integrationFailures: number | string;
 };
 
 export type PrivacyRequestPage = {
@@ -873,6 +895,8 @@ export type SelfAppointmentResponse = {
     status: string;
     changeableUntil: string;
     clinicianName?: null | string;
+    unitName?: null | string;
+    unitPhone?: null | string;
 };
 
 export type SelfBookRequest = {
@@ -5647,6 +5671,47 @@ export type GetApiPlatformOverviewResponses = {
 };
 
 export type GetApiPlatformOverviewResponse = GetApiPlatformOverviewResponses[keyof GetApiPlatformOverviewResponses];
+
+export type GetApiPlatformIndicatorsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+        to?: string;
+        organizationId?: string;
+    };
+    url: '/api/platform/indicators';
+};
+
+export type GetApiPlatformIndicatorsErrors = {
+    /**
+     * Bad Request
+     */
+    400: HttpValidationProblemDetails;
+    /**
+     * Unauthorized
+     */
+    401: ProblemDetails;
+    /**
+     * Forbidden
+     */
+    403: ProblemDetails;
+    /**
+     * Not Found
+     */
+    404: ProblemDetails;
+};
+
+export type GetApiPlatformIndicatorsError = GetApiPlatformIndicatorsErrors[keyof GetApiPlatformIndicatorsErrors];
+
+export type GetApiPlatformIndicatorsResponses = {
+    /**
+     * OK
+     */
+    200: PlatformIndicatorsResponse;
+};
+
+export type GetApiPlatformIndicatorsResponse = GetApiPlatformIndicatorsResponses[keyof GetApiPlatformIndicatorsResponses];
 
 export type PostApiPlatformOrganizationsByIdSuspendData = {
     body: SuspensionRequest;

@@ -11,6 +11,15 @@ export const choiceStyles = `
     font-size: var(--app-font-body);
     font-weight: 600;
   }
+  .contact {
+    margin: 0;
+    font-weight: 600;
+  }
+  .contact a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
   .progress {
     margin: 0;
     color: var(--app-color-text-muted);

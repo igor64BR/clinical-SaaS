@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  getApiUnits,
   getApiSchedulingUnitsByUnitIdPolicy,
   putApiSchedulingUnitsByUnitIdPolicy,
 } from '../../api/generated/sdk.gen';
@@ -25,6 +26,16 @@ export function isValidNotice(value: unknown): boolean {
 /** Per-unit scheduling policy (RF-AGE-09). Reading needs the unit, writing needs units.manage. */
 @Injectable({ providedIn: 'root' })
 export class UnitPolicyService {
+  /** Units the admin can pick (the ones visible to the account); empty when the list fails. */
+  async units(): Promise<{ id: string; name: string }[]> {
+    try {
+      const { data } = await getApiUnits();
+      return (data ?? []).filter((u) => u.isActive).map(({ id, name }) => ({ id, name }));
+    } catch {
+      return [];
+    }
+  }
+
   get(unitId: string): Promise<Outcome<UnitPolicyResponse>> {
     return guarded(() => getApiSchedulingUnitsByUnitIdPolicy({ path: { unitId } }));
   }

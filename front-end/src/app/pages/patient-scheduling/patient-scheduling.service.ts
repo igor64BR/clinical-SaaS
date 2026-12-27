@@ -19,7 +19,7 @@ export const NOTICE_CODE = 'self-service-notice';
 
 export type SelfResult<T> =
   | { ok: true; data: T }
-  | { ok: false; status: number; code: string | null };
+  | { ok: false; status: number; code: string | null; unitPhone?: string | null };
 
 interface Raw<T> {
   data?: T;
@@ -32,8 +32,13 @@ async function settle<T>(call: () => Promise<Raw<T>>): Promise<SelfResult<T>> {
     const result = await call();
     const status = result.response?.status ?? 0;
     if (result.response?.ok) return { ok: true, data: result.data as T };
-    const code = (result.error as { code?: unknown } | undefined)?.code;
-    return { ok: false, status, code: typeof code === 'string' ? code : null };
+    const body = result.error as { code?: unknown; unitPhone?: unknown } | undefined;
+    return {
+      ok: false,
+      status,
+      code: typeof body?.code === 'string' ? body.code : null,
+      unitPhone: typeof body?.unitPhone === 'string' ? body.unitPhone : null,
+    };
   } catch {
     return { ok: false, status: 0, code: null };
   }

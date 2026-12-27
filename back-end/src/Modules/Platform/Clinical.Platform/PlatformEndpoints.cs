@@ -107,7 +107,38 @@ public static class PlatformEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
+        group.MapGet("/indicators", IndicatorsAsync)
+            .RequirePermission(Permissions.PlatformOrganizationsRead)
+            .AllowWithoutTenant()
+            .Produces<PlatformIndicatorsResponse>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         return routes;
+    }
+
+    private static async Task<IResult> IndicatorsAsync(
+        PlatformIndicatorsService service,
+        HttpContext http,
+        CancellationToken cancellationToken,
+        DateOnly? from = null,
+        DateOnly? to = null,
+        Guid? organizationId = null)
+    {
+        if (organizationId is { } target)
+        {
+            http.SetTarget(target);
+        }
+
+        if (PlatformIndicatorsService.Validate(from, to) is { } errors)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var result = await service.ComputeAsync(from!.Value, to!.Value, organizationId, cancellationToken);
+        return result is null ? Results.NotFound() : Results.Ok(result);
     }
 
     private static async Task<IResult> ListOrganizationsAsync(

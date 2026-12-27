@@ -295,4 +295,83 @@ public sealed class SelfSchedulingTests(ApiFixture api) : PaymentsTestBase(api)
         Assert.DoesNotContain(options, o => o.Id == foreign.Unit);
         Assert.Equal(HttpStatusCode.Forbidden, staff.StatusCode);
     }
+
+    [Fact]
+    public async Task Self_appointments_carry_unit_name_and_phone_and_the_422_notice_carries_the_phone()
+    {
+        var scene = await NewPolicySceneAsync(TenantA);
+        var foreign = await NewPolicySceneAsync(TenantB);
+        await ExecuteAsync("UPDATE organizations.units SET phone = @p WHERE id = @u", ("p", "2733334444"), ("u", scene.Unit));
+        await ExecuteAsync("UPDATE organizations.units SET phone = @p WHERE id = @u", ("p", "1199998888"), ("u", foreign.Unit));
+        var patient = await NewLinkedPatientAsync(TenantA);
+        var foreignPatient = await NewLinkedPatientAsync(TenantB);
+        var day = UniqueFar(DayOfWeek.Thursday);
+        var booked = await ReadAsync<SelfAppointmentResponse>(await SelfBookAsync(patient.Token, scene, At(day, 9)), HttpStatusCode.Created);
+        var theirs = await ReadAsync<SelfAppointmentResponse>(await SelfBookAsync(foreignPatient.Token, foreign, At(day, 9)), HttpStatusCode.Created);
+        await MoveAppointmentAsync(booked.Id, TimeSpan.FromHours(3));
+
+        var mine = await ReadAsync<List<SelfAppointmentResponse>>(await Client.SendAsync(HttpMethod.Get, "/api/scheduling/me/appointments", patient.Token));
+        var blocked = await PostAsync(patient.Token, $"/api/scheduling/me/appointments/{booked.Id}/cancel", new SelfCancelRequest(null));
+
+        Assert.Equal("2733334444", booked.UnitPhone);
+        Assert.Equal("1199998888", theirs.UnitPhone);
+        var listed = Assert.Single(mine);
+        Assert.Equal(scene.Unit, listed.UnitId);
+        Assert.Equal("2733334444", listed.UnitPhone);
+        Assert.False(string.IsNullOrEmpty(listed.UnitName));
+        Assert.DoesNotContain(mine, a => a.UnitPhone == "1199998888" || a.UnitId == foreign.Unit);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, blocked.StatusCode);
+        var body = await blocked.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>(Ct);
+        Assert.Equal("2733334444", body.GetProperty("unitPhone").GetString());
+    }
+
+    [Fact]
+    public async Task Self_booking_and_rescheduling_inside_the_notice_window_answer_422()
+    {
+        var scene = await NewPolicySceneAsync();
+        await SetPolicyAsync(scene, "AwaitingConfirmation", 168);
+        var patient = await NewLinkedPatientAsync(TenantA);
+        var inside = UniqueFar(DayOfWeek.Monday);
+        await ExecuteAsync("DELETE FROM scheduling.unit_policies WHERE unit_id = @u", ("u", scene.Unit));
+        var booked = await ReadAsync<SelfAppointmentResponse>(await SelfBookAsync(patient.Token, scene, At(inside, 9)), HttpStatusCode.Created);
+        await SetPolicyAsync(scene, "AwaitingConfirmation", 168);
+        var soon = Next(DayOfWeek.Monday).AddDays(-7 * 2);
+        while (At(soon, 9) < DateTimeOffset.UtcNow.AddHours(1) || At(soon, 9) > DateTimeOffset.UtcNow.AddHours(167))
+        {
+            soon = soon.AddDays(1);
+        }
+
+        var book = await SelfBookAsync(patient.Token, scene, At(soon, 9));
+        var move = await PostAsync(patient.Token, $"/api/scheduling/me/appointments/{booked.Id}/reschedule", new SelfRescheduleRequest(At(soon, 9)));
+
+        Assert.Equal(SelfSchedulingEndpoints.NoticeCode, await CodeOfAsync(book, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal(SelfSchedulingEndpoints.NoticeCode, await CodeOfAsync(move, HttpStatusCode.UnprocessableEntity));
+        Assert.Equal(At(inside, 9).UtcDateTime, await ScalarAsync<DateTime>("SELECT starts_at FROM scheduling.appointments WHERE id = @id", ("id", booked.Id)));
+    }
+
+    [Fact]
+    public async Task Policy_is_editable_in_any_unit_the_admin_administers_and_not_in_other_orgs_or_units()
+    {
+        var other = UnitsOtherThan(TenantA, UnitOf(TenantA));
+        var (_, email) = await NewUserAsync(false, (TenantA, UnitOf(TenantA), TeamRole.Admin), (TenantA, other, TeamRole.Admin));
+        var token = (await Client.LoginOkAsync(email)).AccessToken;
+        var (_, soloEmail) = await NewUserAsync(false, (TenantA, UnitOf(TenantA), TeamRole.Admin));
+        var solo = (await Client.LoginOkAsync(soloEmail)).AccessToken;
+        var foreignUnit = UnitOf(TenantB);
+        await ExecuteAsync("DELETE FROM scheduling.unit_policies WHERE unit_id = @u", ("u", other));
+
+        var saved = await PutPolicyAsync(token, other, "Confirmed", 12);
+        var read = await Client.SendAsync(HttpMethod.Get, PolicyUrl(other), token);
+        var notAdminThere = await PutPolicyAsync(solo, other, "Confirmed", 1);
+        var foreign = await PutPolicyAsync(token, foreignUnit, "Confirmed", 1);
+
+        Assert.Equal(new UnitPolicyResponse(other, "Confirmed", 12), await ReadAsync<UnitPolicyResponse>(saved));
+        Assert.Equal(12, (await ReadAsync<UnitPolicyResponse>(read)).MinNoticeHours);
+        Assert.Equal(HttpStatusCode.NotFound, notAdminThere.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        Assert.Equal(12, await ScalarAsync<int>("SELECT min_notice_hours FROM scheduling.unit_policies WHERE unit_id = @u", ("u", other)));
+    }
+
+    private Guid UnitsOtherThan(Guid tenant, Guid unit) =>
+        (tenant == TenantA ? Database.UnitsOfA : Database.UnitsOfB).First(id => id != unit);
 }

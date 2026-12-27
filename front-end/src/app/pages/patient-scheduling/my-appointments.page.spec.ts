@@ -136,4 +136,31 @@ describe('MyAppointmentsPage', () => {
     expect(button(el, 'Cancelar consulta')).toBeUndefined();
     expect(button(el, 'Remarcar')).toBeUndefined();
   });
+
+  it('shows the unit phone from the 422 as a tel: link', async () => {
+    const { el, fixture } = await mount({
+      appointments: async () => ok([upcoming()]),
+      options: async () => ok([]),
+      cancel: async () => ({ ...fail(422, 'self-service-notice'), unitPhone: '+552733334444' }),
+    });
+    button(el, 'Cancelar consulta')!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+    const link = el.querySelector<HTMLAnchorElement>('a[href^="tel:"]')!;
+    expect(link.getAttribute('href')).toBe('tel:+552733334444');
+    expect(link.textContent).toContain('(27) 3333-4444');
+    expect(el.textContent).toContain('Fale com a clínica:');
+  });
+
+  it('shows the year only for a date outside the current year', async () => {
+    const nextYear = `${new Date().getFullYear() + 1}-03-10T12:00:00Z`;
+    const { el } = await mount({
+      appointments: async () =>
+        ok([
+          upcoming({ id: 'x', startsAt: nextYear, endsAt: nextYear, changeableUntil: nextYear }),
+        ]),
+      options: async () => ok([]),
+    });
+    expect(el.querySelector('.when')!.textContent).toContain(String(new Date().getFullYear() + 1));
+  });
 });

@@ -29,6 +29,8 @@ public sealed record SelfServiceOption(Guid Id, string Name, int DurationMinutes
 public sealed record SelfUnitOption(Guid Id, string Name, string TimeZone, IReadOnlyList<SelfServiceOption> Services);
 
 /// <summary>What the patient sees of an own appointment. No other patient, no clinical data.</summary>
+/// <param name="UnitName">Name of the unit of the appointment.</param>
+/// <param name="UnitPhone">Phone (or WhatsApp) of the unit, null when the unit has none.</param>
 /// <param name="ChangeableUntil">Last moment the patient may cancel or reschedule (start minus the notice of the unit).</param>
 public sealed record SelfAppointmentResponse(
     Guid Id,
@@ -40,7 +42,9 @@ public sealed record SelfAppointmentResponse(
     DateTimeOffset EndsAt,
     string Status,
     DateTimeOffset ChangeableUntil,
-    string? ClinicianName = null);
+    string? ClinicianName = null,
+    string? UnitName = null,
+    string? UnitPhone = null);
 
 /// <summary>Patient self scheduling (RF-AGE-08/09/13). The patient is the record linked to the account in the token tenant.</summary>
 public static class SelfSchedulingEndpoints
@@ -168,7 +172,7 @@ public static class SelfSchedulingEndpoints
         return Results.Ok(result);
     }
 
-    private static async Task<IResult> ListAsync(SchedulingAccess access, SchedulingDbContext db, IMembershipDirectory memberships, ICurrentUser currentUser, CancellationToken cancellationToken)
+    private static async Task<IResult> ListAsync(SchedulingAccess access, SchedulingDbContext db, IMembershipDirectory memberships, IUnitDirectory units, ICurrentUser currentUser, CancellationToken cancellationToken)
     {
         if (await access.ResolveOwnPatientAsync(cancellationToken) is not { } patientId)
         {
@@ -186,10 +190,15 @@ public static class SelfSchedulingEndpoints
         var names = currentUser.TenantId is { } tenantId
             ? await memberships.FindNamesAsync(tenantId, rows.Select(a => a.ClinicianUserId).Distinct().ToList(), cancellationToken)
             : new Dictionary<Guid, string>();
+        var unitInfo = currentUser.TenantId is { } tenant
+            ? (await units.FindUnitsAsync(tenant, unitIds, cancellationToken)).ToDictionary(u => u.Id)
+            : [];
         return Results.Ok(rows
             .Select(a => ToResponse(a, policies.TryGetValue(a.UnitId, out var policy) ? policy.MinNoticeHours : UnitPolicyDefaults.MinNoticeHours) with
             {
                 ClinicianName = names.GetValueOrDefault(a.ClinicianUserId),
+                UnitName = unitInfo.GetValueOrDefault(a.UnitId)?.Name,
+                UnitPhone = unitInfo.GetValueOrDefault(a.UnitId)?.Phone,
             })
             .ToList());
     }
@@ -200,6 +209,7 @@ public static class SelfSchedulingEndpoints
         SchedulingDbContext db,
         ICatalogDirectory catalog,
         IMembershipDirectory memberships,
+        IUnitDirectory units,
         AppointmentNotifications notifications,
         TimeProvider clock,
         CancellationToken cancellationToken)
@@ -226,12 +236,17 @@ public static class SelfSchedulingEndpoints
         var clinicianId = request.ClinicianId!.Value;
         var start = request.StartsAt!.Value.ToUniversalTime();
         var interval = new Interval(start, start.AddMinutes(service.DurationMinutes));
+        var policy = await UnitPolicyEndpoints.LoadAsync(db, unit.UnitId, cancellationToken);
+        if (TooSoon(start, policy, now))
+        {
+            return await NoticeRejectedAsync(policy, unit, units, cancellationToken);
+        }
+
         if (await AppointmentEndpoints.CheckBookableAsync(unit, clinicianId, service.Id, interval, checkEnablement: true, db, catalog, memberships, cancellationToken) is { } rejected)
         {
             return rejected;
         }
 
-        var policy = await UnitPolicyEndpoints.LoadAsync(db, unit.UnitId, cancellationToken);
         var appointment = new Appointment
         {
             Id = Guid.NewGuid(),
@@ -253,7 +268,7 @@ public static class SelfSchedulingEndpoints
             return conflict;
         }
 
-        return Results.Created($"/api/scheduling/me/appointments/{appointment.Id}", ToResponse(appointment, policy.MinNoticeHours));
+        return Results.Created($"/api/scheduling/me/appointments/{appointment.Id}", await ToDetailedAsync(appointment, policy, unit, units, cancellationToken));
     }
 
     private static async Task<IResult> CancelAsync(
@@ -261,6 +276,7 @@ public static class SelfSchedulingEndpoints
         SelfCancelRequest? request,
         SchedulingAccess access,
         SchedulingDbContext db,
+        IUnitDirectory units,
         AppointmentNotifications notifications,
         TimeProvider clock,
         CancellationToken cancellationToken)
@@ -283,9 +299,9 @@ public static class SelfSchedulingEndpoints
 
         var policy = await UnitPolicyEndpoints.LoadAsync(db, unit.UnitId, cancellationToken);
         var now = clock.GetUtcNow();
-        if (TooLate(appointment, policy, now))
+        if (TooSoon(appointment.StartsAt, policy, now))
         {
-            return NoticeRejected(policy);
+            return await NoticeRejectedAsync(policy, unit, units, cancellationToken);
         }
 
         appointment.Status = next;
@@ -296,7 +312,7 @@ public static class SelfSchedulingEndpoints
             return conflict;
         }
 
-        return Results.Ok(ToResponse(appointment, policy.MinNoticeHours));
+        return Results.Ok(await ToDetailedAsync(appointment, policy, unit, units, cancellationToken));
     }
 
     /// <summary>Same appointment id, so a charge linked to it follows the new time (RN-38).</summary>
@@ -307,6 +323,7 @@ public static class SelfSchedulingEndpoints
         SchedulingDbContext db,
         ICatalogDirectory catalog,
         IMembershipDirectory memberships,
+        IUnitDirectory units,
         AppointmentNotifications notifications,
         TimeProvider clock,
         CancellationToken cancellationToken)
@@ -328,12 +345,12 @@ public static class SelfSchedulingEndpoints
         }
 
         var policy = await UnitPolicyEndpoints.LoadAsync(db, unit.UnitId, cancellationToken);
-        if (TooLate(appointment, policy, now))
+        var start = request.StartsAt!.Value.ToUniversalTime();
+        if (TooSoon(appointment.StartsAt, policy, now) || TooSoon(start, policy, now))
         {
-            return NoticeRejected(policy);
+            return await NoticeRejectedAsync(policy, unit, units, cancellationToken);
         }
 
-        var start = request.StartsAt!.Value.ToUniversalTime();
         var interval = new Interval(start, start + (appointment.EndsAt - appointment.StartsAt));
         if (await AppointmentEndpoints.CheckBookableAsync(unit, appointment.ClinicianUserId, appointment.ServiceId, interval, checkEnablement: false, db, catalog, memberships, cancellationToken) is { } rejected)
         {
@@ -348,7 +365,7 @@ public static class SelfSchedulingEndpoints
             return conflict;
         }
 
-        return Results.Ok(ToResponse(appointment, policy.MinNoticeHours));
+        return Results.Ok(await ToDetailedAsync(appointment, policy, unit, units, cancellationToken));
     }
 
     /// <summary>The appointment only when it belongs to the linked patient. Another patient's appointment looks like a missing one.</summary>
@@ -368,11 +385,30 @@ public static class SelfSchedulingEndpoints
         return (appointment, unit);
     }
 
-    private static bool TooLate(Appointment appointment, UnitPolicy policy, DateTimeOffset now) =>
-        now > appointment.StartsAt - TimeSpan.FromHours(policy.MinNoticeHours);
+    /// <summary>True when the moment is inside the minimum advance window of the unit (now plus notice hours).</summary>
+    private static bool TooSoon(DateTimeOffset startsAt, UnitPolicy policy, DateTimeOffset now) =>
+        now > startsAt - TimeSpan.FromHours(policy.MinNoticeHours);
 
-    private static IResult NoticeRejected(UnitPolicy policy) =>
-        SchedulingResults.Unprocessable(NoticeCode, $"Changes are allowed up to {policy.MinNoticeHours} hours before the appointment.");
+    private static async Task<IResult> NoticeRejectedAsync(UnitPolicy policy, ActiveUnit unit, IUnitDirectory units, CancellationToken cancellationToken)
+    {
+        var phone = (await FindUnitAsync(unit, units, cancellationToken))?.Phone;
+        return SchedulingResults.Unprocessable(
+            NoticeCode,
+            $"Changes are allowed up to {policy.MinNoticeHours} hours before the appointment.",
+            new Dictionary<string, object?> { ["unitPhone"] = phone });
+    }
+
+    private static async Task<UnitSummary?> FindUnitAsync(ActiveUnit unit, IUnitDirectory units, CancellationToken cancellationToken)
+    {
+        var found = await units.FindUnitsAsync(unit.TenantId, [unit.UnitId], cancellationToken);
+        return found.Count == 0 ? null : found[0];
+    }
+
+    private static async Task<SelfAppointmentResponse> ToDetailedAsync(Appointment a, UnitPolicy policy, ActiveUnit unit, IUnitDirectory units, CancellationToken cancellationToken)
+    {
+        var info = await FindUnitAsync(unit, units, cancellationToken);
+        return ToResponse(a, policy.MinNoticeHours) with { UnitName = info?.Name, UnitPhone = info?.Phone };
+    }
 
     private static SelfAppointmentResponse ToResponse(Appointment a, int minNoticeHours) =>
         new(a.Id, a.UnitId, a.ClinicianUserId, a.ServiceId, a.ServiceName, a.StartsAt, a.EndsAt, a.Status.ToString(), a.StartsAt - TimeSpan.FromHours(minNoticeHours));

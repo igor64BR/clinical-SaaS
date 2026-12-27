@@ -52,6 +52,22 @@ type Status = 'loading' | 'ready' | 'error';
       padding: 0;
       font-weight: 600;
     }
+    .unit-select {
+      display: grid;
+      gap: var(--app-space-1);
+      margin-block-end: var(--app-space-4);
+      font-weight: 600;
+    }
+    .unit-select select {
+      min-height: 44px;
+      padding: 0 var(--app-space-3);
+      font: inherit;
+      font-weight: 400;
+      border: 1px solid var(--app-color-border);
+      border-radius: var(--app-radius-md);
+      background: var(--app-color-surface);
+      color: inherit;
+    }
     .mode {
       display: flex;
       align-items: flex-start;
@@ -100,6 +116,16 @@ type Status = 'loading' | 'ready' | 'error';
               @if (failed()) {
                 <app-alert-banner tone="critical" [title]="t('unitPolicy.failed')" />
               }
+              @if (unitOptions().length > 1) {
+                <label class="unit-select">
+                  <span>{{ t('unitPolicy.unit') }}</span>
+                  <select [value]="selected()" (change)="selectUnit($any($event.target).value)">
+                    @for (u of unitOptions(); track u.id) {
+                      <option [value]="u.id" [selected]="u.id === selected()">{{ u.name }}</option>
+                    }
+                  </select>
+                </label>
+              }
               <form [formGroup]="form" (ngSubmit)="save()" novalidate>
                 <fieldset>
                   <legend>{{ t('unitPolicy.mode.label') }}</legend>
@@ -138,6 +164,9 @@ export class UnitPolicyPage implements OnInit {
   private readonly policy = inject(UnitPolicyService);
 
   protected readonly modes = SELF_BOOKING_MODES;
+  protected readonly unitOptions = signal<{ id: string; name: string }[]>([]);
+  /** Unit being edited: starts at the route unit and follows the selector. */
+  protected readonly selected = signal('');
   protected readonly status = signal<Status>('loading');
   protected readonly busy = signal(false);
   protected readonly saved = signal(false);
@@ -157,8 +186,18 @@ export class UnitPolicyPage implements OnInit {
     ],
   });
 
-  ngOnInit(): Promise<void> {
-    return this.load();
+  async ngOnInit(): Promise<void> {
+    this.selected.set(this.id());
+    const [units] = await Promise.all([this.policy.units(), this.load()]);
+    this.unitOptions.set(units);
+  }
+
+  protected async selectUnit(unitId: string): Promise<void> {
+    if (!unitId || unitId === this.selected()) return;
+    this.selected.set(unitId);
+    this.saved.set(false);
+    this.failed.set(false);
+    await this.load();
   }
 
   protected noticeInvalid(): boolean {
@@ -168,7 +207,7 @@ export class UnitPolicyPage implements OnInit {
 
   async load(): Promise<void> {
     this.status.set('loading');
-    const result = await this.policy.get(this.id());
+    const result = await this.policy.get(this.selected() || this.id());
     if (!result.ok) {
       this.status.set('error');
       return;
@@ -189,7 +228,7 @@ export class UnitPolicyPage implements OnInit {
     }
     const { mode, hours } = this.form.getRawValue();
     this.busy.set(true);
-    const result = await this.policy.save(this.id(), mode, hours as number);
+    const result = await this.policy.save(this.selected() || this.id(), mode, hours as number);
     this.busy.set(false);
     if (result.ok) this.saved.set(true);
     else this.failed.set(true);

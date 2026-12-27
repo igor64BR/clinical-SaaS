@@ -43,7 +43,7 @@ public static class UnitPolicyEndpoints
 
     private static async Task<IResult> GetAsync(Guid unitId, SchedulingAccess access, SchedulingDbContext db, CancellationToken cancellationToken)
     {
-        if (await access.ResolveUnitAsync(unitId, cancellationToken) is null)
+        if (await access.ResolveAdministeredUnitAsync(unitId, cancellationToken) is null)
         {
             return Results.NotFound();
         }
@@ -69,7 +69,7 @@ public static class UnitPolicyEndpoints
             return Results.ValidationProblem(errors);
         }
 
-        if (await access.ResolveUnitAsync(unitId, cancellationToken) is not { } unit)
+        if (await access.ResolveAdministeredUnitAsync(unitId, cancellationToken) is not { } unit)
         {
             return Results.NotFound();
         }

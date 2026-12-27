@@ -21,6 +21,12 @@ public sealed class DeniedResponseAuditFilter(ICurrentUser user, IAccessDeniedRe
             var permission = http.GetEndpoint()?.Metadata.GetOrderedMetadata<IAuthorizeData>()
                 .Select(data => data.Policy)
                 .FirstOrDefault(policy => policy?.StartsWith(PermissionEndpointExtensions.PolicyPrefix, StringComparison.Ordinal) == true)?[PermissionEndpointExtensions.PolicyPrefix.Length..] ?? "unknown";
+            // RN-22 hands its reason over (professional_registry_inactive) so the trail says why, in one row.
+            if (http.Items.TryGetValue(ProfessionalRegistryErrors.DenialReasonItem, out var reason) && reason is string text)
+            {
+                permission = text;
+            }
+
             await recorder.RecordAsync(
                 AccessDeniedEntryFactory.From(http, user.TenantId, user.UserId, user.UnitId, permission),
                 http.RequestAborted);

@@ -14,7 +14,7 @@ Ajustes do Igor (22/12), reproduzidos em 360 px com seed na `main` (602dcba):
 
 1. `app-segmented`: opcao nunca trunca; sem espaco, grupo rola na horizontal (opcao com largura do rotulo, sem barra visivel).
 2. Tab bar: rotulo com `--app-font-caption` (12 px) direto no `ion-label`; 5 abas cabem em 360 px.
-3. Header mobile: nome da org com largura minima `min(6rem, 30%)` e `flex: 1`; seletor de unidade encolhe com reticencias; sino e conta nao encolhem. Nome completo em `title` e `aria-label`.
+3. Header mobile: nome da org com largura minima `min(6rem, 30%)` e `flex: 1`; seletor de unidade encolhe com reticencias; sino e conta nao encolhem. Nome completo no texto (truncagem so visual) e em `title`.
 4. Aceitar convite: `margin-bottom: --app-space-4` no bloco de infos.
 5. Ficha do membro: `form` em coluna com `gap: --app-space-3`.
 

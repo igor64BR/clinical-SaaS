@@ -14,7 +14,8 @@
 }
 
 .seg__option {
-  flex: 1 0 auto;
+  flex: 1 1 0;
+  min-width: max-content;
   white-space: nowrap;
   min-height: 40px;
   padding: 0 var(--app-space-3);
@@ -35,4 +36,8 @@
     outline: var(--app-focus-ring);
     outline-offset: 2px;
   }
+}
+
+.seg::-webkit-scrollbar {
+  display: none;
 }

@@ -258,12 +258,9 @@ import { RealtimeService } from '../core/realtime/realtime.service';
             <ion-header class="topbar ion-no-border" [class.scrolled]="scrolled()">
               <ion-toolbar>
                 <ion-title>
-                  <span
-                    class="org"
-                    [attr.title]="organizationName()"
-                    [attr.aria-label]="organizationName()"
-                    >{{ organizationName() ?? t('app.name') }}</span
-                  >
+                  <span class="org" [attr.title]="organizationName()">{{
+                    organizationName() ?? t('app.name')
+                  }}</span>
                 </ion-title>
                 <ion-buttons slot="end">
                   <ng-container *ngTemplateOutlet="contextActions" />
@@ -272,12 +269,9 @@ import { RealtimeService } from '../core/realtime/realtime.service';
             </ion-header>
           } @else {
             <div class="context-row">
-              <span
-                class="org"
-                [attr.title]="organizationName()"
-                [attr.aria-label]="organizationName()"
-                >{{ organizationName() ?? t('app.name') }}</span
-              >
+              <span class="org" [attr.title]="organizationName()">{{
+                organizationName() ?? t('app.name')
+              }}</span>
               <div class="context-actions">
                 <ng-container *ngTemplateOutlet="contextActions" />
               </div>

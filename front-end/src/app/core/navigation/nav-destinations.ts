@@ -41,8 +41,8 @@ const d = (
 });
 
 export const NAV_DESTINATIONS: readonly NavDestination[] = [
-  d('agendar', 'calendar-days', ['patient']),
-  d('minhas-consultas', 'list', ['patient']),
+  d('agendar', 'calendar-days', ['patient'], { built: true }),
+  d('minhas-consultas', 'list', ['patient'], { built: true }),
   d('perfil', 'user', ['patient'], { built: true }),
   d('minha-agenda', 'calendar-check', ['clinician'], {
     permission: 'scheduling.read',

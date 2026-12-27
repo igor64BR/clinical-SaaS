@@ -1684,5 +1684,87 @@
       "duplicate": "Essa pessoa já tem esse papel nessa unidade ou um convite pendente.",
       "failed": "Não foi possível enviar o convite. Tente de novo."
     }
+  },
+  "patientScheduling": {
+    "unlinked": {
+      "title": "Seu cadastro ainda não foi vinculado",
+      "body": "Fale com a clínica para ligar sua conta ao seu cadastro. Depois disso você poderá marcar e ver suas consultas aqui."
+    },
+    "notice": {
+      "title": "Fora do prazo para mudar pelo app",
+      "body": "Fale com a clínica para cancelar ou remarcar essa consulta.",
+      "inline": "Fora do prazo para mudar pelo app. Fale com a clínica."
+    },
+    "list": {
+      "title": "Minhas consultas",
+      "new": "Nova consulta",
+      "next": "Próximas",
+      "past": "Anteriores",
+      "emptyTitle": "Você ainda não tem consultas",
+      "emptyText": "Escolha um serviço e um horário livre para marcar a primeira.",
+      "with": "com {{name}}",
+      "reschedule": "Remarcar",
+      "cancel": "Cancelar consulta",
+      "cancelled": "Consulta cancelada.",
+      "rescheduled": "Consulta remarcada. O pagamento acompanha o novo horário.",
+      "failed": "Não foi possível concluir. Tente de novo."
+    },
+    "cancel": {
+      "title": "Cancelar a consulta de {{when}}?",
+      "consequence": "O horário volta a ficar livre para outras pessoas. Se houver cobrança ligada a essa consulta, a clínica cuida dela.",
+      "confirm": "Cancelar consulta",
+      "keep": "Manter consulta"
+    },
+    "book": {
+      "title": "Nova consulta",
+      "progress": "Passo {{n}} de {{total}}",
+      "service": "Serviço",
+      "unit": "Unidade",
+      "clinician": "Profissional",
+      "when": "Data e horário",
+      "date": "Dia",
+      "datePlaceholder": "Escolha o dia",
+      "slot": "Horários livres",
+      "minutes": "{{n}} min",
+      "next": "Revisar",
+      "review": "Confira antes de confirmar",
+      "confirm": "Confirmar consulta",
+      "noneTitle": "Ainda não há horários para marcar aqui",
+      "noneText": "Fale com a clínica para marcar a sua consulta.",
+      "takenTitle": "Esse horário acabou de ser ocupado",
+      "takenBody": "Escolha outro horário da lista atualizada.",
+      "failed": "Não foi possível marcar. Tente de novo.",
+      "doneTitle": "Pedido de consulta enviado",
+      "doneConfirmed": "Sua consulta está confirmada.",
+      "doneAwaiting": "A clínica vai confirmar o horário. Você vê a situação em Minhas consultas.",
+      "seeMine": "Ver minhas consultas"
+    },
+    "reschedule": {
+      "title": "Remarcar consulta",
+      "current": "Horário atual",
+      "payment": "O pagamento da consulta acompanha o novo horário.",
+      "slot": "Novos horários livres",
+      "confirm": "Remarcar",
+      "failed": "Não foi possível remarcar. Tente de novo.",
+      "missing": "Não encontramos essa consulta."
+    }
+  },
+  "unitPolicy": {
+    "title": "Política de agenda",
+    "link": "Política de agenda",
+    "saved": "Política salva.",
+    "failed": "Não foi possível salvar. Tente de novo.",
+    "mode": {
+      "label": "Consulta marcada pelo paciente",
+      "AwaitingConfirmation": "Aguarda confirmação da clínica",
+      "AwaitingConfirmationHint": "A secretaria confirma cada pedido.",
+      "Confirmed": "Fica confirmada na hora",
+      "ConfirmedHint": "O horário já vale assim que o paciente confirma."
+    },
+    "notice": {
+      "label": "Antecedência mínima (horas)",
+      "hint": "Até esse prazo antes da consulta o paciente cancela ou remarca sozinho.",
+      "error": "Use de 0 a 168 horas"
+    }
   }
 }

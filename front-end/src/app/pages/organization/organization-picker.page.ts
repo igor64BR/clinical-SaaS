@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
@@ -70,6 +70,7 @@ import { SessionStore } from '../../core/session/session.store';
 export class OrganizationPickerPage {
   readonly session = inject(SessionStore);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly nav = inject(NavController);
   readonly busy = signal(false);
   readonly failed = signal(false);
@@ -80,7 +81,7 @@ export class OrganizationPickerPage {
     const ok = await this.session.selectOrganization(organizationId);
     this.busy.set(false);
     if (ok) {
-      await this.router.navigate(['/app']);
+      await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/app');
     } else {
       this.failed.set(true);
     }

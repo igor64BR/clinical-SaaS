@@ -122,7 +122,8 @@ export class LoginPage {
     }
 
     if (outcome === 'choose-organization') {
-      await this.router.navigate(['/organizacao']);
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      await this.router.navigate(['/organizacao'], returnUrl ? { queryParams: { returnUrl } } : {});
       return;
     }
 

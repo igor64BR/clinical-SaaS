@@ -118,6 +118,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
         var organizations = await response.Content.ReadFromJsonAsync<List<OrganizationDto>>(Ct);
 
         Assert.Equal([TenantA], organizations!.Select(o => o.Id));
+        Assert.Equal(["tenant-a"], organizations!.Select(o => o.Slug));
     }
 
     [Fact]
@@ -130,6 +131,7 @@ public sealed class ContextAndSwitchTests(ApiFixture api) : ApiTestBase(api)
 
         Assert.Equal(userId, context.User.Id);
         Assert.Equal(TenantA, context.Organization!.Id);
+        Assert.Equal("tenant-a", context.Organization.Slug);
         Assert.Contains(Permissions.UnitsManage, context.Permissions);
         Assert.DoesNotContain(Permissions.ClinicalRecordsRead, context.Permissions);
         Assert.Equal(["admin"], context.Roles);

@@ -58,6 +58,12 @@ export const routes: Routes = [
       import('./pages/auth/accept-invitation.page').then((m) => m.AcceptInvitationPage),
   },
   {
+    // Public page (RF-BUS-01): anonymous, outside the shell; short path for the QR.
+    path: 'c/:slug',
+    loadComponent: () =>
+      import('./pages/public-business/public-business.page').then((m) => m.PublicBusinessPage),
+  },
+  {
     path: 'organizacao',
     canActivate: [authGuard],
     loadComponent: () =>
@@ -104,6 +110,12 @@ export const routes: Routes = [
           {
             path: 'nova',
             loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
+          },
+          {
+            path: 'pagina-publica',
+            canActivate: [permissionsGuard('units.manage')],
+            loadComponent: () =>
+              import('./pages/public-business/public-link.page').then((m) => m.PublicLinkPage),
           },
           {
             path: ':id/politica',

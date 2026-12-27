@@ -35,6 +35,14 @@ import { AppIcon } from '../../ui/icon/icon.component';
       gap: var(--app-space-2);
       margin-bottom: var(--app-space-4);
     }
+    .head {
+      flex-wrap: wrap;
+    }
+    .head__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--app-space-2);
+    }
     .head .app-page__title {
       margin: 0;
     }
@@ -45,10 +53,16 @@ import { AppIcon } from '../../ui/icon/icon.component';
         <main class="app-page">
           <div class="head">
             <h1 class="app-page__title">{{ t('units.title') }}</h1>
-            <ion-button *hasPermission="'units.manage'" routerLink="/app/unidades/nova">
-              <app-icon slot="start" name="plus" />
-              {{ t('units.new') }}
-            </ion-button>
+            <div class="head__actions" *hasPermission="'units.manage'">
+              <ion-button fill="outline" routerLink="/app/unidades/pagina-publica">
+                <app-icon slot="start" name="qr-code" />
+                {{ t('publicLink.entry') }}
+              </ion-button>
+              <ion-button routerLink="/app/unidades/nova">
+                <app-icon slot="start" name="plus" />
+                {{ t('units.new') }}
+              </ion-button>
+            </div>
           </div>
 
           <app-data-table

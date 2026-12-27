@@ -54,6 +54,19 @@ describe('LoginPage', () => {
     expect(router.url).toBe('/organizacao');
   });
 
+  it('keeps returnUrl through the organization picker', async () => {
+    const router = setup({ login: login('choose-organization') }, '/app/agendar');
+    await page().submit();
+    expect(router.url).toBe('/organizacao?returnUrl=%2Fapp%2Fagendar');
+  });
+
+  it('picker honours returnUrl after choosing', async () => {
+    const router = setup({ selectOrganization: vi.fn(async () => true) }, '/app/agendar');
+    const picker = TestBed.runInInjectionContext(() => new OrganizationPickerPage());
+    await picker.choose('org-1');
+    expect(router.url).toBe('/app/agendar');
+  });
+
   it('shows a generic credentials error and clears only the password', async () => {
     setup({ login: login('invalid-credentials') });
     const p = page();

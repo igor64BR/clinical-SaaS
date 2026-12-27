@@ -1766,5 +1766,34 @@
       "hint": "Até esse prazo antes da consulta o paciente cancela ou remarca sozinho.",
       "error": "Use de 0 a 168 horas"
     }
+  },
+  "publicPage": {
+    "book": "Agendar consulta",
+    "bookHint": "Para agendar, entre com a conta de paciente. Ainda não tem conta? Fale com a clínica pelo telefone ou WhatsApp.",
+    "units": "Unidades",
+    "services": "Serviços",
+    "noUnits": "Nenhuma unidade disponível no momento.",
+    "noServices": "Nenhum serviço disponível no momento.",
+    "duration": "{{minutes}} min",
+    "call": "Ligar para {{phone}}",
+    "whatsApp": "Conversar no WhatsApp: {{phone}}",
+    "whatsAppShort": "WhatsApp",
+    "notFound": "Clínica não encontrada",
+    "notFoundHint": "Confira o endereço ou peça o link de novo para a clínica.",
+    "loadFailed": "Não foi possível carregar a página",
+    "loadFailedHint": "Verifique a conexão e tente de novo."
+  },
+  "publicLink": {
+    "entry": "Página pública",
+    "title": "Página pública",
+    "lead": "Compartilhe este link ou imprima o QR code. Quem abrir vê as unidades e os serviços ativos e pode agendar.",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "open": "Abrir página",
+    "qrAlt": "QR code da página pública",
+    "downloadPng": "Baixar PNG",
+    "downloadSvg": "Baixar SVG",
+    "cacheHint": "Mudanças em unidades e serviços podem levar até 1 minuto para aparecer na página.",
+    "unavailable": "Link indisponível. Entre de novo e tente outra vez."
   }
 }

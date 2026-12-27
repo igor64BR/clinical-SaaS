@@ -1,3 +1,4 @@
+import { safeReturnUrl } from '../../core/navigation/safe-return-url';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -117,7 +118,9 @@ export class LoginPage {
     this.form.controls.password.reset();
 
     if (outcome === 'signed-in') {
-      await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/app');
+      await this.router.navigateByUrl(
+        safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')),
+      );
       return;
     }
 

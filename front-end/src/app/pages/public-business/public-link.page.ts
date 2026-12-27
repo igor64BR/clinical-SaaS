@@ -136,6 +136,6 @@ export class PublicLinkPage {
     anchor.href = href;
     anchor.download = `qr-${this.slug()}.${extension}`;
     anchor.click();
-    if (revoke) URL.revokeObjectURL(href);
+    if (revoke) setTimeout(() => URL.revokeObjectURL(href), 1000);
   }
 }

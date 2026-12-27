@@ -36,14 +36,17 @@ describe('PublicLinkPage', () => {
       downloads.push(this.download);
     });
     const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:qr');
+    vi.useFakeTimers();
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
     fixture.componentInstance.downloadSvg();
     expect(downloads).toEqual(['qr-sorriso.svg']);
     expect(create).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(1000);
     expect(revoke).toHaveBeenCalledWith('blob:qr');
     click.mockRestore();
     create.mockRestore();
     revoke.mockRestore();
+    vi.useRealTimers();
   });
 
   it('shows unavailable without slug', () => {

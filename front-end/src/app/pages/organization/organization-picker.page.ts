@@ -1,3 +1,4 @@
+import { safeReturnUrl } from '../../core/navigation/safe-return-url';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavController } from '@ionic/angular/nav-controller';
@@ -81,7 +82,9 @@ export class OrganizationPickerPage {
     const ok = await this.session.selectOrganization(organizationId);
     this.busy.set(false);
     if (ok) {
-      await this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') ?? '/app');
+      await this.router.navigateByUrl(
+        safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')),
+      );
     } else {
       this.failed.set(true);
     }

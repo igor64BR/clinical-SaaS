@@ -23,5 +23,5 @@
 
 ## 4. Entrega
 
-- [ ] 4.1 Gate 2 com evidencias
-- [ ] 4.2 CI verde, merge, arquivar change
+- [x] 4.1 Gate 2 com evidencias
+- [x] 4.2 CI verde, merge, arquivar change

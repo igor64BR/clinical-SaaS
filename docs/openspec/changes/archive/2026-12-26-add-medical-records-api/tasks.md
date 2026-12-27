@@ -28,5 +28,5 @@
 
 ## 6. Follow-ups (fora desta change)
 
-- [ ] 6.1 RN-22: validar CRO ativo do clinico (hoje so papel clinico)
-- [ ] 6.2 P-05: substituir anamnese odonto provisoria apos decisao
+- [x] 6.1 RN-22: validar CRO ativo do clinico -> movido p/ E6 (IAM-14)
+- [x] 6.2 P-05: anamnese odonto provisoria -> pendente decisao P-05, fora desta change

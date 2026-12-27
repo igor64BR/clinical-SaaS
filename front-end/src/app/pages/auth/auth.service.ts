@@ -11,6 +11,14 @@ import type {
 } from '../../api/generated/types.gen';
 import { guarded, type Outcome } from '../patients/patients.service';
 
+/** `extensions.code` the back sends when the invited e-mail belongs to a patient account. */
+export const PATIENT_ACCOUNT_CODE = 'invitation-patient-account';
+
+/** Reads the fixed `code` of the ProblemDetails; the title is free text and may change. */
+export function isPatientAccountConflict(status: number, problem: unknown): boolean {
+  return status === 409 && (problem as { code?: unknown } | null)?.code === PATIENT_ACCOUNT_CODE;
+}
+
 export type AcceptOutcome =
   | { ok: true; data: AcceptInvitationResponse }
   | { ok: false; status: number; errors: Record<string, string[]>; patientAccount?: boolean };
@@ -38,13 +46,16 @@ export class AuthFlowsService {
     name: string | null,
     password: string | null,
   ): Promise<AcceptOutcome> {
-    let title = '';
+    let problem: unknown = null;
     const result = await guarded(async () => {
       const raw = await postApiInvitationsAccept({ body: { token, name, password } });
-      title = (raw.error as { title?: string } | undefined)?.title ?? '';
+      problem = raw.error ?? null;
       return raw;
     });
     if (result.ok) return result;
-    return { ...result, patientAccount: result.status === 409 && /patient/i.test(title) };
+    return {
+      ...result,
+      patientAccount: isPatientAccountConflict(result.status, problem),
+    };
   }
 }

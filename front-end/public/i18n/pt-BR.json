@@ -1554,7 +1554,11 @@
       "invalidTitle": "Esse convite não vale mais",
       "invalidText": "Ele pode ter expirado, sido cancelado ou já ter sido aceito. Peça um novo convite à clínica.",
       "patientTitle": "Não foi possível aceitar",
-      "patientText": "Esse e-mail está ligado a uma conta de paciente e não pode entrar na equipe. Peça à clínica um convite para outro e-mail."
+      "patientText": "Esse e-mail está ligado a uma conta de paciente e não pode entrar na equipe. Peça à clínica um convite para outro e-mail.",
+      "sessionTitle": "Você já está conectado",
+      "sessionText": "Este aparelho está conectado como {{ email }}. O convite é para {{ invited }}. Se não for você, saia antes de continuar.",
+      "sessionTextNoEmail": "Este aparelho já tem uma conta conectada. O convite é para {{ invited }}. Se não for você, saia antes de continuar.",
+      "signOut": "Sair e continuar"
     },
     "errors": {
       "tooMany": "Muitos pedidos seguidos. Espere alguns minutos e tente de novo.",

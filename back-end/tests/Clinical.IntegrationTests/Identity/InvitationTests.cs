@@ -112,10 +112,10 @@ public sealed class InvitationTests(ApiFixture api) : ApiTestBase(api)
         var email = NewEmail();
         await CreateOkAsync(admin, email);
 
-        Assert.Equal(HttpStatusCode.Conflict, (await CreateAsync(admin, email)).StatusCode);
+        await AssertConflictCodeAsync(await CreateAsync(admin, email), "invitation-duplicate");
         Assert.Equal(HttpStatusCode.Created, (await CreateAsync(admin, email, "clinician")).StatusCode);
         var (_, member) = await NewUserAsync(false, (TenantA, UnitOf(TenantA), TeamRole.Clinician));
-        Assert.Equal(HttpStatusCode.Conflict, (await CreateAsync(admin, member, "clinician")).StatusCode);
+        await AssertConflictCodeAsync(await CreateAsync(admin, member, "clinician"), "invitation-duplicate");
     }
 
     [Theory]
@@ -282,7 +282,7 @@ public sealed class InvitationTests(ApiFixture api) : ApiTestBase(api)
         Assert.Equal("accepted", (await ListAsync(admin)).Single(i => i.Id == created.Id).Status);
         Assert.Equal(HttpStatusCode.NotFound, (await AcceptAsync(token)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await PreviewAsync(token)).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await Client.SendAsync(HttpMethod.Post, $"/api/invitations/{created.Id}/revoke", admin)).StatusCode);
+        await AssertConflictCodeAsync(await Client.SendAsync(HttpMethod.Post, $"/api/invitations/{created.Id}/revoke", admin), "invitation-accepted");
         Assert.Equal(HttpStatusCode.Conflict, (await Client.SendAsync(HttpMethod.Post, $"/api/invitations/{created.Id}/resend", admin)).StatusCode);
     }
 
@@ -393,5 +393,12 @@ public sealed class InvitationTests(ApiFixture api) : ApiTestBase(api)
             insert.Parameters.AddWithValue("u", Guid.NewGuid());
             await insert.ExecuteNonQueryAsync(Ct);
         });
+    }
+
+    private static async Task AssertConflictCodeAsync(HttpResponseMessage response, string code)
+    {
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        Assert.Equal(code, body.GetProperty("code").GetString());
     }
 }

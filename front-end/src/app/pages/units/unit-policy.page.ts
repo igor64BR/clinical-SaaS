@@ -7,7 +7,7 @@ import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
-import { AppTextField } from '../../ui/text-field/text-field.component';
+import { AppDurationField } from '../../ui/duration-field/duration-field.component';
 import {
   MAX_NOTICE_HOURS,
   MIN_NOTICE_HOURS,
@@ -31,7 +31,7 @@ type Status = 'loading' | 'ready' | 'error';
     AppErrorState,
     AppInnerHeader,
     AppSkeletonList,
-    AppTextField,
+    AppDurationField,
   ],
   styles: `
     .page {
@@ -139,13 +139,19 @@ type Status = 'loading' | 'ready' | 'error';
                     </label>
                   }
                 </fieldset>
-                <app-text-field
+                <app-duration-field
+                  formControlName="hours"
                   [label]="t('unitPolicy.notice.label')"
                   [hint]="t('unitPolicy.notice.hint')"
-                  [error]="noticeInvalid() ? t('unitPolicy.notice.error') : ''"
-                >
-                  <input formControlName="hours" type="number" inputmode="numeric" step="1" />
-                </app-text-field>
+                  [amountLabel]="t('unitPolicy.notice.amount')"
+                  [unitLabel]="t('unitPolicy.notice.unit')"
+                  [unitNames]="{
+                    hours: t('unitPolicy.notice.hours'),
+                    days: t('unitPolicy.notice.days'),
+                  }"
+                  [min]="minNotice"
+                  [max]="maxNotice"
+                />
                 <div class="actions">
                   <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
                 </div>
@@ -164,6 +170,8 @@ export class UnitPolicyPage implements OnInit {
   private readonly policy = inject(UnitPolicyService);
 
   protected readonly modes = SELF_BOOKING_MODES;
+  protected readonly minNotice = MIN_NOTICE_HOURS;
+  protected readonly maxNotice = MAX_NOTICE_HOURS;
   protected readonly unitOptions = signal<{ id: string; name: string }[]>([]);
   /** Unit being edited: starts at the route unit and follows the selector. */
   protected readonly selected = signal('');
@@ -198,11 +206,6 @@ export class UnitPolicyPage implements OnInit {
     this.saved.set(false);
     this.failed.set(false);
     await this.load();
-  }
-
-  protected noticeInvalid(): boolean {
-    const control = this.form.controls.hours;
-    return control.invalid && (control.touched || control.dirty);
   }
 
   async load(): Promise<void> {

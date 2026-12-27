@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Viewport } from '../../core/navigation/viewport';
 import { provideRouter } from '@angular/router';
 import { translocoTesting } from '../../i18n/testing';
 import { UnitPolicyPage } from './unit-policy.page';
@@ -6,11 +8,12 @@ import { UnitPolicyService, isValidNotice } from './unit-policy.service';
 
 const policy = { unitId: 'u-1', selfBookingMode: 'AwaitingConfirmation', minNoticeHours: 24 };
 
-async function mount(service: Partial<UnitPolicyService>) {
+async function mount(service: Partial<UnitPolicyService>, desktop = true) {
   TestBed.configureTestingModule({
     imports: [UnitPolicyPage, translocoTesting()],
     providers: [
       provideRouter([]),
+      { provide: Viewport, useValue: { desktop: signal(desktop) } },
       { provide: UnitPolicyService, useValue: { units: async () => [], ...service } },
     ],
   });
@@ -23,14 +26,22 @@ async function mount(service: Partial<UnitPolicyService>) {
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
 
+function amountInput(el: HTMLElement) {
+  return el.querySelector<HTMLInputElement>('app-duration-field input[type="number"]')!;
+}
+
+function unitSelect(el: HTMLElement) {
+  return el.querySelector<HTMLSelectElement>('app-duration-field select')!;
+}
+
 async function type(
   fixture: { detectChanges(): void; whenStable(): Promise<unknown> },
   el: HTMLElement,
   value: string,
 ) {
-  const input = el.querySelector<HTMLInputElement>('input[type="number"]')!;
+  const input = amountInput(el);
   input.value = value;
-  input.dispatchEvent(new Event('input'));
+  input.dispatchEvent(new Event('change'));
   el.querySelector('form')!.dispatchEvent(new Event('submit'));
   await fixture.whenStable();
   fixture.detectChanges();
@@ -44,26 +55,49 @@ describe('isValidNotice', () => {
 describe('UnitPolicyPage', () => {
   it('loads the saved policy into the form', async () => {
     const { el } = await mount({ get: async () => ({ ok: true, data: policy }) });
-    expect(el.querySelector<HTMLInputElement>('input[type="number"]')!.value).toBe('24');
+    expect(amountInput(el).value).toBe('1');
+    expect(unitSelect(el).value).toBe('days');
     const radios = [...el.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
     expect(radios.find((r) => r.checked)?.nextElementSibling?.textContent).toContain(
       'Aguarda confirmação da clínica',
     );
   });
 
-  it('blocks saving above 168 hours, shows the message and sends nothing', async () => {
-    const save = vi.fn();
+  it('keeps a typed amount inside 0 to 168 hours', async () => {
+    const save = vi.fn(async () => ({ ok: true as const, data: policy }));
     const { fixture, el } = await mount({ get: async () => ({ ok: true, data: policy }), save });
+    unitSelect(el).value = 'hours';
+    unitSelect(el).dispatchEvent(new Event('change'));
+    fixture.detectChanges();
     await type(fixture, el, '200');
-    expect(el.textContent).toContain('Use de 0 a 168 horas');
-    expect(save).not.toHaveBeenCalled();
+    expect(amountInput(el).value).toBe('168');
+    expect(save).toHaveBeenCalledWith('u-1', 'AwaitingConfirmation', 168);
+  });
+
+  it('saves days as hours', async () => {
+    const save = vi.fn(async () => ({ ok: true as const, data: policy }));
+    const { fixture, el } = await mount({ get: async () => ({ ok: true, data: policy }), save });
+    await type(fixture, el, '2');
+    expect(save).toHaveBeenCalledWith('u-1', 'AwaitingConfirmation', 48);
+  });
+
+  it('offers rollers instead of a typed field on phones', async () => {
+    const { el } = await mount({ get: async () => ({ ok: true, data: policy }) }, false);
+    expect(amountInput(el)).toBeNull();
+    const cols = el.querySelectorAll('app-duration-field [role="listbox"]');
+    expect(cols).toHaveLength(2);
+    expect(cols[0].querySelectorAll('[role="option"]')).toHaveLength(8);
+    expect(cols[1].querySelector('[aria-selected="true"]')?.textContent?.trim()).toBe('dias');
   });
 
   it('saves a valid policy and confirms it', async () => {
     const save = vi.fn(async () => ({ ok: true as const, data: policy }));
     const { fixture, el } = await mount({ get: async () => ({ ok: true, data: policy }), save });
-    await type(fixture, el, '48');
-    expect(save).toHaveBeenCalledWith('u-1', 'AwaitingConfirmation', 48);
+    unitSelect(el).value = 'hours';
+    unitSelect(el).dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await type(fixture, el, '36');
+    expect(save).toHaveBeenCalledWith('u-1', 'AwaitingConfirmation', 36);
     expect(el.textContent).toContain('Política salva.');
   });
 
@@ -87,7 +121,7 @@ describe('UnitPolicyPage', () => {
       get,
       save,
     });
-    const select = el.querySelector<HTMLSelectElement>('select')!;
+    const select = el.querySelector<HTMLSelectElement>('.unit-select select')!;
     expect([...select.options].map((o) => o.textContent?.trim())).toEqual(['Centro', 'Praia']);
 
     select.value = 'u-2';
@@ -96,7 +130,7 @@ describe('UnitPolicyPage', () => {
     fixture.detectChanges();
 
     expect(get).toHaveBeenLastCalledWith('u-2');
-    expect(el.querySelector<HTMLInputElement>('input[type="number"]')!.value).toBe('6');
+    expect(amountInput(el).value).toBe('6');
     await type(fixture, el, '12');
     expect(save).toHaveBeenCalledWith('u-2', 'Confirmed', 12);
   });
@@ -106,6 +140,6 @@ describe('UnitPolicyPage', () => {
       units: async () => [{ id: 'u-1', name: 'Centro' }],
       get: async () => ({ ok: true, data: policy }),
     });
-    expect(el.querySelector('select')).toBeNull();
+    expect(el.querySelector('.unit-select')).toBeNull();
   });
 });

@@ -257,14 +257,28 @@ test.describe('unit policy', () => {
       await expect(unitSelect).toHaveValue(unit);
     }
 
-    const hours = page.getByLabel('Antecedência mínima (horas)');
-    await hours.fill('200');
-    await page.getByRole('button', { name: 'Salvar' }).click();
-    await expect(page.getByText('Use de 0 a 168 horas')).toBeVisible();
-    await expect(page.getByText('Política salva.')).toHaveCount(0);
-    await shoot(page, 'admin-policy-invalid', info);
-
-    await hours.fill('48');
+    // Seeded 24 h opens as 1 day. Nothing outside 0 to 168 h can be picked.
+    if (info.project.name === 'desktop-1280') {
+      const amount = page.getByLabel('Quantidade', { exact: true });
+      await expect(amount).toHaveValue('1');
+      await page.getByLabel('Unidade de tempo').selectOption('hours');
+      await amount.fill('200');
+      await amount.blur();
+      await expect(amount).toHaveValue('168');
+      await shoot(page, 'admin-policy-clamped', info);
+      await page.getByLabel('Unidade de tempo').selectOption('days');
+      await amount.fill('2');
+      await amount.blur();
+    } else {
+      const amount = page.getByRole('listbox', { name: 'Quantidade' });
+      await expect(amount.getByRole('option')).toHaveCount(8);
+      await amount.getByRole('option', { name: '2', exact: true }).click();
+      await expect(amount.getByRole('option', { name: '2', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await shoot(page, 'admin-policy-wheel', info);
+    }
     await page.getByText('Fica confirmada na hora').click();
     await page.getByRole('button', { name: 'Salvar' }).click();
     await expect(page.getByText('Política salva.')).toBeVisible();

@@ -69,7 +69,11 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
   d('calendario-externo', 'refresh-cw', ['secretary', 'clinician', 'admin']),
   d('procedimentos', 'stethoscope', ['clinician', 'admin']),
   d('unidades', 'building-2', ['admin'], { permission: 'units.manage', built: true }),
-  d('equipe', 'users-round', ['admin']),
+  d('equipe', 'users-round', ['admin'], {
+    permission: 'professional-registries.manage',
+    built: true,
+    moreOnly: true,
+  }),
   d('convites', 'mail', ['admin'], {
     permission: 'invitations.manage',
     built: true,

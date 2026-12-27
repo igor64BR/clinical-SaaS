@@ -74,5 +74,28 @@ public static class IdentityTestData
         command.Parameters.AddWithValue("user", userId);
         command.Parameters.AddWithValue("role", role.ToString().ToLowerInvariant());
         await command.ExecuteNonQueryAsync();
+
+        // RN-22: a clinician writes clinical data only with an active registry, so test clinicians get one by default.
+        if (role == TeamRole.Clinician)
+        {
+            await SetRegistryAsync(database, tenantId, userId, RegistryStatus.Active);
+        }
+    }
+
+    /// <summary>Upserts the professional registry of a user (bypasses RLS) with a realistic CRO and the given status.</summary>
+    public static async Task SetRegistryAsync(TenantDatabaseFixture database, Guid tenantId, Guid userId, string status)
+    {
+        await using var connection = await TenantDatabaseFixture.OpenAsync(database.SuperuserConnectionString);
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO identity.professional_registries (id, tenant_id, user_id, council, number, uf, status, validated_by, validated_at, created_at, updated_at)
+            VALUES (gen_random_uuid(), @tenant, @user, 'CRO', '12345', 'ES', @status, NULL, CASE WHEN @status = 'active' THEN now() END, now(), now())
+            ON CONFLICT (tenant_id, user_id) DO UPDATE SET status = @status, updated_at = now()
+            """,
+            connection);
+        command.Parameters.AddWithValue("tenant", tenantId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("status", status);
+        await command.ExecuteNonQueryAsync();
     }
 }

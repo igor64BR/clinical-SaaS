@@ -40,6 +40,7 @@ public static class OdontogramDraftEndpoints
 
         group.MapPut("/", PutAsync)
             .RequirePermission(Permissions.DentistryWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces<DraftResponse>()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
@@ -50,6 +51,7 @@ public static class OdontogramDraftEndpoints
 
         group.MapDelete("/", DeleteAsync)
             .RequirePermission(Permissions.DentistryWrite)
+            .RequireActiveProfessionalRegistry()
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)

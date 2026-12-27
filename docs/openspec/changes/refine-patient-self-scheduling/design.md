@@ -17,10 +17,10 @@ Um helper puro em `patient-scheduling-rules` omite o ano quando ele é o corrent
 
 ## Decisão (a): política de agenda por unidade
 
-| Opção | Prós | Contras |
-|---|---|---|
-| (i) Seletor de unidade | Admin ajusta qualquer unidade que administra sem trocar a unidade ativa. O back já aceita `unitId`. | Exige checar a permissão do admin por unidade e um teste A x B. |
-| (ii) Documentar a limitação | Sem código. | Atrito real: o admin precisa trocar a unidade ativa a cada ajuste, e o 404 confunde. |
+| Opção                       | Prós                                                                                                | Contras                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| (i) Seletor de unidade      | Admin ajusta qualquer unidade que administra sem trocar a unidade ativa. O back já aceita `unitId`. | Exige checar a permissão do admin por unidade e um teste A x B.                      |
+| (ii) Documentar a limitação | Sem código.                                                                                         | Atrito real: o admin precisa trocar a unidade ativa a cada ajuste, e o 404 confunde. |
 
 **Aprovado: (i).** O seletor lista as unidades em que o admin tem permissão. O endpoint troca o 404 pela autorização por unidade (permissão naquela unidade + RLS do tenant). Uma unidade de outro tenant continua dando 404.
 

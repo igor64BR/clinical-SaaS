@@ -8,4 +8,4 @@
 - [x] 6. Tela admin `/app/unidades/pagina-publica` + ação na lista de Unidades: link, copiar, QR, baixar PNG/SVG. Testes.
 - [x] 7. i18n pt-BR (Transloco), revisão humanizer.
 - [x] 8. e2e Playwright (visitante + admin).
-- [ ] 9. Evidência Gate 2: prints 360 e 1280, claro e escuro (página pública, 404, admin). lint, test, build verdes; `openspec validate --strict`.
+- [x] 9. Evidência Gate 2: prints 360 e 1280, claro e escuro (página pública, 404, admin). lint, test, build verdes; `openspec validate --strict`.

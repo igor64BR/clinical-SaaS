@@ -1635,6 +1635,41 @@ Entradas curtas geradas com o desenho. Desenho em `docs/wireframes/mvp.excalidra
 - Arquivo: admin.excalidraw. Requisitos: UC-09, RF-IND-01, RF-IND-02, RF-IND-03, RF-IND-04, RF-IND-06, RF-IND-10.
 - Regras: Periodos, comparacao com anterior, filtros, metricas, grafico com tabela alternativa. Admin ve unidades vinculadas.
 
+#### Wireframe texto W-IND-01 (360) — add-indicators-ui
+
+```
++------------------------------+
+| Indicadores                  |
+| [Mes v] [Filtros (2)]        |  <- Filtros abre sheet
+| 01/12 a 31/12 · vs nov       |
+| +-----------+ +-----------+  |
+| |Agendadas  | |Realizadas |  |
+| | 128       | | 97        |  |
+| | ^ +12% vs | | v -3% vs  |  |
+| +-----------+ +-----------+  |
+| (ocupacao, faltas, receita*, |
+|  ticket*, novos...)          |
+| [Grafico | Tabela]           |
+| Agendadas  ######## 128      |
+|            ######   114      |
+| ...                          |
++------------------------------+
+* receita/ticket so quando API manda (papel).
+Sheet: Periodo livre (de/ate), Clinico, Servico, [Limpar] [Aplicar].
+Suprimido: "Dados insuficientes" no card.
+```
+
+#### Wireframe texto D-IND-01 (1280)
+
+```
+| Indicadores   [Mes v] [Clinico v] [Servico v] [Aplicar]       |
+| [card][card][card][card]                                      |
+| [card][card][card][card]                                      |
+| +---- Grafico atual x anterior ----+ +---- Tabela ----------+ |
+| | barras                           | | Metrica|Atual|Ant|Var| |
+| +----------------------------------+ +----------------------+ |
+```
+
 ### W-IND-02 Indicadores: tabela
 
 - Arquivo: admin.excalidraw. Requisitos: RF-IND-06, RF-IND-01, RF-IND-03.

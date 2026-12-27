@@ -90,7 +90,7 @@ internal static class InvitationEndpoints
         if (await db.Invitations.AnyAsync(i => i.UnitId == request.UnitId && i.Email == email && i.Role == role && i.Status == InvitationStatus.Pending, cancellationToken)
             || await AlreadyMemberAsync(db, users, request.UnitId, email!, role, cancellationToken))
         {
-            return Conflict("This person already has this role in the unit or a pending invitation.");
+            return Conflict("invitation-duplicate", "This person already has this role in the unit or a pending invitation.");
         }
 
         var now = clock.GetUtcNow();
@@ -120,7 +120,7 @@ internal static class InvitationEndpoints
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            return Conflict("This person already has a pending invitation.");
+            return Conflict("invitation-duplicate", "This person already has a pending invitation.");
         }
 
         return Results.Created($"/api/invitations/{invitation.Id}", ToResponse(invitation, unit!.Name, now));
@@ -157,13 +157,13 @@ internal static class InvitationEndpoints
 
         if (invitation.Status != InvitationStatus.Pending)
         {
-            return Conflict("Only pending invitations can be resent.");
+            return Conflict("invitation-not-pending", "Only pending invitations can be resent.");
         }
 
         var unit = First(await units.FindUnitsAsync(tenantId, [invitation.UnitId], cancellationToken));
         if (unit is not { IsActive: true })
         {
-            return Conflict("The unit is inactive.");
+            return Conflict("invitation-unit-inactive", "The unit is inactive.");
         }
 
         var now = clock.GetUtcNow();
@@ -195,7 +195,7 @@ internal static class InvitationEndpoints
 
         if (invitation.Status == InvitationStatus.Accepted)
         {
-            return Conflict("An accepted invitation cannot be revoked.");
+            return Conflict("invitation-accepted", "An accepted invitation cannot be revoked.");
         }
 
         if (invitation.Status == InvitationStatus.Revoked)
@@ -269,7 +269,7 @@ internal static class InvitationEndpoints
             tenantContext.UserId = existing.Id;
             if ((await patientLinks.FindTenantIdsAsync(existing.Id, cancellationToken)).Count > 0)
             {
-                return Conflict("This account is linked to a patient record and cannot join a team.");
+                return Conflict("invitation-patient-account", "This account is linked to a patient record and cannot join a team.");
             }
         }
 
@@ -324,7 +324,7 @@ internal static class InvitationEndpoints
                     await transaction.RollbackAsync(cancellationToken);
                     var duplicate = created.Errors.Any(e => e.Code is "DuplicateEmail" or "DuplicateUserName");
                     return duplicate
-                        ? Conflict("Try again.")
+                        ? Conflict("invitation-retry", "Try again.")
                         : Results.ValidationProblem(new Dictionary<string, string[]> { ["password"] = [.. created.Errors.Select(e => e.Description)] });
                 }
             }
@@ -351,7 +351,7 @@ internal static class InvitationEndpoints
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            return Conflict("Try again.");
+            return Conflict("invitation-retry", "Try again.");
         }
     }
 
@@ -439,7 +439,8 @@ internal static class InvitationEndpoints
     private static InvitationResponse ToResponse(Invitation row, string unitName, DateTimeOffset now) =>
         new(row.Id, row.Email, RoleName(row.Role), row.UnitId, unitName, row.StatusAt(now), row.ExpiresAt, row.CreatedAt);
 
-    private static IResult Conflict(string title) => Results.Problem(statusCode: StatusCodes.Status409Conflict, title: title);
+    private static IResult Conflict(string code, string title) =>
+        Results.Problem(statusCode: StatusCodes.Status409Conflict, title: title, extensions: new Dictionary<string, object?> { ["code"] = code });
 
     private static IResult NotFound() => Results.Problem(statusCode: StatusCodes.Status404NotFound, title: NotFoundTitle);
 

@@ -154,21 +154,24 @@ import { RealtimeService } from '../core/realtime/realtime.service';
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    /* Organization name wraps (2 lines max), never cut with an ellipsis. */
+    /* One line; a long name ends in an ellipsis and the full name stays in title/aria. */
     .org {
+      flex: 1 1 auto;
       min-width: 0;
+      overflow: hidden;
       color: var(--app-color-text-muted);
       font-size: var(--app-font-label);
       font-weight: 500;
       line-height: var(--app-line-small);
-      overflow-wrap: anywhere;
-      white-space: normal;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .destructive {
       color: var(--app-status-critical-fg);
     }
     .context-actions {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
     }
     ion-footer {
@@ -239,7 +242,9 @@ import { RealtimeService } from '../core/realtime/realtime.service';
             <ion-header class="topbar ion-no-border" [class.scrolled]="scrolled()">
               <ion-toolbar>
                 <ion-title>
-                  <span class="org">{{ organizationName() ?? t('app.name') }}</span>
+                  <span class="org" [attr.title]="organizationName()">{{
+                    organizationName() ?? t('app.name')
+                  }}</span>
                 </ion-title>
                 <ion-buttons slot="end">
                   <ng-container *ngTemplateOutlet="contextActions" />
@@ -248,7 +253,9 @@ import { RealtimeService } from '../core/realtime/realtime.service';
             </ion-header>
           } @else {
             <div class="context-row">
-              <span class="org">{{ organizationName() ?? t('app.name') }}</span>
+              <span class="org" [attr.title]="organizationName()">{{
+                organizationName() ?? t('app.name')
+              }}</span>
               <div class="context-actions">
                 <ng-container *ngTemplateOutlet="contextActions" />
               </div>

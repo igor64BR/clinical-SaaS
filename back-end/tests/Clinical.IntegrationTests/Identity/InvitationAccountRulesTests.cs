@@ -50,8 +50,15 @@ public sealed class InvitationAccountRulesTests(ApiFixture api) : PrivacyTestBas
 
         var accept = await Client.SendAsync(HttpMethod.Post, "/api/invitations/accept", null, new { token = await MailedTokenAsync(subject.Email) });
 
-        Assert.Equal(HttpStatusCode.Conflict, accept.StatusCode);
+        await AssertConflictCodeAsync(accept, "invitation-patient-account");
         Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM identity.unit_memberships WHERE user_id = @u", ("u", subject.UserId)));
         Assert.Equal("pending", await ScalarAsync<string>("SELECT status FROM identity.invitations WHERE email = @e", ("e", subject.Email)));
+    }
+
+    private static async Task AssertConflictCodeAsync(HttpResponseMessage response, string code)
+    {
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        Assert.Equal(code, body.GetProperty("code").GetString());
     }
 }

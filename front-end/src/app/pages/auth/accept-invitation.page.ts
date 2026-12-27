@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
   OnInit,
@@ -17,6 +18,7 @@ import type { InvitationPreviewResponse } from '../../api/generated/types.gen';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppSkeletonList } from '../../ui/skeleton-list/skeleton-list.component';
 import { AppTextField } from '../../ui/text-field/text-field.component';
+import { SessionStore } from '../../core/session/session.store';
 import { AuthFlowsService } from './auth.service';
 import { MIN_PASSWORD_LENGTH, matchingPasswords, takeToken } from './password-rules';
 
@@ -88,6 +90,30 @@ type State = 'loading' | 'ready' | 'invalid' | 'patient' | 'error' | 'done';
               @default {
                 @let p = preview()!;
                 <p class="app-page__lead">{{ t('auth.invite.lead') }}</p>
+                @if (signedIn()) {
+                  <div class="session-warning">
+                    <app-alert-banner
+                      tone="warning"
+                      [title]="t('auth.invite.sessionTitle')"
+                      [body]="
+                        signedInEmail()
+                          ? t('auth.invite.sessionText', {
+                              email: signedInEmail(),
+                              invited: p.maskedEmail,
+                            })
+                          : t('auth.invite.sessionTextNoEmail', { invited: p.maskedEmail })
+                      "
+                    />
+                    <ion-button
+                      expand="block"
+                      fill="outline"
+                      [disabled]="signingOut()"
+                      (click)="signOut()"
+                    >
+                      {{ t('auth.invite.signOut') }}
+                    </ion-button>
+                  </div>
+                }
                 <dl class="summary">
                   <dt>{{ t('auth.invite.organization') }}</dt>
                   <dd>{{ p.organizationName }}</dd>
@@ -164,6 +190,7 @@ type State = 'loading' | 'ready' | 'invalid' | 'patient' | 'error' | 'done';
 })
 export class AcceptInvitationPage implements OnInit {
   private readonly auth = inject(AuthFlowsService);
+  private readonly session = inject(SessionStore);
   private readonly feedbackRef = viewChild<ElementRef<HTMLElement>>('feedback');
   private readonly token = takeToken(inject(ActivatedRoute));
 
@@ -173,6 +200,10 @@ export class AcceptInvitationPage implements OnInit {
   readonly busy = signal(false);
   readonly created = signal(false);
   readonly errorKey = signal<string | null>(null);
+  readonly signingOut = signal(false);
+  /** A session from this device is active: the invitation may be for someone else. */
+  readonly signedIn = computed(() => this.session.isAuthenticated());
+  readonly signedInEmail = computed(() => this.session.context()?.user.email ?? null);
   readonly serverWeak = signal(false);
   readonly form = inject(NonNullableFormBuilder).group(
     {
@@ -187,12 +218,20 @@ export class AcceptInvitationPage implements OnInit {
     void this.load();
   }
 
+  /** Ends the current session and stays here, so the invited person can go on. */
+  async signOut(): Promise<void> {
+    this.signingOut.set(true);
+    await this.session.logout();
+    this.signingOut.set(false);
+  }
+
   async load(): Promise<void> {
     if (!this.token) {
       this.state.set('invalid');
       return;
     }
     this.state.set('loading');
+    if (!this.session.isAuthenticated()) await this.session.restore().catch(() => false);
     const result = await this.auth.preview(this.token);
     if (result.ok) {
       this.preview.set(result.data);

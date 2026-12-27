@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { AcceptInvitationPage } from './accept-invitation.page';
+import { SessionStore } from '../../core/session/session.store';
 import { AuthFlowsService } from './auth.service';
 import { ForgotPasswordPage } from './forgot-password.page';
 import { ResetPasswordPage } from './reset-password.page';
@@ -11,10 +13,29 @@ const fail = (status: number, errors: Record<string, string[]> = {}) => ({
   errors,
 });
 
-function setup(auth: Partial<AuthFlowsService>, token: string | null = 'tok'): void {
+function fakeSession(email: string | null = null) {
+  const authenticated = signal(email !== null);
+  const context = signal(email ? { user: { id: 'u', name: 'Ana', email } } : null);
+  return {
+    isAuthenticated: authenticated.asReadonly(),
+    context: context.asReadonly(),
+    restore: vi.fn(async () => false),
+    logout: vi.fn(async () => {
+      authenticated.set(false);
+      context.set(null);
+    }),
+  };
+}
+
+function setup(
+  auth: Partial<AuthFlowsService>,
+  token: string | null = 'tok',
+  session = fakeSession(),
+): void {
   TestBed.configureTestingModule({
     providers: [
       { provide: AuthFlowsService, useValue: auth },
+      { provide: SessionStore, useValue: session },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: convertToParamMap(token ? { token } : {}) } },
@@ -152,5 +173,28 @@ describe('AcceptInvitationPage', () => {
     await page.load();
     await page.submit();
     expect(page.state()).toBe('patient');
+  });
+
+  it('warns about an active session and signs out on request', async () => {
+    const session = fakeSession('ana@test.com');
+    setup({ preview: preview(true) }, 'tok', session);
+    const page = build(AcceptInvitationPage);
+    await page.load();
+    expect(session.restore).not.toHaveBeenCalled();
+    expect(page.signedIn()).toBe(true);
+    expect(page.signedInEmail()).toBe('ana@test.com');
+    await page.signOut();
+    expect(session.logout).toHaveBeenCalled();
+    expect(page.signedIn()).toBe(false);
+    expect(page.state()).toBe('ready');
+  });
+
+  it('tries to restore a session before showing the invitation', async () => {
+    const session = fakeSession();
+    setup({ preview: preview(false) }, 'tok', session);
+    const page = build(AcceptInvitationPage);
+    await page.load();
+    expect(session.restore).toHaveBeenCalled();
+    expect(page.signedIn()).toBe(false);
   });
 });

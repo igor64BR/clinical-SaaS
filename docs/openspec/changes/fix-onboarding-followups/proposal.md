@@ -3,6 +3,7 @@
 ## Por quê
 
 Três sobras do PR #88:
+
 1. Aceitar convite logado com outra conta confunde: tela não avisa que sessão atual é de outra pessoa.
 2. Front reconhece 409 de conta paciente pelo `title` do ProblemDetails (regex `/patient/`). Frágil: texto muda, quebra.
 3. Shell 360 px: nome da organização ("Carvalho - Souza") quebra letra a letra ao lado do seletor de unidade.

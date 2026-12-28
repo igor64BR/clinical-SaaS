@@ -65,6 +65,7 @@ jobs:
   compose:
     name: compose
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -90,6 +91,7 @@ jobs:
           git diff --exit-code
       - name: E2E (Playwright)
         working-directory: front-end
+        timeout-minutes: 50
         run: |
           HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose --profile seed run --rm seed
           npx playwright install --with-deps chromium

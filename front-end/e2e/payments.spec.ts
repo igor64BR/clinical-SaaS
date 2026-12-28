@@ -277,8 +277,11 @@ test.describe('Pagamentos ponta a ponta', () => {
     await expect(main.getByRole('heading', { name: 'Financeiro' })).toBeVisible();
     await expect(main.getByText(f.patientName).first()).toBeVisible();
     await audit(page, 'financeiro', project);
+    // Yesterday never holds this run's entries. Other suites may have paid there
+    // when the run crosses midnight (America/Sao_Paulo), so no empty-state check.
     await main.getByRole('radio', { name: 'Ontem' }).click();
-    await expect(main.getByText('Sem lançamentos no período.')).toBeVisible();
+    await expect(main.getByRole('radio', { name: 'Ontem' })).toBeChecked();
+    await expect(main.getByText(f.patientName)).toHaveCount(0);
     await audit(page, 'financeiro-vazio', project);
   });
 

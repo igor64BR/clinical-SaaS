@@ -91,6 +91,10 @@ type Status = 'loading' | 'ready' | 'error';
         inset 0 0 0 2px var(--app-color-accent),
         var(--app-shadow-floating);
     }
+    .mode:has(input:focus-visible) {
+      outline: 2px solid var(--app-color-focus);
+      outline-offset: 2px;
+    }
     .mode input {
       margin-top: 4px;
       accent-color: var(--app-color-accent);
@@ -169,7 +173,7 @@ type Status = 'loading' | 'ready' | 'error';
         </main>
       </ion-content>
       @if (status() === 'ready') {
-        <app-action-bar [ariaLabel]="t('unitPolicy.title')" contentWidth="720px">
+        <app-action-bar [ariaLabel]="t('unitPolicy.actions')" contentWidth="720px">
           <ion-button type="submit" form="unit-policy-form" [disabled]="busy()">{{
             t('common.save')
           }}</ion-button>

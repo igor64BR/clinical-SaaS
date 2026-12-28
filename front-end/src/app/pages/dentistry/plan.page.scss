@@ -30,7 +30,7 @@ ul {
 
 .versions {
   display: grid;
-  gap: var(--app-space-2);
+  gap: var(--app-space-3);
 
   button {
     display: flex;
@@ -40,17 +40,19 @@ ul {
     width: 100%;
     min-height: 44px;
     padding: var(--app-space-2) var(--app-space-3);
-    border: 1px solid var(--app-color-border-strong);
-    border-radius: var(--app-radius-md);
-    background: var(--app-color-bg);
+    border: 0;
+    border-radius: var(--app-radius-lg);
+    background: var(--app-color-surface-raised);
+    box-shadow: var(--app-shadow-floating);
     color: var(--app-color-text);
     font: inherit;
     text-align: left;
     cursor: pointer;
 
     &[aria-pressed='true'] {
-      border-width: 2px;
-      border-color: var(--app-color-primary);
+      box-shadow:
+        inset 0 0 0 2px var(--app-color-primary),
+        var(--app-shadow-floating);
     }
 
     &:focus-visible {

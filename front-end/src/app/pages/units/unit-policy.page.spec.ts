@@ -101,6 +101,14 @@ describe('UnitPolicyPage', () => {
     expect(el.textContent).toContain('Política salva.');
   });
 
+  it('puts Save in the action bar, wired to the form', async () => {
+    const { el } = await mount({ get: async () => ({ ok: true, data: policy }) });
+    const form = el.querySelector('form')!;
+    const button = el.querySelector('app-action-bar ion-button[type="submit"]');
+    expect(button?.getAttribute('form')).toBe(form.id);
+    expect(form.querySelector('ion-button')).toBeNull();
+  });
+
   it('shows the error state when the policy cannot be read', async () => {
     const { el } = await mount({ get: async () => ({ ok: false, status: 500, errors: {} }) });
     expect(el.querySelector('app-error-state')).not.toBeNull();

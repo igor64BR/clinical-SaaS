@@ -38,7 +38,7 @@
   gap: var(--app-space-2);
   padding: var(--app-space-3) var(--app-space-4);
   background: var(--app-color-surface-raised);
-  border: 1px solid var(--app-color-border);
+  box-shadow: var(--app-shadow-floating);
   border-radius: var(--app-radius-lg);
 }
 
@@ -102,7 +102,7 @@
   min-height: 44px;
   padding: var(--app-space-2) var(--app-space-4);
   background: var(--app-color-surface-raised);
-  border: 1px solid var(--app-color-border);
+  box-shadow: var(--app-shadow-floating);
   border-radius: var(--app-radius-lg);
 }
 

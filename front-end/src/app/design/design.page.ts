@@ -182,8 +182,9 @@ interface SampleRow {
     }
     .card {
       padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      box-shadow: var(--app-shadow-floating);
     }
     .card h3 {
       margin: 0 0 var(--app-space-1);

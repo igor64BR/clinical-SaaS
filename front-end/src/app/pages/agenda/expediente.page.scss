@@ -70,8 +70,9 @@ input[type='text'] {
   display: grid;
   gap: var(--app-space-2);
   padding: var(--app-space-3);
-  border: 1px solid var(--app-color-border);
-  border-radius: var(--app-radius-md);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-color-surface-raised);
+  box-shadow: var(--app-shadow-floating);
 
   &__name {
     margin: 0;
@@ -128,8 +129,9 @@ input[type='text'] {
   justify-content: space-between;
   gap: var(--app-space-2);
   padding: var(--app-space-3);
-  border: 1px solid var(--app-color-border);
-  border-radius: var(--app-radius-md);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-color-surface-raised);
+  box-shadow: var(--app-shadow-floating);
 
   &__main {
     display: grid;

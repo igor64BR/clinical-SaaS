@@ -1751,6 +1751,7 @@
     }
   },
   "unitPolicy": {
+    "actions": "Ações da política",
     "title": "Política de agenda",
     "link": "Política de agenda",
     "saved": "Política salva.",

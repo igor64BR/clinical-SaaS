@@ -39,9 +39,9 @@ export const choiceStyles = `
     width: 100%;
     min-height: 56px;
     padding: var(--app-space-3) var(--app-space-4);
-    border: 1px solid var(--app-color-border);
-    border-radius: var(--app-radius-md);
-    background: var(--app-color-surface);
+    border-radius: var(--app-radius-lg);
+    background: var(--app-color-surface-raised);
+    box-shadow: var(--app-shadow-floating);
     color: var(--app-color-text);
     font: inherit;
     text-align: start;

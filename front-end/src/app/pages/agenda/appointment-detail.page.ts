@@ -89,8 +89,9 @@ type Mode = 'view' | 'cancel' | 'reschedule';
       margin: 0 0 var(--app-space-4);
       padding: 0;
       list-style: none;
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      box-shadow: var(--app-shadow-floating);
     }
     .links li + li {
       border-top: 1px solid var(--app-color-border);

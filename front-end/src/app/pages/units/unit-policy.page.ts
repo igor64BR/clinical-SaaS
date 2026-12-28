@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AppActionBar } from '../../ui/action-bar/action-bar.component';
 import { AppAlertBanner } from '../../ui/alert-banner/alert-banner.component';
 import { AppErrorState } from '../../ui/error-state/error-state.component';
 import { AppInnerHeader } from '../../ui/inner-header/inner-header.component';
@@ -27,6 +28,7 @@ type Status = 'loading' | 'ready' | 'error';
     TranslocoDirective,
     IonContent,
     IonButton,
+    AppActionBar,
     AppAlertBanner,
     AppErrorState,
     AppInnerHeader,
@@ -37,25 +39,30 @@ type Status = 'loading' | 'ready' | 'error';
     .page {
       max-width: 720px;
     }
+    .body,
     form {
       display: grid;
-      gap: var(--app-space-4);
+      gap: var(--app-space-5);
     }
     fieldset {
-      display: grid;
-      gap: var(--app-space-2);
       margin: 0;
       padding: 0;
       border: 0;
+      min-width: 0;
     }
     legend {
+      /* A legend is not a grid item: spacing to the options lives here. */
+      margin-block-end: var(--app-space-2);
       padding: 0;
       font-weight: 600;
     }
+    .modes {
+      display: grid;
+      gap: var(--app-space-3);
+    }
     .unit-select {
       display: grid;
-      gap: var(--app-space-1);
-      margin-block-end: var(--app-space-4);
+      gap: var(--app-space-2);
       font-weight: 600;
     }
     .unit-select select {
@@ -74,9 +81,15 @@ type Status = 'loading' | 'ready' | 'error';
       gap: var(--app-space-3);
       min-height: 44px;
       padding: var(--app-space-3);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      box-shadow: var(--app-shadow-floating);
       cursor: pointer;
+    }
+    .mode:has(input:checked) {
+      box-shadow:
+        inset 0 0 0 2px var(--app-color-accent),
+        var(--app-shadow-floating);
     }
     .mode input {
       margin-top: 4px;
@@ -87,14 +100,6 @@ type Status = 'loading' | 'ready' | 'error';
     }
     .mode small {
       color: var(--app-color-text-muted);
-    }
-    .actions ion-button {
-      margin: 0;
-    }
-    @media (width < 576px) {
-      .actions ion-button {
-        width: 100%;
-      }
     }
   `,
   template: `
@@ -110,56 +115,66 @@ type Status = 'loading' | 'ready' | 'error';
               <app-error-state (retry)="load()" />
             }
             @default {
-              @if (saved()) {
-                <app-alert-banner tone="success" [title]="t('unitPolicy.saved')" />
-              }
-              @if (failed()) {
-                <app-alert-banner tone="critical" [title]="t('unitPolicy.failed')" />
-              }
-              @if (unitOptions().length > 1) {
-                <label class="unit-select">
-                  <span>{{ t('unitPolicy.unit') }}</span>
-                  <select [value]="selected()" (change)="selectUnit($any($event.target).value)">
-                    @for (u of unitOptions(); track u.id) {
-                      <option [value]="u.id" [selected]="u.id === selected()">{{ u.name }}</option>
-                    }
-                  </select>
-                </label>
-              }
-              <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-                <fieldset>
-                  <legend>{{ t('unitPolicy.mode.label') }}</legend>
-                  @for (mode of modes; track mode) {
-                    <label class="mode">
-                      <input type="radio" formControlName="mode" [value]="mode" />
-                      <span>
-                        <strong>{{ t('unitPolicy.mode.' + mode) }}</strong>
-                        <small>{{ t('unitPolicy.mode.' + mode + 'Hint') }}</small>
-                      </span>
-                    </label>
-                  }
-                </fieldset>
-                <app-duration-field
-                  formControlName="hours"
-                  [label]="t('unitPolicy.notice.label')"
-                  [hint]="t('unitPolicy.notice.hint')"
-                  [amountLabel]="t('unitPolicy.notice.amount')"
-                  [unitLabel]="t('unitPolicy.notice.unit')"
-                  [unitNames]="{
-                    hours: t('unitPolicy.notice.hours'),
-                    days: t('unitPolicy.notice.days'),
-                  }"
-                  [min]="minNotice"
-                  [max]="maxNotice"
-                />
-                <div class="actions">
-                  <ion-button type="submit" [disabled]="busy()">{{ t('common.save') }}</ion-button>
-                </div>
-              </form>
+              <div class="body">
+                @if (saved()) {
+                  <app-alert-banner tone="success" [title]="t('unitPolicy.saved')" />
+                }
+                @if (failed()) {
+                  <app-alert-banner tone="critical" [title]="t('unitPolicy.failed')" />
+                }
+                @if (unitOptions().length > 1) {
+                  <label class="unit-select">
+                    <span>{{ t('unitPolicy.unit') }}</span>
+                    <select [value]="selected()" (change)="selectUnit($any($event.target).value)">
+                      @for (u of unitOptions(); track u.id) {
+                        <option [value]="u.id" [selected]="u.id === selected()">
+                          {{ u.name }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                }
+                <form id="unit-policy-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+                  <fieldset>
+                    <legend>{{ t('unitPolicy.mode.label') }}</legend>
+                    <div class="modes">
+                      @for (mode of modes; track mode) {
+                        <label class="mode">
+                          <input type="radio" formControlName="mode" [value]="mode" />
+                          <span>
+                            <strong>{{ t('unitPolicy.mode.' + mode) }}</strong>
+                            <small>{{ t('unitPolicy.mode.' + mode + 'Hint') }}</small>
+                          </span>
+                        </label>
+                      }
+                    </div>
+                  </fieldset>
+                  <app-duration-field
+                    formControlName="hours"
+                    [label]="t('unitPolicy.notice.label')"
+                    [hint]="t('unitPolicy.notice.hint')"
+                    [amountLabel]="t('unitPolicy.notice.amount')"
+                    [unitLabel]="t('unitPolicy.notice.unit')"
+                    [unitNames]="{
+                      hours: t('unitPolicy.notice.hours'),
+                      days: t('unitPolicy.notice.days'),
+                    }"
+                    [min]="minNotice"
+                    [max]="maxNotice"
+                  />
+                </form>
+              </div>
             }
           }
         </main>
       </ion-content>
+      @if (status() === 'ready') {
+        <app-action-bar [ariaLabel]="t('unitPolicy.title')" contentWidth="720px">
+          <ion-button type="submit" form="unit-policy-form" [disabled]="busy()">{{
+            t('common.save')
+          }}</ion-button>
+        </app-action-bar>
+      }
     </ng-container>
   `,
 })

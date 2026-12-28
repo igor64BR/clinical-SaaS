@@ -176,7 +176,7 @@ interface MetricRow {
     }
     .value {
       /* Scales with the card so R$ 9.999.999,99 fits one line at 360 px (2 columns). */
-      font-size: clamp(0.875rem, 10.5cqi, 1.5rem);
+      font-size: clamp(0.875rem, 11.5cqi, 1.5rem);
       white-space: nowrap;
       font-weight: 600;
       font-variant-numeric: tabular-nums;

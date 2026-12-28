@@ -19,8 +19,14 @@ async function openUnits(page: Page): Promise<void> {
       .getByRole('link', { name: 'Unidades' })
       .click();
   } else {
-    // Few built destinations: Unidades sits in the bar, no "Mais".
-    await page.getByRole('tab', { name: 'Unidades' }).click();
+    // Unidades sits in the bar or, with more built destinations, under "Mais".
+    const tab = page.getByRole('tab', { name: 'Unidades' });
+    if (await tab.count()) {
+      await tab.click();
+    } else {
+      await page.getByRole('tab', { name: 'Mais' }).click();
+      await page.getByRole('link', { name: 'Unidades' }).click();
+    }
   }
   await expect(page.getByRole('heading', { name: 'Unidades' })).toBeVisible();
 }
@@ -92,10 +98,10 @@ test('paciente@test.com lands on Nova consulta, never on a 403', async ({ page }
 });
 
 for (const email of ['admin@test.com']) {
-  test(`${email} lands on the neutral home, never on a 403`, async ({ page }) => {
+  test(`${email} lands on Indicadores, never on a 403`, async ({ page }) => {
     await signIn(page, email);
-    await expect(page).toHaveURL(/\/app\/inicio/);
-    await expect(page.getByRole('heading', { name: 'Início' })).toBeVisible();
+    await expect(page).toHaveURL(/\/app\/indicadores/);
+    await expect(page.getByRole('heading', { name: 'Indicadores' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Sem acesso' })).toHaveCount(0);
   });
 }

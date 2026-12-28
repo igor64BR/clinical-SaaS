@@ -288,6 +288,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/payments/ledger.page').then((m) => m.LedgerPage),
       },
       {
+        path: 'indicadores',
+        canActivate: [permissionGuard],
+        data: { destination: 'indicadores' },
+        loadComponent: () =>
+          import('./pages/indicators/indicators.page').then((m) => m.IndicatorsPage),
+      },
+      {
         path: 'minha-agenda',
         canActivate: [permissionGuard],
         data: { destination: 'minha-agenda', mine: true },

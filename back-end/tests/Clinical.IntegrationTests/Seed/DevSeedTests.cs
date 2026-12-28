@@ -75,7 +75,8 @@ public sealed class DevSeedTests(SeedDatabaseFixture database) : IClassFixture<S
 
         var rows = await database.QueryAsync<long>("SELECT count(*) FROM scheduling.working_hours");
 
-        Assert.Equal(10L, rows.Single());
+        // 10 from SchedulingSeeder (unit 1) + 5 from IndicatorsDemoSeeder (unit 2).
+        Assert.Equal(15L, rows.Single());
     }
 
     [Fact]

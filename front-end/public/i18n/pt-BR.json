@@ -70,9 +70,7 @@
     "pacientes": "Pacientes",
     "servicos": "Serviços",
     "financeiro": "Financeiro",
-    "painel": "Painel",
-    "indicadores-operacionais": "Indicadores",
-    "meus-indicadores": "Meus indicadores",
+    "indicadores": "Indicadores",
     "meu-perfil": "Meu perfil e contato",
     "orcamentos": "Orçamentos",
     "bloqueios": "Bloqueios por faltas",
@@ -1773,6 +1771,81 @@
       "unit": "Unidade de tempo",
       "hours": "horas",
       "days": "dias"
+    }
+  },
+  "indicators": {
+    "title": "Indicadores",
+    "cards": "Resumo do período",
+    "vsPrevious": "vs período anterior",
+    "period": {
+      "week": "Semana",
+      "month": "Mês",
+      "quarter": "Trimestre",
+      "semester": "Semestre",
+      "year": "Ano",
+      "custom": "Período livre"
+    },
+    "metric": {
+      "scheduled": "Agendadas",
+      "completed": "Realizadas",
+      "cancelledByPatient": "Canceladas pelo paciente",
+      "cancelledByClinic": "Canceladas pela clínica",
+      "noShows": "Faltas",
+      "occupancyPercent": "Ocupação",
+      "revenueCents": "Receita",
+      "averageTicketCents": "Ticket médio",
+      "newPatients": "Novos pacientes"
+    },
+    "variation": {
+      "new": "novo",
+      "none": "sem comparação"
+    },
+    "filters": {
+      "title": "Filtros",
+      "open": "Filtros",
+      "period": "Período",
+      "from": "De",
+      "to": "Até",
+      "datePlaceholder": "dd/mm/aaaa",
+      "clinician": "Profissional",
+      "allClinicians": "Todos os profissionais",
+      "service": "Serviço",
+      "allServices": "Todos os serviços",
+      "clear": "Limpar",
+      "apply": "Aplicar",
+      "invalidRange": "Informe as duas datas. A data final não pode ser antes da inicial.",
+      "saveFailed": "Os filtros foram aplicados, mas não deu para salvar sua preferência."
+    },
+    "view": {
+      "label": "Visualização",
+      "chart": "Gráfico",
+      "table": "Tabela"
+    },
+    "chart": {
+      "title": "Atual e anterior",
+      "legend": "Barra cheia: período atual. Barra clara: período anterior."
+    },
+    "table": {
+      "title": "Tabela",
+      "caption": "Indicadores do período atual comparados ao período anterior",
+      "metric": "Métrica",
+      "current": "Atual",
+      "previous": "Anterior",
+      "variation": "Variação",
+      "empty": "Sem indicadores neste período."
+    },
+    "suppressed": {
+      "title": "Dados insuficientes",
+      "description": "Há poucos pacientes neste recorte para mostrar números sem expor ninguém. Amplie o período ou remova um filtro.",
+      "short": "Dados insuficientes"
+    },
+    "forbidden": {
+      "title": "Sem acesso aos indicadores",
+      "description": "Seu perfil não tem permissão para ver esta tela."
+    },
+    "error": {
+      "title": "Não deu para carregar os indicadores",
+      "description": "Confira a conexão e tente de novo."
     }
   },
   "publicLink": {

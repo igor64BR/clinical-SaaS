@@ -11,6 +11,15 @@ export const choiceStyles = `
     font-size: var(--app-font-body);
     font-weight: 600;
   }
+  .contact {
+    margin: 0;
+    font-weight: 600;
+  }
+  .contact a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
   .progress {
     margin: 0;
     color: var(--app-color-text-muted);
@@ -30,9 +39,9 @@ export const choiceStyles = `
     width: 100%;
     min-height: 56px;
     padding: var(--app-space-3) var(--app-space-4);
-    border: 1px solid var(--app-color-border);
-    border-radius: var(--app-radius-md);
-    background: var(--app-color-surface);
+    border-radius: var(--app-radius-lg);
+    background: var(--app-color-surface-raised);
+    box-shadow: var(--app-shadow-floating);
     color: var(--app-color-text);
     font: inherit;
     text-align: start;

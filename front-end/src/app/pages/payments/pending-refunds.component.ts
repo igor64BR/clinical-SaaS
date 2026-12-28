@@ -59,9 +59,9 @@ interface Selection {
       display: grid;
       gap: var(--app-space-2);
       padding: var(--app-space-3);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-color-surface);
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      box-shadow: var(--app-shadow-floating);
     }
     .card h3 {
       margin: 0;

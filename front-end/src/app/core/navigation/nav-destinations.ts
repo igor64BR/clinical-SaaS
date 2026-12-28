@@ -59,9 +59,10 @@ export const NAV_DESTINATIONS: readonly NavDestination[] = [
   }),
   d('servicos', 'tags', ['secretary', 'clinician', 'admin']),
   d('financeiro', 'wallet', ['secretary', 'admin'], { permission: 'payments.read', built: true }),
-  d('painel', 'chart-column', ['admin']),
-  d('indicadores-operacionais', 'chart-column', ['secretary']),
-  d('meus-indicadores', 'chart-column', ['clinician']),
+  d('indicadores', 'chart-column', ['secretary', 'clinician', 'admin'], {
+    permission: 'indicators.read',
+    built: true,
+  }),
   d('meu-perfil', 'id-card', ['clinician']),
   d('orcamentos', 'file-text', ['secretary']),
   d('bloqueios', 'ban', ['secretary', 'admin']),
@@ -100,8 +101,8 @@ const TABS: Record<string, readonly string[]> = {
   platform: ['organizacoes', 'plataforma', 'auditoria-plataforma'],
   secretary: ['agenda', 'pacientes', 'servicos', 'financeiro'],
   clinician: ['minha-agenda', 'agenda', 'pacientes'],
-  admin: ['agenda', 'pacientes', 'servicos', 'painel'],
-  'admin+clinician': ['minha-agenda', 'agenda', 'pacientes', 'painel'],
+  admin: ['agenda', 'pacientes', 'servicos', 'indicadores'],
+  'admin+clinician': ['minha-agenda', 'agenda', 'pacientes', 'indicadores'],
 };
 
 const ROLE_PROFILES: Record<string, NavProfile> = {
@@ -181,11 +182,11 @@ export function findDestination(id: string): NavDestination | undefined {
 /** Neutral landing screen: no permission needed, used when no built destination is allowed. */
 export const HOME_PATH = 'inicio';
 
-/** Role landing page (Gate 2): clinician > admin > secretary. Platform admin lands on the Painel. Null for patient. */
+/** Role landing page (Gate 2): clinician > admin > secretary. Platform admin lands on the platform panel. Null for patient. */
 const ROLE_HOMES: readonly (readonly [NavProfile, string])[] = [
   ['platform', 'plataforma'],
   ['clinician', 'agenda'],
-  ['admin', 'painel'],
+  ['admin', 'indicadores'],
   ['secretary', 'pacientes'],
 ];
 

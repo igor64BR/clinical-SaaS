@@ -70,9 +70,7 @@
     "pacientes": "Pacientes",
     "servicos": "Serviços",
     "financeiro": "Financeiro",
-    "painel": "Painel",
-    "indicadores-operacionais": "Indicadores",
-    "meus-indicadores": "Meus indicadores",
+    "indicadores": "Indicadores",
     "meu-perfil": "Meu perfil e contato",
     "orcamentos": "Orçamentos",
     "bloqueios": "Bloqueios por faltas",
@@ -1693,7 +1691,8 @@
     "notice": {
       "title": "Fora do prazo para mudar pelo app",
       "body": "Fale com a clínica para cancelar ou remarcar essa consulta.",
-      "inline": "Fora do prazo para mudar pelo app. Fale com a clínica."
+      "inline": "Fora do prazo para mudar pelo app. Fale com a clínica.",
+      "call": "Fale com a clínica:"
     },
     "list": {
       "title": "Minhas consultas",
@@ -1733,6 +1732,8 @@
       "noneText": "Fale com a clínica para marcar a sua consulta.",
       "takenTitle": "Esse horário acabou de ser ocupado",
       "takenBody": "Escolha outro horário da lista atualizada.",
+      "tooSoonTitle": "Esse horário é muito próximo para marcar pelo app",
+      "tooSoonBody": "Escolha um horário mais adiante ou fale com a clínica.",
       "failed": "Não foi possível marcar. Tente de novo.",
       "doneTitle": "Pedido de consulta enviado",
       "doneConfirmed": "Sua consulta está confirmada.",
@@ -1750,10 +1751,12 @@
     }
   },
   "unitPolicy": {
+    "actions": "Ações da política",
     "title": "Política de agenda",
     "link": "Política de agenda",
     "saved": "Política salva.",
     "failed": "Não foi possível salvar. Tente de novo.",
+    "unit": "Unidade",
     "mode": {
       "label": "Consulta marcada pelo paciente",
       "AwaitingConfirmation": "Aguarda confirmação da clínica",
@@ -1762,9 +1765,127 @@
       "ConfirmedHint": "O horário já vale assim que o paciente confirma."
     },
     "notice": {
-      "label": "Antecedência mínima (horas)",
-      "hint": "Até esse prazo antes da consulta o paciente cancela ou remarca sozinho.",
-      "error": "Use de 0 a 168 horas"
+      "label": "Antecedência mínima",
+      "hint": "Até esse prazo antes da consulta o paciente cancela ou remarca sozinho. Máximo de 7 dias.",
+      "amount": "Quantidade",
+      "unit": "Unidade de tempo",
+      "hours": "horas",
+      "days": "dias"
+    }
+  },
+  "indicators": {
+    "title": "Indicadores",
+    "cards": "Resumo do período",
+    "vsPrevious": "vs período anterior",
+    "period": {
+      "week": "Semana",
+      "month": "Mês",
+      "quarter": "Trimestre",
+      "semester": "Semestre",
+      "year": "Ano",
+      "custom": "Período livre"
+    },
+    "metric": {
+      "scheduled": "Agendadas",
+      "completed": "Realizadas",
+      "cancelledByPatient": "Canceladas pelo paciente",
+      "cancelledByClinic": "Canceladas pela clínica",
+      "noShows": "Faltas",
+      "occupancyPercent": "Ocupação",
+      "revenueCents": "Receita",
+      "averageTicketCents": "Ticket médio",
+      "newPatients": "Novos pacientes"
+    },
+    "variation": {
+      "new": "novo",
+      "none": "sem comparação"
+    },
+    "filters": {
+      "title": "Filtros",
+      "open": "Filtros",
+      "period": "Período",
+      "from": "De",
+      "to": "Até",
+      "datePlaceholder": "dd/mm/aaaa",
+      "clinician": "Profissional",
+      "allClinicians": "Todos os profissionais",
+      "service": "Serviço",
+      "allServices": "Todos os serviços",
+      "clear": "Limpar",
+      "apply": "Aplicar",
+      "invalidRange": "Informe as duas datas. A data final não pode ser antes da inicial.",
+      "saveFailed": "Os filtros foram aplicados, mas não deu para salvar sua preferência."
+    },
+    "view": {
+      "label": "Visualização",
+      "chart": "Gráfico",
+      "table": "Tabela"
+    },
+    "chart": {
+      "title": "Atual e anterior",
+      "legend": "Barra cheia: período atual. Barra clara: período anterior."
+    },
+    "table": {
+      "title": "Tabela",
+      "caption": "Indicadores do período atual comparados ao período anterior",
+      "metric": "Métrica",
+      "current": "Atual",
+      "previous": "Anterior",
+      "variation": "Variação",
+      "empty": "Sem indicadores neste período."
+    },
+    "suppressed": {
+      "title": "Dados insuficientes",
+      "description": "Há poucos pacientes neste recorte para mostrar números sem expor ninguém. Amplie o período ou remova um filtro.",
+      "short": "Dados insuficientes"
+    },
+    "forbidden": {
+      "title": "Sem acesso aos indicadores",
+      "description": "Seu perfil não tem permissão para ver esta tela."
+    },
+    "error": {
+      "title": "Não deu para carregar os indicadores",
+      "description": "Confira a conexão e tente de novo."
+    }
+  },
+  "publicLink": {
+    "entry": "Página pública",
+    "title": "Página pública",
+    "lead": "Compartilhe este link ou imprima o QR code. Quem abrir vê as unidades e os serviços ativos e pode agendar.",
+    "copy": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar. Toque no link para selecionar e copie manualmente.",
+    "open": "Abrir página",
+    "qrAlt": "QR code da página pública",
+    "downloadPng": "Baixar PNG",
+    "downloadSvg": "Baixar SVG",
+    "cacheHint": "Mudanças em unidades e serviços podem levar até 1 minuto para aparecer na página.",
+    "unavailable": "Não deu para montar o link. Saia e entre de novo na sua conta."
+  },
+  "publicPage": {
+    "cep": "CEP {{ cep }}",
+    "duration": {
+      "minutes": "{{ m }} min",
+      "hours": "{{ h }} h",
+      "hoursMinutes": "{{ h }} h {{ m }} min"
+    },
+    "loading": "Carregando a página da clínica",
+    "lead": "Conheça as unidades e os serviços e agende sua consulta.",
+    "units": "Unidades",
+    "services": "Serviços",
+    "call": "Ligar",
+    "whatsApp": "WhatsApp",
+    "noUnits": "Nenhuma unidade disponível no momento.",
+    "noServices": "Nenhum serviço disponível no momento.",
+    "book": "Agendar consulta",
+    "notFound": {
+      "title": "Página não encontrada",
+      "description": "O endereço pode estar errado ou a clínica não está mais disponível. Confira o link com a clínica.",
+      "action": "Ir para o início"
+    },
+    "rateLimited": {
+      "title": "Muitos acessos agora",
+      "description": "A página recebeu muitas visitas em pouco tempo. Espere um minuto e tente de novo."
     }
   }
 }

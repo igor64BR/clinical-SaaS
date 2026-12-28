@@ -2,9 +2,11 @@ import type { SelfUnitOption } from '../../api/generated/types.gen';
 import {
   bookedKey,
   cliniciansFor,
+  formatPhone,
   isChangeable,
   past,
   serviceChoices,
+  telHref,
   unitsOffering,
   upcoming,
 } from './patient-scheduling-rules';
@@ -84,5 +86,14 @@ describe('patient scheduling rules', () => {
   it('tells confirmed from awaiting confirmation', () => {
     expect(bookedKey('Confirmed')).toContain('doneConfirmed');
     expect(bookedKey('AwaitingConfirmation')).toContain('doneAwaiting');
+  });
+});
+
+describe('phone helpers', () => {
+  it('builds a tel: link and formats Brazilian numbers', () => {
+    expect(telHref('+55 27 3333-4444')).toBe('tel:+552733334444');
+    expect(formatPhone('+552733334444')).toBe('(27) 3333-4444');
+    expect(formatPhone('+5527999998888')).toBe('(27) 99999-8888');
+    expect(formatPhone('+14155550100')).toBe('+14155550100');
   });
 });

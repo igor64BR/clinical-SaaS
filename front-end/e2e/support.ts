@@ -83,7 +83,8 @@ export async function setUp(request: APIRequestContext): Promise<Fixture> {
   const clinicianId = me.user.id;
   const tag = Math.floor(Math.random() * 1e6);
 
-  const serviceName = `Avaliação E2E ${tag}`;
+  // Realistic name: it shows up in screenshots; the tag keeps it unique per run.
+  const serviceName = `Limpeza dental ${tag}`;
   const service = await request.post('/api/catalog/services', {
     headers: auth(admin),
     data: { name: serviceName, durationMinutes: 30, price: 150 },

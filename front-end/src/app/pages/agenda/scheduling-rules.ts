@@ -210,26 +210,35 @@ export function groupByDay<T extends { startsAt: string }>(
   return map;
 }
 
-export function formatDayLong(ymd: string): string {
+/** True when the day is not in the current year, so the year is worth showing. */
+function otherYear(ymd: string, now: Date): boolean {
+  return Number(ymd.slice(0, 4)) !== now.getFullYear();
+}
+
+/** "quarta-feira, 23 de dezembro"; the year is added only when it is not the current one. */
+export function formatDayLong(ymd: string, now: Date = new Date()): string {
   return new Intl.DateTimeFormat('pt-BR', {
     timeZone: 'UTC',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    ...(otherYear(ymd, now) ? { year: 'numeric' } : {}),
   }).format(new Date(`${ymd}T00:00:00Z`));
 }
 
-/** "Qua, 23 dez" */
-export function formatDayShort(ymd: string): string {
+/** "Qua, 23 dez"; "Qua, 23 dez 2027" when the year is not the current one. */
+export function formatDayShort(ymd: string, now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat('pt-BR', {
     timeZone: 'UTC',
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    ...(otherYear(ymd, now) ? { year: 'numeric' } : {}),
   }).formatToParts(new Date(`${ymd}T00:00:00Z`));
   const get = (type: string) => (parts.find((x) => x.type === type)?.value ?? '').replace('.', '');
   const weekday = get('weekday');
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${get('day')} ${get('month')}`;
+  const year = get('year');
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${get('day')} ${get('month')}${year ? ` ${year}` : ''}`;
 }
 
 export function formatMonth(ymd: string): string {

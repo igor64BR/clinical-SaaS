@@ -25,7 +25,7 @@ import {
   timeInZone,
   ymdInZone,
 } from '../agenda/scheduling-rules';
-import { isChangeable, past, upcoming } from './patient-scheduling-rules';
+import { formatPhone, isChangeable, past, telHref, upcoming } from './patient-scheduling-rules';
 import { PatientSchedulingService, isNotice, isUnlinked } from './patient-scheduling.service';
 
 type Status = 'loading' | 'ready' | 'error' | 'unlinked';
@@ -79,9 +79,10 @@ type Banner = 'cancelled' | 'rescheduled' | 'notice' | 'failed' | null;
       display: grid;
       gap: var(--app-space-2);
       padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-color-surface);
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      color: var(--app-color-text);
+      box-shadow: var(--app-shadow-floating);
     }
     .top {
       display: flex;
@@ -93,6 +94,17 @@ type Banner = 'cancelled' | 'rescheduled' | 'notice' | 'failed' | null;
       margin: 0;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+    }
+    .contact {
+      margin: 0;
+      font-weight: 600;
+    }
+    .contact a {
+      color: var(--app-color-text);
+      text-decoration: underline;
+      display: inline-block;
+      min-height: 44px;
+      line-height: 44px;
     }
     .meta {
       margin: 0;
@@ -146,6 +158,12 @@ type Banner = 'cancelled' | 'rescheduled' | 'notice' | 'failed' | null;
                   [title]="t('patientScheduling.notice.title')"
                   [body]="t('patientScheduling.notice.body')"
                 />
+                @if (contactPhone(); as phone) {
+                  <p class="contact">
+                    {{ t('patientScheduling.notice.call') }}
+                    <a [href]="telHref(phone)">{{ formatPhone(phone) }}</a>
+                  </p>
+                }
               }
               @case ('failed') {
                 <app-alert-banner tone="critical" [title]="t('patientScheduling.list.failed')" />
@@ -208,6 +226,12 @@ type Banner = 'cancelled' | 'rescheduled' | 'notice' | 'failed' | null;
                             </div>
                           } @else {
                             <p class="meta">{{ t('patientScheduling.notice.inline') }}</p>
+                            @if (a.unitPhone; as phone) {
+                              <p class="contact">
+                                {{ t('patientScheduling.notice.call') }}
+                                <a [href]="telHref(phone)">{{ formatPhone(phone) }}</a>
+                              </p>
+                            }
                           }
                         </article>
                       </li>
@@ -254,6 +278,9 @@ export class MyAppointmentsPage implements OnInit {
   /** Appointments the back end refused to change (inside the notice): never offered again. */
   private readonly locked = signal<ReadonlySet<string>>(new Set());
   private readonly now = signal(new Date());
+  protected readonly contactPhone = signal<string | null>(null);
+  protected readonly telHref = telHref;
+  protected readonly formatPhone = formatPhone;
 
   protected readonly next = computed(() => upcoming(this.all(), this.now()));
   protected readonly before = computed(() => past(this.all(), this.now()));
@@ -325,7 +352,7 @@ export class MyAppointmentsPage implements OnInit {
     a: SelfAppointmentResponse,
     t: (key: string, params?: object) => string,
   ): string {
-    const unit = this.units().find((u) => u.id === a.unitId)?.name;
+    const unit = a.unitName ?? this.units().find((u) => u.id === a.unitId)?.name;
     const parts = [
       a.clinicianName ? t('patientScheduling.list.with', { name: a.clinicianName }) : '',
       unit ?? '',
@@ -350,6 +377,7 @@ export class MyAppointmentsPage implements OnInit {
       await this.load();
     } else if (isNotice(result)) {
       this.locked.update((set) => new Set(set).add(a.id));
+      this.contactPhone.set(result.unitPhone ?? a.unitPhone ?? null);
       this.banner.set('notice');
     } else {
       this.banner.set('failed');

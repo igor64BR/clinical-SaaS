@@ -106,6 +106,12 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/units/unit-form.page').then((m) => m.UnitFormPage),
           },
           {
+            path: 'pagina-publica',
+            canActivate: [permissionsGuard('units.manage')],
+            loadComponent: () =>
+              import('./pages/public-link/public-link.page').then((m) => m.PublicLinkPage),
+          },
+          {
             path: ':id/politica',
             loadComponent: () =>
               import('./pages/units/unit-policy.page').then((m) => m.UnitPolicyPage),
@@ -282,6 +288,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/payments/ledger.page').then((m) => m.LedgerPage),
       },
       {
+        path: 'indicadores',
+        canActivate: [permissionGuard],
+        data: { destination: 'indicadores' },
+        loadComponent: () =>
+          import('./pages/indicators/indicators.page').then((m) => m.IndicatorsPage),
+      },
+      {
         path: 'minha-agenda',
         canActivate: [permissionGuard],
         data: { destination: 'minha-agenda', mine: true },
@@ -300,6 +313,14 @@ export const routes: Routes = [
       },
       ...destinationRoutes,
     ],
+  },
+  {
+    // Public page of the organization (RF-BUS-01): anonymous, outside the shell and its guards.
+    path: 'c/:slug',
+    loadComponent: () =>
+      import('./pages/public-organization/public-organization.page').then(
+        (m) => m.PublicOrganizationPage,
+      ),
   },
   { path: '', pathMatch: 'full', redirectTo: 'app' },
   { path: '**', redirectTo: 'app' },

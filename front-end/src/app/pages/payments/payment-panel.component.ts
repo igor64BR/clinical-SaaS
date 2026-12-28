@@ -82,8 +82,9 @@ import { formatBrl, methodKey, statusKey, statusTone } from './payments-rules';
       display: grid;
       gap: var(--app-space-1);
       padding: var(--app-space-3);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
+      border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      box-shadow: var(--app-shadow-floating);
     }
     .row {
       display: flex;

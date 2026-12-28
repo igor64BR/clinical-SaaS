@@ -144,8 +144,9 @@ interface MetricRow {
     }
     .card {
       padding: var(--app-space-3);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
+      background: var(--app-color-surface-raised);
+      border-radius: var(--app-radius-lg);
+      box-shadow: var(--app-shadow-floating);
       display: grid;
       gap: var(--app-space-1);
     }

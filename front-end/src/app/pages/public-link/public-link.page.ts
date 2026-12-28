@@ -31,7 +31,7 @@ const COPIED_MS = 2500;
       height: var(--app-control-height);
       padding: 0 var(--app-space-3);
       text-overflow: ellipsis;
-      border: 1px solid var(--app-color-border);
+      border: 1px solid var(--app-color-border-strong);
       border-radius: var(--app-radius-md);
       background: var(--app-color-surface);
       color: var(--app-color-text);

@@ -34,7 +34,10 @@ public sealed class SchedulingSeeder : IDevSeeder
             for (var block = 0; block < blocks.Length; block++)
             {
                 var id = HourId(weekday, block);
-                if (await context.WorkingHours.AnyAsync(hour => hour.Id == id, cancellationToken))
+                var start = blocks[block].Start;
+                if (await context.WorkingHours.AnyAsync(
+                    hour => hour.Id == id || (hour.UnitId == unitId && hour.ClinicianUserId == clinician && hour.Weekday == weekday && hour.StartTime == start),
+                    cancellationToken))
                 {
                     continue;
                 }
@@ -46,7 +49,7 @@ public sealed class SchedulingSeeder : IDevSeeder
                     UnitId = unitId,
                     ClinicianUserId = clinician,
                     Weekday = weekday,
-                    StartTime = blocks[block].Start,
+                    StartTime = start,
                     EndTime = blocks[block].End,
                 });
             }

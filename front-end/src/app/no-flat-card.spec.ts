@@ -27,6 +27,7 @@ const CONTROLS = new Set([
   'pages/dentistry/tooth-sheet.component.scss :: .face',
   'pages/dentistry/tooth-sheet.component.scss :: select',
   'pages/dentistry/void-entry-dialog.component.scss :: textarea',
+  'pages/indicators/indicators.page.ts :: .native',
   'pages/public-link/public-link.page.ts :: .link',
   'pages/public-organization/public-organization.page.scss :: .contact',
   'pages/units/unit-policy.page.ts :: .unit-select select',

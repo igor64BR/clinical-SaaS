@@ -132,6 +132,23 @@ describe('IndicatorsPage', () => {
     expect(el.querySelector('.cards')!.textContent).not.toMatch(/\b0\b/);
   });
 
+  it('puts Limpar and Aplicar in the filter row on desktop', async () => {
+    const original = globalThis.matchMedia;
+    globalThis.matchMedia = ((q: string) => ({
+      matches: true,
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof matchMedia;
+    try {
+      const el = await render(() => HttpResponse.json(null, { status: 500 }));
+      const buttons = el.querySelectorAll('.filters > .actions ion-button');
+      expect(buttons.length).toBe(2);
+    } finally {
+      globalThis.matchMedia = original;
+    }
+  });
+
   it('shows the forbidden state on 403', async () => {
     const el = await render(() => new HttpResponse(null, { status: 403 }));
     expect(el.textContent).toContain('Sem acesso aos indicadores');

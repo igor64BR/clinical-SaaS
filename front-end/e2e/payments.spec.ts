@@ -277,12 +277,22 @@ test.describe('Pagamentos ponta a ponta', () => {
     await expect(main.getByRole('heading', { name: 'Financeiro' })).toBeVisible();
     await expect(main.getByText(f.patientName).first()).toBeVisible();
     await audit(page, 'financeiro', project);
-    // Yesterday never holds this run's entries. Other suites may have paid there
-    // when the run crosses midnight (America/Sao_Paulo), so no empty-state check.
+    // Yesterday must not list this test's appointment. When the run crosses midnight
+    // (America/Sao_Paulo) another project's payments land there, so the period may
+    // legitimately have entries: check the reloaded ledger, not the empty state.
+    const yesterday = page.waitForResponse(
+      (r) => r.url().includes('/api/payments/ledger') && r.request().method() === 'GET',
+    );
     await main.getByRole('radio', { name: 'Ontem' }).click();
+    const ledger = await yesterday;
+    expect(ledger.status()).toBe(200);
+    const { items } = (await ledger.json()) as { items: { appointmentId: string }[] };
+    expect(items.map((i) => i.appointmentId)).not.toContain(f.appointmentId);
     await expect(main.getByRole('radio', { name: 'Ontem' })).toBeChecked();
-    await expect(main.getByText(f.patientName)).toHaveCount(0);
-    await audit(page, 'financeiro-vazio', project);
+    if (items.length === 0) {
+      await expect(main.getByText('Sem lançamentos no período.')).toBeVisible();
+    }
+    await audit(page, 'financeiro-ontem', project);
   });
 
   test('clínico não vê painel, menu nem chama a API de pagamentos', async ({ page }, info) => {

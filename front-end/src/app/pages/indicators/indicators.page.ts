@@ -132,6 +132,21 @@ interface MetricRow {
       gap: var(--app-space-2);
       justify-content: flex-end;
     }
+    .filters .actions {
+      margin-left: auto;
+      align-items: end;
+    }
+    .filters .actions ion-button {
+      --padding-top: 0;
+      --padding-bottom: 0;
+
+      height: var(--app-control-height);
+      min-height: var(--app-control-height);
+      margin: 0;
+    }
+    .filters .native {
+      min-height: var(--app-control-height);
+    }
     .range {
       margin: 0;
       color: var(--app-color-text-muted);
@@ -143,9 +158,11 @@ interface MetricRow {
       margin: 0;
     }
     .card {
+      container-type: inline-size;
       padding: var(--app-space-3);
-      background: var(--app-color-surface-raised);
       border-radius: var(--app-radius-lg);
+      background: var(--app-color-surface-raised);
+      color: var(--app-color-text);
       box-shadow: var(--app-shadow-floating);
       display: grid;
       gap: var(--app-space-1);
@@ -158,7 +175,8 @@ interface MetricRow {
       margin: 0;
     }
     .value {
-      font-size: clamp(1.125rem, 5.5vw, 1.5rem);
+      /* Scales with the card so R$ 9.999.999,99 fits one line at 360 px (2 columns). */
+      font-size: clamp(0.875rem, 11.5cqi, 1.5rem);
       white-space: nowrap;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
@@ -230,7 +248,18 @@ interface MetricRow {
     }
   `,
   template: `
-    <ng-template #filterForm let-t="t">
+    <ng-template #filterActions let-t="t">
+      <div class="actions">
+        <ion-button fill="outline" (click)="clear()">{{
+          t('indicators.filters.clear')
+        }}</ion-button>
+        <ion-button [disabled]="draftInvalid()" (click)="apply()">{{
+          t('indicators.filters.apply')
+        }}</ion-button>
+      </div>
+    </ng-template>
+
+    <ng-template #filterForm let-t="t" let-inline="inline">
       <div class="filters">
         <app-field [label]="t('indicators.filters.period')">
           <select
@@ -287,6 +316,9 @@ interface MetricRow {
             }
           </select>
         </app-field>
+        @if (inline) {
+          <ng-container *ngTemplateOutlet="filterActions; context: { t: t }" />
+        }
       </div>
       @if (draftInvalid()) {
         <app-alert-banner tone="warning" [title]="t('indicators.filters.invalidRange')" />
@@ -302,15 +334,7 @@ interface MetricRow {
 
         @if (wide()) {
           <section [attr.aria-label]="t('indicators.filters.title')">
-            <ng-container *ngTemplateOutlet="filterForm; context: { t: t }" />
-            <div class="actions">
-              <ion-button fill="outline" (click)="clear()">{{
-                t('indicators.filters.clear')
-              }}</ion-button>
-              <ion-button [disabled]="draftInvalid()" (click)="apply()">{{
-                t('indicators.filters.apply')
-              }}</ion-button>
-            </div>
+            <ng-container *ngTemplateOutlet="filterForm; context: { t: t, inline: true }" />
           </section>
         } @else {
           <div class="bar">
@@ -331,14 +355,7 @@ interface MetricRow {
               <section class="sheet" [attr.aria-label]="t('indicators.filters.title')">
                 <h2>{{ t('indicators.filters.title') }}</h2>
                 <ng-container *ngTemplateOutlet="filterForm; context: { t: t }" />
-                <div class="actions">
-                  <ion-button fill="outline" (click)="clear()">{{
-                    t('indicators.filters.clear')
-                  }}</ion-button>
-                  <ion-button [disabled]="draftInvalid()" (click)="apply()">{{
-                    t('indicators.filters.apply')
-                  }}</ion-button>
-                </div>
+                <ng-container *ngTemplateOutlet="filterActions; context: { t: t }" />
               </section>
             </ng-template>
           </ion-modal>

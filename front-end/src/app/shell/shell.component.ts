@@ -210,6 +210,8 @@ import { RealtimeService } from '../core/realtime/realtime.service';
       gap: 2px;
     }
     ion-tab-button ion-label {
+      /* 5 tabs at 360 px leave ~68 px each: 11 px keeps "Indicadores" whole (Ionic default is 14 px here). */
+      font-size: 0.6875rem;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;

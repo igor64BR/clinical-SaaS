@@ -84,6 +84,11 @@ interface Message {
       grid-template-columns: 1fr 96px;
       gap: var(--app-space-3);
     }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--app-space-3);
+    }
     .note {
       margin: 0;
       color: var(--app-color-text-muted);

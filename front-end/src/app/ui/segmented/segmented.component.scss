@@ -2,8 +2,12 @@
   display: block;
 }
 
+/* Options never truncate: when they do not fit (4 options at 360 px) the group scrolls sideways. */
 .seg {
   display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
   padding: 2px;
   border: 1px solid var(--app-color-border-strong);
   border-radius: var(--app-radius-md);
@@ -11,6 +15,8 @@
 
 .seg__option {
   flex: 1 1 0;
+  min-width: max-content;
+  white-space: nowrap;
   min-height: 40px;
   padding: 0 var(--app-space-3);
   border: 0;
@@ -30,4 +36,8 @@
     outline: var(--app-focus-ring);
     outline-offset: 2px;
   }
+}
+
+.seg::-webkit-scrollbar {
+  display: none;
 }
